@@ -1,0 +1,118 @@
+﻿using Communication.Configs;
+using DataBase.DAL;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using Utility;
+
+namespace JSH.Device
+{
+    public static  class GlobalPara
+    {
+        private static readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_Device_Config.json"; 
+        private static SystemConfig config;
+        #region 登录
+
+        /// <summary>
+        /// 是否登录
+        /// </summary>
+        public static bool IsLogin { get; set; }
+        /// <summary>
+        /// 记录上次动作的时间
+        /// </summary>
+        public static DateTime LastMotionTime { get; set; }
+        /// <summary>
+        /// 登录超时(单位秒)
+        /// </summary>
+        //public static int TimeoutValue { get; set; } = 3;
+        /// <summary>
+        /// 登录/注销时发生
+        /// </summary>
+        public static Action<bool> OnLogin { get; set; }
+        #endregion
+        #region 页面导航
+
+        /// <summary>
+        /// 页面导航用的缓存tag
+        /// </summary>
+        public static string CachePageTag { get; set; } =string.Empty;
+
+        /// <summary>
+        /// 登录页面 默认为1
+        /// </summary>
+        public static Action<string> NavigateView { get; set; }
+        /// <summary>
+        /// 页面导航回退
+        /// </summary>
+        public static Action NagigateBack { get; set; }
+
+        /// <summary>
+        /// 显示小提示 参数：标题，内容
+        /// </summary>
+        public static Action<string,string> ShowSnackbar { get; set; }
+        #endregion
+        #region 系统设置
+        /// <summary>
+        /// 系统配置
+        /// </summary>
+        public static SystemConfig Config
+        {
+            get
+            {
+                if (config == null)
+                {
+                    try
+                    {
+                        config = JsonHelper.ReadJson<SystemConfig>(ConfigPath, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"组文件配置损坏,\n\r具体信息'{ex.Message}'");
+                        return null;
+                    }
+
+                }
+                return config;
+            }
+
+            set
+            {
+                if (value != null)
+                {
+                    JsonHelper.WriteJson(value, ConfigPath);
+                    config = value;
+                }
+            }
+        }
+        #endregion
+
+
+        #region 数据库相关
+
+        public static BaseDataAccess BaseDA { get; set; }
+ 
+
+        #endregion
+        /// <summary>
+        /// 未登录或者登陆超时，自动跳转至登录页面
+        /// </summary>
+        /// <returns></returns>
+        public static bool TimeoutAutoNav()
+        {
+            if (!IsLogin || (DateTime.Now - LastMotionTime).TotalSeconds > Config.OperationTimeout)
+            {
+                ShowSnackbar?.Invoke("登录超时", "长时间未操作，自动注销，请重新登录！");
+                NavigateView?.Invoke("1");
+                return true; 
+            }
+            return false;
+        }
+    }
+
+  
+}

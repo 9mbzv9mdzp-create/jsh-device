@@ -1,0 +1,46 @@
+﻿using JSH.Device.Controls;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace JSH.Device.View
+{
+    /// <summary>
+    /// Temp2View.xaml 的交互逻辑
+    /// </summary>
+    public partial class Temp2View : DeviceControl
+    {
+        public Temp2View()
+        {
+            InitializeComponent();
+        }
+
+        protected override bool SelfCheck()
+        {
+            ShowMsg("自检成功！");
+            return true;
+        }
+
+        protected override bool Stop()
+        {
+            ShowError("停止运行！");
+            return true;
+        }
+
+        protected override void Run()
+        {
+            ShowMsg($"运行中{Guid.NewGuid()}");
+        }
+    }
+}

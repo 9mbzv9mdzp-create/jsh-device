@@ -1,0 +1,173 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Wpf.Ui;
+using Wpf.Ui.Controls; 
+using MessageBox = System.Windows.MessageBox;
+using static JSH.Device.GlobalPara;
+
+namespace JSH.Device
+{
+    /// <summary>
+    /// MainWindow.xaml 的交互逻辑
+    /// </summary>
+    public partial class MainWindow :  INotifyPropertyChanged ,IWindow
+    {
+        private ISnackbarService snackbarService1;
+        public MainWindow(ISnackbarService snackbarService,
+        INavigationService navigationService  
+        )
+        {
+            InitializeComponent(); 
+            var timeTick = new DispatcherTimer()
+            {
+                Interval = TimeSpan.FromSeconds(1),
+            };
+            timeTick.Tick += (s, e) =>
+            {
+                Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
+                if(IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
+                {
+                    ShowSnackbarEvent("超时", "长时间未登录，自动注销");
+                    OnLogin?.Invoke(IsLogin = false);
+                }
+            };
+            timeTick.Start();
+
+            Loaded += (s, e) =>
+            {
+                WindowStyle = WindowStyle.None;
+                WindowState = WindowState.Maximized;
+                MouseMove += MainWindow_MouseMove;
+                DataContext = this;
+                NavigateView += Navigate;
+                OnLogin += OnLoginEvent;
+                ShowSnackbar += ShowSnackbarEvent;
+                NagigateBack += () =>
+                {
+                    Nv.GoBack();
+                };
+            };
+            snackbarService.SetSnackbarPresenter(SnackbarPresenter);
+            navigationService.SetNavigationControl(Nv);
+            snackbarService1 = snackbarService;
+            Closing += (s, e) =>
+            { 
+                var result = MessageBox.Show("请确认关闭", "确认", System.Windows.MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+                if (result != System.Windows.MessageBoxResult.OK)
+                {
+                    e.Cancel = true;
+                } 
+            };
+        }
+
+        private void MainWindow_MouseMove(object sender, MouseEventArgs e)
+        {
+            LastMotionTime = DateTime.Now; 
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+        private string time ="2999-12-12 21:21:59";
+        public string Time
+        {
+            get => time;
+            set
+            {
+
+                time = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool InternalIsLogin { get => internalIsLogin; set { internalIsLogin = value;OnPropertyChanged(); } }
+
+        private bool _isUserClosedPane;
+
+        private bool _isPaneOpenedOrClosedFromCode;
+        private bool internalIsLogin;
+
+        private void MainWindow_OnSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (_isUserClosedPane)
+            {
+                return;
+            }
+
+            _isPaneOpenedOrClosedFromCode = true;
+             Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, e.NewSize.Width > 1200);
+            _isPaneOpenedOrClosedFromCode = false;
+        }
+
+        private void NavigationView_OnPaneOpened(NavigationView sender, RoutedEventArgs args)
+        {
+            if (_isPaneOpenedOrClosedFromCode)
+            {
+                return;
+            }
+
+            _isUserClosedPane = false;
+        }
+
+        private void NavigationView_OnPaneClosed(NavigationView sender, RoutedEventArgs args)
+        {
+            if (_isPaneOpenedOrClosedFromCode)
+            {
+                return;
+            }
+
+            _isUserClosedPane = true;
+        }
+
+        private void ShowSnackbarEvent(string title, string msg)
+        {
+            snackbarService1.Show(title, msg, ControlAppearance.Dark,
+                   new SymbolIcon(SymbolRegular.Warning24),
+                  TimeSpan.FromSeconds(1.5d));
+        }
+        private void Navigate(string tag)
+        {
+            if (string.IsNullOrEmpty(tag))
+            {
+                tag = "2";
+            }
+            Nv.Navigate(tag);
+        }
+        private void OnLoginEvent(bool isLogin)
+        {
+            InternalIsLogin = isLogin;
+        }
+        private void Nv_SelectionChanged(NavigationView sender, RoutedEventArgs args)
+        {
+            if (!IsLogin && sender.SelectedItem.TargetPageTag !="1")
+            {
+                CachePageTag = sender.SelectedItem.TargetPageTag;
+                ShowSnackbarEvent("提示", "请先登录");
+                Nv.Navigate("1");
+            }
+            Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty,false);
+        }
+
+        private void BtnLogout_Click(object sender, RoutedEventArgs e)
+        {
+            OnLogin?.Invoke(IsLogin = false);
+        }
+    }
+}

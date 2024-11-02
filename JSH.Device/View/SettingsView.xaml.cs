@@ -1,0 +1,63 @@
+﻿using Controls;
+using JSH.Device.Controls;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace JSH.Device.View
+{
+    /// <summary>
+    /// SettingsView.xaml 的交互逻辑
+    /// </summary>
+    public partial class SettingsView : Controls.VMControl,IAutoInjectInstance
+    {
+
+        private SystemConfig systemConfig;
+        public bool changed;
+        public SystemConfig SystemConfig
+        {
+            get => InDesignMode ? systemConfig : systemConfig = GlobalPara.Config; set
+            {
+                SetProperty(ref systemConfig, value);
+            }
+        }
+
+        public SettingsView() : base()
+        {
+            InitializeComponent();
+
+            AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(OnLostFocus), true);
+
+            IsVisibleChanged += SettingsView_IsVisibleChanged;
+        }
+
+        private void SettingsView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!IsVisible)
+            {
+                GlobalPara.ShowSnackbar("提示", "保存成功！");
+                changed = false;
+            }
+        }
+
+        void OnLostFocus(object sender, RoutedEventArgs e)
+        {
+            if (!IsVisible) return;
+            GlobalPara.Config = systemConfig;
+            changed = true;
+        }
+    }
+}

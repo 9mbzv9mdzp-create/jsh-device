@@ -1,0 +1,111 @@
+﻿<ui:FluentWindow x:Class="JSH.Device.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JSH.Device" 
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
+        xmlns:view="clr-namespace:JSH.Device.View"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance local:MainWindow ,IsDesignTimeCreatable=True}"
+        SizeChanged="MainWindow_OnSizeChanged" 
+        WindowStartupLocation="CenterScreen" 
+        Icon="/Resources/png.ico"   
+
+        WindowStyle="None"
+        Title="JSH 设备控制系统" Height="450" Width="800">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                <GradientStop Color="#FF080F54"/>
+                <GradientStop Color="#FF124368" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Image Source="/Resources/BackgroudImage/背景27.jpg" Panel.ZIndex="-100"   Stretch="Fill" />
+
+        <!--<Image Source="/Resources/BackgroudImage/纹底05.png" Panel.ZIndex="-99"  Stretch="Uniform" />-->
+
+        <ui:NavigationView  
+            Name="Nv"  
+            IsPaneToggleVisible="True" 
+            IsBackButtonVisible="Auto"
+            OpenPaneLength="210"
+            PaneClosed="NavigationView_OnPaneClosed"
+            PaneDisplayMode="Left"
+            Transition="SlideRight"   
+            TitleBar="{Binding ElementName=TitleBar, Mode=OneWay}"
+            SelectionChanged="Nv_SelectionChanged"
+            PaneOpened="NavigationView_OnPaneOpened"  >
+
+            <ui:NavigationView.ContentOverlay>
+                <Grid>
+                    <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
+                </Grid>
+            </ui:NavigationView.ContentOverlay>
+            <ui:NavigationView.AutoSuggestBox>
+                <ui:AutoSuggestBox Margin="8,0,8,8"   Foreground="{StaticResource TitileColor}" PlaceholderText="搜索" />
+            </ui:NavigationView.AutoSuggestBox>
+            <ui:NavigationView.MenuItems>
+
+
+                <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}">
+              
+                </ui:NavigationViewItem>
+
+                <ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
+                <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
+
+                <ui:NavigationViewItem Content="OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>
+                <ui:NavigationViewItem Content="分档机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:GradeView}"/>
+                <ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>
+                <ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>
+                
+                
+                
+                
+                <!--隐藏内容-->
+                <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="8"  TargetPageType="{x:Type view:RobotDataView}"/>
+
+                <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
+                    <ui:NavigationViewItem.MenuItemsSource>
+                        <ui:NavigationViewItem Content="拆盘机器人"   Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:RobotView}"/>
+                    </ui:NavigationViewItem.MenuItemsSource>
+                </ui:NavigationViewItem>-->
+
+            </ui:NavigationView.MenuItems>
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="设置"  TargetPageTag="6"   Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type view:SettingsView}"/>
+            </ui:NavigationView.FooterMenuItems>
+        </ui:NavigationView>
+
+       
+        <ui:TitleBar 
+            x:Name="TitleBar"  
+            Title="JSH 单机控制系统"  
+            FontSize="18" 
+            CloseWindowByDoubleClickOnIcon="True">
+            
+            <ui:TitleBar.Header>
+                
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
+                     
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="用户:"  FontSize="16"></TextBlock>
+                        <TextBlock x:Name="TbUserame" Text="张三" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" ></TextBlock>
+                        <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>
+                        <Border Margin=" 0 0 50 0"></Border>
+                        <TextBlock HorizontalAlignment="Center"  VerticalAlignment="Center" Text="{Binding Time}"></TextBlock>
+                    </StackPanel>
+                </Grid>
+            </ui:TitleBar.Header>
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon  Source="pack://application:,,,/Resources/白底.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+    </Grid>
+</ui:FluentWindow>

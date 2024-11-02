@@ -1,0 +1,241 @@
+﻿using JSH.Device.View;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting; 
+using System;  
+using System.Collections;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Threading;
+using Wpf.Ui.Abstractions;
+using Wpf.Ui.DependencyInjection;
+using Wpf.Ui;
+using DataBase.DAL;
+using JSH.Device.Controls;
+using System.Reflection;
+
+namespace JSH.Device
+{
+    /// <summary>
+    /// App.xaml 的交互逻辑
+    /// </summary>
+    public partial class App : Application
+    {
+        private static readonly IHost _host = Host.CreateDefaultBuilder()
+        .ConfigureAppConfiguration(c =>
+        {
+            _ = c.SetBasePath(AppContext.BaseDirectory);
+        })
+        .ConfigureServices(
+            (_1, services) =>
+            {
+                 
+                var localDBConfig = GlobalPara.Config.LocalDBConfig;
+
+                //数据库单例注入
+                _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig));
+
+               // App Host
+               _ = services.AddHostedService<ApplicationHostService>(); 
+                _ = services.AddNavigationViewPageProvider();
+
+                _ = services.AddSingleton<IWindow, MainWindow>();
+                _ = services.AddSingleton<INavigationService, NavigationService>();
+                _ = services.AddSingleton<ISnackbarService, SnackbarService>();
+                _ = services.AddSingleton<IContentDialogService, ContentDialogService>();
+                _ = services.AddSingleton<WindowsProviderService>();
+
+            
+                //自动注入所有单机
+                services.AddTypesSingleton(typeof(DeviceControl));
+                //对直接派生子类进行实例注入
+                services.AddTypesTransient(typeof(IAutoInjectTransient));
+                //对直接派生子类进行单例注入
+                services.AddTypesSingleton(typeof(IAutoInjectInstance));
+
+
+                //注入页面，每次打开都会实例化加载 
+                //_ = services.AddTransient<>();
+
+
+                //_ = services.AddStringLocalizer(b =>
+                //{
+                //    b.FromResource<Translations>(new("pl-PL"));
+                //});
+            }
+        )
+        .Build();
+
+     
+        private void OnStartup(object sender, StartupEventArgs e)
+        {
+            _host.Start();
+            //当启动的时候，找到数据库单例的引用。
+            GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
+            GlobalPara.BaseDA.TestConnected();
+        }
+
+        private void OnExit(object sender, ExitEventArgs e)
+        {
+            _host.StopAsync().Wait();
+
+            _host.Dispose();
+        }
+    }
+
+    public static class ServiceCollectionExtensions
+    {
+        /// <summary>
+        /// Adds the services necessary for page navigation within a WPF UI NavigationView.
+        /// </summary>
+        /// <param name="services">The <see cref="IServiceCollection"/> to add the services to.</param>
+        /// <returns>The <see cref="IServiceCollection"/> so that additional calls can be chained.</returns>
+
+        public static IServiceCollection AddNavigationViewPageProvider(this IServiceCollection services)
+        {
+            _ = services.AddSingleton<
+                INavigationViewPageProvider,
+                DependencyInjectionNavigationViewPageProvider
+            >();
+
+            return services;
+        }
+
+        /// <summary>
+        /// 自动对指定类型的所有直接派生子类进行单例注入
+        /// </summary> 
+        public static void AddTypesSingleton(this IServiceCollection services, Type serviceType)
+        {
+            AddToService(services, serviceType,1); 
+        }
+        /// <summary>
+        /// 自动对指定类型的所有直接派生子类进行实例注入
+        /// </summary> 
+        public static void AddTypesTransient(this IServiceCollection services, Type serviceType)
+        {
+            AddToService(services, serviceType,2);
+        }
+
+        private static void AddToService(IServiceCollection services,Type serviceType, int addType)
+        {
+            var types = Assembly.GetExecutingAssembly().GetTypes()
+             .Where(t => t.IsClass && !t.IsAbstract &&   IsDirectlyDerivedFrom(t, serviceType));
+            foreach (var type in types)
+            {
+                if (addType == 1)
+                {
+                    services.AddSingleton(type); 
+                }
+                else
+                {
+                    services.AddTransient(type); 
+                }
+            }
+        }
+
+        private static bool IsDirectlyDerivedFrom(Type type, Type baseType)
+        {
+            // 针对接口类型，直接实现接口的类
+            if (baseType.IsInterface)
+            {
+                var interfaces = type.GetInterfaces();
+                return interfaces.Contains(baseType) && (type.BaseType == null || !type.BaseType.GetInterfaces().Contains(baseType));
+            } 
+            else
+            {
+                return type.BaseType == baseType;
+            }
+        }
+    }
+
+    public class WindowsProviderService
+    {
+        private readonly IServiceProvider _serviceProvider;
+
+        public WindowsProviderService(IServiceProvider serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+        }
+
+        public void Show<T>()
+            where T : class
+        {
+            if (!typeof(Window).IsAssignableFrom(typeof(T)))
+            {
+                throw new InvalidOperationException($"The window class should be derived from {typeof(Window)}.");
+            }
+
+            Window windowInstance =
+                _serviceProvider.GetService<T>() as Window
+                ?? throw new InvalidOperationException("Window is not registered as service.");
+            windowInstance.Owner = Application.Current.MainWindow;
+            windowInstance.Show();
+        }
+    }
+
+    public class ApplicationHostService : IHostedService
+    {
+        private readonly IServiceProvider _serviceProvider;
+
+        public ApplicationHostService(IServiceProvider serviceProvider)
+        {
+            // If you want, you can do something with these services at the beginning of loading the application.
+            _serviceProvider = serviceProvider;
+        }
+
+        /// <summary>
+        /// Triggered when the application host is ready to start the service.
+        /// </summary>
+        /// <param name="cancellationToken">Indicates that the start process has been aborted.</param>
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            return HandleActivationAsync ();
+        }
+
+        /// <summary>
+        /// Triggered when the application host is performing a graceful shutdown.
+        /// </summary>
+        /// <param name="cancellationToken">Indicates that the shutdown process should no longer be graceful.</param>
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// Creates main window during activation.
+        /// </summary>
+        private Task HandleActivationAsync()
+        {
+            if (Application.Current.Windows.OfType<MainWindow>().Any())
+            {
+                return Task.CompletedTask;
+            }
+
+            IWindow mainWindow = _serviceProvider.GetRequiredService<IWindow>();
+            mainWindow.Loaded += OnMainWindowLoaded;
+            mainWindow?.Show();
+
+            return Task.CompletedTask;
+        }
+
+        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is MainWindow mainWindow))
+            {
+                return;
+            }
+            //启动初始界面
+            _ = mainWindow.Nv.Navigate(typeof(HomeView));
+        }
+    }
+    public interface IWindow
+    {
+        event RoutedEventHandler Loaded;
+
+        void Show();
+    }
+}
