@@ -14,6 +14,8 @@
     <WarningLevel>4</WarningLevel>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -35,11 +37,17 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="ControlzEx, Version=4.0.0.0, Culture=neutral, PublicKeyToken=69f1c32f803d307e, processorArchitecture=MSIL">
+      <HintPath>..\packages\ControlzEx.4.4.0\lib\net462\ControlzEx.dll</HintPath>
+    </Reference>
     <Reference Include="LiveCharts, Version=0.9.7.0, Culture=neutral, PublicKeyToken=0bc1f845d1ebb8df, processorArchitecture=MSIL">
       <HintPath>..\packages\LiveCharts.0.9.7\lib\net45\LiveCharts.dll</HintPath>
     </Reference>
     <Reference Include="LiveCharts.Wpf, Version=0.9.7.0, Culture=neutral, PublicKeyToken=0bc1f845d1ebb8df, processorArchitecture=MSIL">
       <HintPath>..\packages\LiveCharts.Wpf.0.9.7\lib\net45\LiveCharts.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="MahApps.Metro, Version=2.0.0.0, Culture=neutral, PublicKeyToken=51482d6f650b2b3f, processorArchitecture=MSIL">
+      <HintPath>..\packages\MahApps.Metro.2.4.10\lib\net47\MahApps.Metro.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
@@ -125,17 +133,26 @@
     <Reference Include="Microsoft.Extensions.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Primitives.8.0.0\lib\net462\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
-    <Reference Include="PropertyTools, Version=3.1.0.0, Culture=neutral, PublicKeyToken=ea0c9f2b460934d0, processorArchitecture=MSIL">
-      <HintPath>..\packages\PropertyTools.3.1.0\lib\net45\PropertyTools.dll</HintPath>
+    <Reference Include="Microsoft.Xaml.Behaviors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Xaml.Behaviors.Wpf.1.1.135\lib\net462\Microsoft.Xaml.Behaviors.dll</HintPath>
     </Reference>
-    <Reference Include="PropertyTools.Wpf, Version=3.1.0.0, Culture=neutral, PublicKeyToken=ea0c9f2b460934d0, processorArchitecture=MSIL">
-      <HintPath>..\packages\PropertyTools.Wpf.3.1.0\lib\net45\PropertyTools.Wpf.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PropertyTools, Version=0.0.1.0, Culture=neutral, PublicKeyToken=ea0c9f2b460934d0, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\PropertyTools.dll</HintPath>
+    </Reference>
+    <Reference Include="PropertyTools.Wpf, Version=0.0.1.0, Culture=neutral, PublicKeyToken=ea0c9f2b460934d0, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\PropertyTools.Wpf.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
@@ -163,6 +180,8 @@
     <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
     </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
@@ -177,8 +196,9 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsFormsIntegration" />
-    <Reference Include="Wpf.Ui, Version=3.0.5.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\WPF-UI.3.0.5\lib\net472\Wpf.Ui.dll</HintPath>
+    <Reference Include="Wpf.Ui, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\Wpf.Ui.dll</HintPath>
     </Reference>
     <Reference Include="Wpf.Ui.Abstractions, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -194,16 +214,42 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Configs\ConfigBase.cs" />
+    <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
+    <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
+    <Compile Include="Controls\Tag.xaml.cs">
+      <DependentUpon>Tag.xaml</DependentUpon>
+    </Compile>
     <Compile Include="GlobalPara.cs" />
     <Compile Include="System\SystemConfig.cs" />
+    <Compile Include="Tools\CodeReader\BarcodeReader.cs" />
+    <Compile Include="Tools\CodeReader\RFIDReader.cs" />
+    <Compile Include="Tools\CodeReader\Scanner.cs" />
+    <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
+    <Compile Include="Tools\PropertyGird\RangedFloat.cs" />
     <Compile Include="View\BreakRobotView.xaml.cs">
       <DependentUpon>BreakRobotView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\GradeView.xaml.cs">
       <DependentUpon>GradeView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\HandleOVCView.xaml.cs">
+      <DependentUpon>HandleOVCView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\HomeView.xaml.cs">
       <DependentUpon>HomeView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\DeviceConfigView.xaml.cs">
+      <DependentUpon>DeviceConfigView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\DeviceDataView.xaml.cs">
+      <DependentUpon>DeviceDataView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\MeterView.xaml.cs">
+      <DependentUpon>MeterView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\PLCHandleVIew.xaml.cs">
+      <DependentUpon>PLCHandleVIew.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
@@ -226,6 +272,10 @@
     <Compile Include="View\Temp2View.xaml.cs">
       <DependentUpon>Temp2View.xaml</DependentUpon>
     </Compile>
+    <Page Include="Controls\Tag.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\Tray.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -263,9 +313,29 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="View\HandleOVCView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\HomeView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\InternalView\DeviceConfigView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\InternalView\DeviceDataView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\InternalView\MeterView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\InternalView\PLCHandleVIew.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\OCVTestView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -325,8 +395,25 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="jsh_device.sql" />
+    <Content Include="Lib\PropertyTools.dll" />
+    <Content Include="Lib\PropertyTools.pdb" />
+    <Content Include="Lib\PropertyTools.Wpf.dll" />
+    <Content Include="Lib\PropertyTools.Wpf.pdb" />
     <Content Include="Lib\Wpf.Ui.Abstractions.dll" />
     <Content Include="Lib\Wpf.Ui.DependencyInjection.dll" />
+    <Content Include="Lib\Wpf.Ui.dll" />
+    <Resource Include="Resources\Component\资源 17.png" />
+    <Resource Include="Resources\Component\资源 16.png" />
+    <Resource Include="Resources\BackgroudImage\10地图背景装饰.png" />
+    <Resource Include="Resources\Component\57.png" />
+    <Resource Include="Resources\Component\54.png" />
+    <Resource Include="Resources\Component\44.png" />
+    <Resource Include="Resources\Component\26.png" />
+    <Resource Include="Resources\Component\18.png" />
+    <Resource Include="Resources\Component\8.png" />
+    <Resource Include="Resources\Component\7.png" />
+    <Resource Include="Resources\Component\53.png" />
+    <Resource Include="Resources\Component\52.png" />
     <Resource Include="Resources\1模块标题_模块边框.png" />
     <Resource Include="Resources\BackgroudImage\t01d83eb592276ddfb7.gif" />
     <Resource Include="Resources\BackgroudImage\纹底01.png" />
@@ -349,8 +436,8 @@
     <Resource Include="Resources\Component\50.png" />
     <Resource Include="Resources\Component\51.png" />
     <Resource Include="Resources\Component\不带标题边框1-高.png" />
-    <Resource Include="Resources\Component\中间背景%402x.png" />
-    <Resource Include="Resources\Component\中间边框%402x.png" />
+    <Resource Include="Resources\Component\56.png" />
+    <Resource Include="Resources\Component\55.png" />
     <Resource Include="Resources\Group 8.png" />
     <Resource Include="Resources\png.ico" />
     <Resource Include="Resources\png.png" />
@@ -373,9 +460,7 @@
       <Name>Utility</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Tools\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>

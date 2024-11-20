@@ -42,6 +42,11 @@ namespace JSH.Device.View
             AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(OnLostFocus), true);
 
             IsVisibleChanged += SettingsView_IsVisibleChanged;
+            if (InDesignMode)
+            {
+                systemConfig = new SystemConfig();
+            }
+
         }
 
         private void SettingsView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

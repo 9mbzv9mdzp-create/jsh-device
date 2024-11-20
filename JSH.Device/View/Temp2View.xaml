@@ -181,24 +181,104 @@
                 </Grid>
                 <Image Grid.Row="3" Margin="5" Source="/Resources/Component/51.png" Stretch="Fill" />
                 <Grid Grid.Row="3" Margin="5">
-                    <Border> 
+                    
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition Width="auto"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Row="1">
+                        <TabControl Margin="2" >
+                            <TabItem Width="125"   Foreground="Black" >
+                                <TabItem.Header>
+                                    <TextBlock Foreground="White">PC->PLC 信号</TextBlock>
+                                </TabItem.Header>
+                                <ScrollViewer>
+                                    <ItemsControl ItemsSource="{Binding PCtoPLC}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                            </TabItem>
+                            <TabItem Width="125"   Foreground="Black" >
+                                <TabItem.Header>
+                                    <TextBlock Foreground="White">PLC->PC 信号</TextBlock>
+                                </TabItem.Header>
+                                <ScrollViewer>
+                                    <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </TabItem>
+
+                        </TabControl>
+
+                    </Grid>
+                    <ToggleButton HorizontalAlignment="Right" IsChecked="{Binding ElementName=CbStay,Path=IsChecked}" VerticalAlignment="Top" x:Name="ToggleShowAllSignal" Background="Transparent" BorderThickness="0">
+                        <ToggleButton.Content>
+                            <ui:SymbolIcon Symbol="Search24"/>
+                        </ToggleButton.Content>
+                    </ToggleButton>
+                    <ui:Flyout Placement="Top"  MaxWidth="450"   IsOpen="{Binding ElementName=ToggleShowAllSignal,Path=IsChecked}"  >
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="auto"></RowDefinition>
+                                <RowDefinition></RowDefinition>
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
-                            <TextBlock HorizontalAlignment="Center" FontSize="25" VerticalAlignment="Center" Foreground="White">交互信号</TextBlock>
-                            <WrapPanel Margin="10" Grid.Row="1">
-                                <Border Background="#FF03FF03" CornerRadius="10"   Margin="5">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2" HorizontalAlignment="Center">
-                                        <ui:SymbolIcon Symbol="Connected16" FontSize="24"  ></ui:SymbolIcon>
-                                        <TextBlock VerticalAlignment="Center"    Margin=" 0 0 10 0">自动</TextBlock>
-                                    </StackPanel>
-                                </Border>
+                            <StackPanel Grid.Row="0" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PC->PLC"></TextBlock>
 
-                            </WrapPanel>
+                                <ItemsControl ItemsSource="{Binding PCtoPLC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PLC->PC"></TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
                         </Grid>
-                    </Border>
+                    </ui:Flyout>
+
+
                 </Grid>
             </Grid>
         </Grid>

@@ -74,7 +74,7 @@ FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
             </Grid.ColumnDefinitions>
 
 
-            <Grid x:Name="GirdContent" Margin="5" Cursor="IBeam">
+            <Grid x:Name="GirdContent" Margin="5" >
                 <Grid.RowDefinitions>
                     <RowDefinition  Height="65" ></RowDefinition>
                     <RowDefinition ></RowDefinition>

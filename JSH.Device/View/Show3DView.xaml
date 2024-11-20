@@ -6,23 +6,542 @@
              xmlns:local="clr-namespace:JSH.Device.View"
              mc:Ignorable="d"  
           
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid >
-        <Grid.RowDefinitions>
-            <RowDefinition></RowDefinition>
-            <RowDefinition Height="75"></RowDefinition>
-        </Grid.RowDefinitions>
-        <Grid x:Name="GridMain" Margin="15" Background="AntiqueWhite">
-            <WindowsFormsHost x:Name="_host" />
-        </Grid>
-        <Grid Grid.Row="1">
-            <StackPanel Orientation="Horizontal">
+                      d:Background="#FF3D3C6A"
+         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+           xmlns:myc="clr-namespace:JSH.Device.Controls" 
+           xmlns:sys="clr-namespace:System;assembly=mscorlib"  
+           xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+          d:DesignHeight="1080" d:DesignWidth="1920">
 
-                <Button Content="打开" Click="Button_Click"></Button>
-                <Button Content="关闭" Click="Button_Click_1"></Button>
-                <Button Content="继续" Click="Button_Click_2"></Button>
-                <Button Content="暂停" Click="Button_Click_3"></Button>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition ></RowDefinition>
+
+            <RowDefinition Height="Auto"></RowDefinition>
+        </Grid.RowDefinitions>
+
+
+        <Image x:Name="ImageTitle" VerticalAlignment="Top" Source="/Resources/机械风格3.png"/>
+        <!--标题显示-->
+        <Grid Grid.Row="0" >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Grid  Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Bottom"  Margin="20 0 0 0"   >
+                <StackPanel Visibility="Hidden" >
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform>
+                            <TranslateTransform.Y >0</TranslateTransform.Y>
+                        </TranslateTransform>
+                    </StackPanel.RenderTransform>
+                    <TextBlock x:Name="TbRuntime" Text="xxx-001-4L" Foreground="White" HorizontalAlignment="Center" FontSize="28" FontWeight="Bold" FontFamily="Microsoft YaHei UI Light" />
+                    <Border BorderThickness="1" Width="{Binding ElementName=TbRuntime,Path=ActualWidth}" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                    <TextBlock Text="运行时长  32   小时" FontSize="14"  HorizontalAlignment="Center" Foreground="#FFF4F03F" ></TextBlock>
+                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                </StackPanel>
+            </Grid>
+
+
+            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" Text="S 8 数 字 孪 生 系 统"   FontWeight="Bold"/>
+
+            <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
+                <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
+FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
             </StackPanel>
+            <StackPanel Grid.Column="2"   HorizontalAlignment="Left"    VerticalAlignment="Bottom"  >
+                <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}"  
+       FontSize="24" 
+       HorizontalAlignment="Left" 
+       VerticalAlignment="Bottom" Text="班次：白班"    FontWeight="Bold"/>
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+            </StackPanel>
+
+        </Grid>
+
+        <!--内容画面-->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="8*"></ColumnDefinition>
+                <ColumnDefinition Width="2*"></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+
+            <Grid >                <Grid.RowDefinitions>                    <RowDefinition></RowDefinition>                    <RowDefinition Height="75"></RowDefinition>                </Grid.RowDefinitions>                <Grid x:Name="GridMain" Margin="15" Background="AntiqueWhite">                    <WindowsFormsHost x:Name="_host" />                </Grid>                <Grid Grid.Row="1">                    <StackPanel Orientation="Horizontal">                        <Button Content="打开" Click="Button_Click"></Button>                        <Button Content="关闭" Click="Button_Click_1"></Button>                        <Button Content="继续" Click="Button_Click_2"></Button>                        <Button Content="暂停" Click="Button_Click_3"></Button>                    </StackPanel>                </Grid>            </Grid>
+            <!--数据监控-->
+            <Grid Grid.Column="2" >
+                <Grid.RowDefinitions>
+                    <RowDefinition></RowDefinition>
+                    <RowDefinition></RowDefinition>
+                    <RowDefinition></RowDefinition>
+                    <RowDefinition></RowDefinition>
+                </Grid.RowDefinitions>
+
+                <Image Grid.Row="0" Margin="5" Source="/Resources/Component/1-frame-[37].png" Stretch="Fill" />
+                <Grid Grid.Row="0" Margin="5">
+                    <Border  CornerRadius="5" >
+
+                        <Grid  >
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                            <TextBox Grid.Row="1" 
+                     BorderThickness="0" 
+                     Margin="5" 
+                     IsReadOnly="True"
+                     Background="Transparent" 
+                     Text="{Binding InfoMsg}"
+                     FontSize="{StaticResource GlobalFontSize}"
+                     TextWrapping="Wrap"></TextBox>
+
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Image Grid.Row="1" Margin="5" Source="/Resources/Component/1-frame-[37].png" Stretch="Fill" />
+                <Grid Grid.Row="1" Margin="5">
+                    <Border  CornerRadius="5" >
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                            <TextBox Grid.Row="1" 
+                BorderThickness="0" 
+                Margin="5" 
+                IsReadOnly="True"
+                Background="Transparent" 
+                Text="{Binding ErrorMsg}"
+                FontSize="{StaticResource GlobalFontSize}"
+                TextWrapping="Wrap"></TextBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Image Grid.Row="2" Margin="5"  Source="/Resources/Component/3-框.png" Stretch="Fill" />
+                <Grid Grid.Row="2" Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0">
+                        <TextBlock HorizontalAlignment="Center" Text="生产统计" Margin="0 0 0 0" FontSize="26" Foreground="White" VerticalAlignment="Top"></TextBlock>
+                    </Border>
+                    <Border Grid.Row="1">
+                        <Grid  VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="PPM: "   FontWeight="Bold" FontFamily="Microsoft YaHei Light" />
+                                    <ToggleButton HorizontalAlignment="Right" x:Name="ToggleShowDetail" Background="Transparent" BorderThickness="0">
+                                        <ToggleButton.Content>
+                                            <ui:SymbolIcon Symbol="Search24"/>
+                                        </ToggleButton.Content>
+                                    </ToggleButton>
+                                    <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowDetail,Path=IsChecked}"  >
+                                        <Grid>
+                                            <TextBlock FontSize="18" Foreground="White" Text="这里是计算公式"></TextBlock>
+                                        </Grid>
+                                    </ui:Flyout>
+
+                                </StackPanel>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Vertical">
+
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="6/min"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="326/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="2/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="7/h"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Image Grid.Row="3" Margin="5" Source="/Resources/Component/51.png" Stretch="Fill" />
+                <Grid Grid.Row="3" Margin="5">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition Width="auto"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Row="1">
+                        <TabControl Margin="2" >
+                            <TabItem Width="125"   Foreground="Black" >
+                                <TabItem.Header>
+                                    <TextBlock Foreground="White">PC->PLC 信号</TextBlock>
+                                </TabItem.Header>
+                                <ScrollViewer>
+                                    <ItemsControl ItemsSource="{Binding PCtoPLC}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                            </TabItem>
+                            <TabItem Width="125"   Foreground="Black" >
+                                <TabItem.Header>
+                                    <TextBlock Foreground="White">PLC->PC 信号</TextBlock>
+                                </TabItem.Header>
+                                <ScrollViewer>
+                                    <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </TabItem>
+
+                        </TabControl>
+
+                    </Grid>
+                    <ToggleButton HorizontalAlignment="Right" IsChecked="{Binding ElementName=CbStay,Path=IsChecked}" VerticalAlignment="Top" x:Name="ToggleShowAllSignal" Background="Transparent" BorderThickness="0">
+                        <ToggleButton.Content>
+                            <ui:SymbolIcon Symbol="Search24"/>
+                        </ToggleButton.Content>
+                    </ToggleButton>
+                    <ui:Flyout Placement="Top"  MaxWidth="450"   IsOpen="{Binding ElementName=ToggleShowAllSignal,Path=IsChecked}"  >
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PC->PLC"></TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding PCtoPLC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PLC->PC"></TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </ui:Flyout>
+
+
+                </Grid>
+            </Grid>
+        </Grid>
+
+
+
+
+
+        <!--按钮-->
+        <Grid Grid.Row="3"  Margin="4" >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" >
+                <Button Margin="0 0 -28 0"   >
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border>
+                                <Border.Effect>
+                                    <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                    </DropShadowEffect>
+                                </Border.Effect>
+                                <Grid  >
+                                    <Polygon  x:Name="Poly" Points="0,60 110,60 140,0 30,0" Fill="#FFFF8100">
+                                        <Polygon.Stroke>
+                                            <SolidColorBrush Color="#FFA3651A" />
+                                        </Polygon.Stroke>
+                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
+                                    </Polygon>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFEA7000"/>
+                                </Trigger>
+                                <!-- 按钮按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill"  Value="#FFD96500"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
+                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="RecordStop24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="停机" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+
+                <Button >
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button" >
+                            <Border>
+                                <Border.Effect>
+                                    <DropShadowEffect  ShadowDepth="4"  Opacity="1" BlurRadius="5" >
+                                    </DropShadowEffect>
+                                </Border.Effect>
+                                <Grid>
+                                    <Polygon x:Name="Poly" Points="0,60 130,60  130,0 30,0" Fill="#FF21EE21">
+                                        <Polygon.Stroke>
+                                            <SolidColorBrush Color="#FF0A860A" />
+                                        </Polygon.Stroke>
+                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
+                                    </Polygon>
+
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FF64E564"/>
+                                </Trigger>
+                                <!-- 按钮按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill"  Value="#FF98D798"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
+                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="PlayCircle24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock Text="运行" FontSize="28" VerticalAlignment="Center"  ></TextBlock>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+            </StackPanel>
+
+
+            <Grid Grid.Column="1" Height="60" HorizontalAlignment="Stretch" VerticalAlignment="Center" >
+                <Image Source="/Resources/Component/50.png"    Stretch="Fill" />
+                <Grid HorizontalAlignment="Center">
+                    <Border Background="#00F5F5DC">
+                        <Border.Effect>
+                            <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                            </DropShadowEffect>
+                        </Border.Effect>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="3">
+                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Border.Effect>
+                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                </DropShadowEffect>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
+                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">MES</TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Border.Effect>
+                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                </DropShadowEffect>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
+                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">调度</TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Border.Effect>
+                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                </DropShadowEffect>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
+                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">机器人1</TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Border.Effect>
+                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                </DropShadowEffect>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
+                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">机器人2</TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Border.Effect>
+                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                </DropShadowEffect>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
+                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">机器人3</TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </Grid>
+            </Grid>
+
+
+            <StackPanel  Grid.Column="0" HorizontalAlignment="Left" Orientation="Horizontal" >
+                <Button Margin="0 0 -28 0"   >
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border>
+                                <Border.Effect>
+                                    <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                    </DropShadowEffect>
+                                </Border.Effect>
+                                <Grid  >
+                                    <Polygon  x:Name="Poly" Points="0,60 140,60 110,0 0,0" Fill="#FF0EBACF">
+                                        <Polygon.Stroke>
+                                            <SolidColorBrush Color="#FF51A9D2" />
+                                        </Polygon.Stroke>
+                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
+                                    </Polygon>
+                                    <ContentPresenter HorizontalAlignment="Center" Margin=" 0 0 0 0"  VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FF0E8F9E"/>
+                                </Trigger>
+                                <!-- 按钮按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill"  Value="#FF81CFD9"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
+                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal" >
+                            <TextBlock  Text="数据" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                            <ui:SymbolIcon Symbol="DataArea24" FontSize="28"></ui:SymbolIcon>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+
+                <Button >
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button" >
+                            <Border>
+                                <Border.Effect>
+                                    <DropShadowEffect  ShadowDepth="4"  Opacity="1" BlurRadius="5" >
+                                    </DropShadowEffect>
+                                </Border.Effect>
+                                <Grid>
+                                    <Polygon x:Name="Poly" Points="30,60 140,60 110,0 00,0" Fill="#FF0EBACF">
+                                        <Polygon.Stroke>
+                                            <SolidColorBrush Color="#FF51A9D2" />
+                                        </Polygon.Stroke>
+                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
+                                    </Polygon>
+
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FF0E8F9E"/>
+                                </Trigger>
+                                <!-- 按钮按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill"  Value="#FF81CFD9"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
+                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="日志" FontSize="28" VerticalAlignment="Center"  ></TextBlock>
+                            <ui:SymbolIcon Symbol="Notepad24" FontSize="28"></ui:SymbolIcon>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+            </StackPanel>
+
+
         </Grid>
     </Grid>
+
 </UserControl>

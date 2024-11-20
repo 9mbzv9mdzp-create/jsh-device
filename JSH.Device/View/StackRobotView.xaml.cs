@@ -41,6 +41,15 @@ namespace JSH.Device.View
                 DataContext = this;
                 BtnStop.Click += BtnStop_Click;
                 BtnPlay.Click += BtnStart_Click;
+
+
+                ShowMsg("机器人请求上爪，回复机器人上爪[401]");
+                ShowMsg("机器人回复下爪，回复机器人上爪[101]");
+                ShowMsg("机器人请求上爪，回复机器人上爪[501]");
+                ShowMsg("机器人请求下爪，回复机器人上爪[301]");
+
+
+                ShowError($"电芯NG,条码[{Guid.NewGuid().ToString().Take(24).ToList()}]校验失败!");
             };
 
             PreviewMouseDown += (s, e) =>

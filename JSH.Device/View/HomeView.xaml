@@ -23,7 +23,7 @@
             <Image Source="/Resources/1模块标题_模块边框.png" Width="550" Height="450" />
 
             <StackPanel Orientation="Vertical" Margin="65 25 65 0" Width="450" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Grid Margin="10" Visibility="Collapsed">
+                <Grid Margin="10"  >
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                         <ColumnDefinition></ColumnDefinition>

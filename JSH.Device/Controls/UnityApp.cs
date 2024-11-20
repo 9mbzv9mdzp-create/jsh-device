@@ -42,7 +42,8 @@ namespace JSH.Device.Controls
 
         public void StartUnityApp()
         { 
-            var path = @"D:\u3d\Digital6000Release\Digital6000.exe";
+            //var path = @"D:\u3d\Digital6000Release\Digital6000.exe";
+            var path = @"D:\u3d\Debug\Warehouse\Warehouse.exe";
             _process = new Process
             {
                 StartInfo =
@@ -72,6 +73,7 @@ namespace JSH.Device.Controls
         {
             _process?.Kill();
             _process?.Dispose();
+            _process = null;
         }
 
         public void DeactivateWindow()

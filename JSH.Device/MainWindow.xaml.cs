@@ -28,6 +28,7 @@ namespace JSH.Device
     public partial class MainWindow :  INotifyPropertyChanged ,IWindow
     {
         private ISnackbarService snackbarService1;
+        private INavigationService navigationService1;
         public MainWindow(ISnackbarService snackbarService,
         INavigationService navigationService  
         )
@@ -47,6 +48,10 @@ namespace JSH.Device
                 }
             };
             timeTick.Start();
+            snackbarService.SetSnackbarPresenter(SnackbarPresenter);
+            navigationService.SetNavigationControl(Nv);
+            navigationService1 = navigationService;
+            snackbarService1 = snackbarService; 
 
             Loaded += (s, e) =>
             {
@@ -55,16 +60,14 @@ namespace JSH.Device
                 MouseMove += MainWindow_MouseMove;
                 DataContext = this;
                 NavigateView += Navigate;
+                NavigateViewPara += Navigate;
                 OnLogin += OnLoginEvent;
                 ShowSnackbar += ShowSnackbarEvent;
                 NagigateBack += () =>
                 {
                     Nv.GoBack();
                 };
-            };
-            snackbarService.SetSnackbarPresenter(SnackbarPresenter);
-            navigationService.SetNavigationControl(Nv);
-            snackbarService1 = snackbarService;
+            }; 
             Closing += (s, e) =>
             { 
                 var result = MessageBox.Show("请确认关闭", "确认", System.Windows.MessageBoxButton.OKCancel, MessageBoxImage.Warning);
@@ -144,11 +147,15 @@ namespace JSH.Device
         }
         private void Navigate(string tag)
         {
+            Navigate(tag,null);
+        }
+        private void Navigate(string tag,object tagData)
+        {
             if (string.IsNullOrEmpty(tag))
             {
                 tag = "2";
-            }
-            Nv.Navigate(tag);
+            } 
+            Nv.NavigateUpdateTag(tag, tagData);
         }
         private void OnLoginEvent(bool isLogin)
         {

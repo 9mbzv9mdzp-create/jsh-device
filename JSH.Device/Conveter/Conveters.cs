@@ -133,4 +133,33 @@ namespace JSH.Device.Conveter
             throw new NotSupportedException();
         }
     }
+
+
+    public class EmptyToDefaultConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            // 使用 ConverterParameter 作为默认值
+            var defaultValue = parameter?.ToString() ?? "默认值"; // 如果没有参数，使用通用默认值
+
+            if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+            {
+                return defaultValue;
+            }
+
+            return value;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var stringValue = value as string;
+            // 若值等于默认值时，回写为 null 或者其他设定值
+            if (stringValue == parameter as string)
+            {
+                return null; // 或者设置为某一指定值
+            }
+
+            return stringValue;
+        }
+    }
 }

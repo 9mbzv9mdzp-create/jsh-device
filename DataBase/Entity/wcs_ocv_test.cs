@@ -1,0 +1,87 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataBase.Entity
+{
+    public class wcs_ocv_test
+    {
+        public int ID { get; set; }
+        /// <summary>
+        /// 托盘条码
+        /// </summary>
+        public string TrayCode { get; set; }
+        /// <summary>
+        /// 电芯编码
+        /// </summary>
+        public string BatteryCode { get; set; }
+        /// <summary>
+        /// 通道号
+        /// </summary>
+        public int ChannelNo { get; set; }
+        /// <summary>
+        /// 极柱电压，读取电压表从正极柱到负极柱的电池电压。
+        /// </summary>
+        public float? Voltage { get; set; }
+        /// <summary>
+        /// 测量壳电压，正极柱的电压(读取电压表)
+        /// <para>接线方式为：正极到壳体，直接读取</para>
+        /// </summary>
+        public float? PositivePoleV { get; set; }
+        /// <summary>
+        /// 测量壳电压，负极柱的电压(读取电压表)
+        /// <para>接线方式为：负极到壳体，需要计算</para>
+        /// </summary>
+        public float? NegativePoleV { get; set; }
+        /// <summary>
+        /// 壳电压  
+        /// <para>走线：负极到壳体，极柱电压 - 负极柱电压 = 壳电压  </para>
+        /// <para>走线：正极到壳体，直接从电压表读取  </para>
+        /// </summary>
+        public float? ShellVoltage { get; set; }
+        /// <summary>
+        /// 内阻：直接读取内阻表
+        /// </summary>
+        public float? Resistance { get; set; }
+        /// <summary>
+        /// 环境温度
+        /// </summary>
+        public float? EnvTemperature { get; set; }
+        /// <summary>
+        /// 电池温度
+        /// </summary>
+        public float? CellTemperature { get; set; }
+        public DateTime? TestTime { get; set; }
+        /// <summary>
+        /// 结果：如果OK则只会有1；否则将错误的NG类型用逗号分割。
+        /// <para>0 未测试</para>
+        /// <para>1 全部OK</para>
+        /// <para>2 电压NG</para>
+        /// <para>3 壳电压NG</para>
+        /// <para>4  内阻NG</para>
+        /// <para>5  环境温度NG</para>
+        /// <para>6  电池温度NG</para>
+        /// </summary>
+        public string Result { get; set; }
+    }
+
+    public class wcs_ocv_test_h
+    {
+        public int ID { get; set; }
+        public string TrayCode { get; set; }
+        public string BatteryCode { get; set; }
+        public int? ChannelNo { get; set; }
+        public float? Voltage { get; set; }
+        public float? PositivePoleV { get; set; }
+        public float? NegativePoleV { get; set; }
+        public float? ShellVoltage { get; set; }
+        public float? Resistance { get; set; }
+        public float? EnvTemperature { get; set; }
+        public float? CellTemperature { get; set; }
+        public DateTime? TestTime { get; set; }
+        public string Result { get; set; }
+        public DateTime InsertTime { get; set; }
+    }
+}

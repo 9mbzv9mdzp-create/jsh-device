@@ -1,0 +1,40 @@
+﻿
+using Communication.DataAnnotations;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks; 
+
+namespace JSH.Device.Configs
+{
+    public abstract class ConfigBase
+    {
+      
+        [Category("基础设置|界面显示")]
+        [DisplayName("标题名称")]
+        public string TitleName { get; set; }
+
+        [Category("基础设置|界面显示")] 
+        [DisplayName("线路名称")]
+        public string LineName { get; set; }
+        [Category("基础设置|界面显示")] 
+        [DisplayName("线路编号")]
+        public string LineCode { get; set; }
+
+
+        [Category("生产设置|班次")]
+        [DisplayName("白班交班时间 ")] 
+        public TimeSpan DayShift { get; set; } = TimeSpan.Parse( "20:00");
+        [Category("生产设置|班次")]
+        [DisplayName("晚班交班时间")] 
+        public TimeSpan NightShift { get; set; } = TimeSpan.Parse("08:00");
+        [Browsable(false)]
+        public string DayShiftInsertTime { get; set; }//记录白班的插入时间
+        [Browsable(false )] 
+        public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
+
+    }
+}

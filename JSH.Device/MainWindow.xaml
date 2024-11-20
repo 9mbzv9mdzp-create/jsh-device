@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:JSH.Device" 
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
         xmlns:view="clr-namespace:JSH.Device.View"
+        xmlns:view2="clr-namespace:JSH.Device.View.InternalView"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance local:MainWindow ,IsDesignTimeCreatable=True}"
         SizeChanged="MainWindow_OnSizeChanged" 
@@ -52,23 +53,27 @@
             <ui:NavigationView.MenuItems>
 
 
-                <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}">
-              
-                </ui:NavigationViewItem>
+                <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}"/>
+
+
 
                 <ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
                 <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
 
-                <ui:NavigationViewItem Content="OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>
+                <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
+                <ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>
                 <ui:NavigationViewItem Content="分档机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:GradeView}"/>
                 <ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>
-                <ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>
+                <!--<ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>-->
                 
                 
                 
                 
                 <!--隐藏内容-->
-                <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="8"  TargetPageType="{x:Type view:RobotDataView}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="9"  TargetPageType="{x:Type view:RobotDataView}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
 
                 <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
                     <ui:NavigationViewItem.MenuItemsSource>

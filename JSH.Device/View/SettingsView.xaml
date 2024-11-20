@@ -56,7 +56,8 @@
                                     </TextBox>
                                 </Grid>
 
-                                <pt:PropertyGrid SelectedObject="{Binding SystemConfig.LocalDBConfig}" ShowDeclaredOnly="True" Margin=" 5">
+                                <pt:PropertyGrid SelectedObject="{Binding SystemConfig.LocalDBConfig}"
+                                                 ControlFactory="{Binding Source={StaticResource ClassFactory}}" ShowDeclaredOnly="True" Margin=" 5">
 
                                 </pt:PropertyGrid>
                             </StackPanel>

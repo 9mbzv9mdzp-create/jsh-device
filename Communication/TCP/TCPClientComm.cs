@@ -69,7 +69,7 @@ namespace Communication.TCP
 
         }
 
-
+        public string Read() => Read(null).Result?.ToString();
         /// <summary>
         /// 读取流上的字节数
         /// </summary>
@@ -116,7 +116,7 @@ namespace Communication.TCP
                 IsSuccess = true,
             }; 
         }
-
+        public Result Write(string value) => Write(new WriteFormat() { Address = value });
         public override Result Write(WriteFormat wf)
         { 
             if (tcp == null)

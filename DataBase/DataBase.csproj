@@ -52,8 +52,8 @@
     <Reference Include="MySql.Data, Version=9.1.0.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
       <HintPath>..\packages\MySql.Data.9.1.0\lib\net48\MySql.Data.dll</HintPath>
     </Reference>
-    <Reference Include="SqlSugar, Version=5.0.3.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\SqlSugar.5.0.3.2\lib\SqlSugar.dll</HintPath>
+    <Reference Include="SqlSugar, Version=5.1.4.170, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\SqlSugar.5.1.4.170\lib\SqlSugar.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -97,7 +97,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DAL\BaseDataAccess.cs" />
-    <Compile Include="Entity\wcsDeviceConfigDetail.cs" />
+    <Compile Include="Entity\wcs_device_config_detail.cs" />
+    <Compile Include="Entity\wcs_key_value_config.cs" />
+    <Compile Include="Entity\wcs_ocv_master.cs" />
+    <Compile Include="Entity\wcs_ocv_meter.cs" />
+    <Compile Include="Entity\wcs_ocv_test.cs" />
+    <Compile Include="Entity\wcs_screen_config.cs" />
     <Compile Include="GetDBBase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

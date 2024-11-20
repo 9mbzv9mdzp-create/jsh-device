@@ -38,6 +38,7 @@ namespace Communication.Configs
         /// </summary> 
         [Category("数据库|数据库配置")]
         public string DbPassWord { get; set; } = "root";
+ 
     }
     /// <summary>
     /// 数据库类型

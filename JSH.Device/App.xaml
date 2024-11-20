@@ -3,20 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:JSH.Device"  
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-            xmlns:sys="clr-namespace:System;assembly=mscorlib"
-            Startup="OnStartup">
+            xmlns:sys="clr-namespace:System;assembly=mscorlib" 
+             xmlns:propertygird="clr-namespace:JSH.Device.Tools.PropertyGird"
+             xmlns:pt ="http://propertytools.org/wpf"
+               xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Startup="OnStartup">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
-                <ui:ControlsDictionary />
+                <ui:ControlsDictionary /> 
             </ResourceDictionary.MergedDictionaries>
 
-            <SolidColorBrush x:Key="BackColor"  Color="#FF3D3C6A"/> 
+            <SolidColorBrush x:Key="BackColor"  Color="#FF0E2F8E"/> 
             <SolidColorBrush x:Key="TitileColor"  Color="White"/>
             <sys:Double x:Key="GlobalFontSize">14</sys:Double>
-          
-
+            <propertygird:ClassPropertyGirdFactory x:Key="ClassFactory"/> 
         </ResourceDictionary> 
     </Application.Resources>
 </Application>

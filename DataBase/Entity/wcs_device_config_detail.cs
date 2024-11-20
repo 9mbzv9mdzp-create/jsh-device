@@ -14,7 +14,7 @@
     /// <summary>
     /// 用于设备下的装置进行通信的配置，一个设备下包含多个装置配置
     /// </summary>
-    public class wcsDeviceConfigDetail   
+    public class wcs_device_config_detail   
     {  
         /// <summary> 
         /// 关联编号

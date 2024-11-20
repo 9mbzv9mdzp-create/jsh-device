@@ -23,7 +23,12 @@ namespace JSH.Device.View
     {
         public RobotView():base()
         {
-            InitializeComponent(); 
+            InitializeComponent();
+
+            ShowMsg("机器人请求上爪，回复机器人上爪[401]");
+            ShowMsg("机器人回复下爪，回复机器人上爪[101]");
+            ShowMsg("机器人请求上爪，回复机器人上爪[501]");
+            ShowMsg("机器人请求下爪，回复机器人上爪[301]");
         }
 
         protected override bool SelfCheck()

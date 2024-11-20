@@ -47,6 +47,10 @@ namespace JSH.Device
         /// </summary>
         public static Action<string> NavigateView { get; set; }
         /// <summary>
+        /// 导航至指定页面，并且赋值Tag
+        /// </summary>
+        public static Action<string,object> NavigateViewPara { get; set; }
+        /// <summary>
         /// 页面导航回退
         /// </summary>
         public static Action NagigateBack { get; set; }

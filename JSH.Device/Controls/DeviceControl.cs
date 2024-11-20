@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -7,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Wpf.Ui.Controls;
 
 namespace JSH.Device.Controls
 {
@@ -24,6 +26,23 @@ namespace JSH.Device.Controls
     {
 
     }
+    public class SignalItem : ViewModelBase
+    {
+        private string title;
+        private SymbolRegular symbol;
+        private int status;
+        private string svalue;
+
+        public string Title { get => title; set => SetProperty(ref title, value); }
+        public SymbolRegular Symbol { get => symbol; set => SetProperty(ref symbol, value); }
+        public string Value { get => svalue; set => SetProperty(ref svalue, value); }
+        public int Status { get => status; set => SetProperty(ref status, value); }
+        /// <summary>
+        /// 1 PC->PLC
+        /// 2 PLC-PC
+        /// </summary>
+        public int SignalType { get; set; }
+    }
     /// <summary>
     /// 单机需要继承这个
     /// </summary>
@@ -31,69 +50,10 @@ namespace JSH.Device.Controls
     {
         public DeviceControl():base() { }
 
-        #region 日志处理
 
-
-        StringBuilder sbInfo = new StringBuilder();
-        StringBuilder sbError = new StringBuilder();
-
-        private string infoMsg;
-        private string errorMsg;
-        private List<string> cahceMsg = new List<string>();
-        private bool isRunning;
-
-
-        public string InfoMsg
-        {
-            get => infoMsg; set
-            {
-                infoMsg = value;
-                OnPropertyChanged();
-            }
-        }
-        public string ErrorMsg
-        {
-            get => errorMsg; set
-            {
-                errorMsg = value;
-                OnPropertyChanged();
-            }
-        }
-
-        protected void ShowMsg(string msg)
-        {
-            MsgHandle(ref sbInfo, msg);
-            InfoMsg = sbInfo.ToString();
-        }
-        protected void ShowError(string msg)
-        {
-            MsgHandle(ref sbError, msg);
-            ErrorMsg = sbError.ToString();
-        }
-        private void MsgHandle(ref StringBuilder sb, string msg)
-        {
-            if (cahceMsg.Count > 7)
-            {
-                cahceMsg.RemoveAt(0);
-            }
-            if (cahceMsg.Contains(msg))
-            {
-                return;
-            }
-            else
-            {
-                cahceMsg.Add(msg);
-            }
-            sb.Insert(0, $"{DateTime.Now:HH:mm:ss:ff}:{msg}\n");
-            if (sb.Length > 1000)
-            {
-                int lengthToRemove = Math.Min(1000, sb.Length - 500);
-                sb.Remove(500, lengthToRemove);
-            }
-        }
-        #endregion
 
         #region 自检 启动 停止 清理
+        private bool isRunning;
         /*
          
          这个区域内的内容都基本是固定！
@@ -152,7 +112,13 @@ namespace JSH.Device.Controls
 
         #endregion
 
-
+        /*信号点*/
+        private ObservableCollection<SignalItem> pCtoPLC;
+        private ObservableCollection<SignalItem> pLCtoPC;
+        private ObservableCollection<SignalItem> systemToPC;
+        public virtual ObservableCollection<SignalItem> PCtoPLC { get => pCtoPLC; set => SetProperty(ref pCtoPLC,value); }
+        public virtual ObservableCollection<SignalItem> PLCtoPC { get => pLCtoPC; set => SetProperty(ref pLCtoPC,value); }
+        public virtual ObservableCollection<SignalItem> SystemToPC { get => systemToPC; set => SetProperty(ref systemToPC, value); }
 
         protected abstract bool SelfCheck();
         protected abstract bool Stop();

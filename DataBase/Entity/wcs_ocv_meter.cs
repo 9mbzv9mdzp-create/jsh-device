@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataBase.Entity
+{
+    public class wcs_ocv_meter
+    {
+        public int ID { get; set; }
+
+        public string MeterType { get; set; }
+
+        public string Description { get; set; }
+
+        public string SignalName { get; set; }
+
+        public string SingalCommand { get; set; }
+    }
+
+}

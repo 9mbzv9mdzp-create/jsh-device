@@ -59,6 +59,7 @@
     <Compile Include="Configs\TCP\TCPConfig.cs" />
     <Compile Include="DataAnnotations\ButtonAttribute.cs" />
     <Compile Include="DataAnnotations\ColumonFeedAttribute.cs" />
+    <Compile Include="DataAnnotations\CombBindsAttribute.cs" />
     <Compile Include="DataAnnotations\ComboTypeAttribute.cs" />
     <Compile Include="DataAnnotations\ComboxTypeAttribute.cs" />
     <Compile Include="DataAnnotations\ComponentMenuAttribute.cs" />
@@ -92,6 +93,7 @@
     <Compile Include="PLC\SiemensPLC.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Result.cs" />
+    <Compile Include="SerialPort\SerialPortComm.cs" />
     <Compile Include="TCP\TCPBase.cs" />
     <Compile Include="TCP\TCPClientComm.cs" />
   </ItemGroup>
