@@ -8,8 +8,7 @@ namespace DataBase.Entity
 {
     public class wcs_screen_config
     {
-        public int ID { get; set; }
-        public string DeviceID { get; set; }
+        public int ID { get; set; } 
         public string SignalDB { get; set; }
         public string ControlName { get; set; }
         public string ControlToolTip { get; set; }

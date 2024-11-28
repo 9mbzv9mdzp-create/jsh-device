@@ -32,10 +32,13 @@ namespace JSH.Device.Controls
         private SymbolRegular symbol;
         private int status;
         private string svalue;
-
+        public int Id { get; set; }
         public string Title { get => title; set => SetProperty(ref title, value); }
         public SymbolRegular Symbol { get => symbol; set => SetProperty(ref symbol, value); }
         public string Value { get => svalue; set => SetProperty(ref svalue, value); }
+        /// <summary>
+        /// 1为OK 其他为灰色
+        /// </summary>
         public int Status { get => status; set => SetProperty(ref status, value); }
         /// <summary>
         /// 1 PC->PLC
@@ -127,5 +130,17 @@ namespace JSH.Device.Controls
         /// 只管实现主要逻辑，线程已经开好了
         /// </summary>
         protected abstract void Run();
+    }
+
+    public static class SingalOCExtension
+    {
+        public static void SetSignalStatus(this ObservableCollection<SignalItem> items,int id,int status)
+        {
+            var item = items.Where(a=> a.Id == id).FirstOrDefault();
+            if (item != null)
+            {
+                item.Status = status;
+            }
+        }
     }
 }

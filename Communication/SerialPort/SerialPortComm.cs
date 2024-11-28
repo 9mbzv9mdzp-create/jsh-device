@@ -65,7 +65,12 @@ namespace Communication.SerialPortm
             sp?.Dispose();
             return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},关闭端口！" };
         }
-        public string Read() => Read(null).Result.ToString();
+        public override string Read() => Read(fb: null).Result?.ToString();
+        public override string Read(string cmd)
+        {
+            Write(cmd);
+            return Read();
+        }
         public override ResultFormat Read(ReadFormat fb)
         {
             try
@@ -91,7 +96,7 @@ namespace Communication.SerialPortm
                 return new ResultFormat() { IsSuccess = false, Message = $"读取错误\r\n{ex.GetExceptionString()}！" };
             }
         }
-        public Result Write(string value)=> Write(new WriteFormat() { Address = value });
+        public override Result Write(string value)=> Write(new WriteFormat() { Address = value });
         public override Result Write(WriteFormat wf)
         {
             try

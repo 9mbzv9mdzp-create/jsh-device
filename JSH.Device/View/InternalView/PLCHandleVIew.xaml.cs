@@ -52,7 +52,7 @@ namespace JSH.Device.View.InternalView
             private bool status;
             private wcs_screen_config config;
             private string writeData;
-            private bool show;
+           
              
             public Action<object> OnSwitch;
              
@@ -74,7 +74,7 @@ namespace JSH.Device.View.InternalView
 
             private void Switch(object value)
             {
-                OnWrite?.Invoke(value);
+                OnSwitch?.Invoke(value);
             }
             private void Press(object value)
             {
@@ -116,8 +116,16 @@ namespace JSH.Device.View.InternalView
                     ShowError("加载失败,传入空的配置集合");
                     return;
                 }
+                if (data.PLC == null)
+                {
+                    ShowError("加载失败,传入空的配置集合");
+                    return;
+                }
                 Data = data;
                 SignalItems = new ObservableCollection<HandSignalItem>();
+                ButtonItems = new ObservableCollection<HandSignalItem>();
+                SwitchItems = new ObservableCollection<HandSignalItem>();
+                WriteItems = new ObservableCollection<HandSignalItem>();
                 foreach (var confg in Data.ScreenConfigs)
                 {
                     var signal = new HandSignalItem(confg);
@@ -213,8 +221,7 @@ namespace JSH.Device.View.InternalView
             {
                 SignalItems = new ObservableCollection<HandSignalItem>()
             {
-                new HandSignalItem(new wcs_screen_config(){ControlName="类型1" ,ControlType =1} ) { Description="这是急停按钮", Status = true },
-                new HandSignalItem(new wcs_screen_config(){ControlName="类型1",ControlType =1}) { Description="这是急停按钮", Status = true },
+                new HandSignalItem(new wcs_screen_config(){ControlName="类型1" ,ControlType =1} ) { Description="这是急停按钮", Status = true }, 
             };
                 SwitchItems = new ObservableCollection<HandSignalItem>()
             {
@@ -240,6 +247,11 @@ namespace JSH.Device.View.InternalView
         
         private void Read(ObservableCollection<HandSignalItem> signalItems)
         {
+            if (Data.PLC == null)
+            {
+                ShowError("PLC对象为空！");
+                return;
+            }
             foreach (var item in signalItems)
             {
                 AddressType at = AddressType.Byte;
@@ -254,6 +266,10 @@ namespace JSH.Device.View.InternalView
                 else if (item.Config.DataType.ToLower().Contains("float"))
                 {
                     at = AddressType.Single;
+                }
+                else
+                {
+                    at = AddressType.Byte;
                 }
 
                 if (item.Config.ControlType == 1)

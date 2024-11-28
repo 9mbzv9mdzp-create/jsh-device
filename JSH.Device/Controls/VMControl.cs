@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Communication.Interface;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -35,9 +36,10 @@ namespace JSH.Device.Controls
             return true;
         }
     }
-    public abstract class VMControl : UserControl, INotifyPropertyChanged
+    public abstract class VMControl : UserControl, INotifyPropertyChanged, ILog
     {
         public event PropertyChangedEventHandler PropertyChanged;
+        public event Action<object, LogEventArgs> Log;
         #region 日志处理
 
 
@@ -48,7 +50,7 @@ namespace JSH.Device.Controls
         private string errorMsg;
         protected List<string> cahceMsg = new List<string>();
     
-
+        public string LogName { get; set; }
 
         public string InfoMsg
         {
@@ -69,15 +71,15 @@ namespace JSH.Device.Controls
 
         protected void ShowMsg(string msg)
         {
-            MsgHandle(ref sbInfo, msg);
+            MsgHandle(ref sbInfo, msg,InfoLevel.Information);
             InfoMsg = sbInfo.ToString();
         }
         protected void ShowError(string msg)
         {
-            MsgHandle(ref sbError, msg);
+            MsgHandle(ref sbError, msg,InfoLevel.Alarm);
             ErrorMsg = sbError.ToString();
         }
-        private void MsgHandle(ref StringBuilder sb, string msg)
+        private void MsgHandle(ref StringBuilder sb, string msg,InfoLevel level)
         {
             if (cahceMsg.Count > 7)
             {
@@ -90,6 +92,12 @@ namespace JSH.Device.Controls
             else
             {
                 cahceMsg.Add(msg);
+                Log?.Invoke(this, new LogEventArgs()
+                {
+                     Level = level,
+                     LogName = LogName,
+                     Message = msg
+                });
             }
             sb.Insert(0, $"{DateTime.Now:HH:mm:ss:ff}:{msg}\n");
             if (sb.Length > 1000)
@@ -102,9 +110,15 @@ namespace JSH.Device.Controls
         public VMControl() : base()
         {
             DataContext = this;
-            Background = (SolidColorBrush)FindResource("BackColor");
+            Background = (SolidColorBrush)FindResource("BackColor"); 
+        }
+        public ICommand BackCommand { get; set; } = new RelayCommand(Back);
+        private static void Back(object obj)
+        {
+            GlobalPara.NagigateBack?.Invoke();
         }
 
+    
         /// <summary>
         /// 用于区分是否在编辑界面
         /// </summary>  

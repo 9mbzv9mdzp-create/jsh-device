@@ -19,7 +19,7 @@ namespace Utility
     }
     public class JsonHelper
     {
-        private static JsonSerializerSettings setting = new JsonSerializerSettings
+        public static JsonSerializerSettings Setting = new JsonSerializerSettings
         {
             PreserveReferencesHandling = PreserveReferencesHandling.Objects,
             ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
@@ -47,8 +47,16 @@ namespace Utility
             {
                 File.Create(path).Close();
             }
-            var json = JsonConvert.SerializeObject(target, Formatting.Indented, setting);
+            var json = JsonConvert.SerializeObject(target, Formatting.Indented, Setting);
             File.WriteAllText(path, json);
+        }
+        public static bool CheckSameObject(object target, string path)
+        {
+            if (!File.Exists(path)) return false;
+            string existingJson = File.ReadAllText(path);
+            var newJson = JsonConvert.SerializeObject(target, Formatting.Indented, JsonHelper.Setting); 
+            return newJson == existingJson;
+
         }
         /// <summary>
         /// 读取一个json文件
@@ -83,7 +91,7 @@ namespace Utility
                 }
             }
             var txt = File.ReadAllText(path);
-            var json = JsonConvert.DeserializeObject<T>(txt, setting);
+            var json = JsonConvert.DeserializeObject<T>(txt, Setting);
             return json;
         }
         /// <summary>

@@ -16,7 +16,10 @@ namespace DataBase.Entity
 
         public string SignalName { get; set; }
 
-        public string SingalCommand { get; set; }
+        public string SingalWriteCommand { get; set; }
+        public string SingalReadCommand { get; set; }
+
+
     }
 
 }

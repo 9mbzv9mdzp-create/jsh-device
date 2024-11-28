@@ -27,12 +27,12 @@ namespace DataBase.Entity
         public float? Voltage { get; set; }
         /// <summary>
         /// 测量壳电压，正极柱的电压(读取电压表)
-        /// <para>接线方式为：正极到壳体，直接读取</para>
+        /// <para>接线方式为：正极到壳体</para>
         /// </summary>
         public float? PositivePoleV { get; set; }
         /// <summary>
         /// 测量壳电压，负极柱的电压(读取电压表)
-        /// <para>接线方式为：负极到壳体，需要计算</para>
+        /// <para>接线方式为：负极到壳体</para>
         /// </summary>
         public float? NegativePoleV { get; set; }
         /// <summary>
@@ -60,11 +60,52 @@ namespace DataBase.Entity
         /// <para>1 全部OK</para>
         /// <para>2 电压NG</para>
         /// <para>3 壳电压NG</para>
-        /// <para>4  内阻NG</para>
-        /// <para>5  环境温度NG</para>
-        /// <para>6  电池温度NG</para>
+        /// <para>4 正壳电压NG</para>
+        /// <para>5 负电压NG</para>
+        /// <para>6 内阻NG</para>
+        /// <para>7  环境温度NG</para>
+        /// <para>8  电池温度NG</para>
         /// </summary>
-        public string Result { get; set; }
+        public string Result
+        {
+            get;set;
+        }
+
+        public string ResultStr
+        {
+            get
+            {
+                StringBuilder sb = new StringBuilder();
+                string[] items = Result.Split(',');
+
+                for (int i = 0; i < items.Length; i++)
+                {
+                    if (int.TryParse(items[i], out var index) && index >= 0 && index < results.Length)
+                    {
+                        sb.Append(results[index]);
+                        if (i < items.Length - 1)
+                        {
+                            sb.Append(',');
+                        }
+                    }
+                }
+                return sb.ToString();
+            }
+        }
+
+        private string[] results = new string[]
+        {
+            "未测试",
+            "全部OK",
+            "电压NG",
+            "壳电压NG",
+            "正壳电压NG",
+            "负电压NG",
+            "负电压NG",
+            "内阻NG",
+            "环境温度NG",
+            "电池温度NG",
+        }; 
     }
 
     public class wcs_ocv_test_h

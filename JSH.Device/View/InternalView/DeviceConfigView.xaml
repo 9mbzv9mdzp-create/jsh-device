@@ -14,6 +14,29 @@
                 xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
                    d:DesignHeight="1080" d:DesignWidth="1620">
     <Grid>
-        <pt:PropertyGrid SelectedObject="{Binding Data.Config}"  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
+        <Grid  >
+            <Grid.RowDefinitions>
+                <RowDefinition   Height="Auto"/>
+                <RowDefinition  />
+            </Grid.RowDefinitions>
+            <Button Command="{Binding BackCommand}" >
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                    <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                </StackPanel>
+            </Button>
+            <TabControl Grid.Row="1">
+                <TabItem Header="参数设置">
+                    <ScrollViewer     >
+                      
+                            <pt:PropertyGrid  SelectedObject="{Binding Data.Config}"  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
+                        
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="仪表设置">
+                    
+                </TabItem>
+            </TabControl>
+        </Grid>
     </Grid>
 </myc:VMControl>

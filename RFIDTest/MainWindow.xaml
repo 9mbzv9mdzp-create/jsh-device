@@ -1,0 +1,42 @@
+﻿<Window x:Class="RFIDTest.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RFIDTest"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition></RowDefinition>
+            <RowDefinition></RowDefinition>
+        </Grid.RowDefinitions>
+        <StackPanel>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="15">
+                <ComboBox  Name="CmbPort" SelectedIndex="{Binding SelectIndex}">
+                    <ComboBoxItem>0</ComboBoxItem>
+                    <ComboBoxItem>1</ComboBoxItem>
+
+                </ComboBox>
+                <Button HorizontalAlignment="Center" Margin="5" VerticalAlignment="Center" Click="Button_Click_1">连接</Button>
+                <Button HorizontalAlignment="Center" Margin="5" VerticalAlignment="Center" Click="Button_Click_2">读取数据</Button>
+                <TextBox Width="125" Name="TbInput"></TextBox>
+                <Button HorizontalAlignment="Center" Margin="5" VerticalAlignment="Center" Name="BtnWirte" Click="BtnWirte_Click">写入数据</Button>
+            </StackPanel>
+            <StackPanel  Orientation="Horizontal" Margin="15">
+                <Button x:Name="BtnContinueRead" Click="BtnContinueRead_Click">连续读取</Button>
+            </StackPanel>
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <TextBox Grid.Row="1" 
+            BorderThickness="0" 
+            Margin="5" 
+            IsReadOnly="True"
+            Background="Transparent" 
+            Text="{Binding InfoMsg}"
+            FontSize="36"
+            TextWrapping="Wrap"></TextBox>
+        </Grid>
+    </Grid>
+</Window>

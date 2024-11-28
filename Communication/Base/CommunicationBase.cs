@@ -27,16 +27,16 @@ namespace Communication.Base
     /// </para>
     /// </summary>
     public abstract class CommunicationBase : IConnection
-    {  
+    {
         [JsonConverter(typeof(PolyConverter))]
         [Instance]
-        [Button("测试连接",nameof(Connect))]
+        [Button("测试连接", nameof(Connect))]
         public ConfigBase Config { get; set; }
-   
-       
+
+
         [Hide]
         public virtual string DeviceName { get => Config.DeviceName; }
-      
+
         /// <summary>
         /// 当前是否处于连接状态
         /// </summary>
@@ -65,25 +65,28 @@ namespace Communication.Base
         /// </summary>
         /// <param name="fb">读取地址/结果</param>
         /// <returns></returns>
-          public abstract ResultFormat Read(ReadFormat fb);
+        public abstract ResultFormat Read(ReadFormat fb);
+        public virtual string Read() => string.Empty;
+        public virtual string Read(string cmd)=>string.Empty;
         /// <summary>
         /// 写入信息
         /// </summary>
         /// <param name="wf">写入内容/指令</param>
         /// <returns></returns>
         public abstract Result Write(WriteFormat wf);
+        public virtual Result Write(string cmd) => new Result();
 
         /// <summary>
         /// 异步读取
         /// </summary>
         /// <param name="fb"></param>
         /// <returns></returns>
-        public virtual async Task<ResultFormat> ReadAsync(ReadFormat fb = null) 
-        => await new Task<ResultFormat>(()=> new ResultFormat() { ErrorCode = 1, Message ="未实现此方法"  }) ;
+        public virtual async Task<ResultFormat> ReadAsync(ReadFormat fb = null)
+        => await new Task<ResultFormat>(() => new ResultFormat() { ErrorCode = 1, Message = "未实现此方法" });
 
         protected virtual bool TryPing() => false;
 
-        protected Result GetReuslt( string msg,bool isSuccess = true)
+        protected Result GetReuslt(string msg, bool isSuccess = true)
         {
             return new Result()
             {
@@ -97,7 +100,7 @@ namespace Communication.Base
 
         //使用可视化控件时才有用
         private void CreateConn()
-        { 
+        {
             object[] objAttrs = GetType().GetCustomAttributes(typeof(DependOnAttribute), true);
             foreach (var att in objAttrs)
             {
@@ -112,7 +115,7 @@ namespace Communication.Base
 
                 throw new Exception($"'{GetType().FullName}'未找到依赖于标签,创建连接配置和读取配置失败!");
 
-            } 
+            }
         }
 
 

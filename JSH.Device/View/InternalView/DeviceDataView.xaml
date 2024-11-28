@@ -14,11 +14,19 @@
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
                d:DesignHeight="1080" d:DesignWidth="1620">
     <Grid>
-        <TabControl>
+        <StackPanel Orientation="Vertical">
+            <Button Command="{Binding BackCommand}" >
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                    <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                </StackPanel>
+            </Button>
+            <TabControl>
             <TabItem Header="生产数据">
                 <!--todo:编写数据图形显示-->
             </TabItem>
         
         </TabControl>
+        </StackPanel>
     </Grid>
 </myc:VMControl>

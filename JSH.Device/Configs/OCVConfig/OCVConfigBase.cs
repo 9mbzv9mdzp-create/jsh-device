@@ -13,53 +13,18 @@ using DescriptionAttribute = PropertyTools.DataAnnotations.DescriptionAttribute;
 using ReadOnlyAttribute = PropertyTools.DataAnnotations.ReadOnlyAttribute;
 
 namespace JSH.Device.Configs.OCVConfig
-{
+{ 
     public abstract class OCVConfigBase: ConfigBase
     {
-        #region 通讯设置
-         
+
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
-        public TCPConfig PLCConfig { get; set; }
-  
-        [Category("通信设置|读码器")]
-        [DisplayName("读码器通信配置")]
-        public TCPClientConfig BarcodeReaderConfig { get; set; }
-    
-        [Category("通信设置|COM口")] 
-        [DisplayName("室温表-COM")]
-        public SerialConfig EveTemperatureCOM { get; set; }
-
-        [Category("通信设置|COM口")] 
-        [DisplayName("电池温度-COM")]
-        public SerialConfig CellTemperatureCOM { get; set; }
-
-
-        [Category("通信设置|上层通信")]
-        [DisplayName("WCS接口地址")]
-        [Description("地址格式:https://192.168.11.10:7788")]
-
-        public string WCSURL { get; set; }
+        public SiemensConfig PLCConfig { get; set; }
         [Category("通信设置|上层通信")]
         [DisplayName("MES接口地址")]
         [Description("地址格式:https://192.168.11.10:7788")]
         public string MESURL { get; set; }
-
-        #endregion
-
-        #region 上下限设置
-
-
-        [Category("参数设置|上下限")]
-        [DisplayName("电压最小最大值(Vm)")]
-        public RangedFloat VMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 }; 
-        [Category("参数设置|上下限")]
-        [DisplayName("内阻最小最大值(Ω)")]
-        public RangedFloat IMinMax { get; set; } = new RangedFloat() { maxValue = 0.6f, minValue = 1.5f };
-        [Category("参数设置|上下限")]
-        [DisplayName("电池温度最小最大值(℃)")]
-        public RangedFloat TMinMax { get; set; } = new RangedFloat() { maxValue = 27f, minValue = 30.5f };
-        #endregion
+       
         #region NG设置
 
   

@@ -74,6 +74,7 @@
                 <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
                 <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
                 <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="仪表基础配置"     TargetPageTag="13"  TargetPageType="{x:Type view2:MeterView}"/>
 
                 <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
                     <ui:NavigationViewItem.MenuItemsSource>
