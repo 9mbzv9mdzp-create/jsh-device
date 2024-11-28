@@ -25,162 +25,123 @@
             <Setter Property="BorderBrush" Value="#FF3DB7E0"/>
         </Style>
     </UserControl.Resources>
-    <Grid>
+    <StackPanel Orientation="Vertical">
+        <Button Command="{Binding BackCommand}" >
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+            </StackPanel>
+        </Button>
 
-        <Image Source="/Resources/BackgroudImage/10地图背景装饰.png" /> 
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition  ></ColumnDefinition>
-                <ColumnDefinition  ></ColumnDefinition>
-                <ColumnDefinition  ></ColumnDefinition>
-                <ColumnDefinition  ></ColumnDefinition>
-                <ColumnDefinition ></ColumnDefinition>
-            </Grid.ColumnDefinitions>
-            <Grid Grid.Column="0" Margin="3" >
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="IO监控" Foreground="{StaticResource TitileColor}"></TextBlock>
 
-                <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
-                <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding SignalItems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border  Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
-                                <Border    CornerRadius="10">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
-                                    </Border.Effect>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Grid>
-                                            <Border Width="15" Height="15" Panel.ZIndex="100" Visibility="{Binding Status,Converter={StaticResource BoolToVis}}"   Background="Lime" BorderThickness="1"  Margin="5 0 5 0" CornerRadius="45" BorderBrush="#FF12C651" />
-                                            <Border Width="15" Height="15" Panel.ZIndex="99"   Background="Gray" BorderThickness="1"  Margin="5 0 5 0" CornerRadius="45" BorderBrush="#FF6C6766" />
-                                        </Grid>
-                                        <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
-                                    </StackPanel>
-                                </Border>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel  Orientation="Horizontal" ></WrapPanel>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+            <Image Source="/Resources/BackgroudImage/10地图背景装饰.png" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition  ></ColumnDefinition>
+                    <ColumnDefinition  ></ColumnDefinition>
+                    <ColumnDefinition  ></ColumnDefinition>
+                    <ColumnDefinition  ></ColumnDefinition>
+                    <ColumnDefinition ></ColumnDefinition>
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0" Margin="3" >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="IO监控" Foreground="{StaticResource TitileColor}"></TextBlock>
 
-            </Grid>
-            <Grid Grid.Column="1"  Margin="3">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="切换操作" Foreground="{StaticResource TitileColor}"></TextBlock>
-                <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
-
-                <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding SwitchItems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
-                                <Border    CornerRadius="10" Margin="3">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
-                                    </Border.Effect>
-                                    <StackPanel Orientation="Horizontal" >
-                                        <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
-                                        <Grid>
-                                            <ui:ToggleSwitch  Command="{Binding SwitchCommand}" CommandParameter="{Binding}" IsChecked="{Binding Status}" Background="Lime"  />
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </Border>
-                        </DataTemplate>
-
-                    </ItemsControl.ItemTemplate>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel  Orientation="Horizontal"></WrapPanel>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-
-            </Grid>
-            <Grid Grid.Column="2"  Margin="3">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="点控按钮" Foreground="{StaticResource TitileColor}"></TextBlock>
-                <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
-
-                <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding ButtonItems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
-                                <Border    CornerRadius="10">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
-                                    </Border.Effect>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button  CommandParameter="{Binding }"  >
-                                            <i:Interaction.Triggers>
-                                                <i:EventTrigger EventName="PreviewMouseDown">
-                                                    <i:InvokeCommandAction Command="{Binding PressCommand}" CommandParameter="{Binding}" />
-                                                </i:EventTrigger>
-                                                <i:EventTrigger EventName="PreviewMouseUp">
-                                                    <i:InvokeCommandAction Command="{Binding ReleaseCommand}" CommandParameter="{Binding}"  />
-                                                </i:EventTrigger>
-                                            </i:Interaction.Triggers>
-
-                                            <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
-                                        </Button>
-                                    </StackPanel>
-                                </Border>
-                            </Border>
-                        </DataTemplate>
-
-                    </ItemsControl.ItemTemplate>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel ></WrapPanel>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-
-            </Grid>
-            <Grid Grid.Column="3"  Margin="3">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"></RowDefinition>
-                    <RowDefinition  ></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="参数写入" Foreground="{StaticResource TitileColor}"></TextBlock>
-                <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
-
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" Grid.Row="1" Margin="7">
-
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding WriteItems}" Margin="0 10 10 40">
+                    <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
+                    <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding SignalItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border    Style="{StaticResource BorderBackgroud}"  ToolTip="{Binding Description}">
+                                <Border  Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
                                     <Border    CornerRadius="10">
                                         <Border.Effect>
                                             <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
                                         </Border.Effect>
-                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0"  >
-                                            <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="19" Text="{Binding Name,StringFormat=' {0}:'}" Foreground="{StaticResource TitileColor}"></TextBlock>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Grid>
+                                                <Border Width="15" Height="15" Panel.ZIndex="100" Visibility="{Binding Status,Converter={StaticResource BoolToVis}}"   Background="Lime" BorderThickness="1"  Margin="5 0 5 0" CornerRadius="45" BorderBrush="#FF12C651" />
+                                                <Border Width="15" Height="15" Panel.ZIndex="99"   Background="Gray" BorderThickness="1"  Margin="5 0 5 0" CornerRadius="45" BorderBrush="#FF6C6766" />
+                                            </Grid>
+                                            <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel  Orientation="Horizontal" ></WrapPanel>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
 
-                                            <TextBox  MinWidth="75" Text="{Binding WriteData}">
-                                                <TextBox.InputScope>
-                                                    <InputScope>
-                                                        <InputScope.Names>
-                                                            <InputScopeName NameValue="Number" />
-                                                        </InputScope.Names>
-                                                    </InputScope>
-                                                </TextBox.InputScope>
-                                            </TextBox>
-                                            <Button x:Name="BtnClick" HorizontalAlignment="Right" Command="{Binding WriteCommand}" CommandParameter="{Binding }"   >
-                                                <TextBlock HorizontalAlignment="Center" Margin="0 0 0 0"  VerticalAlignment="Center" FontSize="21" Text="写入" Foreground="{StaticResource TitileColor}"></TextBlock>
+                </Grid>
+                <Grid Grid.Column="1"  Margin="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="切换操作" Foreground="{StaticResource TitileColor}"></TextBlock>
+                    <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
+
+                    <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding SwitchItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
+                                    <Border    CornerRadius="10" Margin="3">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
+                                        </Border.Effect>
+                                        <StackPanel Orientation="Horizontal" >
+                                            <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
+                                            <Grid>
+                                                <ui:ToggleSwitch  Command="{Binding SwitchCommand}" CommandParameter="{Binding}" IsChecked="{Binding Status}" Background="Lime"  />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </Border>
+                            </DataTemplate>
+
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel  Orientation="Horizontal"></WrapPanel>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+
+                </Grid>
+                <Grid Grid.Column="2"  Margin="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="点控按钮" Foreground="{StaticResource TitileColor}"></TextBlock>
+                    <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
+
+                    <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding ButtonItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
+                                    <Border    CornerRadius="10">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
+                                        </Border.Effect>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button  CommandParameter="{Binding }"  >
+                                                <i:Interaction.Triggers>
+                                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                                        <i:InvokeCommandAction Command="{Binding PressCommand}" CommandParameter="{Binding}" />
+                                                    </i:EventTrigger>
+                                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                                        <i:InvokeCommandAction Command="{Binding ReleaseCommand}" CommandParameter="{Binding}"  />
+                                                    </i:EventTrigger>
+                                                </i:Interaction.Triggers>
+
+                                                <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
                                             </Button>
                                         </StackPanel>
                                     </Border>
@@ -190,32 +151,79 @@
                         </ItemsControl.ItemTemplate>
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel  Orientation="Vertical" ></WrapPanel>
+                                <WrapPanel ></WrapPanel>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
 
-                </ScrollViewer>
-            </Grid>
-            <!--提示-->
-            <Grid Grid.Column="11" >
-                <Grid.RowDefinitions>
-                    <RowDefinition></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                </Grid.RowDefinitions>
+                </Grid>
+                <Grid Grid.Column="3"  Margin="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"></RowDefinition>
+                        <RowDefinition  ></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" Text="参数写入" Foreground="{StaticResource TitileColor}"></TextBlock>
+                    <Image Grid.Row="1" Stretch="Fill" Source="/Resources/Component/57.png" />
 
-                <Image Grid.Row="0" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
-                <Grid Grid.Row="0" Margin="5">
-                    <Border  CornerRadius="5" >
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" Grid.Row="1" Margin="7">
 
-                        <Grid  >
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition></RowDefinition>
-                            </Grid.RowDefinitions>
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding WriteItems}" Margin="0 10 10 40">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border    Style="{StaticResource BorderBackgroud}"  ToolTip="{Binding Description}">
+                                        <Border    CornerRadius="10">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
+                                            </Border.Effect>
+                                            <StackPanel Orientation="Horizontal" Margin="5 0 0 0"  >
+                                                <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="19" Text="{Binding Name,StringFormat=' {0}:'}" Foreground="{StaticResource TitileColor}"></TextBlock>
 
-                            <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
-                            <TextBox Grid.Row="1" 
+                                                <TextBox  MinWidth="75" Text="{Binding WriteData}">
+                                                    <TextBox.InputScope>
+                                                        <InputScope>
+                                                            <InputScope.Names>
+                                                                <InputScopeName NameValue="Number" />
+                                                            </InputScope.Names>
+                                                        </InputScope>
+                                                    </TextBox.InputScope>
+                                                </TextBox>
+                                                <Button x:Name="BtnClick" HorizontalAlignment="Right" Command="{Binding WriteCommand}" CommandParameter="{Binding }"   >
+                                                    <TextBlock HorizontalAlignment="Center" Margin="0 0 0 0"  VerticalAlignment="Center" FontSize="21" Text="写入" Foreground="{StaticResource TitileColor}"></TextBlock>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </Border>
+                                </DataTemplate>
+
+                            </ItemsControl.ItemTemplate>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel  Orientation="Vertical" ></WrapPanel>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+
+                    </ScrollViewer>
+                </Grid>
+                <!--提示-->
+                <Grid Grid.Column="11" >
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+
+                    <Image Grid.Row="0" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
+                    <Grid Grid.Row="0" Margin="5">
+                        <Border  CornerRadius="5" >
+
+                            <Grid  >
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"></RowDefinition>
+                                    <RowDefinition></RowDefinition>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                                <TextBox Grid.Row="1" 
                 BorderThickness="0" 
                 Margin="5" 
                 IsReadOnly="True"
@@ -224,20 +232,20 @@
                 FontSize="{StaticResource GlobalFontSize}"
                 TextWrapping="Wrap"></TextBox>
 
-                        </Grid>
-                    </Border>
-                </Grid>
-                <Image Grid.Row="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
-                <Grid Grid.Row="1" Margin="5">
-                    <Border  CornerRadius="5" >
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition></RowDefinition>
-                            </Grid.RowDefinitions>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <Image Grid.Row="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
+                    <Grid Grid.Row="1" Margin="5">
+                        <Border  CornerRadius="5" >
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"></RowDefinition>
+                                    <RowDefinition></RowDefinition>
+                                </Grid.RowDefinitions>
 
-                            <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
-                            <TextBox Grid.Row="1" 
+                                <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                                <TextBox Grid.Row="1" 
            BorderThickness="0" 
            Margin="5" 
            IsReadOnly="True"
@@ -245,11 +253,12 @@
            Text="{Binding ErrorMsg}"
            FontSize="{StaticResource GlobalFontSize}"
            TextWrapping="Wrap"></TextBox>
-                        </Grid>
-                    </Border>
-                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
 
+                </Grid>
             </Grid>
         </Grid>
-    </Grid>
+    </StackPanel>
 </myc:VMControl>

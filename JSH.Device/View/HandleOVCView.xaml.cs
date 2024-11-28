@@ -2,6 +2,7 @@
 using Communication.Interface;
 using Communication.SerialPortm;
 using Communication.TCP;
+using JSH.Device.Configs;
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.CodeReader;
@@ -28,54 +29,45 @@ using Utility;
 using Wpf.Ui.Controls;
 
 namespace JSH.Device.View
-{
-     public abstract class A
-    {
-        public string Name { get; set; } = "Base";
-    }
-    public  class B : A {
-
-        public int Age { get; set; } = 17;
-    }
-    public  class C : A
-    {
-        public int Sex { get; set; } = 2;
-    }
-    public class  Data
-    {
-        public string 无所谓 { get; set; }
-        public A AProperty { get; set; }
-    }
+{ 
     /// <summary>
     /// HandleOVCView.xaml 的交互逻辑
     /// </summary>
     public partial class HandleOVCView : DeviceControl
     {
-        #region 字段
+     
         private  readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
-        #endregion
 
-        public Data Data 
-        { 
-            get=> JsonHelper.ReadJson<Data>(ConfigPath,true); 
-            set=> JsonHelper.WriteJson(value, ConfigPath);      
-        }
+
+    
 
         #region 属性
         public float EnvTemperature { get; set; }
+        public bool InMasterTime { get; set; }
+        public HandleOCVConfig Config
+        {
+            get => config;
+            set => SetProperty(ref config,value);
+        }
 
-        public HandleOCVConfig Config 
-        { 
-            get;
-            set;
-        }  
+        public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift,value); }
+
         #endregion
-
+        #region 字段
+        TCPClientComm tcpVoltmeter;
+        SerialPortComm serialResitanceMeter;
+        private HandleOCVConfig config;
+        private Shifts currentShift;
+        #endregion
         protected BarcodeReader BarcodeReader { get; set; }
   
         public HandleOVCView() : base()
         {
             InitializeComponent();
+            if (InDesignMode)
+            {
+                Config = new HandleOCVConfig();
+            }
             PreviewMouseDown += (s, e) =>
             {
                 if (GlobalPara.TimeoutAutoNav())
@@ -83,16 +75,14 @@ namespace JSH.Device.View
                     e.Handled = true;
                 }
             };
-            pt.LostFocus += (s, e) =>
-            {
-                Data = pt.SelectedObject as Data;
-            };
+           
 
             //每次页面加载都会调用
             Loaded += (s, e) =>
             {
                 //加载时都重写读取一次配置文件
                 Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
+                CurrentShift = Config.CurrentShift;
             };
              
             Initialzation(); 
@@ -169,21 +159,23 @@ namespace JSH.Device.View
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData()
             {
                 //todo:构建显示数据
+                
             });
         }
         private void BtnConfig_Click(object sender, RoutedEventArgs e)
         {
             GlobalPara.NavigateViewPara("12", new View.InternalView.DeviceConfigData()
             {
-                Config = Config
+                Config = Config,
+                FilePath = ConfigPath,
             });
         }
         #endregion
 
         #region 仪表连接
 
-        TCPClientComm tcpVoltmeter; 
-        SerialPortComm serialResitanceMeter;
+     
+
         private bool ConnectVoltMeter( ref TCPClientComm tcpVoltmeter)
         {
             try
@@ -224,7 +216,7 @@ namespace JSH.Device.View
             {
                 if (serialPortComm == null)
                 {
-                    serialPortComm = new SerialPortComm(Config.ResistanceMeterConfig);
+                    serialPortComm = new SerialPortComm( );
                 }
                 if (serialPortComm.IsConnected)
                     serialPortComm.Disconnect();
@@ -253,8 +245,115 @@ namespace JSH.Device.View
 
         #endregion
 
-        
+        #region 后台线程 自动切换交接班 上传MES产量
 
-       
+        /// <summary>
+        /// 达到设置时间自动切换班次
+        /// </summary>
+        private  void AutoSwitchShifts()
+        {
+            var currentHour = DateTime.Now.ToString("HH:mm");
+            if (CheckInTime(currentHour, config.DayShift.ToString(), config.DayShiftInsertTime))
+            {
+                //当前时间和换班设置的时间一致 ，并且已经插入的时间不为空 或 当前日期不和插入日期一致，才进入
+                GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString());
+                Config.CurrentShift = CurrentShift = Shifts.白班;
+                config.DayShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig();
+            }
+            else if (CheckInTime(currentHour, config.NightShift.ToString(), config.NightShiftInsertTime))
+            {
+                GlobalPara.BaseDA.InsertUploadOutput(config.NightShift.ToString());
+                Config.CurrentShift = CurrentShift = Shifts.夜班;
+                config.NightShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig();
+            }
+        }
+        /// <summary>
+        /// 后台线程检测固定时间进行上传产量信息和要校准工装
+        /// </summary>
+        private void BackThread()
+        {
+            while (true)
+            { 
+                var currentHour = DateTime.Now.ToString("HH:mm");
+                AutoSwitchShifts();
+                 
+                foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
+                {
+                    try
+                    {
+                        if (string.IsNullOrWhiteSpace(status.StartTime) || string.IsNullOrWhiteSpace(status.EndTime)) continue;
+                        if (UploadOutputData(DateTime.Parse(status.StartTime), DateTime.Parse(status.EndTime)))
+                        {
+                            GlobalPara.BaseDA.UpdataLoadOutputStatus(status.ID, 1);
+                        }
+                    }
+                    catch
+                    {
+                        continue;
+                    }
+                }
+                 
+                if (config.EnableMaster1 && CheckInTime(currentHour, config.MasterTime1.ToString(), config.MasterTimeInsertTime1))
+                {
+                    ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
+                    if (!InMasterTime)
+                    {
+                        GetMaster();
+                        ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
+                    }
+                    else
+                    {
+                        ShowMsg("已经在要校准,本次校准取消");
+                    }
+                    config.MasterTimeInsertTime1 = DateTime.Now.ToString("yyyy-MM-dd");
+                    WriteConfig();
+                }
+
+                if (config.EnableMaster2 && CheckInTime(currentHour, config.MasterTime2.ToString(), config.MasterTimeInsertTime2))
+                {
+                    ShowMsg($"到达预定时间'{config.MasterTime2}',执行校准2");
+                    if (!InMasterTime)
+                    {
+                        GetMaster();
+                    }
+                    else
+                    {
+                        ShowMsg("已经在要校准,本次校准取消");
+                    }
+                    config.MasterTimeInsertTime2 = DateTime.Now.ToString("yyyy-MM-dd");
+                    WriteConfig();
+                } 
+                Thread.Sleep(5000);
+            }
+        }
+         
+        private bool CheckInTime(string current, string startTime, string insterTime)
+        {
+            if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(startTime)) return false;
+            return current == startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
+
+        }
+        private void WriteConfig()
+        {
+            JsonHelper.WriteJson(config, ConfigPath);
+        }
+        public void GetMaster()
+        {
+            //todo:这里调用master工装
+        }
+
+        #endregion
+        #region MES
+
+
+        bool UploadOutputData(DateTime startTime, DateTime endTime)
+        {
+            //这里上传mes 开始时间到结束时间产量
+            return false;
+        }
+        #endregion
+
     }
 }

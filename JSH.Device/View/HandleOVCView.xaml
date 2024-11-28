@@ -47,11 +47,18 @@
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1"  Foreground="{StaticResource TitileColor}"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" Text="O C V 测 试 系 统"   FontWeight="Bold"/>
+            <TextBlock Grid.Column="1"  Foreground="{StaticResource TitileColor}"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" 
+                       Text="{Binding Config.TitleName}"   FontWeight="Bold"/>
  
             <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
+                <StackPanel Orientation="Horizontal">
+                    
                 <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
+FontSize="24" Text="{Binding Config.LineName}"   FontWeight="Bold"/>
+                    <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
+FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
+                </StackPanel>
+             
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
             </StackPanel>
@@ -59,7 +66,7 @@ FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
                 <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}"  
        FontSize="24" 
        HorizontalAlignment="Left" 
-       VerticalAlignment="Bottom" Text="班次：白班"    FontWeight="Bold"/>
+       VerticalAlignment="Bottom" Text="{Binding CurrentShift,StringFormat='班次：{0}'}"    FontWeight="Bold"/>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
             </StackPanel>
             <StackPanel Grid.Column="2"  Orientation="Horizontal"  HorizontalAlignment="Right"   Margin="0 0 20 0" VerticalAlignment="Bottom"  >
@@ -83,7 +90,7 @@ FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
 
             <Grid x:Name="GirdContent" Margin="5"  >
                 <StackPanel>
-                    <pt:PropertyGrid x:Name="pt" SelectedObject="{Binding Data}"  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
+                   
 
                 </StackPanel>
 

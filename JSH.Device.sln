@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataBase", "DataBase\DataBa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiHandle", "ApiHandle\ApiHandle.csproj", "{23243BEA-CA67-4053-AB76-6584C244C97A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RFIDTest", "RFIDTest\RFIDTest.csproj", "{3580BA63-9A0D-4180-B3A4-2FCA2FDECF09}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{23243BEA-CA67-4053-AB76-6584C244C97A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23243BEA-CA67-4053-AB76-6584C244C97A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23243BEA-CA67-4053-AB76-6584C244C97A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3580BA63-9A0D-4180-B3A4-2FCA2FDECF09}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3580BA63-9A0D-4180-B3A4-2FCA2FDECF09}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3580BA63-9A0D-4180-B3A4-2FCA2FDECF09}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3580BA63-9A0D-4180-B3A4-2FCA2FDECF09}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -13,7 +13,7 @@ using DescriptionAttribute = PropertyTools.DataAnnotations.DescriptionAttribute;
 using ReadOnlyAttribute = PropertyTools.DataAnnotations.ReadOnlyAttribute;
 
 namespace JSH.Device.Configs.OCVConfig
-{
+{ 
     public abstract class OCVConfigBase: ConfigBase
     {
         #region 通讯设置

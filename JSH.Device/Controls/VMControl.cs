@@ -102,9 +102,15 @@ namespace JSH.Device.Controls
         public VMControl() : base()
         {
             DataContext = this;
-            Background = (SolidColorBrush)FindResource("BackColor");
+            Background = (SolidColorBrush)FindResource("BackColor"); 
+        }
+        public ICommand BackCommand { get; set; } = new RelayCommand(Back);
+        private static void Back(object obj)
+        {
+            GlobalPara.NagigateBack?.Invoke();
         }
 
+    
         /// <summary>
         /// 用于区分是否在编辑界面
         /// </summary>  

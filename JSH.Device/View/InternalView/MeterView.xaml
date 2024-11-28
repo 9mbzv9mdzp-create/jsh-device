@@ -14,10 +14,22 @@
            xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
               d:DesignHeight="1080" d:DesignWidth="1620">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition></RowDefinition>
+            <RowDefinition Height="240"></RowDefinition>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Vertical">
+            <Button Command="{Binding BackCommand}" >
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                    <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                </StackPanel>
+            </Button>
         <ItemsControl ItemsSource="{Binding MetemerConfig}" Margin="5">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Margin="5" Background="#932C76CE" Content="{Binding  SignalName}" ToolTip="{Binding Description}" Tag="{Binding SingalCommand}" Click="Button_Click"></Button>
+                    <Button Margin="5" Background="#932C76CE" Content="{Binding  SignalName}" ToolTip="{Binding Description}" Tag="{Binding }" Click="Button_Click"></Button>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
             <ItemsControl.ItemsPanel>
@@ -26,5 +38,31 @@
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
         </ItemsControl>
+        </StackPanel>
+
+        <Image Grid.Row="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
+        
+        <Grid   Margin="5" Grid.Row="1">
+            <Border  CornerRadius="5" >
+
+                <Grid  >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="信息" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                    <TextBox Grid.Row="1" 
+  BorderThickness="0" 
+  Margin="5" 
+  IsReadOnly="True"
+  Background="Transparent" 
+  Text="{Binding InfoMsg}"
+  FontSize="{StaticResource GlobalFontSize}"
+  TextWrapping="Wrap"></TextBox>
+
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </myc:VMControl>

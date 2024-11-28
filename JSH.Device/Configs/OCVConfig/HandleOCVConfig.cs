@@ -11,12 +11,12 @@ namespace JSH.Device.Configs.OCVConfig
 {
     public class HandleOCVConfig : OCVConfigBase
     {
-        [Category("通信设置|电压表")]
+        [Category("通信设置|LAN口表")]
         [DisplayName("电压表通讯")]
         public TCPClientConfig VoltaMeterConfig { get; set; }
 
-        [Category("通信设置|COM口")]
-        [DisplayName("内阻表-COM")]
-        public SerialConfig ResistanceMeterConfig { get; set; }
+        [Category("通信设置|LAN口表")]
+        [DisplayName("内阻表通讯")]
+        public TCPClientConfig ResistanceMeterConfig { get; set; }
     }
 }

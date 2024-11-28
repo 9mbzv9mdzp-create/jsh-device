@@ -126,6 +126,7 @@ namespace JSH.Device.Tools.PropertyGird
                         PickerVisibility = TimePartVisibility.All
                     }; 
                     dp.SetValue(TextBoxHelper.WatermarkProperty, "日期");
+                    dp.SetBinding(DateTimePicker.SelectedDateTimeProperty, new Binding(pi.PropertyInfo.Name));
                 }
                 else if (pi.Is(typeof(TimeSpan)))
                 {
@@ -134,13 +135,20 @@ namespace JSH.Device.Tools.PropertyGird
                         PickerVisibility = TimePartVisibility.HourMinute,
                         SelectedTimeFormat = TimePickerFormat.Short
                     };
+                    
                     dp.SetValue(TextBoxHelper.WatermarkProperty, "时间");
+
+                    dp.SelectedDateTime = DateTime.Parse(pi.GetValue().ToString());
+                    dp.SelectedDateTimeChanged += (ds, de) =>
+                    {
+                        pi.SetValue(TimeSpan.Parse( dp.SelectedDateTime?.ToString("HH:mm")));
+                    }; 
                 }
                 dp.Culture = CultureInfo.CurrentCulture; 
                 dp.IsReadOnly = pi.IsReadOnly;
       
                 dp.SetValue(TextBoxHelper.UseFloatingWatermarkProperty, true);
-                dp.SetBinding(DateTimePicker.SelectedDateTimeProperty, new Binding(pi.PropertyInfo.Name));
+             
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") });
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") });
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") });

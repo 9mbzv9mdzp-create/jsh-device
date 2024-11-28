@@ -52,7 +52,7 @@ namespace JSH.Device.View.InternalView
             private bool status;
             private wcs_screen_config config;
             private string writeData;
-            private bool show;
+           
              
             public Action<object> OnSwitch;
              
