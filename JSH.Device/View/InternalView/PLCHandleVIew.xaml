@@ -25,6 +25,15 @@
             <Setter Property="BorderBrush" Value="#FF3DB7E0"/>
         </Style>
     </UserControl.Resources>
+    <StackPanel Orientation="Vertical">
+        <Button Command="{Binding BackCommand}" >
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+            </StackPanel>
+        </Button>
+
+        <Grid>
     <Grid  >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
