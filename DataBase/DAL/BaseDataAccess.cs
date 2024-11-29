@@ -94,5 +94,35 @@ namespace DataBase.DAL
 
             return target;
         }
+
+        public bool InsertUploadOutput(string switchTime)
+        {
+            var startTime = DateTime.Parse($"{DateTime.Now.ToString("yyyy-MM-dd")} {switchTime}").Subtract(TimeSpan.FromHours(12)).ToString("yyyy-MM-dd HH:mm:ss");
+            var endTime = DateTime.Parse($"{DateTime.Now.ToString("yyyy-MM-dd")} {switchTime}").ToString("yyyy-MM-dd HH:mm:ss");
+            return Db.Insertable(new sys_uploadoutput_status()
+            {
+                StartTime = startTime,
+                EndTime = endTime,
+                UploadStatus = 0
+            }).ExecuteCommand() > 0;
+        }
+
+        public List<sys_uploadoutput_status> GetSysUploadStatus()
+        {
+            return Db.Queryable<sys_uploadoutput_status>().Where(a => a.UploadStatus == 0)
+               .OrderByDescending(a => a.ID).ToList();
+        }
+        public int UpdataLoadOutputStatus(int id, int status)
+        {
+            return Db.Updateable<sys_uploadoutput_status>()
+                .SetColumns(it => it.UploadStatus == status) // 更新 Status 列
+             .Where(it => it.ID == id)             // 根据 Id 条件
+             .ExecuteCommand();                    // 执行更新操作
+        }
+
+        public List<wcs_screen_config> GetScreenConfig()
+        {
+            return Db.Queryable<wcs_screen_config>().ToList();
+        }
     }
 }
