@@ -29,6 +29,17 @@ namespace JSH.Device
     {
         private ISnackbarService snackbarService1;
         private INavigationService navigationService1;
+        private string userName = "XXX";
+        public string UserName
+        {
+            get => userName;
+            set
+            {
+
+                userName = value;
+                OnPropertyChanged();
+            }
+        }
         public MainWindow(ISnackbarService snackbarService,
         INavigationService navigationService  
         )

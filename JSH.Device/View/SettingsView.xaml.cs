@@ -1,4 +1,5 @@
 ﻿using Controls;
+using DataBase.Entity;
 using JSH.Device.Controls;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ namespace JSH.Device.View
 
         private SystemConfig systemConfig;
         public bool changed;
+        public List<UserInfo> userList;
         public SystemConfig SystemConfig
         {
             get => InDesignMode ? systemConfig : systemConfig = GlobalPara.Config; set
@@ -46,6 +48,7 @@ namespace JSH.Device.View
             {
                 systemConfig = new SystemConfig();
             }
+            BindUserdata();
 
         }
 
@@ -63,6 +66,24 @@ namespace JSH.Device.View
             if (!IsVisible) return;
             GlobalPara.Config = systemConfig;
             changed = true;
+        }
+        void BindUserdata()
+        {
+            userList = GlobalPara.SysDA.GetUsers();
+            UserListDataGrid.ItemsSource = userList;
+        }
+
+        private void AddUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("添加用户");
+        }
+        private void DeleteUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("删除用户");
+        }
+        private void EditUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("编辑用户");
         }
     }
 }

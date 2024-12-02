@@ -102,7 +102,7 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
                      
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="用户:"  FontSize="16"></TextBlock>
-                        <TextBlock x:Name="TbUserame" Text="张三" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" ></TextBlock>
+                        <TextBlock x:Name="TbUserame" Text="{Binding UserName}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                         <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>
                         <Border Margin=" 0 0 50 0"></Border>
                         <TextBlock HorizontalAlignment="Center"  VerticalAlignment="Center" Text="{Binding Time}"></TextBlock>

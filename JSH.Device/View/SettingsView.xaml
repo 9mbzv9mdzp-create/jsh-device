@@ -73,7 +73,59 @@
                 <TextBlock>789</TextBlock>
 
             </TabItem>
-        
+            <TabItem Header="用户管理"  Foreground="White"  >
+                <ScrollViewer>
+                    <Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="5*"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Image  Grid.Column="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="20">
+                                <DataGrid Name="UserListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"  Height="650">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="用户ID" Binding="{Binding ID}" Width="200"/>
+                                        <DataGridTextColumn Header="用户名" Binding="{Binding suName}" Width="200"/>
+                                        <DataGridTextColumn Header="角色" Binding="{Binding srName}" Width="200"/>
+                                        <DataGridTextColumn Header="账号" Binding="{Binding suAccountNum}" Width="200"/>
+                                        <DataGridTextColumn Header="简介" Binding="{Binding suBriefIntroduction}" Width="auto"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="5*"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="1"  Grid.Column="1" HorizontalAlignment="Right" Margin="0 20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Margin="5">
+                                    <Button Content="添加用户" Click="AddUserButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="保存编辑" Click="EditUserButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="删除用户" Click="DeleteUserButton_Click" Margin="5" Width="100"/>
+                                </StackPanel>
+
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+
+            </TabItem>
+
         </TabControl>
     </Grid>
 </vm:VMControl>

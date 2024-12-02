@@ -29,27 +29,41 @@
                         <ColumnDefinition></ColumnDefinition>
                     </Grid.ColumnDefinitions>
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="登录方式: "  VerticalAlignment="Center"  />
-                    <ComboBox Grid.Column="1" VerticalAlignment="Center" SelectedIndex="0" >
+                    <ComboBox Grid.Column="1" x:Name="LoginMethodComboBox" VerticalAlignment="Center" SelectedIndex="0" SelectionChanged="LoginMethodComboBox_SelectionChanged" Cursor="">
                         <ComboBoxItem>账号密码</ComboBoxItem>
                         <ComboBoxItem>刷卡</ComboBoxItem>
                     </ComboBox>
                 </Grid>
-                <Grid Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="账 号: " Name="TbAccount" VerticalAlignment="Center"  />
-                    <TextBox Grid.Column="1" VerticalAlignment="Center"  />
-                </Grid>
-                <Grid  Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="密 码: " VerticalAlignment="Center"  />
-                    <PasswordBox Grid.Column="1" x:Name="PasswordBox"     />
-                </Grid>
+
+                <StackPanel x:Name="AccountAndPwdLoginPanel" Margin="10" Visibility="Visible">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"></ColumnDefinition>
+                            <ColumnDefinition></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="{StaticResource TitileColor}" Text="账 号: " Name="TbAccount" VerticalAlignment="Center"  />
+                        <TextBox Grid.Column="1" VerticalAlignment="Center"  x:Name="AccountNum"/>
+                    </Grid>
+                    <Grid  Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"></ColumnDefinition>
+                            <ColumnDefinition></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="{StaticResource TitileColor}" Text="密 码: " VerticalAlignment="Center"  />
+                        <PasswordBox Grid.Column="1" x:Name="Password" KeyDown="PasswordBox_KeyDown"/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="CardLoginPanel" Margin="10" Visibility="Collapsed">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"></ColumnDefinition>
+                            <ColumnDefinition></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="{StaticResource TitileColor}" Text="卡 号: " Name="TbCardNum" VerticalAlignment="Center"  />
+                        <TextBox Grid.Column="1" VerticalAlignment="Center"  x:Name="CardNum"/>
+                    </Grid>
+                </StackPanel>
                 <Button Name="BtnLogin" Margin="0 30 0 0" Click="BtnLogin_Click"  FontSize="25"  MaxWidth="125"    BorderThickness="0"  HorizontalAlignment="Stretch" VerticalAlignment="Center"  >
                     <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center">登 录</TextBlock>
                 </Button>

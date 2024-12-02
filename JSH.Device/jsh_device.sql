@@ -1,7 +1,7 @@
 /*
 Navicat MySQL Data Transfer
 
-Source Server         : localhost
+Source Server         : 127.0.0.1_3306
 Source Server Version : 50613
 Source Host           : 127.0.0.1:3306
 Source Database       : jsh_device
@@ -10,10 +10,32 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2024-11-28 14:47:57
+Date: 2024-12-02 08:58:03
 */
 
 SET FOREIGN_KEY_CHECKS=0;
+
+-- ----------------------------
+-- Table structure for sys_role
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_role`;
+CREATE TABLE `sys_role` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `srName` varchar(255) DEFAULT NULL COMMENT '角色名称',
+  `srJurisdiction` varchar(500) DEFAULT '' COMMENT '权限',
+  `srBriefIntroduction` varchar(500) DEFAULT NULL COMMENT '角色简介',
+  PRIMARY KEY (`ID`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_role
+-- ----------------------------
+INSERT INTO `sys_role` VALUES ('1', '管理员', '', '超级管理员');
+INSERT INTO `sys_role` VALUES ('2', '开发者', '', '开发人员');
+INSERT INTO `sys_role` VALUES ('3', '测试者', '', '测试人员');
+INSERT INTO `sys_role` VALUES ('4', 'ME', '', 'ME');
+INSERT INTO `sys_role` VALUES ('5', 'PRD', '', 'PRD');
+INSERT INTO `sys_role` VALUES ('6', '其他', '', '外星人');
 
 -- ----------------------------
 -- Table structure for sys_uploadoutput_status
@@ -31,6 +53,28 @@ CREATE TABLE `sys_uploadoutput_status` (
 -- ----------------------------
 -- Records of sys_uploadoutput_status
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_user
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_user`;
+CREATE TABLE `sys_user` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `suCardNum` varchar(50) DEFAULT NULL COMMENT '卡号',
+  `suSRID` int(11) DEFAULT NULL COMMENT '所属角色',
+  `suAccountNum` varchar(255) DEFAULT NULL COMMENT '账号',
+  `suName` varchar(255) DEFAULT NULL COMMENT '名称',
+  `suPwd` varchar(255) DEFAULT NULL COMMENT '密码',
+  `suBriefIntroduction` varchar(500) NOT NULL DEFAULT '' COMMENT '用户简介',
+  PRIMARY KEY (`ID`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_user
+-- ----------------------------
+INSERT INTO `sys_user` VALUES ('1', '00001', '1', 'admin', '管理员', 'd4a28aad4d2391f69ecaf0386bb4e10d', '');
+INSERT INTO `sys_user` VALUES ('2', '00002', '2', 'pengjiahong', '彭嘉红', '1fee4701ec02c43f83c7acd13170414f', '');
+INSERT INTO `sys_user` VALUES ('3', '00003', '3', '233', '季伯常', '271ba7a76ff2bd4552da5062d2e587d6', 'fuck your mother erevy day');
 
 -- ----------------------------
 -- Table structure for wcs_device_config_detail

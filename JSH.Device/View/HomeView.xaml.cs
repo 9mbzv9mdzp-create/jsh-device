@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -32,6 +33,88 @@ namespace JSH.Device.View
             IsLogin=true;
             NavigateView?.Invoke(CachePageTag);
             OnLogin?.Invoke(true);
+        }
+        private void LoginMethodComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AccountAndPwdLoginPanel == null || CardLoginPanel == null)
+                return;
+            var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
+            if (selectedMethod != null)
+            {
+                switch (selectedMethod.Content.ToString())
+                {
+                    case "账号密码":
+                        AccountAndPwdLoginPanel.Visibility = Visibility.Visible;
+                        CardLoginPanel.Visibility = Visibility.Collapsed;
+                        break;
+                    case "刷卡":
+                        AccountAndPwdLoginPanel.Visibility = Visibility.Collapsed;
+                        CardLoginPanel.Visibility = Visibility.Visible;
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+        private void PasswordBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                BtnLogin_Click(null, null);
+            }
+        }
+        bool PwdLogin()
+        {
+            if (string.IsNullOrEmpty(AccountNum.Text) || string.IsNullOrEmpty(Password.Password))
+            {
+                ShowSnackbar?.Invoke("提示", "账号或密码不能为空");
+                return false;
+            }
+            var user = GlobalPara.SysDA.GetUser_AccountNum(AccountNum.Text);
+            if (user == null)
+            {
+                ShowSnackbar?.Invoke("提示", "用户不存在");
+                return false;
+            }
+            else
+            {
+                MD5 md5 = MD5.Create();
+                string pwdmd5 = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(user.suCardNum + user.suAccountNum + Password.Password))).Replace("-", null).ToLower();
+                if (pwdmd5 == user.suPwd)
+                {
+                    ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
+                    MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
+                    mainWindow.UserName = user.suName;
+                    return true;
+                }
+                else
+                {
+                    ShowSnackbar?.Invoke("提示", "密码错误");
+                    return false;
+                }
+            }
+
+        }
+        bool CardLogin()
+        {
+            if (string.IsNullOrEmpty(CardNum.Text))
+            {
+                ShowSnackbar?.Invoke("提示", "卡号不能为空");
+                return false;
+            }
+            var user = GlobalPara.SysDA.GetUser_suCardNum(CardNum.Text);
+            if (user == null)
+            {
+                ShowSnackbar?.Invoke("提示", "用户不存在");
+                return false;
+            }
+            else
+            {
+                ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
+                MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
+                mainWindow.UserName = user.suName;
+                return true;
+            }
         }
     }
 }
