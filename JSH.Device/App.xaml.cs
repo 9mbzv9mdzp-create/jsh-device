@@ -77,7 +77,9 @@ namespace JSH.Device
             //当启动的时候，找到数据库单例的引用。
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
             GlobalPara.BaseDA.TestConnected();
-          
+            GlobalPara.SysDA = _host.Services.GetRequiredService<SysDataAccess>();
+            GlobalPara.SysDA.TestConnected();
+
         }
 
         private void OnExit(object sender, ExitEventArgs e)
