@@ -221,6 +221,9 @@
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>
     <Compile Include="GlobalPara.cs" />
+    <Compile Include="InfoWindow\PLCAlarmInfoWindow.xaml.cs">
+      <DependentUpon>PLCAlarmInfoWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\CodeReader\BarcodeReader.cs" />
     <Compile Include="Tools\CodeReader\RFIDReader.cs" />
@@ -279,6 +282,10 @@
     <Page Include="Controls\Tray.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="InfoWindow\PLCAlarmInfoWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>

@@ -81,7 +81,7 @@ namespace JSH.Device.Controls
         }
         private void MsgHandle(ref StringBuilder sb, string msg,InfoLevel level)
         {
-            if (cahceMsg.Count > 7)
+            if (cahceMsg.Count > 2)
             {
                 cahceMsg.RemoveAt(0);
             }

@@ -50,6 +50,11 @@ namespace JSH.Device
             timeTick.Start();
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
+            var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
+            if (first != null)
+            {
+                GlobalPara.CachePageTag = first.TargetPageTag;
+            }
             navigationService1 = navigationService;
             snackbarService1 = snackbarService; 
 

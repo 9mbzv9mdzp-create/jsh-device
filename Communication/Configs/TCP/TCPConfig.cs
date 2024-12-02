@@ -15,5 +15,9 @@ namespace Communication.Configs
         public int ConnectTimeOut { get; set; } = 1000;
    
         public int ReceiveTimeOut { get; set; } = 1000;
+        public override string ToString()
+        {
+            return $"{DeviceName}.{IP}.{Port}";
+        }
     }
 }

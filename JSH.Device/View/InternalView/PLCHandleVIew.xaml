@@ -15,7 +15,7 @@
               d:DesignHeight="1080" d:DesignWidth="1620">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-        <conveter:EmptyToDefaultConverter x:Key="EmptyToDefault"  /> 
+        <conveter:EmptyToDefaultConverter x:Key="EmptyToDefault"  />
         <Style x:Key="BorderBackgroud" TargetType="Border">
             <!--Background="#8C32A0D6"   CornerRadius="10" Margin="3" BorderThickness="1" BorderBrush="#FF3DB7E0"-->
             <Setter Property="Background" Value="#8C15B2FF"/>
@@ -25,15 +25,9 @@
             <Setter Property="BorderBrush" Value="#FF3DB7E0"/>
         </Style>
     </UserControl.Resources>
-    <StackPanel Orientation="Vertical">
-        <Button Command="{Binding BackCommand}" >
-            <StackPanel Orientation="Horizontal">
-                <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
-                <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
-            </StackPanel>
-        </Button>
 
-        <Grid>
+
+
     <Grid  >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
@@ -52,11 +46,11 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition  Width="8*"></ColumnDefinition>
-                    <ColumnDefinition  Width="2*"></ColumnDefinition> 
+                    <ColumnDefinition  Width="2*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
                 <TabControl >
 
-                    <TabItem Header="IO监控"> 
+                    <TabItem Header="IO监控">
                         <Grid Grid.Column="0" Margin="3" >
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="auto"></RowDefinition>
@@ -70,7 +64,7 @@
                                 <ItemsControl  ItemsSource="{Binding SignalItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border  Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
+                                            <Border  Style="{StaticResource BorderBackgroud}"  >
                                                 <Border    CornerRadius="10">
                                                     <Border.Effect>
                                                         <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
@@ -109,17 +103,21 @@
                                 <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding SwitchItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
+                                            <Border   Style="{StaticResource BorderBackgroud}"  >
                                                 <Border    CornerRadius="10" Margin="3">
                                                     <Border.Effect>
                                                         <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
                                                     </Border.Effect>
-                                                    <StackPanel Orientation="Horizontal" >
+                                                    <Grid >
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition/>
+                                                            <ColumnDefinition/>
+                                                        </Grid.ColumnDefinitions>
                                                         <TextBlock HorizontalAlignment="Center" Margin="0 0 5 0" VerticalAlignment="Center" FontSize="21" Text="{Binding Name}" Foreground="{StaticResource TitileColor}"></TextBlock>
-                                                        <Grid>
-                                                            <ui:ToggleSwitch  Command="{Binding SwitchCommand}" CommandParameter="{Binding}" IsChecked="{Binding Status}" Background="Lime"  />
+                                                        <Grid Grid.Column="1"  >
+                                                            <ui:ToggleSwitch  HorizontalAlignment="Right"  Command="{Binding SwitchCommand}" CommandParameter="{Binding}" IsChecked="{Binding Status}" Background="Lime"   />
                                                         </Grid>
-                                                    </StackPanel>
+                                                    </Grid>
                                                 </Border>
                                             </Border>
                                         </DataTemplate>
@@ -127,13 +125,13 @@
                                     </ItemsControl.ItemTemplate>
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <WrapPanel  Orientation="Horizontal"></WrapPanel>
+                                            <UniformGrid Columns="2" Rows="24"  ></UniformGrid>
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </ScrollViewer>
                         </Grid>
-                    </TabItem> 
+                    </TabItem>
                     <TabItem Header="点控按钮">
 
                         <Grid Grid.Column="2"  Margin="3">
@@ -147,7 +145,7 @@
                                 <ItemsControl Grid.Row="1" Margin="7" ItemsSource="{Binding ButtonItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border   Style="{StaticResource BorderBackgroud}" ToolTip="{Binding Description}">
+                                            <Border   Style="{StaticResource BorderBackgroud}"  >
                                                 <Border    CornerRadius="10">
                                                     <Border.Effect>
                                                         <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
@@ -180,7 +178,7 @@
                             </ScrollViewer>
                         </Grid>
                     </TabItem>
-                    <TabItem Header="参数写入"> 
+                    <TabItem Header="参数写入">
                         <Grid Grid.Column="3"  Margin="3">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="auto"></RowDefinition>
@@ -194,7 +192,7 @@
                                     <ItemsControl Grid.Row="1" ItemsSource="{Binding WriteItems}" Margin="0 10 10 40">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border    Style="{StaticResource BorderBackgroud}"  ToolTip="{Binding Description}">
+                                                <Border    Style="{StaticResource BorderBackgroud}"   >
                                                     <Border    CornerRadius="10">
                                                         <Border.Effect>
                                                             <DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.55"></DropShadowEffect>
@@ -232,7 +230,7 @@
                         </Grid>
                     </TabItem>
                 </TabControl>
-               
+
                 <!--提示-->
                 <Grid Grid.Column="11" >
                     <Grid.RowDefinitions>
@@ -289,4 +287,5 @@
             </Grid>
         </Grid>
     </Grid>
+
 </myc:VMControl>

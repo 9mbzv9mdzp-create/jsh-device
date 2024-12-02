@@ -64,7 +64,7 @@ namespace JSH.Device.Configs.OCVConfig
         [Browsable(false)]
         public string MasterTimeInsertTime2 { get; set; }//记录校准时间2
 
-        [DisplayName("校准失败上限（超过上限后自动调取清零）")]
+        [DisplayName("校准NG重复测试次数")]
         [Category("参数设置|校准参数")]
         public int MasterNGCount { get; set; } = 3;
         [Category("参数设置|校准参数")]

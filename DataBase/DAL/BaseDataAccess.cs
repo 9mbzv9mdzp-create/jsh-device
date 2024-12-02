@@ -26,6 +26,10 @@ namespace DataBase.DAL
         {
             return Db.Queryable<wcs_ocv_meter>().ToList();
         }
+        public List<wcs_alarm_dic> GetAlarms()
+        {
+            return Db.Queryable<wcs_alarm_dic>().ToList();
+        }
         /// <summary>
         /// 根据设备编号更新对应的键值对配置 
         /// </summary>
@@ -123,6 +127,110 @@ namespace DataBase.DAL
         public List<wcs_screen_config> GetScreenConfig()
         {
             return Db.Queryable<wcs_screen_config>().ToList();
+        }
+        public bool AlarmStart(wcs_alarm_dic alarm)
+        {
+            return Db.Insertable<wcs_alarm_h>(new wcs_alarm_h()
+            {
+                AlarmInfo = alarm.AlarmInfo,
+                AlarmID = alarm.ID,
+                StartFlag = 1,
+                SignalDB = alarm.SignalDB,
+                StartTime = DateTime.Now,
+                DBLocation = alarm.DBLocation, 
+            }).ExecuteCommand() > 0;
+        }
+        public bool AlarmEnd(wcs_alarm_dic alarm)
+        { 
+          return Db.Updateable<wcs_alarm_h>()
+          .SetColumns(a => new wcs_alarm_h
+          {
+              EndFlag = 1,
+              EndTime = DateTime.Now
+          })
+          .Where(a => a.AlarmID == alarm.ID && a.EndFlag ==0)
+          .ExecuteCommand() > 0;
+        }
+        public bool AlarmEndFromStart( )
+        {
+            return Db.Updateable<wcs_alarm_h>()
+            .SetColumns(a => new wcs_alarm_h
+            {
+                EndFlag = 3,
+                EndTime = DateTime.Now
+            })
+            .Where(a =>  a.EndFlag == 0)
+            .ExecuteCommand() > 0;
+        }
+
+        /// <summary>
+        /// 获取当前测试的电池
+        /// </summary>
+        /// <returns></returns>
+        public wcs_ocv_test GetCurrentOcvTest()
+        {
+            return Db.Queryable<wcs_ocv_test>().First();
+        }
+
+        /// <summary>
+        /// 插入历史记录
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public bool InsertOcvRecrod(wcs_ocv_test data)
+        {
+          return  Db.Insertable<wcs_ocv_test_h>(new wcs_ocv_test_h()
+            {
+                 BatteryCode =data.BatteryCode,
+                 ShellVoltage =data.ShellVoltage,
+                 CellTemperature =data.CellTemperature,
+                 ChannelNo =data.ChannelNo,
+                 EnvTemperature =data.EnvTemperature,
+                 InsertTime=DateTime.Now,
+                 NegativePoleV =data.NegativePoleV,
+                 PositivePoleV =data.PositivePoleV,
+                 Resistance =data.Resistance,
+                 Result =data.Result,
+                 TestTime =data.TestTime,
+                 TrayCode =data.TrayCode,
+                 Voltage = data.Voltage,
+                 
+            }).ExecuteCommand() > 0;
+        }
+
+        /// <summary>
+        /// 更新当前ocv测试表
+        /// </summary>
+        /// <param name="ocvTest"></param>
+        /// <returns></returns>
+        public bool UpdateOcvTest(wcs_ocv_test ocvTest)
+        {
+           return  Db.Updateable(ocvTest).Where(a=> a.ID == ocvTest.ID).ExecuteCommand() > 0;
+        }
+
+        public wcs_ocv_master GetMasterDate(int type)
+        {
+            return Db.Queryable<wcs_ocv_master>().Where(a=> a.MasterType==type).First();
+        }
+
+       public bool UpdateMasterData(wcs_ocv_master master)
+        {
+            return Db.Updateable(master).Where(a=> a.ID == master.ID).ExecuteCommand() > 0;
+        }
+        public bool InsertMastedateH(wcs_ocv_master master)
+        {
+            return Db.Insertable<wcs_ocv_master_h>(new wcs_ocv_master_h()
+            {
+                AcutalError = master.AcutalError,
+                StandardValue = master.StandardValue,
+                ErrorSet = master.ErrorSet,
+                OffSet = master.OffSet,
+                ChannelNo = master.ChannelNo,
+                InsertTime = DateTime.Now,
+                TestReuslt = master.TestReuslt,
+                TestTime = master.TestTime,
+                TestValue = master.TestValue,
+            }).ExecuteCommand() > 0;
         }
     }
 }

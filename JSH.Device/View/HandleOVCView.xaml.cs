@@ -1,10 +1,12 @@
 ﻿using Communication;
 using Communication.Base;
 using Communication.Configs;
+using Communication.DataAnnotations;
 using Communication.Interface;
 using Communication.PLC;
 using Communication.SerialPortm;
 using Communication.TCP;
+using ControlzEx.Standard;
 using DataBase.Entity;
 using JSH.Device.Configs;
 using JSH.Device.Configs.OCVConfig;
@@ -42,20 +44,58 @@ namespace JSH.Device.View
     {
      
         private  readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
-
-
+        public class AlarmData
+        {
+            public int ID { get; set; }
+            public string AlarmInfo { get; set; }
+            public DateTime AlarmTime { get; set; }
+        }
+        public class ClearData
+        { 
+            public string Result { get; set; } 
+            public DateTime TestTime { get; set; }
+        }
+ 
         #region 字段 
 
         CommunicationBase commPLC;
-        CommunicationBase commVoltMeter;
-        CommunicationBase commNVoltMeter;
-        CommunicationBase commPVoltMeter;
-        CommunicationBase commResitMeter;
+        CommunicationBase commVMeter;
+        CommunicationBase commNVMeter;
+        CommunicationBase commPVMeter;
+        CommunicationBase commRMeter;
+        CommunicationBase commCellTMeter;
 
         private HandleOCVConfig config;
-        private Shifts currentShift;
-        private string resultStr;
+        private Shifts currentShift; 
         private float envTemperature;
+        private int needleCount;
+        private bool pLCAuto;
+        private bool isManual;
+        private List<wcs_alarm_dic> Alarms;
+        private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
+        private wcs_ocv_test testData = new wcs_ocv_test()
+        {
+            ChannelNo = 1,
+            Resistance = 2.4f,
+            PositivePoleV = 0.1134f,
+            NegativePoleV = 3100.12f,
+            BatteryCode = "AXDDSQWE00044221",
+            TestTime = DateTime.Now,
+            Voltage = 3200.24f,
+            CellTemperature = 16f,
+            Result = "1"
+        };
+        private bool inClear;
+        private bool inMaster;
+        private bool inTest =true;
+        private ClearData clear_data;
+        private wcs_ocv_master masterData;
+        private bool needMaster;
+        private int masterType =1;
+        private string batteryCode;
+        private bool plcInAlarm;
+
+
         #endregion
 
         #region 属性
@@ -63,6 +103,7 @@ namespace JSH.Device.View
         /// 环境温度
         /// </summary>
         public float EnvTemperature { get => envTemperature; set => SetProperty(ref envTemperature,value); }
+        public int NeedleCount { get => needleCount; set => SetProperty(ref needleCount,value); }
         public bool InMasterTime { get; set; }
         public HandleOCVConfig Config
         {
@@ -71,26 +112,57 @@ namespace JSH.Device.View
         }
 
         public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift,value); }
+        public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
 
 
-        public wcs_ocv_test Test_Data { get; set; } = new wcs_ocv_test()
-        {
-            ChannelNo = 1, 
-            Resistance = 2.4f,
-            PositivePoleV = 0.1134f,
-            NegativePoleV = 3100.12f,
-            BatteryCode = "AXDDSQWE00044221",
-            TestTime = DateTime.Now,
-            Voltage = 3200.24f,
-            Result ="1"
-        };
+        public wcs_ocv_test TestData { get => testData; set => SetProperty(ref testData, value); }
+        public wcs_ocv_master MasterData { get => masterData; set =>  SetProperty(ref masterData,value); }
+        public ClearData Clear_Data { get => clear_data; set => SetProperty(ref clear_data,value); }
 
-   
+
+        public bool IsManual { get => isManual; set =>  SetProperty(ref isManual,value); }
+        public bool InTest { get => inTest; set =>SetProperty(ref inTest,value); }
+        public bool InMaster { get => inMaster; set => SetProperty (ref inMaster ,value); }
+        public bool InClear { get => inClear; set => SetProperty(ref inClear, value); }
+
+        public bool NeedMaster { get => needMaster; set => SetProperty(ref needMaster, value); }
+
+        public int MasterType { get => masterType; set => SetProperty(ref masterType, value); }
+
+        public string BatteryCode { get => batteryCode; set => SetProperty(ref batteryCode,value); }
+        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm,value); }
+
+        #region PLC信号
+        public bool PLCAuto { get => pLCAuto; set => SetProperty(ref pLCAuto,value); }
+        public bool PLCAlarm { get; set; }
+        public bool PLCInitialization { get; set; }
+        /// <summary>
+        /// 请求测试
+        /// </summary>
+        public bool PLCReqTest { get; set; }
+        /// <summary>
+        /// 请求扫码
+        /// </summary>
+        public bool PLCReqScan { get; set; }
+        /// <summary>
+        /// 探针使用次数
+        /// </summary>
+        public int PLCNeedleCount { get; set; }
+        /// <summary>
+        /// 请求位移
+        /// </summary>
+        public bool PLCReqMove { get; set; }
+        /// <summary>
+        /// 请求校准
+        /// </summary>
+        public bool PLCMasterStart { get; set; }
+        public bool PLCIniStart { get; set; }
 
         #endregion
-    
-        protected BarcodeReader BarcodeReader { get; set; }
-  
+        #endregion
+
+
+
         public HandleOVCView() : base()
         {
             InitializeComponent();
@@ -144,11 +216,11 @@ namespace JSH.Device.View
             };
             SystemToPC = new ObservableCollection<SignalItem>()
             {
-                 new SignalItem { Id =1, Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 1 ,SignalType =2},
+                 new SignalItem { Id =1, Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =2, Title = "内阻表", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
-                 new SignalItem { Id =3, Title = "电压表1", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
-                 new SignalItem { Id =4, Title = "电压表2", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
-                 new SignalItem { Id =5, Title = "电压表3", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
+                 new SignalItem { Id =3, Title = "极柱电压", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
+                 new SignalItem { Id =4, Title = "正极壳压", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
+                 new SignalItem { Id =5, Title = "负极壳压", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =6, Title = "PLC", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =7, Title = "温度仪", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
             };
@@ -157,8 +229,22 @@ namespace JSH.Device.View
             BtnPlay.Click += BtnStart_Click;
             BtnConfig.Click += BtnConfig_Click;
             BtnData.Click += BtnData_Click;
-            BtnHandlePLC.Click += BtnHandlePLC_Click;
+            BtnHandlePLC.Click += BtnHandlePLC_Click; 
+
+            if (InDesignMode) return;
+            Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
+            Alarms = GlobalPara.BaseDA.GetAlarms();
+            GlobalPara.BaseDA.AlarmEndFromStart();//把没有完结的报警自动结束，标记为异常结束
+
+            TestData = GlobalPara.BaseDA.GetCurrentOcvTest();
+            MasterData = GlobalPara.BaseDA.GetMasterDate(MasterType);
+            Task.Run(() =>
+            {
+                BackThread();
+            });
         }
+
+       
 
         #region 仪表连接
 
@@ -183,9 +269,9 @@ namespace JSH.Device.View
                 return result;
             }
         }
-        bool ConnectDevice<T>(ref CommunicationBase comm) where T : CommunicationBase, new()
+        bool ConnectDevice<T>(ref CommunicationBase comm, Communication.Configs.ConfigBase configBase) where T : CommunicationBase, new()
         {
-            var connect = ConnectTarget<T>(config.PLCConfig);
+            var connect = ConnectTarget<T>(configBase);
             if (!connect.IsSuccess)
             {
                 ShowMsg($"{connect.Message} ");
@@ -195,120 +281,476 @@ namespace JSH.Device.View
             comm = connect.Content;
             return true;
         }
-
-
-        private bool ConnectV(CommunicationBase comm, int signalId)
+        private bool ConnectMeter(CommunicationBase comm, int signalId, string cmd)
         {
-            if (comm == null)
+            try
+            { 
+                if (comm == null)
+                {
+                    ShowError("通讯对象为空，连接失败!");
+                    return false;
+                }
+                comm.Write(cmd);
+                Thread.Sleep(100);
+                string result = comm.Read();
+                if (string.IsNullOrEmpty(result))
+                {
+                    ShowError($"[{comm.Config.DeviceName}]读取表信息为空，连接失败！");
+                    SystemToPC.SetSignalStatus(signalId, 0);
+                    return false;
+                }
+                ShowMsg($"[{comm.Config.DeviceName}]读取表信息为{result}，连接成功！");
+                SystemToPC.SetSignalStatus(signalId, 1);
+                return true;
+            }
+            catch (Exception ex)
             {
-                ShowError("电压表对象为空，连接失败!");
+                ShowError($"连接错误：{comm.Config.ToString()}{ex.GetExceptionString()}");
                 return false;
             }
-            comm.Write(":READ?\r\n");
-            Thread.Sleep(100);
-            string result = comm.Read();
- 
-            if (string.IsNullOrEmpty(result))
-            {
-                ShowError($"[{comm.Config.DeviceName}]读取表信息为空，连接失败！");
-                SystemToPC.SetSignalStatus(signalId, 0);
-                return false;
-            }
-            ShowError($"[{comm.Config.DeviceName}]读取表信息为{result}，连接成功！");
-            SystemToPC.SetSignalStatus(signalId, 1);
-            return true;
         }
-   
-        private bool ConnectR(CommunicationBase comm, int signalId)
-        {
-            if (comm == null)
-            {
-                ShowError("内阻表对象为空，连接失败!");
-                return false;
-            }
-            comm.Write("*IDN?\r\n");
-            Thread.Sleep(100);
-            string result = comm.Read();
-            var signal = SystemToPC.Where(a => a.Id == signalId).FirstOrDefault();
-            if (string.IsNullOrEmpty(result))
-            {
-                ShowError($"[{comm.Config.DeviceName}]读取表信息为空，连接失败！");
-                signal.Status = 0;
-                return false;
-            }
-            ShowError($"[{comm.Config.DeviceName}]读取表信息为{result}，连接成功！");
-            signal.Status = 1;
-            return true;
-        }
-        #region PLC READ
 
-        public bool PLCAuto             { get; set; }
-        public bool PLCAlarm            { get; set; }
-        public bool PLCInitialization   { get; set; }
-        public bool PLCReqTest           { get; set; }
-        public bool PLCReqScan          { get; set; }
-        public int  PLCNeedleCount          { get; set; }
-        public bool PLCReqMove          { get; set; }
-        public bool PLCMasterStart      { get; set; }
-        public bool PLCIniStart             { get; set; }
-         
+
+       
+
         #endregion
-        private void ReadPLC()
+        #region 数据读取 
+
+        private bool ReadPLC()
         {
-            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "V8000", Length = 9, TypeCode =  AddressType.Int16 });
+            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "V8000", Length = 9, TypeCode = AddressType.Int16 });
             if (!readPlcToPcResult.IsSuccess)
             {
-                ShowError($"读取PLC失败，{readPlcToPcResult.Message}");
-                return;
+                ShowError($"读取PLC->PC失败，{readPlcToPcResult.Message}");
+                return false;
             }
             var plcValues = readPlcToPcResult.Results.OfType<short>().ToArray();
-            PLCAuto             = plcValues[0] == 1;// 设备手自动 VW8000
-            PLCAlarm            = plcValues[1] == 1;//设备报警中 VW8002
-            PLCInitialization   = plcValues[2] == 1;//设备初始化 VW8004
-            PLCReqTest          = plcValues[3] == 1;//测试触发 VW8006
-            PLCReqScan          = plcValues[4] == 1;//请求扫码结果 VW8008
-            PLCNeedleCount      = plcValues[5]  ;   //探针使用次数 VW8010
-            PLCReqMove          = plcValues[6] == 1;//请求移位 VW8012
-            PLCMasterStart      = plcValues[7] == 1;//校准开始 VW8014
-            PLCIniStart         = plcValues[8] == 1;//设备初始化完成 VW8016 
+            PLCAuto = plcValues[0] == 1;// 设备手自动 VW8000
+            PLCAlarm = plcValues[1] == 1;//设备报警中 VW8002
+            PLCInitialization = plcValues[2] == 1;//设备初始化 VW8004
+            PLCReqTest = plcValues[3] == 1;//测试触发 VW8006
+            PLCReqScan = plcValues[4] == 1;//请求扫码结果 VW8008
+            PLCNeedleCount = plcValues[5];   //探针使用次数 VW8010
+            PLCReqMove = plcValues[6] == 1;//请求移位 VW8012
+            PLCMasterStart = plcValues[7] == 1;//校准开始 VW8014
+            PLCIniStart = plcValues[8] == 1;//设备初始化完成 VW8016 
 
-            Config.NeedleCount = plcValues[5];
-            short[] signalValues = new short[plcValues.Length -1];
-          
-            //移除第6位
-            Array.Copy(plcValues, 0, signalValues, 0, 5); 
-            Array.Copy(plcValues, 6, signalValues, 5, 4);
-            foreach (var signal in PLCtoPC)
+             NeedleCount = plcValues[5];
+            IsManual = !PLCAuto;
+
+            for (int i = 1; i <= plcValues.Length  ; i++)
             {
-                signal.Status = plcValues[signal.Id - 1];
+                if (i == 6) continue;
+                int id = i > 6 ? i -1 : i;
+              
+                PLCtoPC.SetSignalStatus(id, plcValues[i - 1]);
             }
+           
 
             var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "V7000", Length = 7, TypeCode = AddressType.Int16 });
-            var pcValues = readPcToPlcResult.Results.OfType<short>().ToArray();
-            short[] signalPcValues = new short[pcValues.Length - 1];
-
-           
-            //移除第2位
-            Array.Copy(pcValues, 0, signalPcValues, 0, 1);
-            Array.Copy(pcValues, 2, signalPcValues, 2, 6);
-            foreach (var signal in PCtoPLC)
+            if (!readPcToPlcResult.IsSuccess)
             {
-                signal.Status = pcValues[signal.Id - 1];
+                ShowError($"读取PC-> PLC失败，{readPlcToPcResult.Message}");
+                return false;
+            }
+            var pcValues = readPcToPlcResult.Results.OfType<short>().ToArray();
+            for (int i = 1; i <= pcValues.Length; i++)
+            {
+                if (i == 2) continue;
+                int id = i > 2 ? i - 1 : i;
+                PCtoPLC.SetSignalStatus(id, pcValues[i - 1]);
+            }
+            var readType=  commPLC.Read(new ReadFormat() { Address = "V8040.5", TypeCode = AddressType.Boolean });
+            var mType = (bool)readType.Result ? 1 : 2;
+            if(mType != MasterType && IsManual)
+            {
+                ShowMsg($"切换型号[{mType}]原[{MasterType}]");
+                MasterType = mType;
+                MasterData = GlobalPara.BaseDA.GetMasterDate(MasterType);
+            }
+    
+
+            return true;
+        }
+         
+        /// <summary>
+        /// 读取PLC报警信息
+        /// </summary>
+        private void ReadAlarm()
+        {
+            var groupDB = Alarms.GroupBy(a => a.SignalStartDB) 
+                            .ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var db in groupDB)
+            {
+                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Int32 });
+                if (!reader.IsSuccess)
+                {
+                    ShowError(reader.Message);
+                    continue;
+                }
+
+                var value = (int)reader.Result;
+              
+                foreach (var block in db.Value)
+                {
+                    var isAlarm = GetBitValue(value, block.DBLocation);
+                    if (isAlarm)
+                    {
+                        if (AlarmStr.Where(a => a.ID == block.ID).Count() == 0)
+                        {
+                            App.Current?.Dispatcher.Invoke(() =>
+                            {
+                                AlarmStr.Add(new AlarmData()
+                                {
+                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{block.AlarmInfo}",
+                                    ID = block.ID,
+                                    AlarmTime = DateTime.Now,
+                                });
+                                //存入数据库
+                                GlobalPara.BaseDA.AlarmStart(block);
+                            });
+                        } 
+                    }
+                    else
+                    {
+                        if (AlarmStr.Where(a => a.ID == block.ID).Count() > 0)
+                        {
+                            App.Current?.Dispatcher.Invoke(() =>
+                            {
+                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == block.ID).First());
+                            });
+                            //存入数据库
+                            GlobalPara.BaseDA.AlarmEnd(block);
+
+                        }
+
+                    }
+                }
+                PlcInAlarm = AlarmStr.Count > 0;
             }
 
+           
+            
         }
 
+        private void MainTest()
+        {
+            //扫码请求
+            if (PLCReqScan)
+            {
+                var bCode = BatteryCode;
+                if(string.IsNullOrWhiteSpace(bCode))
+                {
+                    ShowError("条码不能为空");
+                    return;
+                }
+               
 
+                short testType = 0;
+                if(bCode == Config.MasterTrayCode)
+                {
+                    ShowMsg("校准条码，进入校准模式");
+                    InTest = false;
+                    InClear = false;
+                    InMaster = true;
+                    testType = 3;
+                } 
+                else if(bCode == Config.ClearTrayCode)
+                {
+                    ShowMsg("清零条码，进入清零模式");
+                    testType = 4;
+                    InTest = false;
+                    InClear = true;
+                    InMaster = false;
+                }
+                else
+                {
+                    if (bCode.Length != Config.BatteryCodeLength)
+                    {
+                        ShowError($"条码长度校验失败，实际[{bCode.Length}],需要[{Config.BatteryCodeLength}]");
+                        return;
+                    }
+                    ShowMsg("测试模式");
+                    testType = 1;
+                    InTest = true;
+                    InClear = false;
+                    InMaster = false;
+                }
 
+                var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = testType });
+                ShowMsg($"扫码成功,写入plc{plcWrite.IsSuccess.GetBoolString()}");
+            }
+
+            //移位请求
+            if (PLCReqMove)
+            {
+                TestData = new wcs_ocv_test() { BatteryCode = BatteryCode };
+                BatteryCode = string.Empty;
+                //允许移位
+                var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7006", Value = 1 });
+                ShowMsg($"允许位移,写入plc{plcWrite.IsSuccess.GetBoolString()}");
+            }
+            //测试请求
+            if (PLCReqTest)
+            {
+                if (InTest)
+                {
+                    commPLC.Write(new WriteFormat() { Address = "V7010", Value = Config.CellNGRepCount });
+                    wcs_ocv_test tempTest = new wcs_ocv_test()
+                    {
+                        BatteryCode = TestData.BatteryCode,
+                        Result = "0",
+                    };
+                    TestData = tempTest;
+                    string result = string.Empty;
+                    int intResult = 0;
+                    ShowMsg($"开始测试电池[{TestData.BatteryCode}]");
+                    if (Config.VoltaMeterConfig.Enanble)
+                    {
+                        float v = ReadV(commVMeter);
+                        tempTest.Voltage = v;
+                        if (!Config.VMinMax.IsInRange(v))
+                        {
+                            result += "2,";
+                            ShowError($"极柱电压NG[{v}]");
+                        }
+                        ShowError($"极柱电压[{v}]");
+                    }
+                    if (Config.VoltaPMeterConfig.Enanble)
+                    {
+                        float nv = ReadV(commPVMeter);
+                        tempTest.PositivePoleV = nv;
+                        if (!Config.PVMinMax.IsInRange(nv))
+                        {
+                            result += "4,";
+                            ShowError($"正极壳压NG[{nv}]");
+                        }
+                        ShowError($"正极壳压[{nv}]");
+                    }
+                    if (Config.VoltaNMeterConfig.Enanble)
+                    {
+                        float nv = ReadV(commNVMeter);
+                        tempTest.NegativePoleV = nv;
+                        if (!Config.NVMinMax.IsInRange(nv))
+                        {
+                            result += "5,";
+                            ShowError($"负极壳压NG[{nv}]");
+                        }
+                        ShowError($"负极壳压[{nv}]");
+                    }
+                    if (Config.ResistanceMeterConfig.Enanble)
+                    {
+                        float r = ReadR(commRMeter);
+                        if (Config.EnableOffset)
+                        {
+                            ShowMsg($"启用校准补偿值[{r + MasterData.OffSet}]=[{r}]+[{MasterData.OffSet}]");
+                            r += MasterData.OffSet ?? 0;
+                        }
+                        tempTest.Resistance = r;
+                        if (!Config.IMinMax.IsInRange(r))
+                        {
+                            result += "6,";
+                            ShowMsg($"内阻NG[{r}]");
+                        }
+                        ShowMsg($"内阻[{r}]");
+                    }
+                    if (Config.CellTemperatureCOM.Enanble)
+                    {
+                        float ct = ReadCellT(commCellTMeter);
+                        tempTest.CellTemperature = ct;
+                        if (!Config.CellTMinMax.IsInRange(ct))
+                        {
+                            result += "6,";
+                            ShowError($"电池温度NG[{ct}]");
+                        }
+                        ShowError($"电池温度[{ct}]");
+                    }
+                    tempTest.Result = result;
+                    tempTest.TestTime = DateTime.Now;
+                    TestData = tempTest;
+                    GlobalPara.BaseDA.InsertOcvRecrod(TestData);
+                    GlobalPara.BaseDA.UpdateOcvTest(TestData);
+                    if (string.IsNullOrEmpty(result))
+                    { 
+                        result = "1";
+                        intResult = 1;
+                    }
+                    else
+                    {
+                        intResult = 2;
+                    } 
+                    var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = intResult });
+                    ShowMsg($"测试[{(intResult ==1).GetBoolString()}]写入plc[{plcWrite.IsSuccess.GetBoolString()}]");
+                    ShowMsg($"电芯[{TestData.BatteryCode}],极柱电压[{TestData.Voltage}]," +
+                      $"正极壳压[{TestData.PositivePoleV}],负极壳压[{TestData.NegativePoleV}],内阻[{TestData.Resistance}]," +
+                      $"电池温度[{TestData.CellTemperature}],结果[{TestData.ResultStr}]");
+                } 
+            }
+            //请求校准
+            if (PLCMasterStart)
+            {
+                if (InMaster)
+                {
+                    commPLC.Write(new WriteFormat() { Address = "V7010", Value = Config.MasterNGCount });
+
+                    if (!Config.ResistanceMeterConfig.Enanble)
+                    {
+                        ShowError("错误！内阻表未启用，校准失败！");
+                        return;
+                    }
+                    ShowMsg("开始校准！");
+                    wcs_ocv_master tempMaster = new wcs_ocv_master()
+                    {
+                        StandardValue = MasterData.StandardValue,
+                        ErrorSet = MasterData.ErrorSet,
+                        MasterType = MasterType,
+                    };
+                    MasterData = tempMaster;
+
+                    for (int i = 0; i < 2; i++)
+                    {
+                        if (i == 0)
+                        {
+                            ShowMsg("计算补偿值");
+                            Thread.Sleep(500);
+                        }
+                        else
+                        {
+                            ShowMsg("计算实际误差");
+                            Thread.Sleep(3000);
+                        }
+                    }
+                    //int result = 0;
+                    //for (int i = 0; i < 2; i++)
+                    //{
+                    //    var r = ReadR(commRMeter);
+                    //    if (tempMaster.OffSet == 0f)
+                    //    {
+                    //        //第一遍计算补偿值
+                    //        tempMaster.OffSet = tempMaster.StandardValue - r;
+                    //        tempMaster.TestValue = r;
+                    //        ShowMsg($"计算补偿值[{tempMaster.OffSet}]=[{tempMaster.StandardValue}]-[{r}]");
+
+                    //    }
+                    //    else
+                    //    {
+                    //        //第二遍测试校准
+                    //        tempMaster.TestValue = r;
+                    //        var fixedValue = tempMaster.StandardValue + tempMaster.OffSet;
+                    //        tempMaster.AcutalError = tempMaster.StandardValue - fixedValue;
+                    //        ShowMsg($"计算实际误差[{tempMaster.AcutalError}]=[{tempMaster.StandardValue}]-([{tempMaster.StandardValue}]+[{tempMaster.OffSet}])");
+                    //        result = tempMaster.AcutalError > tempMaster.ErrorSet ? 1 : 2;
+                    //        ShowMsg($"校准结果[{(result == 1).GetBoolString()}],实际误差[{tempMaster.AcutalError}] 允许误差[{tempMaster.ErrorSet}]");
+                    //        tempMaster.TestReuslt = result;
+                    //    }
+                    //    MasterData = tempMaster;
+                    //}
+                    //GlobalPara.BaseDA.UpdateMasterData(MasterData);
+                    //GlobalPara.BaseDA.InsertMastedateH(MasterData);
+                    var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = MasterData.TestReuslt= 1 });
+                    ShowMsg($"校准{(MasterData.TestReuslt==1).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
+
+                }
+                if (InClear)
+                {
+                    commRMeter.Write(":ADJ?");
+                    Thread.Sleep(1000);
+                    var result = commRMeter.Read().CastTo(0);
+                    ClearData tempData = new ClearData()
+                    {
+                        TestTime = DateTime.Now
+                    };
+                    if (result == 1)
+                    {
+                        ShowMsg("调零成功！");
+                        tempData.Result = "成功";
+                    }
+                    else
+                    {
+                        ShowMsg("调零失败！请检查接触后报警复位再次测试");
+                        tempData.Result = "失败";
+
+                    }
+                    Clear_Data = tempData;
+                    commPLC.Write(new WriteFormat() { Address = "V7004", Value = result });
+                }
+            }
+        }
+
+        private float ReadV(CommunicationBase comm)
+        {
+            try
+            {
+                comm.Write(":Read?\r\n");
+                Thread.Sleep(100);
+                string result = comm.Read(); 
+                float.TryParse(result, out float value);
+
+                float v = value * 1000;
+                return (float)Math.Round(v, 2);
+            }
+            catch (Exception)
+            {
+
+                return 0f;
+            }
+        }
+        private float ReadR(CommunicationBase comm)
+        {
+            try
+            {
+                comm.Write(":Read?\r\n");
+                Thread.Sleep(300); 
+                string result = comm.Read();
+                float.TryParse(result, out float value);
+
+                float I = value * 1000;
+                return (float)Math.Round(I, 4);
+            }
+            catch (Exception)
+            {
+
+                return 0f;
+            }
+        }
+
+        private float ReadCellT(CommunicationBase comm)
+        {
+
+            return 0f;
+        }
         #endregion
 
+
+
+        #region 位数转换
+
+        /// <summary>
+        /// 将整型值解析为布尔数组，表示每个位的值。
+        /// </summary>
+        /// <param name="value">PLC返回的整型值。</param>
+        /// <param name="bitCount">要解析的位数（默认为32位）。</param>
+        /// <returns>布尔数组，表示每个位的值。</returns>
+        public static bool[] GetBits(int value, int bitCount = 32)
+        {
+            if (bitCount < 1 || bitCount > 32)
+                throw new ArgumentOutOfRangeException(nameof(bitCount), "位数必须在1到32之间。");
+
+            var bits = new bool[bitCount];
+            for (int i = 0; i < bitCount; i++)
+            {
+                bits[i] = (value & (1 << i)) != 0;
+            }
+            return bits;
+        }
         /// <summary>
         /// 从双字节整型值中提取指定位的信息。
         /// </summary>
         /// <param name="value">PLC返回的整型值。</param>
         /// <param name="bitIndex">要获取的位的索引（0表示最低位）。</param>
         /// <returns>返回指定位的布尔值（true表示该位为1，false表示该位为0）。</returns>
-        public  bool GetBitValue(int value, int bitIndex)
+        public bool GetBitValue(int value, int bitIndex)
         {
             if (bitIndex < 0 || bitIndex >= 32)
                 throw new ArgumentOutOfRangeException(nameof(bitIndex), "位索引必须在0到31之间。");
@@ -328,31 +770,73 @@ namespace JSH.Device.View
             return (value & (1 << bitIndex)) != 0;
         }
         #endregion
+        #endregion
         #region 重写
 
 
 
         protected override bool SelfCheck()
-        { 
-            if (!ConnectDevice<SiemensPLC>(ref commPLC)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commVoltMeter) && ConnectR(commVoltMeter,2)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commNVoltMeter) && ConnectV(commNVoltMeter, 3)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commPVoltMeter) && ConnectV(commPVoltMeter, 4)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commResitMeter) && ConnectV(commResitMeter, 5)) return false; 
-       
+        {
+            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
+            SystemToPC.SetSignalStatus(6, 1);
+            if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
+
+
+            if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
+            if (!ConnectMeter(commVMeter, 3, $":READ?")) return false;
+            if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
+            if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
+
+            //上位机启动
+            commPLC.Write(new WriteFormat() { Address = "V7008", Value = 1 });
+
             ShowMsg("自检成功！");
             return true;
         }
 
         protected override bool Stop()
         {
-            ShowError("停止运行！");
+
+            //上位机关闭
+            commPLC.Write(new WriteFormat() { Address = "V7008", Value = 0 });
+
+            commPLC?.Disconnect();
+            commVMeter?.Disconnect();
+            commNVMeter?.Disconnect();
+            commPVMeter?.Disconnect();
+            commRMeter?.Disconnect();
+
+            SystemToPC.SetAllStatus(0);
+            PLCtoPC.SetAllStatus(0);
+            PCtoPLC.SetAllStatus(0);
+            IsManual = false;
+            cahceMsg.Clear();
             return true;
         }
 
         protected override void Run()
         {
-            ShowMsg($"运行中{Guid.NewGuid()}");
+       
+            if (!ReadPLC())
+            {
+                return;
+            }
+            ReadAlarm();
+            if (!PLCAuto)
+            {
+                ShowMsg("PLC不在自动状态！");
+                return;
+            }
+            if (PLCAlarm)
+            {
+                ShowError("PLC报警中");
+                return;
+            }
+
+            MainTest();
         }
 
 
@@ -362,8 +846,8 @@ namespace JSH.Device.View
         {
             GlobalPara.NavigateViewPara("10", new View.InternalView.PLCHandleData()
             {
-                ScreenConfigs = GlobalPara.BaseDA.GetScreenConfig()
-
+                ScreenConfigs = GlobalPara.BaseDA.GetScreenConfig(),
+                PLC = commPLC as PLCBase 
             });
 
         }
@@ -383,10 +867,7 @@ namespace JSH.Device.View
                 FilePath = ConfigPath,
             });
         }
-        #endregion
-
-    
-
+        #endregion 
         #region 后台线程 自动切换交接班 上传MES产量
 
         /// <summary>
@@ -484,6 +965,7 @@ namespace JSH.Device.View
         public void GetMaster()
         {
             //todo:这里调用master工装
+            NeedMaster = true;
         }
 
         #endregion

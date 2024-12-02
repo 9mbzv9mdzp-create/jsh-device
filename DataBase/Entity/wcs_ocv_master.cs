@@ -9,6 +9,7 @@ namespace DataBase.Entity
     public class wcs_ocv_master
     {
         public int ID { get; set; }
+        public int MasterType { get; set; }
         /// <summary>
         /// 每个通道对应的标准块
         /// </summary>
@@ -36,7 +37,7 @@ namespace DataBase.Entity
         /// 测试结果
         /// <para>第二次计算：实际误差大于设定允许误差视为NG</para>
         /// </summary>
-        public float? TestReuslt { get; set; }
+        public int TestReuslt { get; set; }
         public DateTime? TestTime { get; set; }
         /// <summary>
         /// 补偿值

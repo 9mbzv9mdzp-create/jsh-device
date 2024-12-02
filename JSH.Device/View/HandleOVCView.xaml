@@ -18,6 +18,7 @@
         <ResourceDictionary>
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
             <conveter:BoolReverseConverter x:Key="BoolReverse"/>
+            <conveter:ListCountToVisiableConvert x:Key="ListCountToVis"/>
             <sys:Double x:Key="FontsizeOperate" >18</sys:Double>
             <sys:Double x:Key="EffectOpacity" >0.7</sys:Double>
             <sys:Double x:Key="EffectRadius" >15</sys:Double>
@@ -69,11 +70,25 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
        VerticalAlignment="Bottom" Text="{Binding CurrentShift,StringFormat='班次：{0}'}"    FontWeight="Bold"/>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
             </StackPanel>
-            <StackPanel Grid.Column="2"  Orientation="Horizontal"  HorizontalAlignment="Right"   Margin="0 0 20 0" VerticalAlignment="Bottom"  >
-                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"  
-                 FontSize="16" Text="{Binding EnvTemperature, StringFormat='环境温度 {0}℃'}"   FontWeight="Bold">
+            <StackPanel Grid.Column="2"  Orientation="Vertical"  HorizontalAlignment="Right" Visibility="Collapsed"    Margin="0 0 40 0" VerticalAlignment="Bottom"  >
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding EnvTemperature, StringFormat='环境温度 {0}℃'}"   FontWeight="Bold"/>
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+            </StackPanel>
+            <StackPanel Grid.Column="0"  Orientation="Vertical"  HorizontalAlignment="Left"   Margin="40 0 0 0" VerticalAlignment="Bottom"  >
+                
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding NeedleCount, StringFormat='探针次数 {0}'}"   FontWeight="Bold"/>
 
-                </TextBlock>
+
+
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+            </StackPanel>
+
+            <StackPanel Grid.Column="2"  Orientation="Vertical"  HorizontalAlignment="Right"   Margin="00 0 40 0" VerticalAlignment="Bottom"  >
+
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding MasterType, StringFormat='电池类型 {0}'}"   FontWeight="Bold"/>
+
+
 
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
@@ -83,8 +98,8 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
         <!--内容画面-->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="7*"></ColumnDefinition>
-                <ColumnDefinition Width="3*"></ColumnDefinition>
+                <ColumnDefinition Width="6*"></ColumnDefinition>
+                <ColumnDefinition Width="2*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
 
@@ -108,7 +123,11 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         <TextBlock Margin="10" >待测试位</TextBlock>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="电芯条码:" ></TextBlock>
-                            <TextBox  MaxWidth="640" Text="AXDEXXX000009111111111111111111111111111111111111111" FontSize="38" Margin="15 0 15 0" TextAlignment="Center"></TextBox>
+                            <TextBox  x:Name="TbBatterCode" MaxWidth="640" MinWidth="450" Text="{Binding BatteryCode}" FontSize="38" Margin="15 0 15 0" TextAlignment="Center">
+                                <TextBox.InputBindings>
+                                    
+                                </TextBox.InputBindings>
+                            </TextBox>
                             <Button >
                                 <Button.Content>
                                     <TextBlock Text="手动输入"></TextBlock>
@@ -128,52 +147,124 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                             <RowDefinition></RowDefinition>
                         </Grid.RowDefinitions>
                         <TextBlock HorizontalAlignment="Center" FontSize="41" Foreground="{StaticResource TitileColor}">测试位</TextBlock>
-                        
 
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition   ></ColumnDefinition>
-                                    <ColumnDefinition></ColumnDefinition>
-                                </Grid.ColumnDefinitions>
-                                <Grid.Resources>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="FontSize" Value="27" />
-                                        <Setter Property="Foreground" Value="{StaticResource TitileColor}" />
-                                    </Style>
-                                </Grid.Resources>
+                         <!--电池测试-->
+                        <Grid Grid.Row="1" Visibility="{Binding InTest,Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition   ></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="27" />
+                                    <Setter Property="Foreground" Value="{StaticResource TitileColor}" />
+                                </Style>
+                            </Grid.Resources>
 
-                                <Grid Margin="5" x:Name="GirdLeft"  >
-                                    <Image Source="/Resources/Component/44.png" Stretch="Fill" /> 
-                                    <StackPanel   Margin=" 0 0 15 0"  >
-                                        <TextBlock HorizontalAlignment="Right"  Text="通道:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right"  Text="条码:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="电压:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="正壳压:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="负壳压:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="内阻:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="时间:"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Right" Text="结果:"></TextBlock>
-                                    </StackPanel>
-
-                                </Grid>
-                                <Grid  Margin="5" Grid.Column="1">
-                                    <Image Source="/Resources/Component/44.png" Stretch="Fill" />
-
-                                    <StackPanel Grid.Column="1" Margin="1 0 0 0" DataContext="{Binding Test_Data}">
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding ChannelNo, StringFormat='{}{0}#'}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding BatteryCode}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding Voltage, StringFormat='{}{0} mV'}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding PositivePoleV, StringFormat='{}{0} mV'}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding NegativePoleV, StringFormat='{}{0} mV'}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding Resistance, StringFormat='{}{0} Ω'}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}"></TextBlock>
-                                        <TextBlock HorizontalAlignment="Left" Text="{Binding ResultStr}" TextWrapping="Wrap"   ></TextBlock>
-                                    </StackPanel>
-
-                                </Grid>
+                            <Grid Margin="5" x:Name="GirdLeft"  >
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel   Margin=" 0 0 15 0"  >
+                                    <TextBlock HorizontalAlignment="Right"  Text="条码:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="电压:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="正壳压:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="负壳压:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="电池温度:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="内阻:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="时间:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="结果:"></TextBlock>
+                                </StackPanel>
 
                             </Grid>
-                     
+                            <Grid  Margin="5" Grid.Column="1">
+                                
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel  Grid.Column="1" Margin="15 0 0 0" DataContext="{Binding TestData}">
+                                   
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding BatteryCode}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding Voltage, StringFormat='{}{0} mV'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding PositivePoleV, StringFormat='{}{0} mV'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding NegativePoleV, StringFormat='{}{0} mV'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding CellTemperature, StringFormat='{}{0} ℃'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding Resistance, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding ResultStr}" TextWrapping="Wrap"   ></TextBlock>
+                                </StackPanel>
+
+                            </Grid>
+
+                        </Grid>
+                        <!--工装测试-->
+                        <Grid Grid.Row="1" Visibility="{Binding InMaster,Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition   ></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="27" />
+                                    <Setter Property="Foreground" Value="{StaticResource TitileColor}" />
+                                </Style>
+                            </Grid.Resources>
+
+                            <Grid Margin="5"   >
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel   Margin=" 0 0 15 0"  >
+                                    <TextBlock HorizontalAlignment="Right"  Text="标准值:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="测试值:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="允许误差:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="实际误差:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="补偿值:"></TextBlock> 
+                                    <TextBlock HorizontalAlignment="Right" Text="时间:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="结果:"></TextBlock>
+                                </StackPanel>
+
+                            </Grid>
+                            <Grid  Margin="5" Grid.Column="1">
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel Grid.Column="1" Margin="15 0 0 0" DataContext="{Binding MasterData}">
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding StandardValue,StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestReuslt, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding ErrorSet, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding AcutalError, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding OffSet, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestReuslt}"></TextBlock> 
+                                </StackPanel>
+
+                            </Grid>
+
+                        </Grid>
+
+                        <!--清零-->
+                        <Grid Grid.Row="1" Visibility="{Binding InClear,Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition   ></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="27" />
+                                    <Setter Property="Foreground" Value="{StaticResource TitileColor}" />
+                                </Style>
+                            </Grid.Resources>
+
+                            <Grid Margin="5"   >
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel   Margin=" 0 0 15 0"  > 
+                                    <TextBlock HorizontalAlignment="Right" Text="时间:"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" Text="结果:"></TextBlock>
+                                </StackPanel>
+
+                            </Grid>
+                            <Grid  Margin="5" Grid.Column="1">
+                                <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                <StackPanel Grid.Column="1" Margin="15 0 0 0" DataContext="{Binding Clear_Data}">
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding Result}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}"></TextBlock> 
+                                </StackPanel> 
+                            </Grid>
+
+                        </Grid>
                     </Grid>
 
                 </Grid>
@@ -238,64 +329,83 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         </Grid>
                     </Border>
                 </Grid>
-                <Image Grid.Row="2" Margin="5"  Source="/Resources/Component/3-框.png" Stretch="Fill" />
-                <Grid Grid.Row="2" Margin="5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0">
-                        <TextBlock HorizontalAlignment="Center" Text="生产统计" Margin="0 0 0 0" FontSize="26" Foreground="White" VerticalAlignment="Top"></TextBlock>
-                    </Border>
-                    <Border Grid.Row="1">
-                        <Grid  VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
+            
+                <TabControl Grid.Row="2">
+                    <TabItem Header="生产统计">
+                        <Grid Grid.Row="2" Margin="5">
+                            <Image Grid.Row="2" Margin="5"  Source="/Resources/Component/3-框.png" Stretch="Fill" />
+                            <Grid  VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition></ColumnDefinition>
+                                    <ColumnDefinition></ColumnDefinition>
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel Orientation="Vertical">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="PPM: "   FontWeight="Bold" FontFamily="Microsoft YaHei Light" />
-                                    <ToggleButton HorizontalAlignment="Right" x:Name="ToggleShowDetail" Background="Transparent" BorderThickness="0">
-                                        <ToggleButton.Content>
-                                            <ui:SymbolIcon Symbol="Search24"/>
-                                        </ToggleButton.Content>
-                                    </ToggleButton>
-                                    <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowDetail,Path=IsChecked}"  >
-                                        <Grid>
-                                            <TextBlock FontSize="18" Foreground="White" Text="这里是计算公式"></TextBlock>
-                                        </Grid>
-                                    </ui:Flyout>
+                                <StackPanel Orientation="Vertical">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="PPM: "   FontWeight="Bold" FontFamily="Microsoft YaHei Light" />
+                                        <ToggleButton HorizontalAlignment="Right" x:Name="ToggleShowDetail" Background="Transparent" BorderThickness="0">
+                                            <ToggleButton.Content>
+                                                <ui:SymbolIcon Symbol="Search24"/>
+                                            </ToggleButton.Content>
+                                        </ToggleButton>
+                                        <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowDetail,Path=IsChecked}"  >
+                                            <Grid>
+                                                <TextBlock FontSize="18" Foreground="White" Text="这里是计算公式"></TextBlock>
+                                            </Grid>
+                                        </ui:Flyout>
+
+                                    </StackPanel>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
                                 </StackPanel>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                <StackPanel Grid.Column="1" Orientation="Vertical">
 
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="6/min"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Vertical">
-
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="6/min"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="326/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="2/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="7/h"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
-                                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                            </StackPanel>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="326/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="2/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="7/h"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+                                </StackPanel>
+                            </Grid> 
                         </Grid>
-                    </Border>
-                </Grid>
+                    </TabItem>
+                    <TabItem  >
+                        <TabItem.Header>
+                            <Border>
+                                <Grid>
+                                    <Border Background="Red" Visibility="{Binding PlcInAlarm, Converter={StaticResource BoolToVis}}"/> 
+                                    <TextBlock Text="PLC报警信息"   ></TextBlock> 
+                                </Grid> 
+                            </Border> 
+                        </TabItem.Header>
+                        <Grid>
+                            <Image Source="/Resources/Component/53.png" Stretch="Fill"  />
+                            <ScrollViewer> 
+                                <ListBox ItemsSource="{Binding AlarmStr}" Margin="5">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock  Text="{Binding AlarmInfo}" Foreground="Red" ></TextBlock>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </ScrollViewer>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+       
                 <Image Grid.Row="3" Margin="5" Source="/Resources/Component/51.png" Stretch="Fill" />
                 <Grid Grid.Row="3" Margin="5">
                     <Grid.ColumnDefinitions>
@@ -305,6 +415,25 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
 
                     <Grid Grid.Row="1">
                         <TabControl Margin="5" >
+                            <TabItem Width="125"   Foreground="Black" >
+                                <TabItem.Header>
+                                    <TextBlock Foreground="White">PLC->PC 信号</TextBlock>
+                                </TabItem.Header>
+                                <ScrollViewer>
+                                    <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </TabItem>
                             <TabItem Width="125"   Foreground="Black" >
                                 <TabItem.Header>
                                     <TextBlock Foreground="White">PC->PLC 信号</TextBlock>
@@ -324,25 +453,6 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                     </ItemsControl>
                                 </ScrollViewer>
 
-                            </TabItem>
-                            <TabItem Width="125"   Foreground="Black" >
-                                <TabItem.Header>
-                                    <TextBlock Foreground="White">PLC->PC 信号</TextBlock>
-                                </TabItem.Header>
-                                <ScrollViewer>
-                                    <ItemsControl ItemsSource="{Binding PLCtoPC}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </ScrollViewer>
                             </TabItem>
 
                         </TabControl>
@@ -643,7 +753,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         </StackPanel>
                     </Button.Content>
                 </Button>
-                <Button Margin="-28 0 0 0" Name="BtnHandlePLC">
+                <Button Margin="-28 0 0 0" Name="BtnHandlePLC" IsEnabled="{Binding IsManual}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button" >
                             <Border>

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SqlSugar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,12 +27,12 @@ namespace DataBase.Entity
         /// </summary>
         public float? Voltage { get; set; }
         /// <summary>
-        /// 测量壳电压，正极柱的电压(读取电压表)
+        /// 测量正极壳电压，正极柱的电压(读取电压表)
         /// <para>接线方式为：正极到壳体</para>
         /// </summary>
         public float? PositivePoleV { get; set; }
         /// <summary>
-        /// 测量壳电压，负极柱的电压(读取电压表)
+        /// 测量负极壳电压，负极柱的电压(读取电压表)
         /// <para>接线方式为：负极到壳体</para>
         /// </summary>
         public float? NegativePoleV { get; set; }
@@ -70,11 +71,15 @@ namespace DataBase.Entity
         {
             get;set;
         }
-
+        [SugarColumn(IsIgnore = true)] // 忽略此属性
         public string ResultStr
         {
             get
             {
+                if (string.IsNullOrWhiteSpace(Result))
+                {
+                    return string.Empty;
+                }
                 StringBuilder sb = new StringBuilder();
                 string[] items = Result.Split(',');
 

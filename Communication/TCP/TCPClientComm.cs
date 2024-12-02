@@ -1,6 +1,7 @@
 ﻿using Communication.Configs;
 using Communication.DataAnnotations;
 using System;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Text; 
 
@@ -9,9 +10,9 @@ namespace Communication.TCP
     [DependOn(typeof(TCPClientConfig))]
     public sealed class TCPClientComm : TCPBase
     {
- 
-        TcpClient tcp;
-        byte[] buffer = new byte[1024];
+
+        private Socket socket;
+        byte[] buffer = new byte[2048];
         private new TCPClientConfig Config => base.Config as TCPClientConfig;
         /// <summary>
         /// <see cref="UseAsync"/>为真，当连接成功之后，接收到服务器的消息后产生事件
@@ -28,15 +29,12 @@ namespace Communication.TCP
         {
 
         }
-        public override bool IsConnected => tcp != null && tcp.Connected;
+        public override bool IsConnected => socket != null && socket.Connected;
         public override Result Connect()
-        { 
-            if (tcp?.Connected   ?? false )
+        {
+            if (socket?.Connected ?? false)
             {
-                var result = new Result()
-                {
-                    IsSuccess = true,
-                };
+                var result = new Result() { IsSuccess = true };
 
                 if (!CheckPingTimeout(out var resultCheck))
                 {
@@ -44,27 +42,30 @@ namespace Communication.TCP
                 }
                 return result;
             }
-            tcp?.Close();
-            tcp?.Dispose();
-            tcp = new TcpClient()
+
+            socket?.Close();
+            socket?.Dispose();
+            socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp)
             {
                 ReceiveTimeout = Config.ReceiveTimeOut,
-                SendTimeout = Config.SendTimeOut,
+                SendTimeout = Config.SendTimeOut
             };
             buffer = new byte[Config.BufferSize];
-            tcp.Connect(Config.IP, Config.Port);
+
+            socket.Connect(Config.IP, Config.Port);
+
             if (UseAsync)
-            { 
-                tcp.GetStream().BeginRead(buffer, 0, buffer.Length, OnReadCallback, null);
+            {
+                socket.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, OnReceiveCallback, null);
             }
 
-            return GetReuslt($"{Config.IP}:{Config.Port}连接成功！");
+            return GetReuslt($"{Config.IP}:{Config.Port}连接成功！", socket.Connected);
         }
 
         public override Result Disconnect()
-        { 
-            tcp?.Close();
-            tcp?.Dispose();
+        {
+            socket?.Close();
+            socket?.Dispose();
             return GetReuslt($"{Config.IP}:{Config.Port}断开连接");
 
         }
@@ -82,7 +83,7 @@ namespace Communication.TCP
         /// <returns></returns>
         public override ResultFormat Read(ReadFormat fb = null)
         {
-            if (tcp == null)
+            if (socket == null)
             {
                 return new ResultFormat()
                 {
@@ -90,11 +91,13 @@ namespace Communication.TCP
                     Message = GetReuslt("未建立连接").Message
                 };
             }
+
             if (!CheckPingTimeout(out var resultCheck))
             {
-                return new ResultFormat( resultCheck);
+                return new ResultFormat(resultCheck);
             }
-            tcp.GetStream().Read(buffer, 0, Config.BufferSize);
+
+            int bytesRead = socket.Receive(buffer);
 
             string dataReceived = string.Empty;
 
@@ -123,15 +126,17 @@ namespace Communication.TCP
         }
         public override Result Write(string value) => Write(new WriteFormat() { Address = value });
         public override Result Write(WriteFormat wf)
-        { 
-            if (tcp == null)
+        {
+            if (socket == null)
             {
-                return GetReuslt("未建立连接", false); 
+                return GetReuslt("未建立连接", false);
             }
+
             if (!CheckPingTimeout(out var resultCheck))
             {
                 return resultCheck;
             }
+
             byte[] bytes =null;
 
             switch (Config.EncodingType)
@@ -149,11 +154,25 @@ namespace Communication.TCP
                     bytes = Encoding.Default.GetBytes(wf.Address);
                     break;
             }
-            tcp.GetStream().Write(bytes, 0, bytes.Length);
+            if (Config.AutoLinefeed)
+            {
+                bytes = SpliceTwoByteArray(bytes, new byte[] { 0x0A });
+            }
+            socket.Send(bytes, 0, bytes.Length, SocketFlags.None);
             return new Result() { Message = "写入成功", IsSuccess = true }; 
         }
+        public static byte[] SpliceTwoByteArray(byte[] bytes1, byte[] bytes2)
+        {
+            if (bytes1 == null && bytes2 == null) return null;
+            if (bytes1 == null) return bytes2;
+            if (bytes2 == null) return bytes1;
 
-     
+            byte[] buffer = new byte[bytes1.Length + bytes2.Length];
+            bytes1.CopyTo(buffer, 0);
+            bytes2.CopyTo(buffer, bytes1.Length);
+            return buffer;
+        }
+
 
         //-------------私有方法
 
@@ -161,20 +180,40 @@ namespace Communication.TCP
         /// 读取回调
         /// </summary>
         /// <param name="asyncResult"></param>
-        private void OnReadCallback(IAsyncResult asyncResult)
-        { 
-            var stream = tcp.GetStream();
-            int bytesRead = tcp.GetStream().EndRead(asyncResult);
-
-            if (bytesRead > 0)
+        private void OnReceiveCallback(IAsyncResult asyncResult)
+        {
+            try
             {
-                string dataReceived = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                int bytesRead = socket.EndReceive(asyncResult);
+                if (bytesRead > 0)
+                {
+                    string dataReceived;
+                    switch (Config.EncodingType)
+                    {
+                        case EncodingType.ASCII:
+                            dataReceived = Encoding.ASCII.GetString(buffer);
+                            break;
+                        case EncodingType.Default:
+                            dataReceived = Encoding.Default.GetString(buffer);
+                            break;
+                        case EncodingType.UTF8:
+                            dataReceived = Encoding.UTF8.GetString(buffer);
+                            break;
+                        default:
+                            dataReceived = Encoding.Default.GetString(buffer);
+                            break;
+                    } 
+                    OnAsyncReceivedData?.Invoke(this, dataReceived);
 
-                OnAsyncReceivedData?.Invoke(this,dataReceived);
-                buffer = new byte[Config.BufferSize];
-                // 继续异步读取
-                stream.BeginRead(buffer, 0, buffer.Length, OnReadCallback, null);
-            } 
+                    buffer = new byte[Config.BufferSize];
+                    socket.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, OnReceiveCallback, null);
+                }
+            }
+            catch (SocketException ex)
+            {
+                GetReuslt($"Socket异常: {ex.Message}", false);
+            }
         }
+
     }
 }

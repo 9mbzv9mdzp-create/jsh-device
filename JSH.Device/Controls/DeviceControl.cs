@@ -104,6 +104,7 @@ namespace JSH.Device.Controls
                     {
                         ShowError($"运行时错误！停止运行\r\n{ex.Message}");
                         Stop();
+                        IsRunning = false;
                         break;
                     }
 
@@ -119,8 +120,17 @@ namespace JSH.Device.Controls
         private ObservableCollection<SignalItem> pCtoPLC;
         private ObservableCollection<SignalItem> pLCtoPC;
         private ObservableCollection<SignalItem> systemToPC;
+        /// <summary>
+        /// PC写入PLC数据点
+        /// </summary>
         public virtual ObservableCollection<SignalItem> PCtoPLC { get => pCtoPLC; set => SetProperty(ref pCtoPLC,value); }
+        /// <summary>
+        /// PLC给PC数据点
+        /// </summary>
         public virtual ObservableCollection<SignalItem> PLCtoPC { get => pLCtoPC; set => SetProperty(ref pLCtoPC,value); }
+        /// <summary>
+        /// 其他系统跟PC连接
+        /// </summary>
         public virtual ObservableCollection<SignalItem> SystemToPC { get => systemToPC; set => SetProperty(ref systemToPC, value); }
 
         protected abstract bool SelfCheck();
@@ -138,6 +148,14 @@ namespace JSH.Device.Controls
         {
             var item = items.Where(a=> a.Id == id).FirstOrDefault();
             if (item != null)
+            {
+                item.Status = status;
+            }
+        }
+
+        public static void SetAllStatus(this ObservableCollection<SignalItem> items,   int status)
+        {
+            foreach (var item in items)
             {
                 item.Status = status;
             }

@@ -14,14 +14,11 @@ namespace JSH.Device.Configs.OCVConfig
     {
         #region 通讯设置
 
-
-        [Category("通信设置|读码器")]
-        [DisplayName("读码器通信配置")]
-        public TCPClientConfig BarcodeReaderConfig { get; set; }
+ 
 
         [Category("通信设置|COM口")]
-        [DisplayName("室温表-COM")]
-        public SerialConfig EveTemperatureCOM { get; set; }
+        [DisplayName("电池温度表-COM")]
+        public SerialConfig CellTemperatureCOM { get; set; }
   
 
         #endregion
@@ -41,12 +38,11 @@ namespace JSH.Device.Configs.OCVConfig
         public TCPClientConfig ResistanceMeterConfig { get; set; }
 
 
-        [Category("参数设置|硬件数据")]
-        [DisplayName("探针使用次数")]
-        public int NeedleCount { get; set; }
 
         #region 上下限设置
-
+        [Category("参数设置|条码校验")]
+        [DisplayName("电芯条码长度")]
+        public int BatteryCodeLength { get; set; } = 24;
 
         [Category("参数设置|上下限")]
         [DisplayName("极柱电压最小最大值(Vm)")]
@@ -61,11 +57,11 @@ namespace JSH.Device.Configs.OCVConfig
         public RangedFloat NVMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
 
         [Category("参数设置|上下限")]
-        [DisplayName("内阻最小最大值(Ω)")]
+        [DisplayName("内阻最小最大值(mΩ)")]
         public RangedFloat IMinMax { get; set; } = new RangedFloat() { maxValue = 0.6f, minValue = 1.5f };
         [Category("参数设置|上下限")]
-        [DisplayName("环境温度最小最大值(℃)")]
-        public RangedFloat EveTMinMax { get; set; } = new RangedFloat() { maxValue = 27f, minValue = 30.5f };
+        [DisplayName("电池温度最小最大值(℃)")]
+        public RangedFloat CellTMinMax { get; set; } = new RangedFloat() { maxValue = 27f, minValue = 30.5f };
         #endregion
     }
 }

@@ -62,12 +62,12 @@ namespace Communication.PLC
             switch (fb.TypeCode)
             { 
                 case AddressType.Boolean:
-                    var readBool = s7.ReadBool(fb.Address,length);
+                    var readBool = s7.ReadBool(fb.Address); 
                     return new ResultFormat()
                     {
                         TypeCode = fb.TypeCode,
-                        Result = length == 1 && readBool.Content[0],
-                        Results = length > 1 ? readBool.Content : null,  
+                        Result =  readBool.Content ,
+                        Results =  null,  
                         Message = readBool.Message,
                         IsSuccess = readBool.IsSuccess
                     

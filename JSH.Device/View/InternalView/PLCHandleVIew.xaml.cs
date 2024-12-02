@@ -118,7 +118,7 @@ namespace JSH.Device.View.InternalView
                 }
                 if (data.PLC == null)
                 {
-                    ShowError("加载失败,传入空的配置集合");
+                    ShowError("加载失败,传入空的PLC对象");
                     return;
                 }
                 Data = data;
@@ -129,7 +129,7 @@ namespace JSH.Device.View.InternalView
                 foreach (var confg in Data.ScreenConfigs)
                 {
                     var signal = new HandSignalItem(confg);
-                  
+
                     if (signal.Config.ControlType == 1)
                     {
                         SignalItems.Add(signal);
@@ -185,7 +185,7 @@ namespace JSH.Device.View.InternalView
                             int.TryParse(item.WriteData, out int value);
                             var result = Data.PLC.Write(new Communication.WriteFormat() { Address = item.Config.SignalDB, Value = value });
                             ShowMsg($"写入`{item.WriteData}.{value}`->{item.Config.SignalDB}-{result.IsSuccess.GetBoolString()},{result.Message}");
-                        }; 
+                        };
                     }
                 }
                 _cancellationTokenSource = new CancellationTokenSource();
@@ -205,7 +205,7 @@ namespace JSH.Device.View.InternalView
                         {
                             ShowError($"读取PLC错误：{ex.GetExceptionString()}");
                         }
-                  
+
                         await Task.Delay(1000);
                     }
                 }, token);
@@ -215,13 +215,14 @@ namespace JSH.Device.View.InternalView
             Unloaded += (s, e) =>
             {
                 _cancellationTokenSource?.Cancel();
+                _cancellationTokenSource?.Dispose();
             };
 
             if (InDesignMode)
             {
                 SignalItems = new ObservableCollection<HandSignalItem>()
             {
-                new HandSignalItem(new wcs_screen_config(){ControlName="类型1" ,ControlType =1} ) { Description="这是急停按钮", Status = true }, 
+                new HandSignalItem(new wcs_screen_config(){ControlName="类型1" ,ControlType =1} ) { Description="这是急停按钮", Status = true },
             };
                 SwitchItems = new ObservableCollection<HandSignalItem>()
             {
@@ -267,6 +268,10 @@ namespace JSH.Device.View.InternalView
                 {
                     at = AddressType.Single;
                 }
+                else if (item.Config.DataType.ToLower().Contains("bool"))
+                {
+                    at = AddressType.Boolean;
+                }
                 else
                 {
                     at = AddressType.Byte;
@@ -283,8 +288,7 @@ namespace JSH.Device.View.InternalView
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });
                     item.WriteData = read.Result.ToString();
                     item.Status = item.WriteData == "1";
-                }
-
+                } 
                 else if (item.Config.ControlType == 4 && string.IsNullOrWhiteSpace(item.WriteData))
                 {
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });

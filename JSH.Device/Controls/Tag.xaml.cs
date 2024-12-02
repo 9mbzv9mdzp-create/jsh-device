@@ -52,7 +52,7 @@ namespace JSH.Device.Controls
         typeof(Tag),
         new PropertyMetadata(0, (d, e) =>
         { 
-            ((Tag)d).BorderMain.Background = (int)e.NewValue == 1 ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF03FF03")) : Brushes.Gray;
+            ((Tag)d).BorderMain.Background = (int)e.NewValue != 0 ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF03FF03")) : Brushes.Gray;
         }));
 
         public string Title
