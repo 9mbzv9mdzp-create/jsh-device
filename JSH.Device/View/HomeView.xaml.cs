@@ -30,9 +30,13 @@ namespace JSH.Device.View
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
-            IsLogin=true;
-            NavigateView?.Invoke(CachePageTag);
-            OnLogin?.Invoke(true);
+            var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
+            if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
+            {
+                IsLogin = true;
+                NavigateView?.Invoke(CachePageTag);
+                OnLogin?.Invoke(true);
+            }
         }
         private void LoginMethodComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
