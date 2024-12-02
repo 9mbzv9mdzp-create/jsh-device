@@ -38,9 +38,10 @@ namespace JSH.Device
 
                 //数据库单例注入
                 _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig));
+                _ = services.AddSingleton(_ => new SysDataAccess(localDBConfig));
 
-               // App Host
-               _ = services.AddHostedService<ApplicationHostService>(); 
+                // App Host
+                _ = services.AddHostedService<ApplicationHostService>(); 
                 _ = services.AddNavigationViewPageProvider();
 
                 _ = services.AddSingleton<IWindow, MainWindow>();
