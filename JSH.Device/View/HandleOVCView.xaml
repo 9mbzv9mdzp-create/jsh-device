@@ -133,8 +133,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                     <TextBlock Text="手动输入"></TextBlock>
                                 </Button.Content>
                             </Button>
-                        </StackPanel>
-                        <TextBlock Text="提示信息" ></TextBlock>
+                        </StackPanel> 
                     </StackPanel>
                 </Grid>
                 <ui:SymbolIcon Grid.Row="1" Symbol="ArrowDown24" FontSize="48" Foreground="White" />

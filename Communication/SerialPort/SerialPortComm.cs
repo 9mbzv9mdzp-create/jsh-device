@@ -43,6 +43,7 @@ namespace Communication.SerialPortm
         }
         public override Result Connect()
         {
+            
             sp?.Close();
             sp?.Dispose();
             sp = new SerialPort()
@@ -52,15 +53,15 @@ namespace Communication.SerialPortm
                 StopBits = Config.StopBits,
                 WriteTimeout = Config.WriteTimeout,
                 ReadTimeout = Config.ReadTimeout,
-                PortName = Config.PortName, 
+                PortName = Config.COMNmae, 
             };
-            sp.ReadLine();
-            sp.ReadExisting();
-            return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},打开端口!" };
+            sp.Open();
+            return new Result() { IsSuccess = sp.IsOpen, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},打开端口!" };
         }
 
         public override Result Disconnect()
         {
+            sp?.Close();
             sp?.Close();
             sp?.Dispose();
             return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},关闭端口！" };

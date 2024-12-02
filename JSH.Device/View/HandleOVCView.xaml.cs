@@ -290,6 +290,11 @@ namespace JSH.Device.View
                     ShowError("通讯对象为空，连接失败!");
                     return false;
                 }
+                if (!comm.Config.Enanble)
+                {
+                    ShowError($"[{comm.Config.DeviceName}]未启用！");
+                    return true;
+                }
                 comm.Write(cmd);
                 Thread.Sleep(100);
                 string result = comm.Read();
@@ -301,11 +306,12 @@ namespace JSH.Device.View
                 }
                 ShowMsg($"[{comm.Config.DeviceName}]读取表信息为{result}，连接成功！");
                 SystemToPC.SetSignalStatus(signalId, 1);
+              
                 return true;
             }
             catch (Exception ex)
             {
-                ShowError($"连接错误：{comm.Config.ToString()}{ex.GetExceptionString()}");
+                ShowError($"连接错误：{comm.Config}{ex.GetExceptionString()}");
                 return false;
             }
         }
@@ -717,8 +723,14 @@ namespace JSH.Device.View
 
         private float ReadCellT(CommunicationBase comm)
         {
+            comm.Write("?T\r\n");
+            Thread.Sleep(300);
+            string result = comm.Read();
+            result  = result.Substring(2, result.Length - 2);
+            float.TryParse(result, out float value);
 
-            return 0f;
+            float t = (float)Math.Round(value, 4);
+            return t;
         }
         #endregion
 
@@ -778,17 +790,20 @@ namespace JSH.Device.View
         protected override bool SelfCheck()
         {
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            SystemToPC.SetSignalStatus(6, 1);
+       
             if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false;
 
 
             if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
             if (!ConnectMeter(commVMeter, 3, $":READ?")) return false;
             if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
             if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
+            SystemToPC.SetSignalStatus(6, 1);
+            if (!ConnectMeter(commCellTMeter, 7, $"?T\r\n")) return false; 
 
             //上位机启动
             commPLC.Write(new WriteFormat() { Address = "V7008", Value = 1 });
@@ -808,6 +823,7 @@ namespace JSH.Device.View
             commNVMeter?.Disconnect();
             commPVMeter?.Disconnect();
             commRMeter?.Disconnect();
+            commCellTMeter.Disconnect();
 
             SystemToPC.SetAllStatus(0);
             PLCtoPC.SetAllStatus(0);

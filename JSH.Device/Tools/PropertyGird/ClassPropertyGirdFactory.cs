@@ -328,6 +328,10 @@ namespace JSH.Device.Tools.PropertyGird
             else
             {
                 combo.SelectedIndex = 0;
+                if(value == null)
+                {
+                    pi.PropertyInfo.SetValue(pi.BaseValue, combo.SelectedItem);
+                }
             }
             combo.SelectionChanged += (s, e) =>
             {

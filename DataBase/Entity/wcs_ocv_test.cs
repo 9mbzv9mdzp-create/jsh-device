@@ -10,6 +10,7 @@ namespace DataBase.Entity
     public class wcs_ocv_test
     {
         public int ID { get; set; }
+        public int BatteryType { get;set; }
         /// <summary>
         /// 托盘条码
         /// </summary>
@@ -116,6 +117,8 @@ namespace DataBase.Entity
     public class wcs_ocv_test_h
     {
         public int ID { get; set; }
+        public int BatteryType { get; set; }
+
         public string TrayCode { get; set; }
         public string BatteryCode { get; set; }
         public int? ChannelNo { get; set; }

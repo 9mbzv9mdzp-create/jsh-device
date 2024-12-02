@@ -48,6 +48,7 @@ namespace DataBase.Entity
     public class wcs_ocv_master_h
     {
         public int ID { get; set; }
+        public int MasterType { get; set; }
         public int? ChannelNo { get; set; }
         public float? StandardValue { get; set; }
         public float? TestValue { get; set; }
