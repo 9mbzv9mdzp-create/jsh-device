@@ -54,5 +54,20 @@ namespace JSH.Device.View.InternalView
                 
             };
         }
+        private void SearchTestData(object sender, RoutedEventArgs e)
+        {
+           var s= GlobalPara.BaseDA.GetOcvTestH(BattCodeTb.Text,int.Parse(BattTypeCob.SelectionBoxItem.ToString()), StartTestTimeDP.Text, EndTestTimeDP.Text);
+            TestDataListDataGrid.ItemsSource = s;
+        }
+        private void SearchMasterData(object sender, RoutedEventArgs e)
+        {
+            var s = GlobalPara.BaseDA.GetOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
+            MasterDataListDataGrid.ItemsSource = s;
+        }
+        private void SearchAlarmData(object sender, RoutedEventArgs e)
+        {
+            var s = GlobalPara.BaseDA.GetAlarmH(AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
+            AlarmDataListDataGrid.ItemsSource = s;
+        }
     }
 }

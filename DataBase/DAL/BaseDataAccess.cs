@@ -232,5 +232,80 @@ namespace DataBase.DAL
                 TestValue = master.TestValue,
             }).ExecuteCommand() > 0;
         }
+        /// <summary>
+        /// 获取历史测试数据
+        /// </summary>
+        /// <returns></returns>
+        public List<wcs_ocv_test_h> GetOcvTestH(string batterycode, int type, string startTime, string endTime)
+        { 
+            var list = Db.Queryable<wcs_ocv_test_h>();
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (type>0)
+            {
+                list = list.Where(x => x.BatteryType == type);
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                list = list.Where(x => x.TestTime > s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s= DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime < s);
+            } 
+            return list.ToList();
+        }
+        /// <summary>
+        /// 获取历史校准数据
+        /// </summary>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public List<wcs_ocv_master_h> GetOcvMasterH(string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_ocv_master_h>();
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                list = list.Where(x => x.TestTime > s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime < s);
+            }
+            return list.ToList();
+        }
+        /// <summary>
+        /// 获取历史报警数据
+        /// </summary>
+        /// <param name="alarmstr"></param>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public List<wcs_alarm_h> GetAlarmH(string alarmstr,string startTime, string endTime)
+        {
+            var list= Db.Queryable<wcs_alarm_h>();
+            if (!string.IsNullOrEmpty(alarmstr))
+            {
+                list = list.Where(x => x.AlarmInfo.Contains(alarmstr));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                list = list.Where(x => x.StartTime > s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.StartTime < s);
+            }
+            return list.ToList();
+        }
     }
+    
 }

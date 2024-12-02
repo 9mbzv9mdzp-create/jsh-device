@@ -125,6 +125,57 @@
                 </ScrollViewer>
 
             </TabItem>
+            <TabItem Header="角色管理"  Foreground="White"  >
+                <ScrollViewer>
+                    <Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="5*"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Image  Grid.Column="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="20">
+                                <DataGrid Name="RoleListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"  Height="650">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="角色ID" Binding="{Binding ID}" Width="100"/>
+                                        <DataGridTextColumn Header="角色名" Binding="{Binding srName}" Width="200"/>
+                                        <DataGridTextColumn Header="权限" Binding="{Binding srJurisdiction}" Width="300"/>
+                                        <DataGridTextColumn Header="简介" Binding="{Binding srBriefIntroduction}" Width="auto"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="5*"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="1"  Grid.Column="1" HorizontalAlignment="Right" Margin="0 20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Margin="5">
+                                    <Button Content="添加角色" Click="AddRoleButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="保存编辑" Click="EditRoleButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="删除角色" Click="DeleteRoleButton_Click" Margin="5" Width="100"/>
+                                </StackPanel>
+
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+
+            </TabItem>
 
         </TabControl>
     </Grid>

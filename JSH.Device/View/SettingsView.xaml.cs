@@ -29,6 +29,7 @@ namespace JSH.Device.View
         private SystemConfig systemConfig;
         public bool changed;
         public List<UserInfo> userList;
+        public List<sys_role> roleList;
         public SystemConfig SystemConfig
         {
             get => InDesignMode ? systemConfig : systemConfig = GlobalPara.Config; set
@@ -49,6 +50,7 @@ namespace JSH.Device.View
                 systemConfig = new SystemConfig();
             }
             BindUserdata();
+            BindRoledata();
 
         }
 
@@ -72,6 +74,11 @@ namespace JSH.Device.View
             userList = GlobalPara.SysDA.GetUsers();
             UserListDataGrid.ItemsSource = userList;
         }
+        void BindRoledata()
+        {
+            roleList = GlobalPara.SysDA.GetRoles();
+            RoleListDataGrid.ItemsSource = roleList;
+        }
 
         private void AddUserButton_Click(object sender, RoutedEventArgs e)
         {
@@ -84,6 +91,18 @@ namespace JSH.Device.View
         private void EditUserButton_Click(object sender, RoutedEventArgs e)
         {
             MessageBox.Show("编辑用户");
+        }
+        private void AddRoleButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("添加角色");
+        }
+        private void DeleteRoleButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("删除角色");
+        }
+        private void EditRoleButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("编辑角色");
         }
     }
 }
