@@ -86,11 +86,25 @@
                             <StackPanel Grid.Row="1" Grid.Column="1" Margin="20">
                                 <DataGrid Name="UserListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"  Height="650">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="用户ID" Binding="{Binding ID}" Width="200"/>
-                                        <DataGridTextColumn Header="用户名" Binding="{Binding suName}" Width="200"/>
-                                        <DataGridTextColumn Header="角色" Binding="{Binding srName}" Width="200"/>
-                                        <DataGridTextColumn Header="账号" Binding="{Binding suAccountNum}" Width="200"/>
+                                        <DataGridTextColumn Header="用户ID" Binding="{Binding ID}" Width="100"/>
+                                        <DataGridTextColumn Header="用户名" Binding="{Binding suName}" Width="170"/>
+                                        <DataGridTextColumn Header="角色" Binding="{Binding srName}" Width="180"/>
+                                        <DataGridTextColumn Header="账号" Binding="{Binding suAccountNum}" Width="180"/>
                                         <DataGridTextColumn Header="简介" Binding="{Binding suBriefIntroduction}" Width="auto"/>
+                                        <DataGridTemplateColumn Header="操作" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button  Content="删除"  Click="DeleteUserButton_Click"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="修改" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="修改" Click="EditUserButton_Click"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>
@@ -114,9 +128,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Margin="5">
-                                    <Button Content="添加用户" Click="AddUserButton_Click" Margin="5" Width="100"/>
-                                    <Button Content="保存编辑" Click="EditUserButton_Click" Margin="5" Width="100"/>
-                                    <Button Content="删除用户" Click="DeleteUserButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="添加用户" Click="AddUserButton_Click" Margin="5" Width="100"/> 
                                 </StackPanel>
 
                             </Grid>
@@ -140,8 +152,22 @@
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="角色ID" Binding="{Binding ID}" Width="100"/>
                                         <DataGridTextColumn Header="角色名" Binding="{Binding srName}" Width="200"/>
-                                        <DataGridTextColumn Header="权限" Binding="{Binding srJurisdiction}" Width="300"/>
-                                        <DataGridTextColumn Header="简介" Binding="{Binding srBriefIntroduction}" Width="auto"/>
+                                        <DataGridTextColumn Header="权限" Binding="{Binding srJurisdiction}" Width="100"/>
+                                        <DataGridTextColumn Header="简介" Binding="{Binding srBriefIntroduction}" Width="350"/>
+                                        <DataGridTemplateColumn Header="操作" Width="100">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate >
+                                                    <Button  Content="删除"  Click="DeleteRoleButton_Click"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="修改" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="修改" Click="EditRoleButton_Click"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>
@@ -165,9 +191,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Margin="5">
-                                    <Button Content="添加角色" Click="AddRoleButton_Click" Margin="5" Width="100"/>
-                                    <Button Content="保存编辑" Click="EditRoleButton_Click" Margin="5" Width="100"/>
-                                    <Button Content="删除角色" Click="DeleteRoleButton_Click" Margin="5" Width="100"/>
+                                    <Button Content="添加角色" Click="AddRoleButton_Click" Margin="5" Width="100"/> 
                                 </StackPanel>
 
                             </Grid>

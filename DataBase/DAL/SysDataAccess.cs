@@ -93,7 +93,7 @@ namespace DataBase.DAL
                 return num == str.Length;
             }
             return Db.Deleteable<sys_user>().Where(x => x.suAccountNum == accountNum).ExecuteCommand() > 0;
-        } 
+        }
         /// <summary>
         /// 更新用户
         /// </summary>
@@ -101,8 +101,8 @@ namespace DataBase.DAL
         /// <returns></returns>
         public bool UpdateUser(sys_user user)
         {
-            return Db.Updateable(user).ExecuteCommand() > 0;
-        } 
+            return Db.Updateable(user).Where(x => x.ID == user.ID).ExecuteCommand() > 0;
+        }
 
 
         /// <summary>
@@ -112,6 +112,10 @@ namespace DataBase.DAL
         public List<sys_role> GetRoles()
         {
             return Db.Queryable<sys_role>().ToList();
+        }
+        public sys_role GetRole(string name)
+        {
+            return Db.Queryable<sys_role>().First(x => x.srName == name);
         }
         /// <summary>
         /// 添加角色
@@ -138,7 +142,7 @@ namespace DataBase.DAL
         /// <returns></returns>
         public bool UpdateRole(sys_role role)
         {
-            return Db.Updateable(role).ExecuteCommand() > 0;
+            return Db.Updateable(role).Where(x => x.ID == role.ID).ExecuteCommand() > 0;
         }
     }
 }

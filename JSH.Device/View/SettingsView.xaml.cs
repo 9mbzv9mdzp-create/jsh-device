@@ -1,6 +1,7 @@
 ﻿using Controls;
 using DataBase.Entity;
 using JSH.Device.Controls;
+using JSH.Device.View.InternalView;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -82,27 +83,82 @@ namespace JSH.Device.View
 
         private void AddUserButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("添加用户");
+            AddUserView addUser = new AddUserView();
+            addUser.Owner = Application.Current.MainWindow;
+            bool? result = addUser.ShowDialog();
+            if (result == false)
+            {
+                BindUserdata();
+            }
         }
         private void DeleteUserButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("删除用户");
+            if (MessageBox.Show("是否删除该用户？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
+            {
+                return;
+            }
+            Button clickedButton = sender as Button;
+            sys_user user = clickedButton.DataContext as sys_user;
+            if (GlobalPara.SysDA.DeleteUser(user.suAccountNum))
+            {
+                GlobalPara.ShowSnackbar("提示", "删除成功！");
+            }
+            else
+                GlobalPara.ShowSnackbar("提示", "删除失败！");
+            BindUserdata();
         }
         private void EditUserButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("编辑用户");
+            Button clickedButton = sender as Button;
+            sys_user user = clickedButton.DataContext as sys_user;
+            user.suSRID = GlobalPara.SysDA.GetUser_AccountNum(user.suAccountNum).suSRID;
+            UpdateUserView updateUserView = new UpdateUserView(user);
+            updateUserView.Owner = Application.Current.MainWindow;
+            updateUserView.User = user;
+            bool? result = updateUserView.ShowDialog();
+            if (result == false)
+            {
+                BindUserdata();
+            }
         }
         private void AddRoleButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("添加角色");
+            AddRoleView addRole = new AddRoleView();
+            addRole.Owner = Application.Current.MainWindow;
+            bool? result = addRole.ShowDialog();
+            if (result == false)
+            {
+                BindRoledata();
+            }
         }
         private void DeleteRoleButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("删除角色");
+            if (MessageBox.Show("是否删除该角色？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
+            {
+                return;
+            }
+            Button clickedButton = sender as Button;
+            sys_role role = clickedButton.DataContext as sys_role;
+            if (GlobalPara.SysDA.DeleteRole(role.ID))
+            {
+                GlobalPara.ShowSnackbar("提示", "删除成功！");
+            }
+            else
+                GlobalPara.ShowSnackbar("提示", "删除失败！");
+            BindRoledata();
         }
         private void EditRoleButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("编辑角色");
+            Button clickedButton = sender as Button;
+            sys_role role = clickedButton.DataContext as sys_role;
+            UpdateRoleView updateRoleView = new UpdateRoleView(role);
+            updateRoleView.Owner = Application.Current.MainWindow;
+            updateRoleView.Role = role;
+            bool? result = updateRoleView.ShowDialog();
+            if (result == false)
+            {
+                BindRoledata();
+            }
         }
     }
 }
