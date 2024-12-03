@@ -709,7 +709,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                     </Button.Content>
                 </Button>
 
-                <Button x:Name="BtnLog">
+                <Button >
                     <Button.Template>
                         <ControlTemplate TargetType="Button" >
                             <Border>
