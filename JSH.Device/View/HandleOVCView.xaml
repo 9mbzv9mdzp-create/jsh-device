@@ -76,7 +76,8 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
             </StackPanel>
             <StackPanel Grid.Column="0"  Orientation="Vertical"  HorizontalAlignment="Left"   Margin="40 0 0 0" VerticalAlignment="Bottom"  >
                 
-                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding NeedleCount, StringFormat='探针次数 {0}'}"   FontWeight="Bold"/>
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding NeedleCount, StringFormat='左右探针使用次数 {0}'}"   FontWeight="Bold"/>
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding NeedleCount2, StringFormat='竖向探针使用次数 {0}'}"   FontWeight="Bold"/>
 
 
 
@@ -86,7 +87,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
 
             <StackPanel Grid.Column="2"  Orientation="Vertical"  HorizontalAlignment="Right"   Margin="00 0 40 0" VerticalAlignment="Bottom"  >
 
-                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="16" Text="{Binding MasterType, StringFormat='电池类型 {0}'}"   FontWeight="Bold"/>
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="41" Text="{Binding TestType }"   FontWeight="Bold"/>
 
 
 
@@ -349,7 +350,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                         </ToggleButton>
                                         <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowDetail,Path=IsChecked}"  >
                                             <Grid>
-                                                <TextBlock FontSize="18" Foreground="White" Text="这里是计算公式"></TextBlock>
+                                                <TextBlock FontSize="18" Foreground="White" Text="PPM =近一分钟生产数量 "></TextBlock>
                                             </Grid>
                                         </ui:Flyout>
 
@@ -368,14 +369,14 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Vertical">
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="6/min"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding PPM,StringFormat=' {0} PCS/Min'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="326/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding GoodCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="2/PCS"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding BadCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="7/h"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding RunDuration,StringFormat=' {0}/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
                                 </StackPanel>
                             </Grid> 

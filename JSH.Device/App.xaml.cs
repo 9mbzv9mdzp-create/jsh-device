@@ -17,6 +17,9 @@ using Wpf.Ui;
 using DataBase.DAL;
 using JSH.Device.Controls;
 using System.Reflection;
+using Communication.Interface;
+using Newtonsoft.Json;
+using Utility.FileHelper;
 
 namespace JSH.Device
 {
@@ -52,7 +55,9 @@ namespace JSH.Device
 
             
                 //自动注入所有单机
-                services.AddTypesSingleton(typeof(DeviceControl));
+                services.AddTypesSingleton(typeof(DeviceControl)); 
+
+
                 //对直接派生子类进行实例注入
                 services.AddTypesTransient(typeof(IAutoInjectTransient));
                 //对直接派生子类进行单例注入
@@ -70,8 +75,8 @@ namespace JSH.Device
             }
         )
         .Build();
+         readonly LogWriter log = new LogWriter();
 
-     
         private void OnStartup(object sender, StartupEventArgs e)
         {
             _host.Start();
@@ -81,6 +86,26 @@ namespace JSH.Device
             GlobalPara.SysDA = _host.Services.GetRequiredService<SysDataAccess>();
             GlobalPara.SysDA.TestConnected();
 
+
+
+            Assembly.GetExecutingAssembly().GetTypes()
+              .Where(t => t.IsClass && !t.IsAbstract && typeof(DeviceControl).IsAssignableFrom(t))
+              .Select(type => _host.Services.GetService(type))
+              .Where(instance => instance != null).Cast<DeviceControl>()
+              .ToList().ForEach(instance => instance.Log += LogInstance_Log);
+
+
+        }
+
+        private void LogInstance_Log(object sender, LogEventArgs e)
+        {
+            //这里记录系统日志到本地  
+            //foreach (var socket in allSockets.ToList())
+            //{
+            //    socket.Send(JsonConvert.SerializeObject(e));
+            //}
+            string path = $"d:/data/device/{e.LogName}/{DateTime.Now.Year}/{DateTime.Now.Month}/{DateTime.Now:yyyyMMdd}.txt";
+            log.Log(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss:ffff}:[{e.LogName}].[{e.Level}].[{e.ErrorCode}].{e.Message}");
         }
 
         private void OnExit(object sender, ExitEventArgs e)

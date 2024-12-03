@@ -206,7 +206,7 @@ namespace JSH.Device.View.InternalView
                             ShowError($"读取PLC错误：{ex.GetExceptionString()}");
                         }
 
-                        await Task.Delay(1000);
+                        await Task.Delay(300);
                     }
                 }, token);
 
@@ -233,6 +233,8 @@ namespace JSH.Device.View.InternalView
             {
 
                 new HandSignalItem(new wcs_screen_config(){ControlName="类型3",ControlType =3}) { Description="这是急停按钮", Status = false },
+                new HandSignalItem(new wcs_screen_config(){ControlName="类型3", ControlType = 3}) { Description="这是急停按钮", Status = true },
+                new HandSignalItem(new wcs_screen_config(){ControlName="类型3", ControlType = 3}) { Description="这是急停按钮", Status = true },
                 new HandSignalItem(new wcs_screen_config(){ControlName="类型3", ControlType = 3}) { Description="这是急停按钮", Status = true },
             };
                 WriteItems = new ObservableCollection<HandSignalItem>()
@@ -279,19 +281,25 @@ namespace JSH.Device.View.InternalView
 
                 if (item.Config.ControlType == 1)
                 {
+                    if (Data.PLC == null) continue;
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });
+                    if (!read.IsSuccess) continue;
                     item.Status = (bool)read.Result;
                 }
 
-                else if (item.Config.ControlType == 2 && string.IsNullOrWhiteSpace(item.WriteData))
+                else if (item.Config.ControlType == 2 )
                 {
+                    if (Data.PLC == null) continue;
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });
+                    if (!read.IsSuccess) continue;
                     item.WriteData = read.Result.ToString();
                     item.Status = item.WriteData == "1";
                 } 
                 else if (item.Config.ControlType == 4 && string.IsNullOrWhiteSpace(item.WriteData))
                 {
+                    if (Data.PLC == null) continue;
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });
+                    if (!read.IsSuccess) continue;
                     item.WriteData = read.Result.ToString();
                 }
             }

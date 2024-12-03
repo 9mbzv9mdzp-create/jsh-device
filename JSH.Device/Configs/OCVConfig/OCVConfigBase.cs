@@ -23,6 +23,7 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("通信设置|上层通信")]
         [DisplayName("MES接口地址")]
         [Description("地址格式:https://192.168.11.10:7788")]
+        [Browsable(false)]
         public string MESURL { get; set; }
        
         #region NG设置
@@ -35,13 +36,15 @@ namespace JSH.Device.Configs.OCVConfig
 
         [Category("参数设置|NG参数")]
         [DisplayName("托盘NG重复测试次数")]
+        [Browsable(false)]
         public int TrayNGRepCount { get; set; } = 3;
         [Category("参数设置|NG参数")]
         [DisplayName("通道NG上限")]
+        [Browsable(false)]
         public int CellNGMax { get; set; } = 16;
         #endregion
         #region 校准设置
-         
+
         [Category("参数设置|校准参数")]
         [DisplayName("上次校准时间")]
         [ReadOnly(true)]
@@ -51,13 +54,13 @@ namespace JSH.Device.Configs.OCVConfig
         public bool EnableMaster1 { get; set; } = false;
         [Category("参数设置|校准参数")]
         [DisplayName("校准时间1")]
-        public TimeSpan MasterTime1 { get; set; } = TimeSpan.Parse("20:00");
+        public TimeSpan? MasterTime1 { get; set; } = TimeSpan.Parse("20:00");
         [Category("参数设置|校准参数")]
         [DisplayName("启用校准2")]
         public bool EnableMaster2 { get; set; } = false;
         [Category("参数设置|校准参数")]
         [DisplayName("校准时间2")]
-        public TimeSpan MasterTime2 { get; set; } = TimeSpan.Parse("08:00");
+        public TimeSpan? MasterTime2 { get; set; } = TimeSpan.Parse("08:00");
 
         [Browsable(false)]
         public string MasterTimeInsertTime1 { get; set; }//记录校准时间1 
@@ -69,9 +72,11 @@ namespace JSH.Device.Configs.OCVConfig
         public int MasterNGCount { get; set; } = 3;
         [Category("参数设置|校准参数")]
         [DisplayName("校准盘编码")]
+        [Browsable(false)]
         public string MasterTrayCode { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("清零盘编码")] 
+        [Browsable(false)]
         public string ClearTrayCode { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("启用补偿值")]

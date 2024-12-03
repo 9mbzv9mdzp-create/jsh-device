@@ -49,7 +49,7 @@ namespace JSH.Device.Controls
         private string infoMsg;
         private string errorMsg;
         protected List<string> cahceMsg = new List<string>();
-    
+        protected int logCacheMaxCount = 2;
         public string LogName { get; set; }
 
         public string InfoMsg
@@ -81,7 +81,7 @@ namespace JSH.Device.Controls
         }
         private void MsgHandle(ref StringBuilder sb, string msg,InfoLevel level)
         {
-            if (cahceMsg.Count > 2)
+            if (cahceMsg.Count > logCacheMaxCount)
             {
                 cahceMsg.RemoveAt(0);
             }
@@ -110,7 +110,9 @@ namespace JSH.Device.Controls
         public VMControl() : base()
         {
             DataContext = this;
-            Background = (SolidColorBrush)FindResource("BackColor"); 
+            Background = (SolidColorBrush)FindResource("BackColor");
+            if (string.IsNullOrWhiteSpace(LogName))
+                LogName = ToString();
         }
         public ICommand BackCommand { get; set; } = new RelayCommand(Back);
         private static void Back(object obj)

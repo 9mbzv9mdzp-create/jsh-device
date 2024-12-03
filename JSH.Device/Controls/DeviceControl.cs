@@ -49,9 +49,10 @@ namespace JSH.Device.Controls
     /// <summary>
     /// 单机需要继承这个
     /// </summary>
-    public abstract class DeviceControl : VMControl 
+ 
+    public abstract class DeviceControl : VMControl
     {
-        public DeviceControl():base() { }
+        public DeviceControl() : base() { }
 
 
 
@@ -89,6 +90,7 @@ namespace JSH.Device.Controls
             {
                 return;
             }
+            recordTime = DateTime.Now;
             CTS = new CancellationTokenSource();
             var token = CTS.Token;
             Task.Run(async () =>
@@ -98,7 +100,8 @@ namespace JSH.Device.Controls
                     try
                     {
                         Run();
-                        await Task.Delay(1000);
+                        UpdateProductionInfo();
+                        await Task.Delay(800);
                     }
                     catch (Exception ex)
                     {
@@ -120,19 +123,31 @@ namespace JSH.Device.Controls
         private ObservableCollection<SignalItem> pCtoPLC;
         private ObservableCollection<SignalItem> pLCtoPC;
         private ObservableCollection<SignalItem> systemToPC;
+        private double runDuration;
+        private DateTime recordTime;
+        private double goodCount;
+        private double badCount;
+        private double pPM;
+
         /// <summary>
         /// PC写入PLC数据点
         /// </summary>
-        public virtual ObservableCollection<SignalItem> PCtoPLC { get => pCtoPLC; set => SetProperty(ref pCtoPLC,value); }
+        public virtual ObservableCollection<SignalItem> PCtoPLC { get => pCtoPLC; set => SetProperty(ref pCtoPLC, value); }
         /// <summary>
         /// PLC给PC数据点
         /// </summary>
-        public virtual ObservableCollection<SignalItem> PLCtoPC { get => pLCtoPC; set => SetProperty(ref pLCtoPC,value); }
+        public virtual ObservableCollection<SignalItem> PLCtoPC { get => pLCtoPC; set => SetProperty(ref pLCtoPC, value); }
         /// <summary>
         /// 其他系统跟PC连接
         /// </summary>
         public virtual ObservableCollection<SignalItem> SystemToPC { get => systemToPC; set => SetProperty(ref systemToPC, value); }
-
+        /// <summary>
+        /// 运行时间
+        /// </summary>
+        public double RunDuration { get => runDuration; set => SetProperty(ref runDuration, value); }
+        public double PPM { get => pPM; set => SetProperty(ref pPM,value); }
+        public double GoodCount { get => goodCount; set => SetProperty(ref goodCount,value); }
+        public double BadCount { get => badCount; set => SetProperty(ref badCount,value); }
         protected abstract bool SelfCheck();
         protected abstract bool Stop();
 
@@ -140,6 +155,22 @@ namespace JSH.Device.Controls
         /// 只管实现主要逻辑，线程已经开好了
         /// </summary>
         protected abstract void Run();
+
+        protected  void   UpdateProductionInfo()
+        {
+           
+            {
+                var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
+                var good = GlobalPara.BaseDA.GetProductionCount(1, 1);
+                var bad = GlobalPara.BaseDA.GetProductionCount(1, 2);
+                var ppm = GlobalPara.BaseDA.GetLastMinDevicePPMById(1);
+                PPM = ppm;
+                GoodCount = good;
+                BadCount = bad;
+                RunDuration = time < 0.1 ? 0.1 : time;
+            } 
+          
+        }
     }
 
     public static class SingalOCExtension
