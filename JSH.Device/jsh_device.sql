@@ -166,7 +166,7 @@ CREATE TABLE `wcs_alarm_h` (
   `AlarmID` int(11) DEFAULT NULL,
   `AlarmInfo` varchar(255) DEFAULT NULL,
   `SignalDB` varchar(255) DEFAULT NULL,
-  `DBLocation` varchar(255) DEFAULT NULL,
+  `DBLocation` int(11) DEFAULT NULL,
   `StartFlag` int(11) DEFAULT NULL COMMENT '0 无报警 ，1 开始报警，2结束报警',
   `EndFlag` int(11) DEFAULT NULL,
   `StartTime` datetime DEFAULT NULL,

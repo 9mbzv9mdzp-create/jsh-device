@@ -54,6 +54,7 @@ namespace JSH.Device.View
                     case "刷卡":
                         AccountAndPwdLoginPanel.Visibility = Visibility.Collapsed;
                         CardLoginPanel.Visibility = Visibility.Visible;
+                        CardNum.Focus();
                         break;
                     default:
                         break;
@@ -116,8 +117,17 @@ namespace JSH.Device.View
             {
                 ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
                 MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
-                mainWindow.UserName = user.suName;
+                mainWindow.UserName = user.suName; 
+                CardNum.Text = "";
                 return true;
+            }
+        }
+        private void CardNum_TextChanged(object sender, RoutedEventArgs e)
+        {
+            TextBox textBox=sender as TextBox;
+            if (textBox.Text.Length == 10)
+            { 
+                BtnLogin_Click(null, null); 
             }
         }
     }

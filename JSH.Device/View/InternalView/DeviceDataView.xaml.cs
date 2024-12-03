@@ -52,7 +52,7 @@ namespace JSH.Device.View.InternalView
                 //}
                 Data = data;
                 
-            };
+            }; 
         }
         private void SearchTestData(object sender, RoutedEventArgs e)
         {

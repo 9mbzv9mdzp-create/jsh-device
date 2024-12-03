@@ -10,8 +10,8 @@
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
         xmlns:myc="clr-namespace:JSH.Device.Controls" 
-        xmlns:sys="clr-namespace:System;assembly=mscorlib"  
-        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"   
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf" xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
                d:DesignHeight="1080" d:DesignWidth="1620">
     <Grid>
         <StackPanel Orientation="Vertical">
@@ -48,7 +48,7 @@
                                 <TextBlock Grid.Row="1" Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="测试时间: " VerticalAlignment="Center" Margin="0 0 5 0"/>
                                 <DatePicker Name="StartTestTimeDP" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Height="40" Width="250" Margin="100 0 5 0"/>
                                 <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <DatePicker Name="EndTestTimeDP" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Height="40" Width="250" Margin="-700,0,5,0" Cursor="IBeam"/>
+                                <DatePicker  Name="EndTestTimeDP" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Height="40" Width="250" Margin="-700,0,5,0" Cursor="IBeam"/>
 
 
                                 <Button Grid.Row="0" Grid.Column="2" Grid.RowSpan="2" Content="查询" Click="SearchTestData" Margin="5" Width="100" VerticalAlignment="Center"/>
@@ -95,8 +95,7 @@
                                 <DatePicker Name="StartMasterTimeDP" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Height="40" Width="250" Margin="100 0 5 0"/>
                                 <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center" Margin="0,0,5,0"/>
                                 <DatePicker Name="EndMasterTimeDP" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Height="40" Width="250" Margin="-700,0,5,0" Cursor="IBeam"/>
-
-
+ 
                                 <Button Grid.Row="0" Grid.Column="2" Grid.RowSpan="2" Content="查询" Click="SearchMasterData" Margin="5" Width="100" VerticalAlignment="Center"/>
                             </Grid>
 

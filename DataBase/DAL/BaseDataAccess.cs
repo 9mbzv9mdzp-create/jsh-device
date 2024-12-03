@@ -250,13 +250,18 @@ namespace DataBase.DAL
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
-                list = list.Where(x => x.TestTime > s);
+                if (startTime == endTime)
+                { 
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    return list.ToList();
+                } 
+                list = list.Where(x => x.TestTime >= s);
             }
             if (!string.IsNullOrEmpty(endTime))
             {
-                var s= DateTime.Parse(endTime);
-                list = list.Where(x => x.TestTime < s);
-            } 
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
             return list.ToList();
         }
         /// <summary>
@@ -271,12 +276,17 @@ namespace DataBase.DAL
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
-                list = list.Where(x => x.TestTime > s);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    return list.ToList();
+                }
+                list = list.Where(x => x.TestTime >= s);
             }
             if (!string.IsNullOrEmpty(endTime))
             {
                 var s = DateTime.Parse(endTime);
-                list = list.Where(x => x.TestTime < s);
+                list = list.Where(x => x.TestTime <= s);
             }
             return list.ToList();
         }
@@ -297,12 +307,17 @@ namespace DataBase.DAL
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
-                list = list.Where(x => x.StartTime > s);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.StartTime > s & x.StartTime < s.AddDays(1));
+                    return list.ToList();
+                }
+                list = list.Where(x => x.StartTime >= s);
             }
             if (!string.IsNullOrEmpty(endTime))
             {
                 var s = DateTime.Parse(endTime);
-                list = list.Where(x => x.StartTime < s);
+                list = list.Where(x => x.StartTime <= s);
             }
             return list.ToList();
         }
