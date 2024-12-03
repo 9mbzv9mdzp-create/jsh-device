@@ -437,6 +437,7 @@
     <Content Include="Lib\Wpf.Ui.Abstractions.dll" />
     <Content Include="Lib\Wpf.Ui.DependencyInjection.dll" />
     <Content Include="Lib\Wpf.Ui.dll" />
+    <Resource Include="Resources\tb7.ico" />
     <Resource Include="Resources\Component\资源 17.png" />
     <Resource Include="Resources\Component\资源 16.png" />
     <Resource Include="Resources\BackgroudImage\10地图背景装饰.png" />
@@ -482,6 +483,10 @@
     <Resource Include="Resources\白底.png" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ApiHandle\ApiHandle.csproj">
+      <Project>{23243bea-ca67-4053-ab76-6584c244c97a}</Project>
+      <Name>ApiHandle</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Communication\Communication.csproj">
       <Project>{2ecd71ec-e14c-4ce9-9fcc-76b65c71cde6}</Project>
       <Name>Communication</Name>

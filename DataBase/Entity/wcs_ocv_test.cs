@@ -26,35 +26,35 @@ namespace DataBase.Entity
         /// <summary>
         /// 极柱电压，读取电压表从正极柱到负极柱的电池电压。
         /// </summary>
-        public float? Voltage { get; set; }
+        public float Voltage { get; set; }
         /// <summary>
         /// 测量正极壳电压，正极柱的电压(读取电压表)
         /// <para>接线方式为：正极到壳体</para>
         /// </summary>
-        public float? PositivePoleV { get; set; }
+        public float PositivePoleV { get; set; }
         /// <summary>
         /// 测量负极壳电压，负极柱的电压(读取电压表)
         /// <para>接线方式为：负极到壳体</para>
         /// </summary>
-        public float? NegativePoleV { get; set; }
+        public float NegativePoleV { get; set; }
         /// <summary>
         /// 壳电压  
         /// <para>走线：负极到壳体，极柱电压 - 负极柱电压 = 壳电压  </para>
         /// <para>走线：正极到壳体，直接从电压表读取  </para>
         /// </summary>
-        public float? ShellVoltage { get; set; }
+        public float ShellVoltage { get; set; }
         /// <summary>
         /// 内阻：直接读取内阻表
         /// </summary>
-        public float? Resistance { get; set; }
+        public float Resistance { get; set; }
         /// <summary>
         /// 环境温度
         /// </summary>
-        public float? EnvTemperature { get; set; }
+        public float EnvTemperature { get; set; }
         /// <summary>
         /// 电池温度
         /// </summary>
-        public float? CellTemperature { get; set; }
+        public float CellTemperature { get; set; }
         public DateTime? TestTime { get; set; }
         /// <summary>
         /// 结果：如果OK则只会有1；否则将错误的NG类型用逗号分割。
@@ -63,7 +63,7 @@ namespace DataBase.Entity
         /// <para>2 电压NG</para>
         /// <para>3 壳电压NG</para>
         /// <para>4 正壳电压NG</para>
-        /// <para>5 负电压NG</para>
+        /// <para>5 负壳电压NG</para>
         /// <para>6 内阻NG</para>
         /// <para>7  环境温度NG</para>
         /// <para>8  电池温度NG</para>
@@ -106,8 +106,7 @@ namespace DataBase.Entity
             "电压NG",
             "壳电压NG",
             "正壳电压NG",
-            "负电压NG",
-            "负电压NG",
+            "负壳电压NG", 
             "内阻NG",
             "环境温度NG",
             "电池温度NG",

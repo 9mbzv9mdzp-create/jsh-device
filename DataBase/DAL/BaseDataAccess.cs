@@ -321,6 +321,65 @@ namespace DataBase.DAL
             }
             return list.ToList();
         }
+
+
+
+        public bool InserProductionLog(wcs_device_production_log data)
+        {
+            return Db.Insertable(data).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 获取生产数量
+        /// </summary>
+        /// <param name="deviceId">设备编号</param>
+        /// <param name="result">0全部，1ok ，2ng</param>
+        /// <returns></returns>
+        public double GetProductionCount(int deviceId, int result = 0)
+        {
+            var endTime = DateTime.Now;
+            var startTime = endTime.AddHours(-1);
+            var data = Db.Queryable<wcs_device_production_log>()
+              .Where(log => log.DeviceID == deviceId && (result == 0 || log.Result == result) && log.OperationTime >= startTime && log.OperationTime < endTime)
+              .ToList();
+            if (!data.Any())
+            {
+                return 0;
+            }
+            return data.Sum(a => a.Count);
+        }
+        /// <summary>
+        /// 获取最近一分钟的PPM
+        /// </summary>
+        /// <param name="deviceId">设备编号</param>
+        /// <param name="result">0全部，1ok ，2ng</param>
+        /// <returns></returns>
+        public double GetLastMinDevicePPMById(int deviceId, int result = 0)
+        {
+
+            var endTime = DateTime.Now;
+            var startTime = endTime.AddMinutes(-1);
+            var data = Db.Queryable<wcs_device_production_log>()
+                 .Where(log => log.DeviceID == deviceId && (result == 0 || log.Result == result) && log.OperationTime >= startTime && log.OperationTime < endTime)
+                 .ToList();
+
+            if (!data.Any())
+            {
+                return 0;
+            }
+            // 计算 PPM
+            var totalCycles = data.Sum(log => log.Count);
+            //下面是计算一段时间内的
+            var minTime = data.Min(log => log.OperationTime);
+            var maxTime = data.Max(log => log.OperationTime);
+            var minutesDiff = (maxTime - minTime).TotalMinutes;
+
+            var ppm = minutesDiff > 0 ? totalCycles / minutesDiff : 0;
+
+
+
+            return totalCycles;// Math.Round(ppm,2);  
+
+        }
     }
     
 }

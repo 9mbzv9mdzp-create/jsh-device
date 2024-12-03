@@ -1,4 +1,5 @@
-﻿using Communication.Configs;
+﻿using ApiHandle.Models;
+using Communication.Configs;
 using Communication.DataAnnotations;
 using JSH.Device.Tools.PropertyGird;
 using System;
@@ -61,7 +62,27 @@ namespace JSH.Device.Configs.OCVConfig
         public RangedFloat IMinMax { get; set; } = new RangedFloat() { maxValue = 0.6f, minValue = 1.5f };
         [Category("参数设置|上下限")]
         [DisplayName("电池温度最小最大值(℃)")]
-        public RangedFloat CellTMinMax { get; set; } = new RangedFloat() { maxValue = 27f, minValue = 30.5f };
+        public RangedFloat CellTMinMax { get; set; } = new RangedFloat() { maxValue = 20f, minValue = 30.5f };
+
+        [Category("参数设置|校准清零")]
+        [DisplayName("左右探针校准块条码")]
+        public string MasterCodeLR { get; set; }
+        [Category("参数设置|校准清零")]
+        [DisplayName("左右探针清零块条码")]
+        public string ClearCodeLR { get; set; }
+        [Category("参数设置|校准清零")]
+        [DisplayName("竖向探针校准块条码")]
+        public string MasterCodeUD { get; set; }
+        [Category("参数设置|校准清零")]
+        [DisplayName("竖向探针清零块条码")]
+        public string ClearCodeUD { get; set; }
+
+        [Category("参数设置|MES上传数据")]
+        [DisplayName("启用上传")]
+        public bool EnableMes { get; set; }
+        [Category("参数设置|MES上传数据")]
+        [DisplayName("MES上传参数")]
+        public MessPara MessPara { get; set; }
         #endregion
     }
 }

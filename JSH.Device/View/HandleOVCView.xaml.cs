@@ -1,4 +1,6 @@
-﻿using Communication;
+﻿using ApiHandle;
+using ApiHandle.Models;
+using Communication;
 using Communication.Base;
 using Communication.Configs;
 using Communication.DataAnnotations;
@@ -55,9 +57,9 @@ namespace JSH.Device.View
             public string Result { get; set; } 
             public DateTime TestTime { get; set; }
         }
- 
-        #region 字段 
 
+        #region 字段 
+        public static CMES mes = new CMES();
         CommunicationBase commPLC;
         CommunicationBase commVMeter;
         CommunicationBase commNVMeter;
@@ -69,6 +71,7 @@ namespace JSH.Device.View
         private Shifts currentShift; 
         private float envTemperature;
         private int needleCount;
+        private int needleCount2;
         private bool pLCAuto;
         private bool isManual;
         private List<wcs_alarm_dic> Alarms;
@@ -94,6 +97,7 @@ namespace JSH.Device.View
         private int masterType =1;
         private string batteryCode;
         private bool plcInAlarm;
+        private string testType ="左右测试"; 
 
 
         #endregion
@@ -103,7 +107,14 @@ namespace JSH.Device.View
         /// 环境温度
         /// </summary>
         public float EnvTemperature { get => envTemperature; set => SetProperty(ref envTemperature,value); }
+        /// <summary>
+        /// 左右探针
+        /// </summary>
         public int NeedleCount { get => needleCount; set => SetProperty(ref needleCount,value); }
+        /// <summary>
+        /// 竖向探针
+        /// </summary>
+        public int NeedleCount2 { get => needleCount2; set => SetProperty(ref needleCount2,value); }
         public bool InMasterTime { get; set; }
         public HandleOCVConfig Config
         {
@@ -119,19 +130,39 @@ namespace JSH.Device.View
         public wcs_ocv_master MasterData { get => masterData; set =>  SetProperty(ref masterData,value); }
         public ClearData Clear_Data { get => clear_data; set => SetProperty(ref clear_data,value); }
 
-
+        
         public bool IsManual { get => isManual; set =>  SetProperty(ref isManual,value); }
         public bool InTest { get => inTest; set =>SetProperty(ref inTest,value); }
         public bool InMaster { get => inMaster; set => SetProperty (ref inMaster ,value); }
         public bool InClear { get => inClear; set => SetProperty(ref inClear, value); }
 
-        public bool NeedMaster { get => needMaster; set => SetProperty(ref needMaster, value); }
+        public bool NeedMaster { get => needMaster; set => SetProperty(ref needMaster, value); } 
 
-        public int MasterType { get => masterType; set => SetProperty(ref masterType, value); }
+        /// <summary>
+        /// 1左右探针
+        /// 2竖向探针
+        /// </summary>
+        public int MasterType
+        {
+            get => masterType; set
+            {
+                SetProperty(ref masterType, value);
+                if (value == 1)
+                {
+                    TestType = "左右测试";
+                }
+                else
+                {
+                    TestType = "竖向测试"; 
+                }
+            }
+
+        }
 
         public string BatteryCode { get => batteryCode; set => SetProperty(ref batteryCode,value); }
         public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm,value); }
 
+        public string TestType { get => testType; set => SetProperty(ref testType,value); }
         #region PLC信号
         public bool PLCAuto { get => pLCAuto; set => SetProperty(ref pLCAuto,value); }
         public bool PLCAlarm { get; set; }
@@ -235,9 +266,10 @@ namespace JSH.Device.View
             Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
             Alarms = GlobalPara.BaseDA.GetAlarms();
             GlobalPara.BaseDA.AlarmEndFromStart();//把没有完结的报警自动结束，标记为异常结束
-
+            LogName = "手动OCV日志";
             TestData = GlobalPara.BaseDA.GetCurrentOcvTest();
             MasterData = GlobalPara.BaseDA.GetMasterDate(MasterType);
+            MasterType = 0;
             Task.Run(() =>
             {
                 BackThread();
@@ -255,17 +287,23 @@ namespace JSH.Device.View
             try
             {
                 var value = Activator.CreateInstance(typeof(T), configBase) as T;
-
+                if (!configBase.Enanble)
+                {
+                    result.Content = value;
+                    result.Message = $"[{configBase.DeviceName}]未启用，连接失败！";
+                    result.IsSuccess = true;
+                    return result;
+                }
                 var cntResult = value.Connect();
                 result.IsSuccess = value.IsConnected;
-                result.Message = $"{configBase.DeviceName}连接{value.IsConnected.GetBoolString()},{cntResult.Message}";
+                result.Message = $"[{configBase.DeviceName}]连接{value.IsConnected.GetBoolString()},{cntResult.Message}";
                 result.Content = value;
                 return result;
             }
             catch (Exception ex)
             {
                 result.IsSuccess = false;
-                result.Message = $"与{configBase.DeviceName}通信出现未知错误,'{ex.GetExceptionString()}'";
+                result.Message = $"与{configBase.DeviceName}通信出现未知错误,'{ex.Message}'";
                 return result;
             }
         }
@@ -323,7 +361,7 @@ namespace JSH.Device.View
         #region 数据读取 
 
         private bool ReadPLC()
-        {
+        { 
             var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "V8000", Length = 9, TypeCode = AddressType.Int16 });
             if (!readPlcToPcResult.IsSuccess)
             {
@@ -342,6 +380,8 @@ namespace JSH.Device.View
             PLCIniStart = plcValues[8] == 1;//设备初始化完成 VW8016 
 
              NeedleCount = plcValues[5];
+
+            NeedleCount2 = commPLC.Read(new ReadFormat() { Address = "V8030" }).Result.CastTo(0);
             IsManual = !PLCAuto;
 
             for (int i = 1; i <= plcValues.Length  ; i++)
@@ -372,6 +412,7 @@ namespace JSH.Device.View
             {
                 ShowMsg($"切换型号[{mType}]原[{MasterType}]");
                 MasterType = mType;
+            
                 MasterData = GlobalPara.BaseDA.GetMasterDate(MasterType);
             }
     
@@ -454,7 +495,7 @@ namespace JSH.Device.View
                
 
                 short testType = 0;
-                if(bCode == Config.MasterTrayCode)
+                if(bCode == Config.MasterCodeLR || bCode == Config.MasterCodeUD  )
                 {
                     ShowMsg("校准条码，进入校准模式");
                     InTest = false;
@@ -462,7 +503,7 @@ namespace JSH.Device.View
                     InMaster = true;
                     testType = 3;
                 } 
-                else if(bCode == Config.ClearTrayCode)
+                else if(bCode == Config.ClearCodeLR || bCode == Config.ClearCodeUD )
                 {
                     ShowMsg("清零条码，进入清零模式");
                     testType = 4;
@@ -483,6 +524,12 @@ namespace JSH.Device.View
                     InClear = false;
                     InMaster = false;
                 }
+                if(testType == 1 && NeedMaster)
+                {
+                    ShowError("需要校准，请先进行校准再进行测试！");
+                    BatteryCode = string.Empty;
+                    return;
+                }
 
                 var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = testType });
                 ShowMsg($"扫码成功,写入plc{plcWrite.IsSuccess.GetBoolString()}");
@@ -491,8 +538,9 @@ namespace JSH.Device.View
             //移位请求
             if (PLCReqMove)
             {
-                TestData = new wcs_ocv_test() { BatteryCode = BatteryCode };
+                TestData = new wcs_ocv_test() { ID = testData.ID, BatteryCode = BatteryCode };
                 BatteryCode = string.Empty;
+                GlobalPara.BaseDA.UpdateOcvTest(TestData);
                 //允许移位
                 var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7006", Value = 1 });
                 ShowMsg($"允许位移,写入plc{plcWrite.IsSuccess.GetBoolString()}");
@@ -505,10 +553,11 @@ namespace JSH.Device.View
                     commPLC.Write(new WriteFormat() { Address = "V7010", Value = Config.CellNGRepCount });
                     wcs_ocv_test tempTest = new wcs_ocv_test()
                     {
+                        ID = testData.ID,
                         BatteryCode = TestData.BatteryCode,
                         Result = "0",
                     };
-                    TestData = tempTest;
+                    
                     string result = string.Empty;
                     int intResult = 0;
                     ShowMsg($"开始测试电池[{TestData.BatteryCode}]");
@@ -521,7 +570,11 @@ namespace JSH.Device.View
                             result += "2,";
                             ShowError($"极柱电压NG[{v}]");
                         }
-                        ShowError($"极柱电压[{v}]");
+                        else
+                        {
+                            ShowMsg($"极柱电压[{v}]");
+                        }
+                      
                     }
                     if (Config.VoltaPMeterConfig.Enanble)
                     {
@@ -532,7 +585,11 @@ namespace JSH.Device.View
                             result += "4,";
                             ShowError($"正极壳压NG[{nv}]");
                         }
-                        ShowError($"正极壳压[{nv}]");
+                        else
+                        {
+                            ShowMsg($"正极壳压[{nv}]");
+                        }
+                       
                     }
                     if (Config.VoltaNMeterConfig.Enanble)
                     {
@@ -543,12 +600,17 @@ namespace JSH.Device.View
                             result += "5,";
                             ShowError($"负极壳压NG[{nv}]");
                         }
-                        ShowError($"负极壳压[{nv}]");
+                        else
+                        {
+                            ShowMsg($"负极壳压[{nv}]");
+                        }
+             
                     }
                     if (Config.ResistanceMeterConfig.Enanble)
                     {
                         float r = ReadR(commRMeter);
-                        if (Config.EnableOffset)
+
+                        if (Config.EnableOffset && r > 0)
                         {
                             ShowMsg($"启用校准补偿值[{r + MasterData.OffSet}]=[{r}]+[{MasterData.OffSet}]");
                             r += MasterData.OffSet ?? 0;
@@ -557,9 +619,14 @@ namespace JSH.Device.View
                         if (!Config.IMinMax.IsInRange(r))
                         {
                             result += "6,";
-                            ShowMsg($"内阻NG[{r}]");
+                            ShowError($"内阻NG[{r}]");
                         }
-                        ShowMsg($"内阻[{r}]");
+                        else
+                        {
+                           
+                            ShowMsg($"内阻[{r}]");
+                        }
+                     
                     }
                     if (Config.CellTemperatureCOM.Enanble)
                     {
@@ -567,16 +634,32 @@ namespace JSH.Device.View
                         tempTest.CellTemperature = ct;
                         if (!Config.CellTMinMax.IsInRange(ct))
                         {
-                            result += "6,";
-                            ShowError($"电池温度NG[{ct}]");
+                            result += "7,";
+                            ShowError($"电池温度NG[{ct}]");  
                         }
-                        ShowError($"电池温度[{ct}]");
+                        else
+                        {
+                            ShowMsg($"电池温度[{ct}]");
+                        }
+                  
                     }
                     tempTest.Result = result;
                     tempTest.TestTime = DateTime.Now;
+                     
                     TestData = tempTest;
+                  
+                 
                     GlobalPara.BaseDA.InsertOcvRecrod(TestData);
                     GlobalPara.BaseDA.UpdateOcvTest(TestData);
+                    GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log()
+                    {
+                        Count = 1,
+                        DeviceID = 1,
+                        OperationTime = DateTime.Now,
+                        OperationType = "TestOCV",
+                        Result = intResult
+                    });
+                  
                     if (string.IsNullOrEmpty(result))
                     { 
                         result = "1";
@@ -585,7 +668,40 @@ namespace JSH.Device.View
                     else
                     {
                         intResult = 2;
-                    } 
+                    }
+                    if (Config.EnableMes)
+                    {
+                        try
+                        {
+                            var mesReuslt = mes.UploadOCVMES(new UploadOCVData()
+                            {
+                                Datas = new List<CollectData>()
+                            {
+                                new CollectData()
+                                {
+                                    CellCode = TestData.BatteryCode,
+                                    Data = new CellData()
+                                    {
+                                        CellTemperature = TestData.CellTemperature,
+                                        Channel =    TestData.ChannelNo,
+                                        NegativePoleV = TestData.NegativePoleV,
+                                        PositivePoleV = TestData.PositivePoleV,
+                                        Resistance = TestData.Resistance,
+                                        TestTime = TestData.TestTime.ToString(),
+                                        Voltage = TestData.Voltage,
+                                    }
+                                }
+                            },
+                                Para = Config.MessPara,
+                            });
+                            ShowMsg(mesReuslt);
+                        }
+                        catch (Exception ex)
+                        {
+                            ShowError($"上传MES失败请稍后补传，错误信息:\r\n{ex.Message},");
+                        }
+                  
+                    }
                     var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = intResult });
                     ShowMsg($"测试[{(intResult ==1).GetBoolString()}]写入plc[{plcWrite.IsSuccess.GetBoolString()}]");
                     ShowMsg($"电芯[{TestData.BatteryCode}],极柱电压[{TestData.Voltage}]," +
@@ -613,48 +729,41 @@ namespace JSH.Device.View
                         MasterType = MasterType,
                     };
                     MasterData = tempMaster;
-
+                     
+                    int result = 0;
                     for (int i = 0; i < 2; i++)
                     {
-                        if (i == 0)
+                        var r = ReadR(commRMeter);
+                        tempMaster = tempMaster.Clone();
+                        if (tempMaster.OffSet == 0f)
                         {
-                            ShowMsg("计算补偿值");
-                            Thread.Sleep(500);
+                            //第一遍计算补偿值
+                            tempMaster.OffSet = tempMaster.StandardValue - r;
+                            tempMaster.TestValue = r;
+                            ShowMsg($"计算补偿值[{tempMaster.OffSet}]=[{tempMaster.StandardValue}]-[{r}]");
+
                         }
                         else
                         {
-                            ShowMsg("计算实际误差");
-                            Thread.Sleep(3000);
+                            //第二遍测试校准
+                            tempMaster.TestValue = r;
+                            var fixedValue = tempMaster.StandardValue + tempMaster.OffSet;
+                            tempMaster.AcutalError = tempMaster.StandardValue - fixedValue;
+                            ShowMsg($"计算实际误差[{tempMaster.AcutalError}]=[{tempMaster.StandardValue}]-([{tempMaster.StandardValue}]+[{tempMaster.OffSet}])");
+                            result = tempMaster.AcutalError > tempMaster.ErrorSet ? 1 : 2;
+                            ShowMsg($"校准结果[{(result == 1).GetBoolString()}],实际误差[{tempMaster.AcutalError}] 允许误差[{tempMaster.ErrorSet}]");
+                            tempMaster.TestReuslt = result;
                         }
+                        MasterData = tempMaster;
                     }
-                    //int result = 0;
-                    //for (int i = 0; i < 2; i++)
-                    //{
-                    //    var r = ReadR(commRMeter);
-                    //    if (tempMaster.OffSet == 0f)
-                    //    {
-                    //        //第一遍计算补偿值
-                    //        tempMaster.OffSet = tempMaster.StandardValue - r;
-                    //        tempMaster.TestValue = r;
-                    //        ShowMsg($"计算补偿值[{tempMaster.OffSet}]=[{tempMaster.StandardValue}]-[{r}]");
-
-                    //    }
-                    //    else
-                    //    {
-                    //        //第二遍测试校准
-                    //        tempMaster.TestValue = r;
-                    //        var fixedValue = tempMaster.StandardValue + tempMaster.OffSet;
-                    //        tempMaster.AcutalError = tempMaster.StandardValue - fixedValue;
-                    //        ShowMsg($"计算实际误差[{tempMaster.AcutalError}]=[{tempMaster.StandardValue}]-([{tempMaster.StandardValue}]+[{tempMaster.OffSet}])");
-                    //        result = tempMaster.AcutalError > tempMaster.ErrorSet ? 1 : 2;
-                    //        ShowMsg($"校准结果[{(result == 1).GetBoolString()}],实际误差[{tempMaster.AcutalError}] 允许误差[{tempMaster.ErrorSet}]");
-                    //        tempMaster.TestReuslt = result;
-                    //    }
-                    //    MasterData = tempMaster;
-                    //}
-                    //GlobalPara.BaseDA.UpdateMasterData(MasterData);
-                    //GlobalPara.BaseDA.InsertMastedateH(MasterData);
-                    var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = MasterData.TestReuslt= 1 });
+                    GlobalPara.BaseDA.UpdateMasterData(MasterData);
+                    GlobalPara.BaseDA.InsertMastedateH(MasterData);
+                    if(MasterData.TestReuslt == 1)
+                    {
+                        ShowMsg("校准成功，允许测试。");
+                        NeedMaster = false;
+                    }
+                    var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = MasterData.TestReuslt  });
                     ShowMsg($"校准{(MasterData.TestReuslt==1).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
 
                 }
@@ -681,6 +790,7 @@ namespace JSH.Device.View
                     Clear_Data = tempData;
                     commPLC.Write(new WriteFormat() { Address = "V7004", Value = result });
                 }
+         
             }
         }
 
@@ -788,7 +898,7 @@ namespace JSH.Device.View
 
 
         protected override bool SelfCheck()
-        {
+        { 
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
        
             if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
@@ -813,10 +923,10 @@ namespace JSH.Device.View
         }
 
         protected override bool Stop()
-        {
+        { 
 
             //上位机关闭
-            commPLC.Write(new WriteFormat() { Address = "V7008", Value = 0 });
+            commPLC?.Write(new WriteFormat() { Address = "V7008", Value = 0 });
 
             commPLC?.Disconnect();
             commVMeter?.Disconnect();
@@ -834,8 +944,8 @@ namespace JSH.Device.View
         }
 
         protected override void Run()
-        {
-       
+        { 
+
             if (!ReadPLC())
             {
                 return;
@@ -891,19 +1001,19 @@ namespace JSH.Device.View
         /// </summary>
         private  void AutoSwitchShifts()
         {
-            var currentHour = DateTime.Now.ToString("HH:mm");
-            if (CheckInTime(currentHour, config.DayShift.ToString(), config.DayShiftInsertTime))
+            var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
+            if (CheckInTime(currentTime, config.DayShift, config.DayShiftInsertTime))
             {
                 //当前时间和换班设置的时间一致 ，并且已经插入的时间不为空 或 当前日期不和插入日期一致，才进入
                 GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString());
-                Config.CurrentShift = CurrentShift = Shifts.白班;
+                Config.CurrentShift = CurrentShift = Shifts.夜班;
                 config.DayShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
                 WriteConfig();
             }
-            else if (CheckInTime(currentHour, config.NightShift.ToString(), config.NightShiftInsertTime))
+            else if (CheckInTime(currentTime, config.NightShift, config.NightShiftInsertTime))
             {
                 GlobalPara.BaseDA.InsertUploadOutput(config.NightShift.ToString());
-                Config.CurrentShift = CurrentShift = Shifts.夜班;
+                Config.CurrentShift = CurrentShift = Shifts.白班;
                 config.NightShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
                 WriteConfig();
             }
@@ -914,10 +1024,9 @@ namespace JSH.Device.View
         private void BackThread()
         {
             while (true)
-            { 
-                var currentHour = DateTime.Now.ToString("HH:mm");
+            {  
                 AutoSwitchShifts();
-                 
+              
                 foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
                 {
                     try
@@ -933,11 +1042,11 @@ namespace JSH.Device.View
                         continue;
                     }
                 }
-                 
-                if (config.EnableMaster1 && CheckInTime(currentHour, config.MasterTime1.ToString(), config.MasterTimeInsertTime1))
+                var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
+                if (config.EnableMaster1 && CheckInTime(currentTime, config.MasterTime1, config.MasterTimeInsertTime1))
                 {
                     ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
-                    if (!InMasterTime)
+                    if (!NeedMaster)
                     {
                         GetMaster();
                         ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
@@ -949,11 +1058,11 @@ namespace JSH.Device.View
                     config.MasterTimeInsertTime1 = DateTime.Now.ToString("yyyy-MM-dd");
                     WriteConfig();
                 }
-
-                if (config.EnableMaster2 && CheckInTime(currentHour, config.MasterTime2.ToString(), config.MasterTimeInsertTime2))
+           
+                if (config.EnableMaster2 && CheckInTime(currentTime, config.MasterTime2, config.MasterTimeInsertTime2))
                 {
                     ShowMsg($"到达预定时间'{config.MasterTime2}',执行校准2");
-                    if (!InMasterTime)
+                    if (!NeedMaster)
                     {
                         GetMaster();
                     }
@@ -974,13 +1083,20 @@ namespace JSH.Device.View
             return current == startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
 
         }
+
+        private bool CheckInTime(TimeSpan? current, TimeSpan? startTime, string insterTime)
+        {
+            if (current == null || startTime ==null) return false;
+            return current >= startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
+
+        }
         private void WriteConfig()
         {
             JsonHelper.WriteJson(config, ConfigPath);
         }
         public void GetMaster()
         {
-            //todo:这里调用master工装
+         
             NeedMaster = true;
         }
 
@@ -993,10 +1109,11 @@ namespace JSH.Device.View
             //这里上传mes 开始时间到结束时间产量
             return false;
         }
+
+
+
         #endregion
 
-
-
-
+    
     }
 }
