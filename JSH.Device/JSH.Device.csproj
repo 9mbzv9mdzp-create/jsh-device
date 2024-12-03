@@ -254,6 +254,9 @@
     <Compile Include="View\InternalView\DeviceDataView.xaml.cs">
       <DependentUpon>DeviceDataView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\InternalView\LogsView.xaml.cs">
+      <DependentUpon>LogsView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\InternalView\MeterView.xaml.cs">
       <DependentUpon>MeterView.xaml</DependentUpon>
     </Compile>
@@ -355,6 +358,10 @@
     <Page Include="View\InternalView\DeviceDataView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\InternalView\LogsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="View\InternalView\MeterView.xaml">
       <SubType>Designer</SubType>
