@@ -36,6 +36,7 @@ using System.Windows.Shapes;
 using Utility;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
+using ConfigBase = JSH.Device.Configs.ConfigBase;
 
 namespace JSH.Device.View
 { 
@@ -45,7 +46,7 @@ namespace JSH.Device.View
     public partial class HandleOVCView : DeviceControl
     {
      
-        private  readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
+        public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
         public class AlarmData
         {
             public int ID { get; set; }
@@ -67,8 +68,7 @@ namespace JSH.Device.View
         CommunicationBase commRMeter;
         CommunicationBase commCellTMeter;
 
-        private HandleOCVConfig config;
-        private Shifts currentShift; 
+        private HandleOCVConfig config; 
         private float envTemperature;
         private int needleCount;
         private int needleCount2;
@@ -122,7 +122,7 @@ namespace JSH.Device.View
             set => SetProperty(ref config,value);
         }
 
-        public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift,value); }
+ 
         public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
 
 
@@ -271,10 +271,7 @@ namespace JSH.Device.View
             TestData = GlobalPara.BaseDA.GetCurrentOcvTest();
             MasterData = GlobalPara.BaseDA.GetMasterDate(MasterType);
             MasterType = 0;
-            Task.Run(() =>
-            {
-                BackThread();
-            });
+      
         }
 
        
@@ -1001,107 +998,62 @@ namespace JSH.Device.View
                 FilePath = "d:/data/device",
             });
         }
-        #endregion 
+        #endregion
         #region 后台线程 自动切换交接班 上传MES产量
 
-        /// <summary>
-        /// 达到设置时间自动切换班次
-        /// </summary>
-        private  void AutoSwitchShifts()
+
+        protected override void BackWork()
         {
+            AutoSwitchShifts(config);
+            foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(status.StartTime) || string.IsNullOrWhiteSpace(status.EndTime)) continue;
+                    if (UploadOutputData(DateTime.Parse(status.StartTime), DateTime.Parse(status.EndTime)))
+                    {
+                        GlobalPara.BaseDA.UpdataLoadOutputStatus(status.ID, 1);
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
             var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
-            if (CheckInTime(currentTime, config.DayShift, config.DayShiftInsertTime))
+            if (config.EnableMaster1 && CheckInTime(currentTime, config.MasterTime1, config.MasterTimeInsertTime1))
             {
-                //当前时间和换班设置的时间一致 ，并且已经插入的时间不为空 或 当前日期不和插入日期一致，才进入
-                GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString());
-                Config.CurrentShift = CurrentShift = Shifts.夜班;
-                config.DayShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
-                WriteConfig();
-            }
-            else if (CheckInTime(currentTime, config.NightShift, config.NightShiftInsertTime))
-            {
-                GlobalPara.BaseDA.InsertUploadOutput(config.NightShift.ToString());
-                Config.CurrentShift = CurrentShift = Shifts.白班;
-                config.NightShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
-                WriteConfig();
-            }
-        }
-        /// <summary>
-        /// 后台线程检测固定时间进行上传产量信息和要校准工装
-        /// </summary>
-        private void BackThread()
-        {
-            while (true)
-            {  
-                AutoSwitchShifts();
-              
-                foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
+                ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
+                if (!NeedMaster)
                 {
-                    try
-                    {
-                        if (string.IsNullOrWhiteSpace(status.StartTime) || string.IsNullOrWhiteSpace(status.EndTime)) continue;
-                        if (UploadOutputData(DateTime.Parse(status.StartTime), DateTime.Parse(status.EndTime)))
-                        {
-                            GlobalPara.BaseDA.UpdataLoadOutputStatus(status.ID, 1);
-                        }
-                    }
-                    catch
-                    {
-                        continue;
-                    }
-                }
-                var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
-                if (config.EnableMaster1 && CheckInTime(currentTime, config.MasterTime1, config.MasterTimeInsertTime1))
-                {
+                    GetMaster();
                     ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
-                    if (!NeedMaster)
-                    {
-                        GetMaster();
-                        ShowMsg($"到达预定时间'{config.MasterTime1}',执行校准1");
-                    }
-                    else
-                    {
-                        ShowMsg("已经在要校准,本次校准取消");
-                    }
-                    config.MasterTimeInsertTime1 = DateTime.Now.ToString("yyyy-MM-dd");
-                    WriteConfig();
                 }
-           
-                if (config.EnableMaster2 && CheckInTime(currentTime, config.MasterTime2, config.MasterTimeInsertTime2))
+                else
                 {
-                    ShowMsg($"到达预定时间'{config.MasterTime2}',执行校准2");
-                    if (!NeedMaster)
-                    {
-                        GetMaster();
-                    }
-                    else
-                    {
-                        ShowMsg("已经在要校准,本次校准取消");
-                    }
-                    config.MasterTimeInsertTime2 = DateTime.Now.ToString("yyyy-MM-dd");
-                    WriteConfig();
-                } 
-                Thread.Sleep(5000);
+                    ShowMsg("已经在要校准,本次校准取消");
+                }
+                config.MasterTimeInsertTime1 = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig(config);
             }
-        }
-         
-        private bool CheckInTime(string current, string startTime, string insterTime)
-        {
-            if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(startTime)) return false;
-            return current == startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
 
+            if (config.EnableMaster2 && CheckInTime(currentTime, config.MasterTime2, config.MasterTimeInsertTime2))
+            {
+                ShowMsg($"到达预定时间'{config.MasterTime2}',执行校准2");
+                if (!NeedMaster)
+                {
+                    GetMaster();
+                }
+                else
+                {
+                    ShowMsg("已经在要校准,本次校准取消");
+                }
+                config.MasterTimeInsertTime2 = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig(config);
+            }
+            base.BackWork();
         }
-
-        private bool CheckInTime(TimeSpan? current, TimeSpan? startTime, string insterTime)
-        {
-            if (current == null || startTime ==null) return false;
-            return current >= startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
-
-        }
-        private void WriteConfig()
-        {
-            JsonHelper.WriteJson(config, ConfigPath);
-        }
+    
         public void GetMaster()
         {
          

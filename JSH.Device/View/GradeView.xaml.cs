@@ -27,6 +27,8 @@ namespace JSH.Device.View
     /// </summary>
     public partial class GradeView : DeviceControl
     {
+        public override string ConfigPath => throw new NotImplementedException();
+
         public GradeView():base()
         {
             InitializeComponent();

@@ -21,6 +21,8 @@ namespace JSH.Device.View
     /// </summary>
     public partial class RobotView :  DeviceControl
     {
+        public override string ConfigPath => throw new NotImplementedException();
+
         public RobotView():base()
         {
             InitializeComponent();

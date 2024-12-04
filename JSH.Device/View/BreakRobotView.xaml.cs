@@ -112,6 +112,8 @@ namespace JSH.Device.View
         public SeriesCollection SeriesCollection { get; set; }
         public string[] Labels { get; set; }
         public Func<double, string> YFormatter { get; set; }
+
+        public override string ConfigPath => throw new NotImplementedException();
         #endregion
     }
 }

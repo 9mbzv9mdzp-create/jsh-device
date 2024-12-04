@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Communication.Configs;
+using JSH.Device.Configs;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -8,7 +10,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Utility;
 using Wpf.Ui.Controls;
+using ConfigBase = JSH.Device.Configs.ConfigBase;
 
 namespace JSH.Device.Controls
 {
@@ -52,7 +56,28 @@ namespace JSH.Device.Controls
  
     public abstract class DeviceControl : VMControl
     {
-        public DeviceControl() : base() { }
+        public DeviceControl() : base() {
+
+            Task.Run(async () =>
+            {
+
+                while (true)
+                {
+                    try
+                    {
+                        BackWork();
+                        await Task.Delay(5000);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowError($"数据处理错误:{ex.GetExceptionString()}");
+                        await Task.Delay(5000);
+                    }
+                   
+                }
+            });
+        
+        }
 
 
 
@@ -65,7 +90,7 @@ namespace JSH.Device.Controls
         public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); } }
         protected CancellationTokenSource CTS { get; set; } = new CancellationTokenSource();
 
-
+        public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift, value); }
         protected void BtnStop_Click(object sender, RoutedEventArgs e)
         {
 
@@ -128,6 +153,7 @@ namespace JSH.Device.Controls
         private double goodCount;
         private double badCount;
         private double pPM;
+        private Shifts currentShift; 
 
         /// <summary>
         /// PC写入PLC数据点
@@ -141,6 +167,7 @@ namespace JSH.Device.Controls
         /// 其他系统跟PC连接
         /// </summary>
         public virtual ObservableCollection<SignalItem> SystemToPC { get => systemToPC; set => SetProperty(ref systemToPC, value); }
+        public abstract string ConfigPath { get; }
         /// <summary>
         /// 运行时间
         /// </summary>
@@ -156,9 +183,9 @@ namespace JSH.Device.Controls
         /// </summary>
         protected abstract void Run();
 
-        protected  void   UpdateProductionInfo()
+        protected void UpdateProductionInfo()
         {
-           
+
             {
                 var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
                 var good = GlobalPara.BaseDA.GetProductionCount(1, 1);
@@ -168,9 +195,58 @@ namespace JSH.Device.Controls
                 GoodCount = good;
                 BadCount = bad;
                 RunDuration = time < 0.1 ? 0.1 : time;
-            } 
-          
+            }
+
         }
+
+        /// <summary>
+        /// 达到设置时间自动切换班次
+        /// </summary>
+        protected void AutoSwitchShifts( ConfigBase config)
+        {
+            var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
+            if (CheckInTime(currentTime, config.DayShift, config.DayShiftInsertTime))
+            {
+                //当前时间和换班设置的时间一致 ，并且已经插入的时间不为空 或 当前日期不和插入日期一致，才进入
+                GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString());
+                
+                config.CurrentShift = CurrentShift = Shifts.夜班;
+                config.DayShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig(config);
+            }
+            else if (CheckInTime(currentTime, config.NightShift, config.NightShiftInsertTime))
+            {
+                GlobalPara.BaseDA.InsertUploadOutput(config.NightShift.ToString());
+                config.CurrentShift = CurrentShift = Shifts.白班;
+                config.NightShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
+                WriteConfig(config);
+            }
+        }
+
+        protected bool CheckInTime(string current, string startTime, string insterTime)
+        {
+            if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(startTime)) return false;
+            return current == startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
+
+        }
+
+        protected bool CheckInTime(TimeSpan? current, TimeSpan? startTime, string insterTime)
+        {
+            if (current == null || startTime == null) return false;
+            return current >= startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
+
+        }
+
+        protected void WriteConfig(ConfigBase config)
+        {
+            JsonHelper.WriteJson(config, ConfigPath);
+        }
+
+        /// <summary>
+        /// 后台线程数据处理线程
+        /// 间隔5秒执行一次
+        /// </summary>
+        protected virtual void BackWork(){   }
     }
 
     public static class SingalOCExtension
