@@ -289,7 +289,7 @@ namespace DataBase.DAL
                 ChannelNo = x.ChannelNo,
                 EnvTemperature= x.EnvTemperature,
                 InsertTime = x.InsertTime,
-                IsSelected=true,
+                IsSelected=false,
                 NegativePoleV  = x.NegativePoleV,
                 PositivePoleV = x.PositivePoleV,
                 Resistance = x.Resistance,

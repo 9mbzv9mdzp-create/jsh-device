@@ -74,10 +74,19 @@ namespace JSH.Device.View.InternalView
         } 
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
         {
-            List<bc_wcs_ocv_test_h> s = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            if (s.Select(x => x.IsSelected == true).Count() > 2)
+            if (TestDataListDataGrid.ItemsSource == null)
             {
-                ShowError("最多只能选择20条数据");
+                GlobalPara.ShowSnackbar("提示", "请先查询数据");
+                return; 
+            }
+            List<bc_wcs_ocv_test_h> s = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>; 
+            if (s.Where(x => x.IsSelected == true).Count() > 20)
+            {
+                GlobalPara.ShowSnackbar("提示", "最多只能选择20条数据"); 
+            }
+            else if (s.Where(x => x.IsSelected == true).Count()==0)
+            {
+                GlobalPara.ShowSnackbar("提示","勾选复选框上传数据");
             }
             else
             {
@@ -98,27 +107,38 @@ namespace JSH.Device.View.InternalView
                             Voltage = float.Parse(item.Voltage.ToString()),
                         }
                     });
-                } 
-                HandleOVCView handleOVCView = new HandleOVCView();
-                var mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
+                }
+                try
                 {
-                    Datas = datas,
-                    Para = handleOVCView.Config.MessPara,
-                });
-                GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
+                    HandleOVCView handleOVCView = new HandleOVCView();
+                    var mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
+                    {
+                        Datas = datas,
+                        Para = handleOVCView.Config.MessPara,
+                    });
+                    GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
+                    ShowError("上传MES结果：" + mesReuslt);
+                }
+                catch (Exception ex)
+                {
+                    GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message);
+                    ShowError("上传MES失败：" + ex.Message); 
+                }
             }
         }
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<bc_wcs_ocv_test_h> ss = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            ss.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = true;
+            List<bc_wcs_ocv_test_h>  bcOcvh = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
+            bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = true;
         }
         private void CheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<bc_wcs_ocv_test_h> ss = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            ss.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = false;
+            List<bc_wcs_ocv_test_h> bcOcvh = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
+            var result = bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected;
+            if (result)
+                bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = false;
         }
     }
 }
