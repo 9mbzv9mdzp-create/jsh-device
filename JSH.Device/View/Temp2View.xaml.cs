@@ -42,5 +42,7 @@ namespace JSH.Device.View
         {
             ShowMsg($"运行中{Guid.NewGuid()}");
         }
+
+        public override string ConfigPath => throw new NotImplementedException();
     }
 }
