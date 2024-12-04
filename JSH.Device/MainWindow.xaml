@@ -75,6 +75,7 @@
                 <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
                 <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
                 <ui:NavigationViewItem Visibility="Hidden"   Content="仪表基础配置"     TargetPageTag="13"  TargetPageType="{x:Type view2:MeterView}"/>
+                <ui:NavigationViewItem Visibility="Hidden"   Content="日志"     TargetPageTag="14"  TargetPageType="{x:Type view2:LogsView}"/>
 
                 <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
                     <ui:NavigationViewItem.MenuItemsSource>

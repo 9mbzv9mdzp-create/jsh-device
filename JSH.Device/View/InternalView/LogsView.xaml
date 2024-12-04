@@ -1,0 +1,39 @@
+﻿<myc:VMControl x:Class="JSH.Device.View.InternalView.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JSH.Device.View.InternalView"
+             mc:Ignorable="d" 
+                Background="{StaticResource BackColor}"
+         d:DataContext="{d:DesignInstance local:LogsView ,IsDesignTimeCreatable=True}" 
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
+        xmlns:myc="clr-namespace:JSH.Device.Controls" 
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"  
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
+               d:DesignHeight="1080" d:DesignWidth="1620">
+    <Grid> 
+        <StackPanel Orientation="Vertical" Cursor=""> 
+            <Button Command="{Binding BackCommand}" >
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Backspace24" FontSize="28"></ui:SymbolIcon>
+                    <TextBlock  Text="后退" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                </StackPanel>
+            </Button>
+
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="400"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TreeView x:Name="FileTreeView" Margin="20"   Height="600"  SelectedItemChanged="FileTreeView_SelectedItemChanged" FontSize="16"/>
+                <TextBox x:Name="TextContent"  Grid.Column="1" KeyDown="TextContent_KeyDown" VerticalContentAlignment="Top" VerticalAlignment="Top" Width="600" Height="40"/>
+                <Button x:Name="SearchButton" Content="🔍" Click="SearchButton_Click"    Margin="800,1,0,0" Width="40" Height="32" VerticalAlignment="Top" Grid.Column="1"/>
+                <TextBox x:Name="ContentTextBox" Grid.Column="1" Width="1000" Height="600" Margin="20,42,20,0" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"  AcceptsReturn="True" FontSize="16" IsReadOnly="True"  Background="{StaticResource BackColor}" Cursor="IBeam" />
+            </Grid>
+
+        </StackPanel> 
+    </Grid>
+</myc:VMControl>

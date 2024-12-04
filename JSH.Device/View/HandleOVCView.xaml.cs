@@ -260,7 +260,8 @@ namespace JSH.Device.View
             BtnPlay.Click += BtnStart_Click;
             BtnConfig.Click += BtnConfig_Click;
             BtnData.Click += BtnData_Click;
-            BtnHandlePLC.Click += BtnHandlePLC_Click; 
+            BtnHandlePLC.Click += BtnHandlePLC_Click;
+            BtnLog.Click += BtnLog_Click;
 
             if (InDesignMode) return;
             Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
@@ -991,6 +992,13 @@ namespace JSH.Device.View
             {
                 Config = Config,
                 FilePath = ConfigPath,
+            });
+        }
+        private void BtnLog_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("14", new View.InternalView.LogsConfigData()
+            {
+                FilePath = "d:/data/device",
             });
         }
         #endregion 

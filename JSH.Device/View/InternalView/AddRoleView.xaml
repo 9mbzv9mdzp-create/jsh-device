@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:JSH.Device.View.InternalView"
              mc:Ignorable="d" 
                 Background="{StaticResource BackColor}"
-         d:DataContext="{d:DesignInstance local:DeviceDataView ,IsDesignTimeCreatable=True}" 
+         d:DataContext="{d:DesignInstance local:AddRoleView ,IsDesignTimeCreatable=True}" 
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
         xmlns:myc="clr-namespace:JSH.Device.Controls" 
