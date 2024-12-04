@@ -31,7 +31,7 @@ namespace JSH.Device.View
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
             var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
-            //if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
+            if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
             {
                 IsLogin = true;
                 NavigateView?.Invoke(CachePageTag);
