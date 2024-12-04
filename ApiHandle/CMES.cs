@@ -1,8 +1,14 @@
 ﻿
 using ApiHandle.Models;
 using ApiHandle.NDMes;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Text;
 
 namespace ApiHandle
 {
@@ -12,6 +18,8 @@ namespace ApiHandle
 
         public string UploadOCVMES(UploadOCVData data)
         {
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
             MiDataCollectForProcessLotForEachServiceService wsProxy = new MiDataCollectForProcessLotForEachServiceService();
 
             wsProxy.Credentials = new System.Net.NetworkCredential(data.Para.User, data.Para.Pwd);
@@ -37,7 +45,8 @@ namespace ApiHandle
             var Response = wsProxy.miDataCollectForProcessLotForEach(cmiDataCollectForProcessLotForEach);
 
             dataCollectResultArrayData[] results = Response.@return.resultArray;
-
+            stopwatch.Stop();
+            SaveWMSLog("UploadOCVMES", "1000", JsonConvert.SerializeObject(data), stopwatch.ElapsedMilliseconds, JsonConvert.SerializeObject(Response));
             string sNCCellNames = "";
             int iCount = 0;
             foreach (var result in results)
@@ -135,5 +144,87 @@ namespace ApiHandle
                 return ParameterDataType.NUMBER;
             }
         }
+
+        #region 日志
+        private string _sPath = @"D:\data\device\Mes_SAVE_LOG\";
+        private void SaveWMSLog(string sInterfaceMsg, string Cmdid, dynamic data, long stime, dynamic sRtnMsg)
+        {
+            //调用接口，接口ID，提交数据，耗时，返回信息
+            bool blExist = true;
+            bool isWrite = false;
+            int i = 0;
+            string sFileName;
+            sInterfaceMsg = sInterfaceMsg.Split('/').Last();
+            if (!System.IO.Directory.Exists(_sPath + sInterfaceMsg + "\\"))
+                System.IO.Directory.CreateDirectory(_sPath + sInterfaceMsg + "\\");
+
+            if (!System.IO.File.Exists(_sPath + sInterfaceMsg + "\\" + DateTime.Now.ToString("yyyyMMdd") + ".txt"))
+            {
+                blExist = false;
+            }
+
+
+            if (DateTime.Now.Hour == 1)//自动删除90天前日志
+            {
+                try
+                {
+                    var Files = Directory.GetFiles(_sPath + sInterfaceMsg).Select(o => new { LastWriteTime = Directory.GetLastWriteTime(o), Url = o }).ToList();
+                    var SevenDaysFiles = Files.Where(d => d.LastWriteTime < DateTime.Now.AddDays(-90)).ToList();
+                    if (SevenDaysFiles.Count > 0)
+                    {
+
+                        foreach (var s in SevenDaysFiles)
+                        {
+                            string extension = Path.GetExtension(s.Url);
+                            if (extension == ".csv")
+                            {
+                                File.Delete(s.Url);
+                            }
+
+                        }
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    //_sMsg = ex.Message;
+                }
+            }
+            do
+            {
+
+                try
+                {
+                    if (i == 0)
+                    {
+                        sFileName = _sPath + sInterfaceMsg + "\\" + DateTime.Now.ToString("yyyyMMdd") + ".txt";
+                    }
+                    else
+                    {
+                        sFileName = _sPath + sInterfaceMsg + "\\" + DateTime.Now.ToString("yyyyMMddHH(" + i + ")") + ".txt";
+                    }
+
+                    System.IO.FileStream fs = new System.IO.FileStream(sFileName, System.IO.FileMode.Append, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite);
+                    System.IO.StreamWriter sw = new System.IO.StreamWriter(fs, Encoding.Default);
+                    sw.AutoFlush = true;
+
+
+                    if (!blExist)
+                        sw.WriteLine("接口ID,调用时间,调用时长,写入数据,返回信息");
+                    string sWrMsg = Cmdid + "," + DateTime.Now.ToString() + "," + stime.ToString() + "," + data + "," + sRtnMsg;
+                    sw.WriteLine(sWrMsg);
+                    sw.Close();
+                    sw.Dispose();
+                    isWrite = true;
+                }
+                catch (Exception ex)
+                {
+                    //_sMsg = ex.Message + "|正在保存至新日志文件..";
+                    isWrite = false;
+                    i++;
+                }
+            } while (!isWrite);
+        }
+        #endregion
     }
 }
