@@ -55,8 +55,15 @@
                             </Grid>
 
                             <Grid Margin="10">
-                                <DataGrid x:Name="TestDataListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Height="600">
+                                <DataGrid x:Name="TestDataListDataGrid"   SelectionMode="Extended" AutoGenerateColumns="False" IsReadOnly="True"  Height="500">
                                     <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="选择">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="托盘条码" Binding="{Binding TrayCode}" Width="200"/>
                                         <DataGridTextColumn Header="电芯类型" Binding="{Binding BatteryType}" Width="70"/>
                                         <DataGridTextColumn Header="电芯编码" Binding="{Binding BatteryCode}" Width="200"/>
@@ -74,6 +81,8 @@
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
+                            <Button   Content="数据补传" Click="ReUpLoadTestData" Margin="5" Width="100" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

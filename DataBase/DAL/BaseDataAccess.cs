@@ -236,7 +236,7 @@ namespace DataBase.DAL
         /// 获取历史测试数据
         /// </summary>
         /// <returns></returns>
-        public List<wcs_ocv_test_h> GetOcvTestH(string batterycode, int type, string startTime, string endTime)
+        public List<bc_wcs_ocv_test_h> GetOcvTestH(string batterycode, int type, string startTime, string endTime)
         { 
             var list = Db.Queryable<wcs_ocv_test_h>();
             if (!string.IsNullOrEmpty(batterycode))
@@ -253,7 +253,25 @@ namespace DataBase.DAL
                 if (startTime == endTime)
                 { 
                     list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
-                    return list.ToList();
+                    return list.Select(x => new bc_wcs_ocv_test_h
+                    {
+                        ID = x.ID,
+                        BatteryCode = x.BatteryCode,
+                        BatteryType = x.BatteryType,
+                        CellTemperature = x.CellTemperature,
+                        ChannelNo = x.ChannelNo,
+                        EnvTemperature = x.EnvTemperature,
+                        InsertTime = x.InsertTime,
+                        IsSelected = false,
+                        NegativePoleV = x.NegativePoleV,
+                        PositivePoleV = x.PositivePoleV,
+                        Resistance = x.Resistance,
+                        Result = x.Result,
+                        ShellVoltage = x.ShellVoltage,
+                        TestTime = x.TestTime,
+                        TrayCode = x.TrayCode,
+                        Voltage = x.Voltage
+                    }).ToList();
                 } 
                 list = list.Where(x => x.TestTime >= s);
             }
@@ -262,7 +280,25 @@ namespace DataBase.DAL
                 var s = DateTime.Parse(endTime);
                 list = list.Where(x => x.TestTime <= s);
             }
-            return list.ToList();
+            return list.Select(x=>new bc_wcs_ocv_test_h
+            {
+                ID = x.ID,
+                BatteryCode = x.BatteryCode,
+                BatteryType = x.BatteryType,
+                CellTemperature = x.CellTemperature,
+                ChannelNo = x.ChannelNo,
+                EnvTemperature= x.EnvTemperature,
+                InsertTime = x.InsertTime,
+                IsSelected=true,
+                NegativePoleV  = x.NegativePoleV,
+                PositivePoleV = x.PositivePoleV,
+                Resistance = x.Resistance,
+                Result=x.Result,
+                ShellVoltage=x.ShellVoltage,
+                TestTime=x.TestTime,
+                TrayCode=x.TrayCode,
+                Voltage=x.Voltage 
+            }).ToList();
         }
         /// <summary>
         /// 获取历史校准数据

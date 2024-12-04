@@ -1,7 +1,9 @@
 ﻿using SqlSugar;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -131,5 +133,9 @@ namespace DataBase.Entity
         public DateTime? TestTime { get; set; }
         public string Result { get; set; }
         public DateTime InsertTime { get; set; }
+    }
+    public class bc_wcs_ocv_test_h: wcs_ocv_test_h
+    { 
+        public bool IsSelected { get; set; }
     }
 }
