@@ -83,6 +83,10 @@ namespace Communication.PLC
                     };
                 case AddressType.Int16:
                      var readInt16 = s7.ReadInt16(fb.Address, length);
+                    if(readInt16.Content== null)
+                    {
+                        readInt16.Content =new short[] {0};
+                    }
                     return new ResultFormat()
                     {   
                         TypeCode = fb.TypeCode,

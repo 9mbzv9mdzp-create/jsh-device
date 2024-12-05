@@ -181,6 +181,7 @@ namespace DataBase.DAL
         {
           return  Db.Insertable<wcs_ocv_test_h>(new wcs_ocv_test_h()
             {
+                BatteryType =data.BatteryType,
                  BatteryCode =data.BatteryCode,
                  ShellVoltage =data.ShellVoltage,
                  CellTemperature =data.CellTemperature,
@@ -306,7 +307,7 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public List<wcs_ocv_master_h> GetOcvMasterH(string startTime, string endTime)
+        public List<ex_wcs_ocv_master_h> GetOcvMasterH(string startTime, string endTime)
         {
             var list = Db.Queryable<wcs_ocv_master_h>();
             if (!string.IsNullOrEmpty(startTime))
@@ -315,7 +316,21 @@ namespace DataBase.DAL
                 if (startTime == endTime)
                 {
                     list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
-                    return list.ToList();
+                    return list.Select(x => new ex_wcs_ocv_master_h
+                    {
+                        AcutalError = x.AcutalError,
+                        ChannelNo = x.ChannelNo,
+                        ErrorSet = x.ErrorSet,
+                        ID = x.ID,
+                        InsertTime = x.InsertTime,
+                        IsSelected = false,
+                        MasterType = x.MasterType,
+                        OffSet = x.OffSet,
+                        StandardValue = x.StandardValue,
+                        TestReuslt = x.TestReuslt,
+                        TestTime = x.TestTime,
+                        TestValue = x.TestValue
+                    }).ToList();
                 }
                 list = list.Where(x => x.TestTime >= s);
             }
@@ -324,7 +339,21 @@ namespace DataBase.DAL
                 var s = DateTime.Parse(endTime);
                 list = list.Where(x => x.TestTime <= s);
             }
-            return list.ToList();
+            return list.Select(x=>new ex_wcs_ocv_master_h
+            {
+                AcutalError = x.AcutalError,
+                ChannelNo= x.ChannelNo,
+                ErrorSet= x.ErrorSet,
+                ID= x.ID,
+                InsertTime= x.InsertTime,
+                IsSelected=false,
+                MasterType= x.MasterType,
+                OffSet= x.OffSet,
+                StandardValue= x.StandardValue,
+                TestReuslt= x.TestReuslt,
+                TestTime= x.TestTime,
+                TestValue= x.TestValue
+            }).ToList();
         }
         /// <summary>
         /// 获取历史报警数据
@@ -333,7 +362,7 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public List<wcs_alarm_h> GetAlarmH(string alarmstr,string startTime, string endTime)
+        public List<ex_wcs_alarm_h> GetAlarmH(string alarmstr,string startTime, string endTime)
         {
             var list= Db.Queryable<wcs_alarm_h>();
             if (!string.IsNullOrEmpty(alarmstr))
@@ -346,7 +375,19 @@ namespace DataBase.DAL
                 if (startTime == endTime)
                 {
                     list = list.Where(x => x.StartTime > s & x.StartTime < s.AddDays(1));
-                    return list.ToList();
+                    return list.Select(x => new ex_wcs_alarm_h
+                    {
+                        DBLocation = x.DBLocation,
+                        SignalDB = x.SignalDB,
+                        AlarmInfo = x.AlarmInfo,
+                        StartTime = x.StartTime,
+                        EndTime = x.EndTime,
+                        StartFlag = x.StartFlag,
+                        IsSelected = false,
+                        AlarmID = x.AlarmID,
+                        EndFlag = x.EndFlag,
+                        ID = x.ID,
+                    }).ToList();
                 }
                 list = list.Where(x => x.StartTime >= s);
             }
@@ -355,7 +396,19 @@ namespace DataBase.DAL
                 var s = DateTime.Parse(endTime);
                 list = list.Where(x => x.StartTime <= s);
             }
-            return list.ToList();
+            return list.Select(x => new ex_wcs_alarm_h
+            {
+                DBLocation = x.DBLocation,
+                SignalDB=x.SignalDB,
+                AlarmInfo=x.AlarmInfo,
+                StartTime=x.StartTime,
+                EndTime=x.EndTime, 
+                StartFlag=x.StartFlag,
+                IsSelected=false,
+                AlarmID=x.AlarmID,
+                EndFlag=x.EndFlag,
+                ID=x.ID,
+            }).ToList();
         }
 
 
@@ -411,11 +464,142 @@ namespace DataBase.DAL
 
             var ppm = minutesDiff > 0 ? totalCycles / minutesDiff : 0;
 
-
+          
 
             return totalCycles;// Math.Round(ppm,2);  
 
         }
+        /// <summary>
+        /// 登录
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        public bool Login(sys_user user)
+        {
+            var result = Db.Queryable<sys_user>().Any(x => x.suAccountNum == user.suAccountNum && x.suPwd == user.suPwd);
+            return result;
+        }
+        /// <summary>
+        /// 获取用户信息
+        /// </summary>
+        /// <returns></returns>
+        public List<UserInfo> GetUsers()
+        {
+            List<UserInfo> users = new List<UserInfo>();
+
+            var list = Db.Queryable<sys_user>()
+                .LeftJoin<sys_role>((user, role) => user.suSRID == role.ID)
+                .Select((user, role) => new {
+                    user,
+                    role.srName
+                });
+            list.ForEach(user =>
+            {
+                users.Add(new UserInfo
+                {
+                    suAccountNum = user.user.suAccountNum,
+                    srName = user.srName,
+                    ID = user.user.ID,
+                    suBriefIntroduction = user.user.suBriefIntroduction,
+                    suName = user.user.suName,
+                    suCardNum = user.user.suCardNum
+
+                });
+            });
+            return users;
+        }
+        /// <summary>
+        /// 根据账号获取用户信息
+        /// </summary>
+        /// <param name="accountNum"></param>
+        /// <returns></returns>
+        public sys_user GetUser_AccountNum(string accountNum)
+        {
+            return Db.Queryable<sys_user>().First(x => x.suAccountNum == accountNum);
+        }
+        public sys_user GetUser_suCardNum(string suCardNum)
+        {
+            return Db.Queryable<sys_user>().First(x => x.suCardNum == suCardNum);
+        }
+        /// <summary>
+        /// 添加用户
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        public bool AddUser(sys_user user)
+        {
+            return Db.Insertable(user).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 删除用户
+        /// </summary>
+        /// <param name="accountNum"></param>
+        /// <returns></returns>
+        public bool DeleteUser(string accountNum)
+        {
+            var str = accountNum.Split(',');
+            if (str.Length > 1)
+            {
+                int num = 0;
+                foreach (var item in str)
+                {
+                    num += Db.Deleteable<sys_user>().Where(x => x.suAccountNum == item).ExecuteCommand();
+                }
+                return num == str.Length;
+            }
+            return Db.Deleteable<sys_user>().Where(x => x.suAccountNum == accountNum).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 更新用户
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        public bool UpdateUser(sys_user user)
+        {
+            return Db.Updateable(user).Where(x => x.ID == user.ID).ExecuteCommand() > 0;
+        }
+
+
+        /// <summary>
+        /// 获取角色信息
+        /// </summary>
+        /// <returns></returns>
+        public List<sys_role> GetRoles()
+        {
+            return Db.Queryable<sys_role>().ToList();
+        }
+        public sys_role GetRole(string name)
+        {
+            return Db.Queryable<sys_role>().First(x => x.srName == name);
+        }
+        /// <summary>
+        /// 添加角色
+        /// </summary>
+        /// <param name="role"></param>
+        /// <returns></returns>
+        public bool AddRole(sys_role role)
+        {
+            return Db.Insertable(role).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 删除角色
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public bool DeleteRole(int id)
+        {
+            return Db.Deleteable<sys_role>().Where(x => x.ID == id).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 更新角色
+        /// </summary>
+        /// <param name="role"></param>
+        /// <returns></returns>
+        public bool UpdateRole(sys_role role)
+        {
+            return Db.Updateable(role).Where(x => x.ID == role.ID).ExecuteCommand() > 0;
+        }
     }
-    
 }
+    
+

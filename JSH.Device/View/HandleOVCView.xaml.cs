@@ -97,8 +97,9 @@ namespace JSH.Device.View
         private int masterType =1;
         private string batteryCode;
         private bool plcInAlarm;
-        private string testType ="左右测试"; 
-
+        private string testType ="左右测试";
+        private bool isMsa;
+        private int msaCount;
 
         #endregion
 
@@ -163,6 +164,9 @@ namespace JSH.Device.View
         public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm,value); }
 
         public string TestType { get => testType; set => SetProperty(ref testType,value); }
+        public bool IsMsa { get => isMsa; set =>SetProperty(ref isMsa,value); }
+        public int MsaCount { get => msaCount; set => SetProperty(ref msaCount,value); } 
+
         #region PLC信号
         public bool PLCAuto { get => pLCAuto; set => SetProperty(ref pLCAuto,value); }
         public bool PLCAlarm { get; set; }
@@ -187,6 +191,10 @@ namespace JSH.Device.View
         /// 请求校准
         /// </summary>
         public bool PLCMasterStart { get; set; }
+        /// <summary>
+        /// 请求清零
+        /// </summary>
+        public bool PLCCleraStart { get; set; }
         public bool PLCIniStart { get; set; }
 
         #endregion
@@ -243,7 +251,8 @@ namespace JSH.Device.View
                 new SignalItem {Id =5, Title = "扫码请求", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =2 },
                 new SignalItem {Id =6, Title = "请求位移", Symbol = SymbolRegular.TableMoveRight24, Status = 0,SignalType =2 },
                 new SignalItem {Id =7, Title = "校准开始", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
-                new SignalItem { Id =8, Title = "初始完成", Symbol = SymbolRegular.ArrowCounterclockwise24, Status = 0,SignalType =2 }
+                new SignalItem { Id =8, Title = "初始完成", Symbol = SymbolRegular.ArrowCounterclockwise24, Status = 0,SignalType =2 },
+                new SignalItem {Id =9, Title = "清零开始", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
             };
             SystemToPC = new ObservableCollection<SignalItem>()
             {
@@ -366,6 +375,9 @@ namespace JSH.Device.View
                 ShowError($"读取PLC->PC失败，{readPlcToPcResult.Message}");
                 return false;
             }
+            var readPlcToPcClera = commPLC.Read(new ReadFormat() { Address = "V8026", TypeCode = AddressType.Int16 });
+            MsaCount= commPLC.Read(new ReadFormat() { Address = "V7018", TypeCode = AddressType.Int16 }).Result.CastTo(0);
+            IsMsa = commPLC.Read(new ReadFormat() { Address = "V7016", TypeCode = AddressType.Int16 }).Result.CastTo(0) == 1;
             var plcValues = readPlcToPcResult.Results.OfType<short>().ToArray();
             PLCAuto = plcValues[0] == 1;// 设备手自动 VW8000
             PLCAlarm = plcValues[1] == 1;//设备报警中 VW8002
@@ -376,9 +388,9 @@ namespace JSH.Device.View
             PLCReqMove = plcValues[6] == 1;//请求移位 VW8012
             PLCMasterStart = plcValues[7] == 1;//校准开始 VW8014
             PLCIniStart = plcValues[8] == 1;//设备初始化完成 VW8016 
-
+            PLCCleraStart = readPlcToPcClera.Result.CastTo(0) == 1;//清零开始 VW8026
              NeedleCount = plcValues[5];
-
+            PLCtoPC.SetSignalStatus(9, PLCCleraStart?1:0);
             NeedleCount2 = commPLC.Read(new ReadFormat() { Address = "V8030" }).Result.CastTo(0);
             IsManual = !PLCAuto;
 
@@ -531,7 +543,8 @@ namespace JSH.Device.View
                 if(Config.EnableMSA)
                 { 
                     ShowMsg($"进入MSA测试模式，测试次数[{config.MSACount}]");
-                    var plcmsaWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = config.MSACount });
+                    commPLC.Write(new WriteFormat() { Address = "V7016", Value = 1 });
+                    var plcmsaWrite = commPLC.Write(new WriteFormat() { Address = "V7018", Value = config.MSACount });
                     ShowMsg($"扫码成功,写入plc{plcmsaWrite.IsSuccess.GetBoolString()}");
                     Config.EnableMSA = false;
                     Config.MSACount = 0;
@@ -572,6 +585,12 @@ namespace JSH.Device.View
                     {
                         float v = ReadV(commVMeter);
                         tempTest.Voltage = v;
+                        if (v < 0)
+                        {
+                            ShowError($"电池放反报警"); 
+                            Stop();
+                            IsRunning = false;
+                        }
                         if (!Config.VMinMax.IsInRange(v))
                         {
                             result += "2,";
@@ -620,7 +639,7 @@ namespace JSH.Device.View
                         if (Config.EnableOffset && r > 0)
                         {
                             ShowMsg($"启用校准补偿值[{r + MasterData.OffSet}]=[{r}]+[{MasterData.OffSet}]");
-                            r += MasterData.OffSet ?? 0;
+                            r += MasterData.OffSet  ;
                         }
                         tempTest.Resistance = r;
                         if (!Config.IMinMax.IsInRange(r))
@@ -652,7 +671,7 @@ namespace JSH.Device.View
                     }
                     tempTest.Result = result;
                     tempTest.TestTime = DateTime.Now;
-                     
+                    tempTest.BatteryType = TestType == "左右测试" ? 1 : 2;
                     TestData = tempTest;
                   
                  
@@ -731,35 +750,30 @@ namespace JSH.Device.View
                     ShowMsg("开始校准！");
                     wcs_ocv_master tempMaster = new wcs_ocv_master()
                     {
+                        ID=MasterData.ID,
                         StandardValue = MasterData.StandardValue,
-                        ErrorSet = MasterData.ErrorSet,
+                        ErrorSet = config.HandErrorSet,
                         MasterType = MasterType,
+                        OffSet= config.HandOffset
                     };
                     MasterData = tempMaster;
                      
                     int result = 0;
-                    for (int i = 0; i < 2; i++)
+                    for (int i = 0; i < 1; i++)
                     {
                         var r = ReadR(commRMeter);
-                        tempMaster = tempMaster.Clone();
-                        if (tempMaster.OffSet == 0f)
-                        {
-                            //第一遍计算补偿值
-                            tempMaster.OffSet = tempMaster.StandardValue - r;
-                            tempMaster.TestValue = r;
-                            ShowMsg($"计算补偿值[{tempMaster.OffSet}]=[{tempMaster.StandardValue}]-[{r}]");
-
-                        }
-                        else
+                        tempMaster = tempMaster.Clone();   
                         {
                             //第二遍测试校准
                             tempMaster.TestValue = r;
-                            var fixedValue = tempMaster.StandardValue + tempMaster.OffSet;
-                            tempMaster.AcutalError = tempMaster.StandardValue - fixedValue;
+                            var fixedValue = (float)Math.Round(tempMaster.StandardValue + tempMaster.OffSet,4);
+                            tempMaster.AcutalError = (float)Math.Round(tempMaster.StandardValue - fixedValue,4);
                             ShowMsg($"计算实际误差[{tempMaster.AcutalError}]=[{tempMaster.StandardValue}]-([{tempMaster.StandardValue}]+[{tempMaster.OffSet}])");
-                            result = tempMaster.AcutalError > tempMaster.ErrorSet ? 1 : 2;
+                            result =Math.Abs( tempMaster.AcutalError) > tempMaster.ErrorSet ? 2 : 1;
                             ShowMsg($"校准结果[{(result == 1).GetBoolString()}],实际误差[{tempMaster.AcutalError}] 允许误差[{tempMaster.ErrorSet}]");
                             tempMaster.TestReuslt = result;
+                            tempMaster.MasterType = MasterType;
+                            tempMaster.TestTime = DateTime.Now;
                         }
                         MasterData = tempMaster;
                     }
@@ -774,16 +788,20 @@ namespace JSH.Device.View
                     ShowMsg($"校准{(MasterData.TestReuslt==1).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
 
                 }
+         
+            } 
+            if (PLCCleraStart)
+            {
                 if (InClear)
                 {
-                    commRMeter.Write(":ADJ?");
+                    commRMeter.Write(":ADJust?");
                     Thread.Sleep(1000);
-                    var result = commRMeter.Read().CastTo(0);
+                    var result = commRMeter.Read().Split('\r')[0].CastTo(0) ;
                     ClearData tempData = new ClearData()
                     {
                         TestTime = DateTime.Now
                     };
-                    if (result == 1)
+                    if (result == 0)
                     {
                         ShowMsg("调零成功！");
                         tempData.Result = "成功";
@@ -795,9 +813,9 @@ namespace JSH.Device.View
 
                     }
                     Clear_Data = tempData;
-                    commPLC.Write(new WriteFormat() { Address = "V7004", Value = result });
+                    var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = result });
+                    ShowMsg($"调零{(result == 0).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
                 }
-         
             }
         }
 
@@ -823,10 +841,12 @@ namespace JSH.Device.View
         {
             try
             {
-                comm.Write(":Read?\r\n");
-                Thread.Sleep(300); 
-                string result = comm.Read();
-                float.TryParse(result, out float value);
+                comm.Write("*TRG");
+                Thread.Sleep(300);
+                comm.Write(":FETCH?"); 
+                string results = comm.Read();
+                var result = results.Split('\r');
+                float.TryParse(result[0], out float value);
 
                 float I = value * 1000;
                 return (float)Math.Round(I, 4);
@@ -923,8 +943,7 @@ namespace JSH.Device.View
             if (!ConnectMeter(commCellTMeter, 7, $"?T\r\n")) return false; 
 
             //上位机启动
-            commPLC.Write(new WriteFormat() { Address = "V7008", Value = 1 });
-
+            commPLC.Write(new WriteFormat() { Address = "V7008", Value = 1 }); 
             ShowMsg("自检成功！");
             return true;
         }

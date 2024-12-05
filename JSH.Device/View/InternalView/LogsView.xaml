@@ -34,7 +34,7 @@
                 </Grid.ColumnDefinitions>
                 <ScrollViewer>
                     
-                  <TreeView x:Name="FileTreeView" Margin="20"      SelectedItemChanged="FileTreeView_SelectedItemChanged" FontSize="16"/>
+                  <TreeView x:Name="FileTreeView" Margin="20"    SelectedItemChanged="FileTreeView_SelectedItemChanged" FontSize="16"/>
                 </ScrollViewer>
                 <Grid Grid.Column="1">
                     <Grid.RowDefinitions>
@@ -42,7 +42,7 @@
                         <RowDefinition></RowDefinition>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-
+                        <TextBlock Text="搜索内容：" FontSize="16" Foreground="{StaticResource TitileColor}" VerticalAlignment="Center" Margin="-10 0 0 0"></TextBlock>
                         <TextBox x:Name="TextContent"  Grid.Column="1" KeyDown="TextContent_KeyDown" VerticalContentAlignment="Top" VerticalAlignment="Top" Width="600" Height="40"/>
                         <Button x:Name="SearchButton" Content="🔍" Click="SearchButton_Click"   Margin="-40 0 0 0"   Width="40" Height="32" VerticalAlignment="Top" Grid.Column="1"/>
                     </StackPanel>

@@ -40,8 +40,7 @@ namespace JSH.Device
                 var localDBConfig = GlobalPara.Config.LocalDBConfig;
 
                 //数据库单例注入
-                _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig));
-                _ = services.AddSingleton(_ => new SysDataAccess(localDBConfig));
+                _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig)); 
 
                 // App Host
                 _ = services.AddHostedService<ApplicationHostService>(); 
@@ -79,12 +78,22 @@ namespace JSH.Device
 
         private void OnStartup(object sender, StartupEventArgs e)
         {
+            // 尝试创建一个命名互斥锁
+            bool createdNew;
+            Mutex mutex = new Mutex(true, " JSH.Device", out createdNew);
+
+            if (!createdNew)
+            {
+                // 如果互斥锁已经存在，说明程序已经在运行
+                MessageBox.Show("程序已经在运行。","提示");
+                return;
+            }
+
+
             _host.Start();
             //当启动的时候，找到数据库单例的引用。
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
-            GlobalPara.BaseDA.TestConnected();
-            GlobalPara.SysDA = _host.Services.GetRequiredService<SysDataAccess>();
-            GlobalPara.SysDA.TestConnected();
+            GlobalPara.BaseDA.TestConnected(); 
 
 
 

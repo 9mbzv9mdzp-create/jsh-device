@@ -70,7 +70,8 @@
                                 <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}" Text="到" VerticalAlignment="Center" />
                                 <DatePicker Name="EndTestTimeDP" Grid.Column="3" VerticalAlignment="Center"  />
                                 <Button Grid.Column="4" Content="查询" Click="SearchTestData" Width="100" Margin="50 0 0 0"  VerticalAlignment="Center"/>
-                                <Button  Grid.Column="4" Content="数据补传" Click="ReUpLoadTestData" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                <Button  Grid.Column="4" Content="数据补传" Click="ReUpLoadTestData" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-300 0 0 0"/>
+                                <Button  Grid.Column="4" Content="导出" Click="ExportTestDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"/>
 
                             </Grid>
 
@@ -127,12 +128,20 @@
                                     <DatePicker Grid.Column="1" Name="StartMasterTimeDP"   VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="2"  Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center"  HorizontalAlignment="Center"/>
                                     <DatePicker Grid.Column="3" Name="EndMasterTimeDP"  VerticalAlignment="Center" />
-                                    <Button Grid.Column="4" Content="查询" Click="SearchMasterData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
-                             </Grid>
+                                <Button Grid.Column="4" Content="查询" Click="SearchMasterData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
+                                <Button  Grid.Column="4" Content="导出" Click="ExportMasterDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-200 0 0 0"/>
+                            </Grid>
 
                             <Grid Margin="10" Grid.Row="1">
                                 <DataGrid x:Name="MasterDataListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" >
                                     <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="选择">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="MasterCheckBox_Checked" Unchecked="MasterCheckBox_Unchecked"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="校准类型" Binding="{Binding MasterType}" />
                                         <DataGridTextColumn Header="通道号" Binding="{Binding ChannelNo}" />
                                         <DataGridTextColumn Header="标准值" Binding="{Binding StandardValue}" />
@@ -179,12 +188,20 @@
                                  <TextBlock  Grid.Column="2" Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center" />
                                 <DatePicker Name="EndAlarmTimeDP" Grid.Column="3" VerticalAlignment="Center" />
                                 <Button  Grid.Column="4"  Content="查询" Click="SearchAlarmData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
+                                <Button  Grid.Column="4" Content="导出" Click="ExportAlarmDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-200 0 0 0"/>
 
                             </Grid>
 
                             <Grid Margin="10" Grid.Row="2">
                                 <DataGrid x:Name="AlarmDataListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" >
                                     <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="选择">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="AlarmCheckBox_Checked" Unchecked="AlarmCheckBox_Unchecked"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="报警编号" Binding="{Binding AlarmID}" />
                                         <DataGridTextColumn Header="报警内容" Binding="{Binding AlarmInfo}" />
                                         <DataGridTextColumn Header="开始时间" Binding="{Binding StartTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" />

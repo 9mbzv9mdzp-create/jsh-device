@@ -72,12 +72,12 @@ namespace JSH.Device.View
         }
         void BindUserdata()
         {
-            userList = GlobalPara.SysDA.GetUsers();
+            userList = GlobalPara.BaseDA.GetUsers();
             UserListDataGrid.ItemsSource = userList;
         }
         void BindRoledata()
         {
-            roleList = GlobalPara.SysDA.GetRoles();
+            roleList = GlobalPara.BaseDA.GetRoles();
             RoleListDataGrid.ItemsSource = roleList;
         }
 
@@ -99,7 +99,7 @@ namespace JSH.Device.View
             }
             Button clickedButton = sender as Button;
             sys_user user = clickedButton.DataContext as sys_user;
-            if (GlobalPara.SysDA.DeleteUser(user.suAccountNum))
+            if (GlobalPara.BaseDA.DeleteUser(user.suAccountNum))
             {
                 GlobalPara.ShowSnackbar("提示", "删除成功！");
             }
@@ -111,7 +111,7 @@ namespace JSH.Device.View
         {
             Button clickedButton = sender as Button;
             sys_user user = clickedButton.DataContext as sys_user;
-            user.suSRID = GlobalPara.SysDA.GetUser_AccountNum(user.suAccountNum).suSRID;
+            user.suSRID = GlobalPara.BaseDA.GetUser_AccountNum(user.suAccountNum).suSRID;
             UpdateUserView updateUserView = new UpdateUserView(user);
             updateUserView.Owner = Application.Current.MainWindow;
             updateUserView.User = user;
@@ -139,7 +139,7 @@ namespace JSH.Device.View
             }
             Button clickedButton = sender as Button;
             sys_role role = clickedButton.DataContext as sys_role;
-            if (GlobalPara.SysDA.DeleteRole(role.ID))
+            if (GlobalPara.BaseDA.DeleteRole(role.ID))
             {
                 GlobalPara.ShowSnackbar("提示", "删除成功！");
             }

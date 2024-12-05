@@ -32,7 +32,7 @@ namespace JSH.Device.View.InternalView
          
         void BingRoleData()
         {
-            var roles = GlobalPara.SysDA.GetRoles();
+            var roles = GlobalPara.BaseDA.GetRoles();
             roles.ForEach(role =>
             {
                 txtSuSRID.Items.Add(new ComboBoxItem() { Content = role.srName, Tag = role.ID });
@@ -55,12 +55,12 @@ namespace JSH.Device.View.InternalView
                 GlobalPara.ShowSnackbar("提示", "密码长度不能小于6位");
                 return;
             }
-            if (GlobalPara.SysDA.GetUser_AccountNum(txtSuAccountNum.Text)!=null)
+            if (GlobalPara.BaseDA.GetUser_AccountNum(txtSuAccountNum.Text)!=null)
             {
                 GlobalPara.ShowSnackbar("提示", "已存在此账号");
                 return;
             }
-            if (GlobalPara.SysDA.GetUser_suCardNum(txtSuCardNum.Text) != null)
+            if (GlobalPara.BaseDA.GetUser_suCardNum(txtSuCardNum.Text) != null)
             {
                 GlobalPara.ShowSnackbar("提示", "已存在此卡号");
                 return;
@@ -68,7 +68,7 @@ namespace JSH.Device.View.InternalView
             MD5 md5 = MD5.Create();
             string pwdmd5= BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(txtSuCardNum.Text + txtSuAccountNum.Text + txtSuPwd.Password))).Replace("-", null).ToLower();
             ComboBoxItem selectedItem = (ComboBoxItem)txtSuSRID.SelectedItem;
-            if (GlobalPara.SysDA.AddUser(new sys_user()
+            if (GlobalPara.BaseDA.AddUser(new sys_user()
             {
                 suCardNum= txtSuCardNum.Text,
                 suName= txtSuName.Text,

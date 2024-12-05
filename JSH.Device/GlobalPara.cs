@@ -98,8 +98,7 @@ namespace JSH.Device
 
         #region 数据库相关
 
-        public static BaseDataAccess BaseDA { get; set; }
-        public static SysDataAccess SysDA { get; set; }
+        public static BaseDataAccess BaseDA { get; set; } 
 
 
         #endregion

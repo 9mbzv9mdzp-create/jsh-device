@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using static JSH.Device.GlobalPara;
 
 namespace JSH.Device.View
@@ -22,10 +23,29 @@ namespace JSH.Device.View
     /// HomeView.xaml 的交互逻辑
     /// </summary>
     public partial class HomeView : UserControl,IAutoInjectInstance
-    {
+    { 
         public HomeView()
         {
             InitializeComponent();
+            var timeTick = new DispatcherTimer()
+            {
+                Interval = TimeSpan.FromSeconds(1),
+            };
+            timeTick.Tick += (s, e) =>
+            {
+                CardNum.Focus();
+                if (IsLogin)
+                {
+                    timeTick.Stop();
+                }
+            };
+            timeTick.Start();
+            Loaded += (s, e)=>
+            {
+                if (LoginMethodComboBox.SelectedIndex == 1)
+                    CardNum.Focus();
+            };
+           
         }
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
@@ -50,10 +70,12 @@ namespace JSH.Device.View
                     case "账号密码":
                         AccountAndPwdLoginPanel.Visibility = Visibility.Visible;
                         CardLoginPanel.Visibility = Visibility.Collapsed;
+                        BtnLogin.Visibility = Visibility.Visible;
                         break;
                     case "刷卡":
                         AccountAndPwdLoginPanel.Visibility = Visibility.Collapsed;
                         CardLoginPanel.Visibility = Visibility.Visible;
+                        BtnLogin.Visibility = Visibility.Collapsed;
                         CardNum.Focus();
                         break;
                     default:
@@ -75,7 +97,7 @@ namespace JSH.Device.View
                 ShowSnackbar?.Invoke("提示", "账号或密码不能为空");
                 return false;
             }
-            var user = GlobalPara.SysDA.GetUser_AccountNum(AccountNum.Text);
+            var user = GlobalPara.BaseDA.GetUser_AccountNum(AccountNum.Text);
             if (user == null)
             {
                 ShowSnackbar?.Invoke("提示", "用户不存在");
@@ -102,7 +124,7 @@ namespace JSH.Device.View
         }
         bool CardLogin()
         { 
-            var user = GlobalPara.SysDA.GetUser_suCardNum(cardstr);
+            var user = GlobalPara.BaseDA.GetUser_suCardNum(cardstr);
             if (user == null)
             {
                 ShowSnackbar?.Invoke("提示", "用户不存在");
@@ -118,21 +140,42 @@ namespace JSH.Device.View
             }
         }
         private void CardNum_KeyDown(object sender, KeyEventArgs e)
-        { 
+        {
             if (e.Key == Key.Enter)
             {
                 if (starttime >= DateTime.Now.AddSeconds(-2))
-                { 
-                    if (cardstr.Length != 10)
-                        return; 
-                    foreach(char c in cardstr)
+                {
+                    if (cardstr.Length >= 10)
                     {
-                        if (c < '0' || c > '9')
+                        if (cardstr.Length==10)
                         {
-                            return;
+                            foreach (char c in cardstr)
+                            {
+                                if (c < '0' || c > '9')
+                                {
+                                    cardstr = "";
+                                    starttime = new DateTime();
+                                    return;
+                                }
+                            }
+                            BtnLogin_Click(null, null);
+                        }
+                        var s = cardstr.Split('\r');
+                        foreach (var item in s)
+                        {
+                            if (item.Length == 10)
+                            {
+                                cardstr = item;
+                                BtnLogin_Click(null, null);
+                            }
                         }
                     }
-                    BtnLogin_Click(null, null);
+                    else
+                    {
+                        cardstr = "";
+                        starttime = new DateTime();
+                        return;
+                    }
                 }
                 else
                 {
@@ -143,7 +186,7 @@ namespace JSH.Device.View
         } 
         private void Grid_KeyDown(object sender, KeyEventArgs e)
         {
-            LoginMethodComboBox_SelectionChanged(null, null);
+            CardNum.Focus();
         }
         private DateTime starttime;
         private DateTime endtime ;

@@ -63,7 +63,7 @@ namespace JSH.Device.View.InternalView
                 GlobalPara.ShowSnackbar("提示", "角色简介不能为空");
                 return;
             } 
-            if (GlobalPara.SysDA.UpdateRole(new sys_role
+            if (GlobalPara.BaseDA.UpdateRole(new sys_role
             {
                 ID=role.ID,
                 srName = txtsrName.Text,

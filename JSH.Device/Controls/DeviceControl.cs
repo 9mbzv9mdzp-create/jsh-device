@@ -68,6 +68,7 @@ namespace JSH.Device.Controls
                         BackWork();
                         await Task.Delay(5000);
                     }
+                    catch (SqlSugar.SqlSugarException) { }
                     catch (Exception ex)
                     {
                         ShowError($"数据处理错误:{ex.GetExceptionString()}");
@@ -127,7 +128,8 @@ namespace JSH.Device.Controls
                         Run();
                         UpdateProductionInfo();
                         await Task.Delay(800);
-                    }
+                    }  
+                    catch (SqlSugar.SqlSugarException) { }
                     catch (Exception ex)
                     {
                         ShowError($"运行时错误！停止运行\r\n{ex.Message}");

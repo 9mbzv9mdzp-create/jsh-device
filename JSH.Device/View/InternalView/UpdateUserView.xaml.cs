@@ -56,7 +56,7 @@ namespace JSH.Device.View.InternalView
         }
         void BingRoleData()
         {
-            var roles = GlobalPara.SysDA.GetRoles();
+            var roles = GlobalPara.BaseDA.GetRoles();
             roles.ForEach(role =>
             {
                 txtSuSRID.Items.Add(new ComboBoxItem() { Content = role.srName, Tag = role.ID });
@@ -82,7 +82,7 @@ namespace JSH.Device.View.InternalView
             MD5 md5 = MD5.Create();
             string pwdmd5 = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(txtSuCardNum.Text + txtSuAccountNum.Text + txtSuPwd.Password))).Replace("-", null).ToLower();
             ComboBoxItem selectedItem = (ComboBoxItem)txtSuSRID.SelectedItem; 
-            if (GlobalPara.SysDA.UpdateUser(new sys_user
+            if (GlobalPara.BaseDA.UpdateUser(new sys_user
             {
                 suCardNum=txtSuCardNum.Text,
                 suName=txtSuName.Text,

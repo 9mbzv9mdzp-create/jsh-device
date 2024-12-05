@@ -19,4 +19,8 @@ namespace DataBase.Entity
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
     }
+    public class ex_wcs_alarm_h: wcs_alarm_h
+    { 
+        public bool IsSelected { get; set; }
+    }
 }

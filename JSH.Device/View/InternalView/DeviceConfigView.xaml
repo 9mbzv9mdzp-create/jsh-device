@@ -32,10 +32,7 @@
                             <pt:PropertyGrid  SelectedObject="{Binding Data.Config}"  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
                         
                     </ScrollViewer>
-                </TabItem>
-                <TabItem Header="仪表设置">
-                    
-                </TabItem>
+                </TabItem> 
             </TabControl>
         </Grid>
     </Grid>

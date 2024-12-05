@@ -34,13 +34,13 @@ namespace JSH.Device.View.InternalView
                 GlobalPara.ShowSnackbar("提示", "请输入完整信息");
                 return;
             }  
-            if (GlobalPara.SysDA.GetRole(txtsrName.Text) != null)
+            if (GlobalPara.BaseDA.GetRole(txtsrName.Text) != null)
             {
                 GlobalPara.ShowSnackbar("提示", "已存在此角色");
                 return;
             }  
             ComboBoxItem selectedItem = (ComboBoxItem)ComsrJurisdiction.SelectedItem;
-            if (GlobalPara.SysDA.AddRole(new sys_role()
+            if (GlobalPara.BaseDA.AddRole(new sys_role()
             { 
                 srJurisdiction = selectedItem.Content.ToString(), 
                 srName= txtsrName.Text,

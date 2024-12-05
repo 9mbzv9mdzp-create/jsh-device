@@ -146,8 +146,10 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                             <RowDefinition Height="Auto"></RowDefinition>
                             <RowDefinition></RowDefinition>
                         </Grid.RowDefinitions>
-                        <TextBlock HorizontalAlignment="Center" FontSize="41" Foreground="{StaticResource TitileColor}">测试位</TextBlock>
-
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock   FontSize="41" Foreground="{StaticResource TitileColor}">测试位</TextBlock>
+                            <TextBlock  Visibility="{Binding IsMsa,Converter={StaticResource BoolToVis}}"  Text="{Binding  MsaCount,StringFormat=' {0}剩余次数'}" FontSize="41" Foreground="{StaticResource TitileColor}"></TextBlock>
+                        </StackPanel>
                          <!--电池测试-->
                         <Grid Grid.Row="1" Visibility="{Binding InTest,Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions>
@@ -223,7 +225,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                 <Image Source="/Resources/Component/44.png" Stretch="Fill" />
                                 <StackPanel Grid.Column="1" Margin="15 0 0 0" DataContext="{Binding MasterData}">
                                     <TextBlock HorizontalAlignment="Left" Text="{Binding StandardValue,StringFormat='{}{0} mΩ'}"></TextBlock>
-                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestReuslt, StringFormat='{}{0} mΩ'}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Text="{Binding TestValue, StringFormat='{}{0} mΩ'}"></TextBlock>
                                     <TextBlock HorizontalAlignment="Left" Text="{Binding ErrorSet, StringFormat='{}{0} mΩ'}"></TextBlock>
                                     <TextBlock HorizontalAlignment="Left" Text="{Binding AcutalError, StringFormat='{}{0} mΩ'}"></TextBlock>
                                     <TextBlock HorizontalAlignment="Left" Text="{Binding OffSet, StringFormat='{}{0} mΩ'}"></TextBlock>
