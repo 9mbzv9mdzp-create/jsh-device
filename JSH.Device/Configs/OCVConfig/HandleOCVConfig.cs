@@ -38,7 +38,12 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("内阻表通讯")]
         public TCPClientConfig ResistanceMeterConfig { get; set; }
 
-
+        [Category("MSA|MSA设置")]
+        [DisplayName("启用MSA")]
+        public bool EnableMSA { get; set; }
+        [Category("MSA|MSA设置")]
+        [DisplayName("MSA测试次数")]
+        public int MSACount { get; set; }
 
         #region 上下限设置
         [Category("参数设置|条码校验")]

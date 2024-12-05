@@ -528,6 +528,15 @@ namespace JSH.Device.View
                     BatteryCode = string.Empty;
                     return;
                 }
+                if(Config.EnableMSA)
+                { 
+                    ShowMsg($"进入MSA测试模式，测试次数[{config.MSACount}]");
+                    var plcmsaWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = config.MSACount });
+                    ShowMsg($"扫码成功,写入plc{plcmsaWrite.IsSuccess.GetBoolString()}");
+                    Config.EnableMSA = false;
+                    Config.MSACount = 0;
+                    WriteConfig(Config);
+                }
 
                 var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = testType });
                 ShowMsg($"扫码成功,写入plc{plcWrite.IsSuccess.GetBoolString()}");

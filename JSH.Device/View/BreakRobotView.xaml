@@ -257,6 +257,7 @@
                             </StackPanel>
                         </Grid>
                     </Border>
+                    
                 </Grid>
                 <Image Grid.Row="3" Margin="5" Source="/Resources/Component/51.png" Stretch="Fill" />
                 <Grid Grid.Row="3" Margin="5">
@@ -302,6 +303,52 @@
                         </TabItem>
 
                     </TabControl>
+
+                    <ToggleButton HorizontalAlignment="Right"  VerticalAlignment="Top" x:Name="ToggleShowAllSignal" Background="Transparent" BorderThickness="0">
+                        <ToggleButton.Content>
+                            <ui:SymbolIcon Symbol="Search24"/>
+                        </ToggleButton.Content>
+                    </ToggleButton>
+                    <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowAllSignal,Path=IsChecked}"  >
+                        <Grid   MaxWidth="250">
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PC->PLC"></TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding PCtoPLC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Vertical">
+                                <TextBlock Foreground="White" Text="PLC->PC"></TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding PLCtoPC}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <myc:Tag Margin="2" Title="{Binding Title}" Symbol="{Binding Symbol}" Status="{Binding Status}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </ui:Flyout>
                 </Grid>
             </Grid>
         </Grid>
@@ -317,7 +364,50 @@
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
+            
             <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" >
+
+                <Button Name="BtnConfig" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}"   >
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border>
+                                <Border.Effect>
+                                    <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
+                                    </DropShadowEffect>
+                                </Border.Effect>
+                                <Grid  >
+                                    <Polygon  x:Name="Poly" Points="0,60 110,60 140,0 30,0" Fill="#FF009AFF">
+                                        <Polygon.Stroke>
+                                            <SolidColorBrush Color="#FF1A45A3" />
+                                        </Polygon.Stroke>
+                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
+                                    </Polygon>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FF2250A7"/>
+                                </Trigger>
+                                <!-- 按钮按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Poly" Property="Fill"  Value="#FF44BADA"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
+                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="配置" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
                 <Button Name="BtnStop" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning}"  >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -409,35 +499,18 @@
             <Grid Grid.Column="1" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center" >
                 <Image Source="/Resources/Component/50.png"    Stretch="Fill" />
                 <Grid HorizontalAlignment="Center">
-                    <Border Background="#00F5F5DC">
-                        <Border.Effect>
-                            <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                            </DropShadowEffect>
-                        </Border.Effect>
-                    </Border>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="3">
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">MES</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">机器人1</TextBlock>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
+                    <ItemsControl ItemsSource="{Binding SystemToPC}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <myc:Tag Margin="5" Title="{Binding Title}"   Symbol="{Binding Symbol}" Status="{Binding Status}"></myc:Tag>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="10"></StackPanel>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
                 </Grid>
             </Grid>
 

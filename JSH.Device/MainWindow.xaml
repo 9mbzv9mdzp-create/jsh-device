@@ -29,8 +29,14 @@
         <Image Source="/Resources/BackgroudImage/背景27.jpg" Panel.ZIndex="-100"   Stretch="Fill" />
 
         <!--<Image Source="/Resources/BackgroudImage/纹底05.png" Panel.ZIndex="-99"  Stretch="Uniform" />-->
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition></RowDefinition>
+                <RowDefinition Height="auto"></RowDefinition>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
 
-        <ui:NavigationView  
+                <ui:NavigationView  
             Name="Nv"  
             IsPaneToggleVisible="True" 
             IsBackButtonVisible="Auto"
@@ -42,77 +48,82 @@
             SelectionChanged="Nv_SelectionChanged"
             PaneOpened="NavigationView_OnPaneOpened"  >
 
-            <ui:NavigationView.ContentOverlay>
-                <Grid>
-                    <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
-                </Grid>
-            </ui:NavigationView.ContentOverlay>
-            <ui:NavigationView.AutoSuggestBox>
-                <ui:AutoSuggestBox Margin="8,0,8,8"   Foreground="{StaticResource TitileColor}" PlaceholderText="搜索" />
-            </ui:NavigationView.AutoSuggestBox>
-            <ui:NavigationView.MenuItems>
+                    <ui:NavigationView.ContentOverlay>
+                        <Grid>
+                            <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
+                        </Grid>
+                    </ui:NavigationView.ContentOverlay>
+                    <ui:NavigationView.AutoSuggestBox>
+                        <ui:AutoSuggestBox Margin="8,0,8,8"   Foreground="{StaticResource TitileColor}" PlaceholderText="搜索" />
+                    </ui:NavigationView.AutoSuggestBox>
+                    <ui:NavigationView.MenuItems>
 
 
-                <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}"/>
+                        <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}"/>
 
 
 
                 <!--<ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>-->
                 <!--<ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>-->
 
-                <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
+                        <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
                 <!--<ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>-->
                 <!--<ui:NavigationViewItem Content="分档机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:GradeView}"/>-->
                 <!--<ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>-->
                 <!--<ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>-->
-                
-                
-                
-                
-                <!--隐藏内容-->
-                <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="9"  TargetPageType="{x:Type view:RobotDataView}"/>
-                <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
-                <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
-                <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
-                <ui:NavigationViewItem Visibility="Hidden"   Content="仪表基础配置"     TargetPageTag="13"  TargetPageType="{x:Type view2:MeterView}"/>
-                <ui:NavigationViewItem Visibility="Hidden"   Content="日志"     TargetPageTag="14"  TargetPageType="{x:Type view2:LogsView}"/>
 
-                <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
+
+
+
+                        <!--隐藏内容-->
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="9"  TargetPageType="{x:Type view:RobotDataView}"/>
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="仪表基础配置"     TargetPageTag="13"  TargetPageType="{x:Type view2:MeterView}"/>
+                        <ui:NavigationViewItem Visibility="Hidden"   Content="日志"     TargetPageTag="14"  TargetPageType="{x:Type view2:LogsView}"/>
+
+                        <!--<ui:NavigationViewItem Content="设备"   Icon="{ui:SymbolIcon Toolbox24}"  >
                     <ui:NavigationViewItem.MenuItemsSource>
                         <ui:NavigationViewItem Content="拆盘机器人"   Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:RobotView}"/>
                     </ui:NavigationViewItem.MenuItemsSource>
                 </ui:NavigationViewItem>-->
 
-            </ui:NavigationView.MenuItems>
-            <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="设置"  TargetPageTag="6"   Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type view:SettingsView}"/>
-            </ui:NavigationView.FooterMenuItems>
-        </ui:NavigationView>
+                    </ui:NavigationView.MenuItems>
+                    <ui:NavigationView.FooterMenuItems>
+                        <ui:NavigationViewItem Content="设置"  TargetPageTag="6"   Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type view:SettingsView}"/>
+                    </ui:NavigationView.FooterMenuItems>
+                </ui:NavigationView>
 
-       
-        <ui:TitleBar 
+
+                <ui:TitleBar 
             x:Name="TitleBar"  
             Title="JSH 单机控制系统"  
             FontSize="18" 
             CloseWindowByDoubleClickOnIcon="True">
-            
-            <ui:TitleBar.Header>
-                
-                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
 
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
-                     
-                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="用户:"  FontSize="16"></TextBlock>
-                        <TextBlock x:Name="TbUserame" Text="{Binding UserName}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
-                        <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>
-                        <Border Margin=" 0 0 50 0"></Border>
-                        <TextBlock HorizontalAlignment="Center"  VerticalAlignment="Center" Text="{Binding Time}"></TextBlock>
-                    </StackPanel>
-                </Grid>
-            </ui:TitleBar.Header>
-            <ui:TitleBar.Icon>
-                <ui:ImageIcon  Source="pack://application:,,,/Resources/白底.png" />
-            </ui:TitleBar.Icon>
-        </ui:TitleBar>
+                    <ui:TitleBar.Header>
+
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
+
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="用户:"  FontSize="16"></TextBlock>
+                                <TextBlock x:Name="TbUserame" Text="{Binding UserName}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
+                                <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>
+                                <Border Margin=" 0 0 50 0"></Border>
+                                <TextBlock HorizontalAlignment="Center"  VerticalAlignment="Center" Text="{Binding Time}"></TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </ui:TitleBar.Header>
+                    <ui:TitleBar.Icon>
+                        <ui:ImageIcon  Source="pack://application:,,,/Resources/白底.png" />
+                    </ui:TitleBar.Icon>
+                </ui:TitleBar>
+            </Grid>
+            <Grid Grid.Row="1">
+                <!--<TextBlock Foreground="{StaticResource TitileColor}" Text="磁盘空间:893G 已使用:64.21G 可用:829.07G 数据库占用:2.61G" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>-->
+            </Grid>
+        </Grid>
     </Grid>
 </ui:FluentWindow>
