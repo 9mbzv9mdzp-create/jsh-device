@@ -49,7 +49,7 @@
 
                     <Grid Grid.Row="1">
                         
-                        <TextBox x:Name="ContentTextBox" Grid.Column="1"  Margin="15" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"  AcceptsReturn="True" FontSize="16" IsReadOnly="True"  Background="{StaticResource BackColor}" Cursor="IBeam" />
+                        <TextBox x:Name="ContentTextBox" Grid.Column="1"  Margin="15" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"  AcceptsReturn="True" FontSize="16"  Background="{StaticResource BackColor}" Cursor="IBeam" />
                     </Grid>
                 </Grid>
             </Grid>

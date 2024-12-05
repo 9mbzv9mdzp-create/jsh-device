@@ -50,41 +50,57 @@ namespace JSH.Device.View.InternalView
 
         void LoadMenu()
         {
+            // 判断路径是否存在
             if (Directory.Exists(logsconfig.FilePath))
             {
+                // 清空文件树视图
                 FileTreeView.Items.Clear();
+                // 创建根节点
                 var root = new TreeViewItem { Header = logsconfig.FilePath };
+                // 将根节点添加到文件树视图中
                 FileTreeView.Items.Add(root);
+                // 加载文件
                 LoadFiles(root, logsconfig.FilePath);
             }
             else
+                // 路径不存在，显示提示信息
                 GlobalPara.ShowSnackbar("提示", "路径不存在！");
         }
         void LoadFiles(TreeViewItem parent, string path)
         {
+            // 获取指定路径下的所有子目录
             foreach (var directory in Directory.GetDirectories(path))
             {
+                // 创建目录节点
                 var dirItem = new TreeViewItem { Header = System.IO.Path.GetFileName(directory) };
+                // 将目录节点添加到父节点中
                 parent.Items.Add(dirItem);
+                // 递归加载子目录
                 LoadFiles(dirItem, directory);
             }
 
+            // 获取指定路径下的所有文件
             foreach (var file in Directory.GetFiles(path))
             {
+                // 创建文件节点
                 parent.Items.Add(new TreeViewItem { Header = System.IO.Path.GetFileName(file), Tag = file });
             }
         }
         private void FileTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
         {
+            // 获取选中的节点
             var selectedItem = e.NewValue as TreeViewItem;
             if (selectedItem != null && selectedItem.Tag is string filePath)
             {
+                // 判断文件扩展名是否为.txt
                 if (System.IO.Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
                 {
+                    // 读取文件内容并显示在文本框中
                     ContentTextBox.Text = File.ReadAllText(filePath);
                 }
                 else
                 {
+                    // 非文本文件，无法显示内容
                     ContentTextBox.Text = "非文本文件，无法显示内容。";
                 }
             }
@@ -92,22 +108,32 @@ namespace JSH.Device.View.InternalView
         private int _lastFoundIndex = -1; 
         private void SearchButton_Click(object sender, RoutedEventArgs e)
         {
+            // 获取搜索框中的内容
             string selectedSuggestion = TextContent.Text;
             if (!string.IsNullOrEmpty(selectedSuggestion))
             {
+                // 获取文本框中的内容
                 string content = ContentTextBox.Text;
+                // 在文本框中查找匹配内容
                 int index = content.IndexOf(selectedSuggestion, _lastFoundIndex + 1, StringComparison.OrdinalIgnoreCase);
                 if (index >= 0)
                 {
+                    // 将文本框设置为焦点
                     ContentTextBox.Focus();
+                    // 计算匹配内容的行号
                     int lineNumber = content.Substring(0, index).Count(c => c == '\n') + 1;
+                    // 滚动到匹配内容的行
                     ContentTextBox.ScrollToVerticalOffset(GetVerticalOffsetForLine(content, lineNumber));
+                    // 选中匹配内容
                     ContentTextBox.Select(index, selectedSuggestion.Length);
+                    // 更新布局
                     ContentTextBox.UpdateLayout();
+                    // 更新上次匹配位置的索引
                     _lastFoundIndex = index + selectedSuggestion.Length;
                 }
                 else
                 {
+                    // 未找到匹配内容，显示提示信息
                     _lastFoundIndex = -1;
                     GlobalPara.ShowSnackbar("提示", "未找到匹配内容！");
                 }
@@ -115,14 +141,19 @@ namespace JSH.Device.View.InternalView
         }
         private double GetVerticalOffsetForLine(string text, int lineNumber)
         {
+            // 计算文本框中的总行数
             int lineCount = text.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None).Length;
+            // 计算文本框的可滚动高度
             double scrollableHeight = ContentTextBox.ExtentHeight;
+            // 计算匹配内容的行偏移量
             double lineOffset = (lineNumber > 2 ? lineNumber - 2 : lineNumber - 1) * (scrollableHeight / lineCount);
+            // 返回行偏移量
             return lineOffset;
         }
 
         private void TextContent_KeyDown(object sender, KeyEventArgs e)
         {
+            // 按下回车键时，触发搜索按钮的点击事件
             if (e.Key == Key.Enter)
             {
                 SearchButton_Click(null, null);

@@ -101,13 +101,8 @@ namespace JSH.Device.View
 
         }
         bool CardLogin()
-        {
-            if (string.IsNullOrEmpty(CardNum.Text))
-            {
-                ShowSnackbar?.Invoke("提示", "卡号不能为空");
-                return false;
-            }
-            var user = GlobalPara.SysDA.GetUser_suCardNum(CardNum.Text);
+        { 
+            var user = GlobalPara.SysDA.GetUser_suCardNum(cardstr);
             if (user == null)
             {
                 ShowSnackbar?.Invoke("提示", "用户不存在");
@@ -117,18 +112,47 @@ namespace JSH.Device.View
             {
                 ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
                 MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
-                mainWindow.UserName = user.suName; 
-                CardNum.Text = "";
+                mainWindow.UserName = user.suName;
+                cardstr = "";
                 return true;
             }
         }
-        private void CardNum_TextChanged(object sender, RoutedEventArgs e)
-        {
-            TextBox textBox=sender as TextBox;
-            if (textBox.Text.Length == 10)
-            { 
-                BtnLogin_Click(null, null); 
+        private void CardNum_KeyDown(object sender, KeyEventArgs e)
+        { 
+            if (e.Key == Key.Enter)
+            {
+                if (starttime >= DateTime.Now.AddSeconds(-2))
+                { 
+                    if (cardstr.Length != 10)
+                        return; 
+                    foreach(char c in cardstr)
+                    {
+                        if (c < '0' || c > '9')
+                        {
+                            return;
+                        }
+                    }
+                    BtnLogin_Click(null, null);
+                }
+                else
+                {
+                    cardstr = "";
+                    starttime = new DateTime();
+                }
             }
+        } 
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            LoginMethodComboBox_SelectionChanged(null, null);
+        }
+        private DateTime starttime;
+        private DateTime endtime ;
+        private string cardstr = "";
+        private void CardNum_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        { 
+            if (starttime == endtime)
+                starttime = DateTime.Now;
+            cardstr += e.Text;
         }
     }
 }
