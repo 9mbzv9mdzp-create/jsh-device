@@ -33,6 +33,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Utility;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
@@ -47,6 +48,7 @@ namespace JSH.Device.View
     {
      
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
+        public static string HandleConfigPath => Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
         public class AlarmData
         {
             public int ID { get; set; }
@@ -149,11 +151,13 @@ namespace JSH.Device.View
             {
                 SetProperty(ref masterType, value);
                 if (value == 1)
-                {
+                { 
+                    commPLC?.Write(new WriteFormat() { Address = "V7020", Value = MasterType });
                     TestType = "左右测试";
                 }
                 else
-                {
+                { 
+                    commPLC?.Write(new WriteFormat() { Address = "V7020", Value = MasterType });
                     TestType = "竖向测试"; 
                 }
             }
@@ -215,16 +219,15 @@ namespace JSH.Device.View
                 {
                     e.Handled = true;
                 }
-            };
-           
-
+            }; 
             //每次页面加载都会调用
             Loaded += (s, e) =>
             {
                 //加载时都重写读取一次配置文件
                 Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
                 CurrentShift = Config.CurrentShift;
-            };
+                TbBatterCode.Focus();
+            }; 
              
             Initialzation(); 
         }
@@ -752,9 +755,9 @@ namespace JSH.Device.View
                     {
                         ID=MasterData.ID,
                         StandardValue = MasterData.StandardValue,
-                        ErrorSet = config.HandErrorSet,
+                        ErrorSet = TestType == "左右测试"?config.HandErrorSetLr:config.HandErrorSetOd,
                         MasterType = MasterType,
-                        OffSet= config.HandOffset
+                        OffSet= TestType == "左右测试" ? config.HandOffsetLr : config.HandOffsetOd,
                     };
                     MasterData = tempMaster;
                      
@@ -1013,6 +1016,13 @@ namespace JSH.Device.View
         }
         private void BtnConfig_Click(object sender, RoutedEventArgs e)
         {
+            MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
+            string srname = GlobalPara.BaseDA.GetRole(mainWindow.UserName).srName;
+            if (srname != "管理员" || srname!="开发者")
+            {
+                GlobalPara.ShowSnackbar("提示","账号权限不足");
+                return;
+            }
             GlobalPara.NavigateViewPara("12", new View.InternalView.DeviceConfigData()
             {
                 Config = Config,
@@ -1101,8 +1111,12 @@ namespace JSH.Device.View
 
 
 
+
         #endregion
 
-    
+        public void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            TbBatterCode.Focus();
+        }
     }
 }

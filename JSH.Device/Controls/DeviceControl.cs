@@ -98,7 +98,7 @@ namespace JSH.Device.Controls
             if (!IsRunning)
             {
                 return;
-            }
+            } 
             cahceMsg.Clear();
             CTS.Cancel();
             CTS.Dispose();

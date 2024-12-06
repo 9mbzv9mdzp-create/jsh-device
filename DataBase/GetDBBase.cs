@@ -19,7 +19,7 @@ namespace DataBase.Core
             });
         }
 
-        protected SqlSugarClient Db { get => db; private set => db = value; }
+        protected SqlSugarClient Db { get => db.CopyNew(); private set => db = value; }
 
         private static DbType SetDBType(string dbType)
         {

@@ -19,6 +19,7 @@ using Wpf.Ui;
 using Wpf.Ui.Controls; 
 using MessageBox = System.Windows.MessageBox;
 using static JSH.Device.GlobalPara;
+using JSH.Device.View;
 
 namespace JSH.Device
 {
@@ -78,7 +79,7 @@ namespace JSH.Device
                 NavigateView += Navigate;
                 NavigateViewPara += Navigate;
                 OnLogin += OnLoginEvent;
-                ShowSnackbar += ShowSnackbarEvent;
+                ShowSnackbar += ShowSnackbarEvent; 
                 NagigateBack += () =>
                 {
                     Nv.GoBack();
@@ -191,6 +192,6 @@ namespace JSH.Device
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
             OnLogin?.Invoke(IsLogin = false);
-        }
+        }  
     }
 }

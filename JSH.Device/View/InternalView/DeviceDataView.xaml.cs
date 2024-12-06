@@ -27,6 +27,7 @@ using System.Data;
 using ClosedXML.Excel;
 using Microsoft.Win32;
 using SqlSugar;
+using JSH.Device.Configs.OCVConfig;
 
 namespace JSH.Device.View.InternalView
 {
@@ -104,11 +105,11 @@ namespace JSH.Device.View.InternalView
                 }
                 try
                 {
-                    HandleOVCView handleOVCView = new HandleOVCView();
+                 
                     var mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
                     {
                         Datas = datas,
-                        Para = handleOVCView.Config.MessPara,
+                        Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView. HandleConfigPath).MessPara,
                     });
                     GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
                     ShowError("上传MES结果：" + mesReuslt);

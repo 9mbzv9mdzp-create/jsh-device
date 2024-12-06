@@ -31,7 +31,7 @@
         </ResourceDictionary>
 
     </UserControl.Resources>
-    <Grid>
+    <Grid   KeyDown="Grid_KeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
             <RowDefinition ></RowDefinition>

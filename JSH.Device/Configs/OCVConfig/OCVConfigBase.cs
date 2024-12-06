@@ -83,11 +83,17 @@ namespace JSH.Device.Configs.OCVConfig
         [Description("使用校准过之后计算的差值，标准值- 测量值 =补偿值；勾选之后读取内阻值时并加上补偿值。")]
         public bool EnableOffset { get; set; }
         [Category("参数设置|校准参数")]
-        [DisplayName("允许差值")] 
-        public float HandErrorSet { get; set; }
+        [DisplayName("左右允许差值")] 
+        public float HandErrorSetLr { get; set; }
         [Category("参数设置|校准参数")]
-        [DisplayName("手动补偿值")]
-        public float HandOffset { get; set; }
+        [DisplayName("左右手动补偿值")]
+        public float HandOffsetLr { get; set; }
+        [Category("参数设置|校准参数")]
+        [DisplayName("竖向允许差值")]
+        public float HandErrorSetOd { get; set; }
+        [Category("参数设置|校准参数")]
+        [DisplayName("竖向手动补偿值")]
+        public float HandOffsetOd { get; set; }
         #endregion
     }
 }
