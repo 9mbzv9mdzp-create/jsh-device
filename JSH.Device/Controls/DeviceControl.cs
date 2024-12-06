@@ -57,7 +57,7 @@ namespace JSH.Device.Controls
     public abstract class DeviceControl : VMControl
     {
         public DeviceControl() : base() {
-
+            if (InDesignMode) return;
             Task.Run(async () =>
             {
 
