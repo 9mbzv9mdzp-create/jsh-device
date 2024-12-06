@@ -112,7 +112,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                 </Grid.RowDefinitions>
                 <Grid>
                     <Image Source="/Resources/Component/53.png" Stretch="Fill"  />
-                    <StackPanel VerticalAlignment="Center">
+                    <StackPanel VerticalAlignment="Center" Cursor="">
                         <StackPanel.Resources>
                             <Style TargetType="TextBlock">
                                 <Setter Property="FontSize" Value="38" />
@@ -124,7 +124,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         <TextBlock Margin="10" >待测试位</TextBlock>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="电芯条码:" ></TextBlock>
-                            <TextBox  x:Name="TbBatterCode" MaxWidth="640" MinWidth="450" Text="{Binding BatteryCode}" FontSize="38" Margin="15 0 15 0" TextAlignment="Center">
+                            <TextBox  x:Name="TbBatterCode" MaxWidth="640" MinWidth="450" Text="{Binding BatteryCode,UpdateSourceTrigger=PropertyChanged}" FontSize="38" Margin="15 0 15 0" TextAlignment="Center">
                                 <TextBox.InputBindings>
                                     
                                 </TextBox.InputBindings>
