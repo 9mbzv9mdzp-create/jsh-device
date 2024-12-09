@@ -1016,11 +1016,9 @@ namespace JSH.Device.View
         }
         private void BtnConfig_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
-            string srname = GlobalPara.BaseDA.GetRole(mainWindow.UserName).srName;
-            if (srname != "管理员" || srname!="开发者")
+            if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示","账号权限不足");
+                GlobalPara.ShowSnackbar("提示", "账号权限不足");
                 return;
             }
             GlobalPara.NavigateViewPara("12", new View.InternalView.DeviceConfigData()

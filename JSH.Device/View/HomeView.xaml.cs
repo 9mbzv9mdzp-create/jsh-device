@@ -112,6 +112,7 @@ namespace JSH.Device.View
                     ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
                     MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
                     mainWindow.UserName = user.suName;
+                    MainWindow.Jurisdiction = int.Parse(BaseDA.GetRole(user.suSRID).srJurisdiction);
                     return true;
                 }
                 else
@@ -135,6 +136,7 @@ namespace JSH.Device.View
                 ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
                 MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
                 mainWindow.UserName = user.suName;
+                MainWindow.Jurisdiction = int.Parse(BaseDA.GetRole(user.suSRID).srJurisdiction);
                 cardstr = "";
                 return true;
             }

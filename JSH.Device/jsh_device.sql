@@ -31,11 +31,10 @@ CREATE TABLE `sys_role` (
 -- Records of sys_role
 -- ----------------------------
 INSERT INTO `sys_role` VALUES ('1', '管理员', '1', '超级管理员');
-INSERT INTO `sys_role` VALUES ('2', '开发者', '2', '开发人员');
-INSERT INTO `sys_role` VALUES ('3', '测试者', '4', '测试人员');
-INSERT INTO `sys_role` VALUES ('4', 'ME', '3', 'ME');
-INSERT INTO `sys_role` VALUES ('5', 'PRD', '4', 'PRD');
-INSERT INTO `sys_role` VALUES ('6', '其他', '5', '外星人');
+INSERT INTO `sys_role` VALUES ('2', '开发者', '2', '开发人员'); 
+INSERT INTO `sys_role` VALUES ('3', 'ME', '3', 'ME');
+INSERT INTO `sys_role` VALUES ('4', 'PRD', '3', 'PRD');
+INSERT INTO `sys_role` VALUES ('5', '其他', '3', '外星人');
 
 -- ----------------------------
 -- Table structure for sys_uploadoutput_status
@@ -81,7 +80,7 @@ CREATE TABLE `sys_user` (
 -- ----------------------------
 INSERT INTO `sys_user` VALUES ('1', '00001', '1', 'admin', '管理员', 'd4a28aad4d2391f69ecaf0386bb4e10d', '');
 INSERT INTO `sys_user` VALUES ('3', '00003', '3', '233', 'ME', '271ba7a76ff2bd4552da5062d2e587d6', ' ');
-INSERT INTO `sys_user` VALUES ('4', '00004', '6', 'jiboda', 'PRD', '00f46b7334ec3ff974e480c939375f22', ' ');
+INSERT INTO `sys_user` VALUES ('4', '00004', '3', 'jiboda', 'PRD', '00f46b7334ec3ff974e480c939375f22', ' ');
 
 -- ----------------------------
 -- Table structure for wcs_alarm_dic

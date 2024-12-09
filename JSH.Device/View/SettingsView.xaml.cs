@@ -82,7 +82,12 @@ namespace JSH.Device.View
         }
 
         private void AddUserButton_Click(object sender, RoutedEventArgs e)
-        {
+        { 
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法添加用户！");
+                return;
+            }
             AddUserView addUser = new AddUserView();
             addUser.Owner = Application.Current.MainWindow;
             bool? result = addUser.ShowDialog();
@@ -92,7 +97,12 @@ namespace JSH.Device.View
             }
         }
         private void DeleteUserButton_Click(object sender, RoutedEventArgs e)
-        {
+        { 
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法删除用户！");
+                return;
+            }
             if (MessageBox.Show("是否删除该用户？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
             {
                 return;
@@ -110,19 +120,45 @@ namespace JSH.Device.View
         private void EditUserButton_Click(object sender, RoutedEventArgs e)
         {
             Button clickedButton = sender as Button;
-            sys_user user = clickedButton.DataContext as sys_user;
-            user.suSRID = GlobalPara.BaseDA.GetUser_AccountNum(user.suAccountNum).suSRID;
-            UpdateUserView updateUserView = new UpdateUserView(user);
-            updateUserView.Owner = Application.Current.MainWindow;
-            updateUserView.User = user;
-            bool? result = updateUserView.ShowDialog();
-            if (result == false)
+            sys_user user = clickedButton.DataContext as sys_user; 
+            MainWindow mainWindow = (MainWindow)Application.Current.MainWindow; 
+            if (user.suName == mainWindow.UserName)
             {
-                BindUserdata();
+                user.suSRID = GlobalPara.BaseDA.GetUser_AccountNum(user.suAccountNum).suSRID;
+                UpdateUserView updateUserView = new UpdateUserView(user);
+                updateUserView.Owner = Application.Current.MainWindow;
+                updateUserView.User = user;
+                bool? result = updateUserView.ShowDialog();
+                if (result == false)
+                {
+                    BindUserdata();
+                }
+            }
+            else
+            { 
+                if (MainWindow.Jurisdiction > 2)
+                {
+                    GlobalPara.ShowSnackbar("提示", "非管理员无法编辑其他用户！");
+                    return;
+                }
+                user.suSRID = GlobalPara.BaseDA.GetUser_AccountNum(user.suAccountNum).suSRID;
+                UpdateUserView updateUserView = new UpdateUserView(user);
+                updateUserView.Owner = Application.Current.MainWindow;
+                updateUserView.User = user;
+                bool? result = updateUserView.ShowDialog();
+                if (result == false)
+                {
+                    BindUserdata();
+                }
             }
         }
         private void AddRoleButton_Click(object sender, RoutedEventArgs e)
-        {
+        { 
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法添加角色！");
+                return;
+            }
             AddRoleView addRole = new AddRoleView();
             addRole.Owner = Application.Current.MainWindow;
             bool? result = addRole.ShowDialog();
@@ -133,6 +169,11 @@ namespace JSH.Device.View
         }
         private void DeleteRoleButton_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法删除角色！");
+                return;
+            }
             if (MessageBox.Show("是否删除该角色？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
             {
                 return;
@@ -149,6 +190,11 @@ namespace JSH.Device.View
         }
         private void EditRoleButton_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法编辑角色！");
+                return;
+            }
             Button clickedButton = sender as Button;
             sys_role role = clickedButton.DataContext as sys_role;
             UpdateRoleView updateRoleView = new UpdateRoleView(role);

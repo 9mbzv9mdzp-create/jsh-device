@@ -64,15 +64,7 @@
                         </Grid>
                     </Grid>
                 </ScrollViewer>
-            </TabItem>
-            <TabItem Header="连接设置" Foreground="White"   >
-                <TextBlock>456</TextBlock>
-
-            </TabItem>
-            <TabItem Header="服务设置"  Foreground="White"  >
-                <TextBlock>789</TextBlock>
-
-            </TabItem>
+            </TabItem> 
             <TabItem Header="用户管理"  Foreground="White"  >
                 <ScrollViewer>
                     <Grid>

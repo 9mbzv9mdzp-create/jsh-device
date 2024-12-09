@@ -51,6 +51,11 @@ namespace JSH.Device.View.InternalView
             txtSuCardNum.Text = user.suCardNum;
             txtSuName.Text = user.suName;
             txtSuSRID.SelectedIndex = user.suSRID - 1;
+            if (MainWindow.Jurisdiction > 2)
+            {
+                txtSuSRID.Visibility = Visibility.Collapsed;
+                txtrole.Visibility = Visibility.Collapsed;
+            }
             txtSuAccountNum.Text = user.suAccountNum;
             txtSuBriefIntroduction.Text = user.suBriefIntroduction;
         }

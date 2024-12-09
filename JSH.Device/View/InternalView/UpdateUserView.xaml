@@ -38,9 +38,9 @@
             <TextBlock Grid.Row="1" Foreground="{StaticResource TitileColor}" Text="用户卡号:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtSuCardNum" Width="300" Margin="0 10 20 10"/>
 
-            <TextBlock Grid.Row="2" Foreground="{StaticResource TitileColor}" Text="角色:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
+            <TextBlock x:Name="txtrole" Grid.Row="2" Foreground="{StaticResource TitileColor}" Text="角色:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <ComboBox Grid.Row="2" Grid.Column="1" x:Name="txtSuSRID" Width="300" SelectedIndex="0" Margin="0 10 20 10"></ComboBox>
-
+             
             <TextBlock Grid.Row="3" Foreground="{StaticResource TitileColor}" Text="用户账号:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtSuAccountNum" Width="300" Margin="0 10 20 10"/>
 
