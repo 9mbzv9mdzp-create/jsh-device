@@ -17,6 +17,21 @@ namespace DataBase.DAL
 
         }
 
+        public string GetDatabaseUsage()
+        {
+            string sql = $@"
+            SELECT 
+                CASE 
+                    WHEN SUM(data_length + index_length) >= 0.9 * 1024 * 1024 * 1024 THEN 
+                        CONCAT(ROUND(SUM(data_length + index_length) / (1024 * 1024 * 1024), 2), ' G')
+                    ELSE 
+                        CONCAT(ROUND(SUM(data_length + index_length) / (1024 * 1024), 2), ' MB')
+                END AS formatted_size
+            FROM information_schema.tables
+            WHERE table_schema = '{Db.Ado.Connection.Database}';";
+            return Db.Ado.GetString (sql);
+         
+        }
         public List<wcs_device_config_detail> GetDeviceConfigDetails()
         {
             return Db.Queryable<wcs_device_config_detail>().ToList();
@@ -559,7 +574,7 @@ namespace DataBase.DAL
             return Db.Updateable(user).Where(x => x.ID == user.ID).ExecuteCommand() > 0;
         }
 
-
+ 
         /// <summary>
         /// 获取角色信息
         /// </summary>
