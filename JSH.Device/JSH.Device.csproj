@@ -259,6 +259,7 @@
     <Compile Include="Tools\CodeReader\BarcodeReader.cs" />
     <Compile Include="Tools\CodeReader\RFIDReader.cs" />
     <Compile Include="Tools\CodeReader\Scanner.cs" />
+    <Compile Include="Tools\DiskProvider.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
     <Compile Include="Tools\PropertyGird\RangedFloat.cs" />
     <Compile Include="View\BreakRobotView.xaml.cs">
@@ -302,12 +303,6 @@
     </Compile>
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\RobotDataView.xaml.cs">
-      <DependentUpon>RobotDataView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\RobotView.xaml.cs">
-      <DependentUpon>RobotView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
@@ -411,14 +406,6 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="View\OCVTestView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\RobotDataView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\RobotView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

@@ -20,6 +20,9 @@ using Wpf.Ui.Controls;
 using MessageBox = System.Windows.MessageBox;
 using static JSH.Device.GlobalPara;
 using JSH.Device.View;
+using JSH.Device.Tools;
+using System.IO;
+using System.Reflection;
 
 namespace JSH.Device
 {
@@ -41,11 +44,28 @@ namespace JSH.Device
                 OnPropertyChanged();
             }
         }
+        public DiskInfo DiskInfo
+        {
+            get => diskInfo; set 
+            { 
+                diskInfo = value; 
+                OnPropertyChanged(); 
+            }
+        }
+        public string GenerateTime { get; set; }
+        public string VersionNo { get; set; }
+        public MainWindow() 
+        {
+            InitializeComponent();
+            ProgramInfo();
+        }
+
         public MainWindow(ISnackbarService snackbarService,
         INavigationService navigationService  
         )
         {
-            InitializeComponent(); 
+            InitializeComponent();
+            ProgramInfo(); 
             var timeTick = new DispatcherTimer()
             {
                 Interval = TimeSpan.FromSeconds(1),
@@ -53,7 +73,8 @@ namespace JSH.Device
             timeTick.Tick += (s, e) =>
             {
                 Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
-                if(IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
+                DiskInfo = DiskProvider.GetDatabaseUsage();
+                if (IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
                 {
                     ShowSnackbarEvent("超时", "长时间未登录，自动注销");
                     OnLogin?.Invoke(IsLogin = false);
@@ -93,8 +114,21 @@ namespace JSH.Device
                     e.Cancel = true;
                 } 
             };
+
         }
 
+        private void ProgramInfo()
+        {
+            DiskInfo = new DiskInfo()
+            {
+                TotalSpace = "893.6GB",
+                UsedSpace = "25.4GB",
+                AvailableSpace = "868.5GB",
+                DatabaseUsage = "0.7GB",
+            };
+            GenerateTime = File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyyMMdd-HHmmss");
+            VersionNo = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+        }
         private void MainWindow_MouseMove(object sender, MouseEventArgs e)
         {
             LastMotionTime = DateTime.Now; 
@@ -123,6 +157,7 @@ namespace JSH.Device
 
         private bool _isPaneOpenedOrClosedFromCode;
         private bool internalIsLogin;
+        private DiskInfo diskInfo;
 
         private void MainWindow_OnSizeChanged(object sender, SizeChangedEventArgs e)
         {

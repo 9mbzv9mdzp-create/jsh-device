@@ -76,7 +76,7 @@
 
 
                         <!--隐藏内容-->
-                        <ui:NavigationViewItem Visibility="Hidden"   Content="机器人数据"     TargetPageTag="9"  TargetPageType="{x:Type view:RobotDataView}"/>
+              
                         <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
                         <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
                         <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>
@@ -122,7 +122,20 @@
                 </ui:TitleBar>
             </Grid>
             <Grid Grid.Row="1">
-                <!--<TextBlock Foreground="{StaticResource TitileColor}" Text="磁盘空间:893G 已使用:64.21G 可用:829.07G 数据库占用:2.61G" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>-->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding GenerateTime ,StringFormat='[生成时间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding VersionNo,StringFormat='版本号:{0} ]'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DataContext="{Binding DiskInfo}" HorizontalAlignment="Right">
+
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  TotalSpace,StringFormat='{}磁盘空间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  UsedSpace,StringFormat='已经使用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  AvailableSpace,StringFormat='可用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  DatabaseUsage,StringFormat='数据库占用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+
+
+
+                </StackPanel>
             </Grid>
         </Grid>
     </Grid>

@@ -6,6 +6,7 @@ using System;
 using System.Net.NetworkInformation;
 using System.Threading.Tasks;
 using Utility;
+using Utility.JConverter;
 
 namespace Communication.Base
 {

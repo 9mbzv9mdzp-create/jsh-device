@@ -2,7 +2,7 @@
 using Newtonsoft.Json.Linq;
 using System;
 
-namespace Utility
+namespace Utility.JConverter
 {
     /// <summary>
     /// 用于多态序列化
