@@ -520,7 +520,7 @@ namespace DataBase.DAL
         public sys_user GetUser_suCardNum(string suCardNum)
         {
             return Db.Queryable<sys_user>().First(x => x.suCardNum == suCardNum);
-        }
+        } 
         /// <summary>
         /// 添加用户
         /// </summary>
@@ -571,6 +571,10 @@ namespace DataBase.DAL
         public sys_role GetRole(string name)
         {
             return Db.Queryable<sys_role>().First(x => x.srName == name);
+        }
+        public sys_role GetRole(int id)
+        {
+            return Db.Queryable<sys_role>().First(x => x.ID == id);
         }
         /// <summary>
         /// 添加角色

@@ -31,6 +31,7 @@ namespace JSH.Device
         private ISnackbarService snackbarService1;
         private INavigationService navigationService1;
         private string userName = "XXX";
+        public static int Jurisdiction = 0;
         public string UserName
         {
             get => userName;
