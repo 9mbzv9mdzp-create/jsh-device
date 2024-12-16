@@ -248,6 +248,8 @@
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
+    <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>

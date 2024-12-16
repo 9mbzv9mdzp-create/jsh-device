@@ -19,6 +19,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using JSH.Device.Configs.RobotConfig;
+using JSH.Device.Configs;
+using System.IO;
+using JSH.Device.Configs.OCVConfig;
+using Utility;
+using System.Collections.ObjectModel;
+using Wpf.Ui.Controls;
 
 namespace JSH.Device.View
 {
@@ -27,29 +34,25 @@ namespace JSH.Device.View
     /// </summary>
     public partial class BreakRobotView : DeviceControl
     {
+        public override string ConfigPath =>  Directory.GetCurrentDirectory() + @"\JSH_BreakRobot.json"; 
+        private BreakRobotConfig config; 
+
+        public BreakRobotConfig Config
+        {
+            get => config;
+            set => SetProperty(ref config, value);
+        } 
         public BreakRobotView()
         {
             InitializeComponent();
+            if (InDesignMode)
+            {
+                Config = new BreakRobotConfig();
+            } 
             Loaded += (s, e) =>
             {
-                var trays = GridMain. FindVisualChildren<Tray>();
-                foreach (var tray in trays)
-                {
-                    tray.ResetCell();
-                }
-                LoadedChart();
-                DataContext = this;
-                BtnStop.Click += BtnStop_Click;
-                BtnPlay.Click += BtnStart_Click;
-                BtnData.Click += BtnData_Click;
-
-                ShowMsg("机器人请求上爪，回复机器人上爪[401]");
-                ShowMsg("机器人回复下爪，回复机器人上爪[101]");
-                ShowMsg("机器人请求上爪，回复机器人上爪[501]");
-                ShowMsg("机器人请求下爪，回复机器人上爪[301]");
-
-
-                ShowError($"电芯NG,条码[{Guid.NewGuid().ToString().Take(24).ToList()}]校验失败!");
+                Config = JsonHelper.ReadJson<BreakRobotConfig>(ConfigPath, true);
+                CurrentShift = Config.CurrentShift;  
             };
 
             PreviewMouseDown += (s, e) =>
@@ -59,14 +62,11 @@ namespace JSH.Device.View
                     e.Handled = true;
                 }
             };
-        } 
-        private void BtnData_Click(object sender, RoutedEventArgs e)
-        {
-            GlobalPara.NavigateView("8");
+            Initialzation();
         }
 
-       
-       protected override bool SelfCheck()
+        #region 重写
+        protected override bool SelfCheck()
         {
             ShowMsg("自检成功！");
 
@@ -83,7 +83,7 @@ namespace JSH.Device.View
         {
             ShowMsg($"运行中{Guid.NewGuid()}");
         }
-
+        #endregion
         #region chart
         private void LoadedChart()
         {
@@ -113,7 +113,64 @@ namespace JSH.Device.View
         public string[] Labels { get; set; }
         public Func<double, string> YFormatter { get; set; }
 
-        public override string ConfigPath => throw new NotImplementedException();
+        #endregion
+
+        #region 私有方法
+
+        private void Initialzation()
+        {
+            PCtoPLC = new ObservableCollection<SignalItem>()
+            {
+                new SignalItem { Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 1,SignalType =1 },
+            };
+            PLCtoPC = new ObservableCollection<SignalItem>()
+            {
+                new SignalItem { Title = "自动", Symbol = SymbolRegular.Connected16, Status = 1 ,SignalType =2},
+                new SignalItem { Title = "报警", Symbol = SymbolRegular.Warning12, Status = 1,SignalType =2 },
+                new SignalItem { Title = "初始化", Symbol = SymbolRegular.ArrowStepOver16, Status = 1,SignalType =2 },
+            };
+            SystemToPC = new ObservableCollection<SignalItem>()
+            {
+                 new SignalItem { Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 1 ,SignalType =2},
+            };
+
+            BtnConfig.Click += BtnConfig_Click;
+            BtnStop.Click += BtnStop_Click;
+            BtnPlay.Click += BtnStart_Click;
+            BtnData.Click += BtnData_Click;
+            BtnLog.Click += BtnLog_Click;
+
+            LogName = "拆盘机器人日志";
+        }
+
+        #endregion
+
+
+        #region UI 事件
+        private void BtnData_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData()
+            {
+                 Dt=GlobalPara.BaseDA.GetDTBreakH("","","",""),
+                 DeviceId=1
+
+            });
+        }
+        private void BtnConfig_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("12", new View.InternalView.DeviceConfigData()
+            {
+                Config = Config,
+                FilePath = ConfigPath,
+            });
+        }
+        private void BtnLog_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("14", new View.InternalView.LogsConfigData()
+            {
+                FilePath = "d:/data/device",
+            });
+        }
         #endregion
     }
 }

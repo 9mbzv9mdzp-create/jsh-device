@@ -558,7 +558,7 @@
                     </Button.Content>
                 </Button>
 
-                <Button >
+                <Button x:Name="BtnLog">
                     <Button.Template>
                         <ControlTemplate TargetType="Button" >
                             <Border>

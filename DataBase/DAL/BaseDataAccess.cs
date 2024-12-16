@@ -507,8 +507,8 @@ namespace DataBase.DAL
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
-                    dt.Columns["TestTime"].ColumnName = "测试时间";
-                    dt.Columns["Result"].ColumnName = "测试结果";
+                    dt.Columns["TestTime"].ColumnName = "绑定时间";
+                    dt.Columns["Result"].ColumnName = "绑定结果";
                     return dt;
                 }
                 list = list.Where(x => x.TestTime >= s);
@@ -533,11 +533,79 @@ namespace DataBase.DAL
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
-            dt.Columns["TestTime"].ColumnName = "测试时间";
-            dt.Columns["Result"].ColumnName = "测试结果";
+            dt.Columns["TestTime"].ColumnName = "绑定时间";
+            dt.Columns["Result"].ColumnName = "绑定结果";
             return dt;
         }
 
+
+        /// <summary>
+        /// 获取历史拆盘数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTBreakH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_break_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "解绑时间";
+                    dt.Columns["Result"].ColumnName = "解绑结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "解绑时间";
+            dt.Columns["Result"].ColumnName = "解绑结果";
+            return dt;
+        }
 
         public bool InserProductionLog(wcs_device_production_log data)
         {

@@ -102,6 +102,7 @@
     <Compile Include="Entity\sys_user.cs" />
     <Compile Include="Entity\wcs_alarm_dic.cs" />
     <Compile Include="Entity\wcs_alarm_h.cs" />
+    <Compile Include="Entity\wcs_break_h.cs" />
     <Compile Include="Entity\wcs_device_config_detail.cs" />
     <Compile Include="Entity\wcs_device_production_log.cs" />
     <Compile Include="Entity\wcs_key_value_config.cs" />
