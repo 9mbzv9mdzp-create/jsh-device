@@ -109,6 +109,7 @@
     <Compile Include="Entity\wcs_ocv_meter.cs" />
     <Compile Include="Entity\wcs_ocv_test.cs" />
     <Compile Include="Entity\wcs_screen_config.cs" />
+    <Compile Include="Entity\wcs_stacking_h.cs" />
     <Compile Include="GetDBBase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

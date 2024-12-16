@@ -27,33 +27,30 @@
             </Button>
             <Grid Grid.Row="1">
                 <TabControl>
-                    <TabItem Header="生产数据">
+                    <TabItem Header="生产数据"   x:Name="tabItem1">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="auto"/>
                                 <RowDefinition Height="auto"/>
-                                <RowDefinition Height="*"/> 
+                                <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
                             <Grid Grid.Row="0" Margin="10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="80"/>
                                     <ColumnDefinition Width="300"/>
-                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition  />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="电芯条码:" VerticalAlignment="Center"/>
-                                <TextBox Name="BattCodeTb" Grid.Column="1" VerticalAlignment="Center"  />
+                                <TextBlock Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="托盘条码:" VerticalAlignment="Center"/>
+                                <TextBox Name="TrayCodeTb" Grid.Column="1" VerticalAlignment="Center"  />
                                 <Grid Grid.Column="2">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="80"/>
                                         <ColumnDefinition Width="300"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="电芯类型:" VerticalAlignment="Center" />
-                                    <ComboBox Grid.Column="1" Name="BattTypeCob" VerticalAlignment="Center" SelectedIndex="0"  >
-                                        <ComboBoxItem>1</ComboBoxItem>
-                                        <ComboBoxItem>2</ComboBoxItem>
-                                    </ComboBox>
+                                    <TextBlock Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="电芯条码:" VerticalAlignment="Center"  Margin="10"/>
+                                    <TextBox Name="BattCodeTb" Grid.Column="1" VerticalAlignment="Center"  />
+
 
                                 </Grid>
                             </Grid>
@@ -67,7 +64,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="测试时间:" VerticalAlignment="Center" />
                                 <DatePicker Name="StartTestTimeDP" Grid.Column="1" VerticalAlignment="Center"   />
-                                <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}" Text="到" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}" Text="到" VerticalAlignment="Center" Margin="10"/>
                                 <DatePicker Name="EndTestTimeDP" Grid.Column="3" VerticalAlignment="Center"  />
                                 <Button Grid.Column="4" Content="查询" Click="SearchTestData" Width="100" Margin="50 0 0 0"  VerticalAlignment="Center"/>
                                 <Button  Grid.Column="4" Content="数据补传" Click="ReUpLoadTestData" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-300 0 0 0"/>
@@ -76,41 +73,27 @@
                             </Grid>
 
                             <Grid Grid.Row="2" >
-                                <DataGrid x:Name="TestDataListDataGrid"   SelectionMode="Extended" AutoGenerateColumns="False" IsReadOnly="True" Margin="15">
-                                            <DataGrid.Columns>
-                                                <DataGridTemplateColumn Header="选择">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTextColumn Header="托盘条码" Binding="{Binding TrayCode}"/>
-                                                <DataGridTextColumn Header="电芯类型" Binding="{Binding BatteryType}"/>
-                                                <DataGridTextColumn Header="电芯编码" Binding="{Binding BatteryCode}"/>
-                                                <DataGridTextColumn Header="通道号" Binding="{Binding ChannelNo}"/>
-                                                <DataGridTextColumn Header="极柱电压" Binding="{Binding Voltage}"/>
-                                                <DataGridTextColumn Header="正极壳电压" Binding="{Binding PositivePoleV}"/>
-                                                <DataGridTextColumn Header="负极壳电压" Binding="{Binding NegativePoleV}"/>
-                                                <DataGridTextColumn Header="壳电压" Binding="{Binding ShellVoltage}"/>
-                                                <DataGridTextColumn Header="内阻" Binding="{Binding Resistance}"/>
-                                                <DataGridTextColumn Header="环境温度" Binding="{Binding EnvTemperature}"/>
-                                                <DataGridTextColumn Header="电池温度" Binding="{Binding CellTemperature}"/>
-                                                <DataGridTextColumn Header="测试结果" Binding="{Binding Result}"/>
-                                                <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="auto"/>
-                                                <DataGridTextColumn Header="插入时间" Binding="{Binding InsertTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="auto"/>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
-                                    </Grid>
+                                <DataGrid x:Name="TestDataListDataGrid"   ItemsSource="{Binding Data.Dt}"   SelectionMode="Extended" AutoGeneratingColumn="DataGrid_AutoGeneratingColumn" IsReadOnly="True" Margin="15">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="选择">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
 
- 
+
 
                         </Grid>
                     </TabItem>
-                    
-                    
-                    
-                    <TabItem Header="校准数据" Foreground="White" Cursor=""  >
+
+
+
+                    <TabItem Header="校准数据" Foreground="White" Cursor=""   x:Name="tabItem2" >
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="auto"/> 
@@ -124,16 +107,16 @@
                                     <ColumnDefinition Width="300"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                     <TextBlock Grid.Column="0"  Foreground="{StaticResource TitileColor}" Text="校准时间: " VerticalAlignment="Center" />
-                                    <DatePicker Grid.Column="1" Name="StartMasterTimeDP"   VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2"  Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center"  HorizontalAlignment="Center"/>
-                                    <DatePicker Grid.Column="3" Name="EndMasterTimeDP"  VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="0"  Foreground="{StaticResource TitileColor}" Text="测试时间: " VerticalAlignment="Center" />
+                                <DatePicker Grid.Column="1" Name="StartMasterTimeDP"   VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2"  Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center"  HorizontalAlignment="Center"/>
+                                <DatePicker Grid.Column="3" Name="EndMasterTimeDP"  VerticalAlignment="Center" />
                                 <Button Grid.Column="4" Content="查询" Click="SearchMasterData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
                                 <Button  Grid.Column="4" Content="导出" Click="ExportMasterDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-200 0 0 0"/>
                             </Grid>
 
                             <Grid Margin="10" Grid.Row="1">
-                                <DataGrid x:Name="MasterDataListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" >
+                                <DataGrid x:Name="MasterDataListDataGrid"  ItemsSource="{Binding Data.Dt2}"  CanUserAddRows="False" IsReadOnly="True" AutoGeneratingColumn="DataGrid_AutoGeneratingColumn" >
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="选择">
                                             <DataGridTemplateColumn.CellTemplate>
@@ -142,24 +125,16 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="校准类型" Binding="{Binding MasterType}" />
-                                        <DataGridTextColumn Header="通道号" Binding="{Binding ChannelNo}" />
-                                        <DataGridTextColumn Header="标准值" Binding="{Binding StandardValue}" />
-                                        <DataGridTextColumn Header="测量值" Binding="{Binding TestValue}" />
-                                        <DataGridTextColumn Header="允许误差" Binding="{Binding ErrorSet}" />
-                                        <DataGridTextColumn Header="实际误差" Binding="{Binding AcutalError}" />
-                                        <DataGridTextColumn Header="测量结果" Binding="{Binding TestReuslt}" />
-                                        <DataGridTextColumn Header="补偿值" Binding="{Binding OffSet}" />
-                                        <DataGridTextColumn Header="测量时间" Binding="{Binding TestTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="auto"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
 
                         </Grid>
                     </TabItem>
-                    <TabItem Header="历史报警" Foreground="White"   >
+                    <TabItem Header="历史报警" Foreground="White"     x:Name="tabItem3">
                         <Grid>
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="auto"/>
                                 <RowDefinition Height="auto"/>
                                 <RowDefinition Height="auto"/>
                                 <RowDefinition Height="*"/>
@@ -168,32 +143,41 @@
                             <Grid Margin="10" Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="300"/> 
-                                </Grid.ColumnDefinitions>  
+                                    <ColumnDefinition Width="300"/>
+                                </Grid.ColumnDefinitions>
                                 <TextBlock   Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="报警内容: " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Name="AlarmTb" Grid.Row="0"   VerticalAlignment="Center" /> 
+                                <TextBox Grid.Column="1" Name="AlarmTb" Grid.Row="0"   VerticalAlignment="Center" />
                             </Grid>
-                            
+
                             <Grid Margin="10" Grid.Row="1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="300"/> 
-                                    <ColumnDefinition Width="80"/>
                                     <ColumnDefinition Width="300"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="300"/>
+                                    <ColumnDefinition Width="300"/>
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="开始时间: " VerticalAlignment="Center" />
                                 <DatePicker Name="StartAlarmTimeDP"   Grid.Column="1" VerticalAlignment="Center" />
-                                 <TextBlock  Grid.Column="2" Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center" />
-                                <DatePicker Name="EndAlarmTimeDP" Grid.Column="3" VerticalAlignment="Center" />
-                                <Button  Grid.Column="4"  Content="查询" Click="SearchAlarmData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
-                                <Button  Grid.Column="4" Content="导出" Click="ExportAlarmDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-200 0 0 0"/>
+                                <Button  Grid.Column="2"  Content="查询" Click="SearchAlarmData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
+                                <Button  Grid.Column="3" Content="导出" Click="ExportAlarmDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-100 0 0 0"/>
 
                             </Grid>
 
-                            <Grid Margin="10" Grid.Row="2">
-                                <DataGrid x:Name="AlarmDataListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" >
+                            <Grid  Margin="10" Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="300"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}" Text="结束时间: " VerticalAlignment="Center" />
+
+                                <DatePicker Grid.Column="1" Name="EndAlarmTimeDP"  VerticalAlignment="Center" />
+
+                            </Grid>
+
+
+                            <Grid Margin="10" Grid.Row="3">
+                                <DataGrid x:Name="AlarmDataListDataGrid" ItemsSource="{Binding Data.Dt3}"  CanUserAddRows="False" IsReadOnly="True" AutoGeneratingColumn="DataGrid_AutoGeneratingColumn">
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="选择">
                                             <DataGridTemplateColumn.CellTemplate>
@@ -202,14 +186,10 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="报警编号" Binding="{Binding AlarmID}" />
-                                        <DataGridTextColumn Header="报警内容" Binding="{Binding AlarmInfo}" />
-                                        <DataGridTextColumn Header="开始时间" Binding="{Binding StartTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" />
-                                        <DataGridTextColumn Header="结束时间" Binding="{Binding EndTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" />
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
-                            
+
                         </Grid>
                         
                     </TabItem>

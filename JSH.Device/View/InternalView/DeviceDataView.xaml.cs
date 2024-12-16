@@ -28,12 +28,23 @@ using ClosedXML.Excel;
 using Microsoft.Win32;
 using SqlSugar;
 using JSH.Device.Configs.OCVConfig;
+using System.ComponentModel;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace JSH.Device.View.InternalView
 {
-    public class DeviceData
+    public class DeviceData: ViewModelBase
     {
         //todo:构建显示数据
+        private DataTable dt;
+        private DataTable dt2;
+        private DataTable dt3;
+        public int DeviceId = 3;
+        public DataTable Dt { get => dt; set => SetProperty(ref dt, value); }
+        public DataTable Dt2 { get =>dt2; set => SetProperty(ref dt2, value); }
+        public DataTable Dt3 { get => dt3; set => SetProperty(ref dt3, value); }
+
+      
     }
     /// <summary>
     /// DeviceDataView.xaml 的交互逻辑
@@ -52,107 +63,80 @@ namespace JSH.Device.View.InternalView
                 {
                     ShowError("加载失败,传入的DataContext不是 `DeviceData`");
                     return;
-                }
-                //if (data.Config == null)
-                //{
-                //    ShowError("加载失败,传入空的配置对象");
-                //    return;
-                //}
+                } 
                 Data = data;
+                TabItemDisplay();
             };
         }
+        #region UI事件 
         #region TestData
         private void SearchTestData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetOcvTestH(BattCodeTb.Text, int.Parse(BattTypeCob.SelectionBoxItem.ToString()), StartTestTimeDP.Text, EndTestTimeDP.Text);
-            TestDataListDataGrid.ItemsSource = s;
+            var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            if (Data.DeviceId == 2)
+                s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
         {
-            if (TestDataListDataGrid.ItemsSource == null)
+            if (Data.Dt == null)
             {
                 GlobalPara.ShowSnackbar("提示", "请先查询数据");
                 return;
             }
-            List<bc_wcs_ocv_test_h> s = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            if (s.Where(x => x.IsSelected == true).Count() > 20)
+            if (Data.Dt.Select("IsSelected = 1").Count() > 20)
             {
-                GlobalPara.ShowSnackbar("提示", "最多只能选择20条数据");
+                GlobalPara.ShowSnackbar("提示", "一次最多上传20条数据");
             }
-            else if (s.Where(x => x.IsSelected == true).Count() == 0)
+            else if (Data.Dt.Select("IsSelected = 1").Count() == 0)
             {
                 GlobalPara.ShowSnackbar("提示", "勾选复选框上传数据");
             }
             else
-            {
-                List<CollectData> datas = new List<CollectData>();
-                foreach (var item in s)
-                {
-                    datas.Add(new CollectData()
-                    {
-                        CellCode = item.BatteryCode,
-                        Data = new CellData()
-                        {
-                            CellTemperature = float.Parse(item.CellTemperature.ToString()),
-                            Channel = int.Parse(item.ChannelNo.ToString()),
-                            NegativePoleV = float.Parse(item.NegativePoleV.ToString()),
-                            PositivePoleV = float.Parse(item.PositivePoleV.ToString()),
-                            Resistance = float.Parse(item.Resistance.ToString()),
-                            TestTime = item.TestTime.ToString(),
-                            Voltage = float.Parse(item.Voltage.ToString()),
-                        }
-                    });
-                }
-                try
-                {
-                 
-                    var mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
-                    {
-                        Datas = datas,
-                        Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView. HandleConfigPath).MessPara,
-                    });
-                    GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
-                    ShowError("上传MES结果：" + mesReuslt);
-                }
-                catch (Exception ex)
-                {
-                    GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message);
-                    ShowError("上传MES失败：" + ex.Message);
-                }
+            { 
+                ReUpLoad(Data.Dt.Select("IsSelected=1").ToList());
             }
         }
-         
+
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<bc_wcs_ocv_test_h> bcOcvh = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = true;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 1;
+                }
+            }
         }
+
         private void CheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<bc_wcs_ocv_test_h> bcOcvh = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            var result = bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected;
-            if (result)
-                bcOcvh.Where(x => x.ID == ((bc_wcs_ocv_test_h)s.DataContext).ID).First().IsSelected = false;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
         }
         private void ExportTestDataClick(object sender, RoutedEventArgs e)
         {
-            if (TestDataListDataGrid.ItemsSource == null)
+            if (Data.Dt == null)
             {
                 GlobalPara.ShowSnackbar("提示", "请先查询数据");
                 return;
             }
-            List<bc_wcs_ocv_test_h> s = TestDataListDataGrid.ItemsSource as List<bc_wcs_ocv_test_h>;
-            if (s.Where(x => x.IsSelected == true).Count() == 0)
+            if (Data.Dt.Select("IsSelected = 1").Count() == 0)
             {
                 GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
             }
             else
             {
-                DataGrid dataGrid = new DataGrid();
-                dataGrid.ItemsSource = s.Where(x => x.IsSelected == true).ToList();
-                 ExportToExcel(dataGrid,TestDataListDataGrid);
+                ExportToExcel(Data.Dt, Data.Dt.Select("IsSelected = 1").ToList());
             }
         }
 
@@ -161,40 +145,47 @@ namespace JSH.Device.View.InternalView
         #region MasterData
         private void SearchMasterData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
-            MasterDataListDataGrid.ItemsSource = s;
+            var s = GlobalPara.BaseDA.GetDTOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
+            Data.Dt2 = s;
         }
         private void MasterCheckBox_Checked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<ex_wcs_ocv_master_h> bcOcvh = MasterDataListDataGrid.ItemsSource as List<ex_wcs_ocv_master_h>;
-            bcOcvh.Where(x => x.ID == ((ex_wcs_ocv_master_h)s.DataContext).ID).First().IsSelected = true;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt2.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 1;
+                }
+            }
         }
         private void MasterCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<ex_wcs_ocv_master_h> bcOcvh = MasterDataListDataGrid.ItemsSource as List<ex_wcs_ocv_master_h>;
-            var result = bcOcvh.Where(x => x.ID == ((ex_wcs_ocv_master_h)s.DataContext).ID).First().IsSelected;
-            if (result)
-                bcOcvh.Where(x => x.ID == ((ex_wcs_ocv_master_h)s.DataContext).ID).First().IsSelected = false;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt2.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
         }
         private void ExportMasterDataClick(object sender, RoutedEventArgs e)
         {
-            if (MasterDataListDataGrid.ItemsSource == null)
+            if (Data.Dt2 == null)
             {
                 GlobalPara.ShowSnackbar("提示", "请先查询数据");
                 return;
             }
-            List<ex_wcs_ocv_master_h> s = MasterDataListDataGrid.ItemsSource as List<ex_wcs_ocv_master_h>;
-            if (s.Where(x => x.IsSelected == true).Count() == 0)
+            if (Data.Dt2.Select("IsSelected = 1").Count() == 0)
             {
                 GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
             }
             else
             {
-                DataGrid dataGrid = new DataGrid();
-                dataGrid.ItemsSource = s.Where(x => x.IsSelected == true).ToList();
-                ExportToExcel(dataGrid,MasterDataListDataGrid);
+                ExportToExcel(Data.Dt2, Data.Dt2.Select("IsSelected = 1").ToList());
             }
         }
 
@@ -203,81 +194,155 @@ namespace JSH.Device.View.InternalView
         #region AlarmData
         private void SearchAlarmData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetAlarmH(AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
-            AlarmDataListDataGrid.ItemsSource = s;
+            var s = GlobalPara.BaseDA.GetDTAlarmH(AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
+                if(Data.DeviceId == 2){ }
+            Data.Dt3 = s;
         }
         private void AlarmCheckBox_Checked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<ex_wcs_alarm_h> bcOcvh = AlarmDataListDataGrid.ItemsSource as List<ex_wcs_alarm_h>;
-            bcOcvh.Where(x => x.ID == ((ex_wcs_alarm_h)s.DataContext).ID).First().IsSelected = true;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt3.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 1;
+                }
+            }
         }
         private void AlarmCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             var s = sender as CheckBox;
-            List<ex_wcs_alarm_h> bcOcvh = AlarmDataListDataGrid.ItemsSource as List<ex_wcs_alarm_h>;
-            var result = bcOcvh.Where(x => x.ID == ((ex_wcs_alarm_h)s.DataContext).ID).First().IsSelected;
-            if (result)
-                bcOcvh.Where(x => x.ID == ((ex_wcs_alarm_h)s.DataContext).ID).First().IsSelected = false;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt3.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
         }
-
         private void ExportAlarmDataClick(object sender, RoutedEventArgs e)
         {
-            if (AlarmDataListDataGrid.ItemsSource == null)
+            if (Data.Dt3 == null)
             {
                 GlobalPara.ShowSnackbar("提示", "请先查询数据");
                 return;
             }
-            List<ex_wcs_alarm_h> s = AlarmDataListDataGrid.ItemsSource as List<ex_wcs_alarm_h>;
-            if (s.Where(x => x.IsSelected == true).Count() == 0)
+            if (Data.Dt3.Select("IsSelected = 1").Count() == 0)
             {
                 GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
             }
             else
             {
-                DataGrid dataGrid = new DataGrid();
-                dataGrid.ItemsSource = s.Where(x => x.IsSelected == true).ToList();
-                ExportToExcel(dataGrid, AlarmDataListDataGrid);
+                ExportToExcel(Data.Dt3, Data.Dt3.Select("IsSelected = 1").ToList());
             }
         }
 
         #endregion
-        void ExportToExcel(DataGrid newdataGrid,DataGrid olddataGrid)
+        private void DataGrid_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            if (e.PropertyName == "IsSelected" || e.PropertyName == "ID")
+            {
+                e.Cancel = true; // 取消生成该列
+            }
+        }
+        #endregion
+        #region 私有方法
+        void ExportToExcel(DataTable dataTable, List<DataRow> rows)
         {
             SaveFileDialog saveFileDialog = new SaveFileDialog
             {
                 Filter = "Excel文件 (*.xlsx)|*.xlsx",
                 Title = "保存Excel文件"
-            }; 
+            };
             if (saveFileDialog.ShowDialog() == true)
             {
                 string filePath = saveFileDialog.FileName;
 
-                DataTable dt = new DataTable(); 
-                foreach (DataGridColumn column in olddataGrid.Columns)
+                DataTable dt = new DataTable();
+                foreach (DataColumn column in dataTable.Columns)
                 {
-                    if (column.Header.ToString() != "选择")
-                        dt.Columns.Add(column.Header.ToString());
-                } 
-                foreach (var item in newdataGrid.Items)
-                {  
-                        DataRow row = dt.NewRow();
-                        foreach (DataGridColumn column in olddataGrid.Columns)
-                        {
-                            if (column.GetCellContent(item) is TextBlock cellContent)
-                            {
-                                row[column.Header.ToString()] = cellContent.Text;
-                            }
-                        }
-                        dt.Rows.Add(row);  
-                } 
+                    if (column.ColumnName != "IsSelected")
+                        dt.Columns.Add(column.ColumnName);
+                }
+                foreach (var item in rows)
+                {
+                    DataRow row = dt.NewRow();
+                    foreach (DataColumn column in dataTable.Columns)
+                    {
+                        if (column.ColumnName != "IsSelected")
+                            row[column.ColumnName] = item[column.ColumnName];
+                    }
+                    dt.Rows.Add(row);
+                }
                 using (var workbook = new XLWorkbook())
                 {
                     var worksheet = workbook.Worksheets.Add("Data");
                     worksheet.Cell(1, 1).InsertTable(dt);
                     workbook.SaveAs(filePath);
                 }
+                GlobalPara.ShowSnackbar("提示", "导出成功");
             }
         }
+        void TabItemDisplay()
+        {
+            var s = Data.Dt3 == null ? tabItem3.Visibility = Visibility.Collapsed : tabItem3.Visibility = Visibility.Visible;
+            s = Data.Dt2 == null ? tabItem2.Visibility = Visibility.Collapsed : tabItem2.Visibility = Visibility.Visible;
+            s = Data.Dt == null ? tabItem1.Visibility = Visibility.Collapsed : tabItem1.Visibility = Visibility.Visible; 
+        }
+        void ReUpLoad(List<DataRow> dataRows)
+        {
+            List<CollectData> datas=new List<CollectData>();
+            foreach (DataRow row in dataRows)
+            {
+                if (Data.DeviceId == 3)
+                {
+                    datas.Add(new CollectData()
+                    {
+                        CellCode = row["电芯编码"].ToString(),
+                        Data = new CellData()
+                        {
+                            CellTemperature = float.Parse(row["电池温度"].ToString()),
+                            Channel = int.Parse(row["通道号"].ToString()),
+                            NegativePoleV = float.Parse(row["负极壳电压"].ToString()),
+                            PositivePoleV = float.Parse(row["正极壳电压"].ToString()),
+                            Resistance = float.Parse(row["电阻"].ToString()),
+                            TestTime = row["测试时间"].ToString(),
+                            Voltage = float.Parse(row["极柱电压"].ToString()),
+                        }
+                    });
+                }
+            }
+            try
+            {
+                var mesReuslt = "";
+                if (Data.DeviceId == 3)
+                {
+                    mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
+                    {
+                        Datas = datas,
+                        Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView.HandleConfigPath).MessPara,
+                    });
+                }
+                else if(Data.DeviceId == 2)
+                {
+
+                }
+                else
+                {
+
+                }
+                GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
+                ShowError("上传MES结果：" + mesReuslt);
+            }
+            catch (Exception ex)
+            {
+                GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message);
+                ShowError("上传MES失败：" + ex.Message);
+            }
+        }
+        #endregion
     }
 }
+    

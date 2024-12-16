@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SqlSugar;
+using System.Data;
 
 namespace DataBase.DAL
 { 
@@ -249,103 +250,61 @@ namespace DataBase.DAL
             }).ExecuteCommand() > 0;
         }
         /// <summary>
-        /// 获取历史测试数据
+        /// 获取历史OCV测试数据
         /// </summary>
         /// <returns></returns>
-        public List<bc_wcs_ocv_test_h> GetOcvTestH(string batterycode, int type, string startTime, string endTime)
-        { 
+        public DataTable GetDTOcvTestH(string traycode, string batterycode, string startTime, string endTime)
+        {
             var list = Db.Queryable<wcs_ocv_test_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
             if (!string.IsNullOrEmpty(batterycode))
             {
                 list = list.Where(x => x.BatteryCode.Contains(batterycode));
             }
-            if (type>0)
-            {
-                list = list.Where(x => x.BatteryType == type);
-            }
-            if (!string.IsNullOrEmpty(startTime))
-            {
-                var s = DateTime.Parse(startTime);
-                if (startTime == endTime)
-                { 
-                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
-                    return list.Select(x => new bc_wcs_ocv_test_h
-                    {
-                        ID = x.ID,
-                        BatteryCode = x.BatteryCode,
-                        BatteryType = x.BatteryType,
-                        CellTemperature = x.CellTemperature,
-                        ChannelNo = x.ChannelNo,
-                        EnvTemperature = x.EnvTemperature,
-                        InsertTime = x.InsertTime,
-                        IsSelected = false,
-                        NegativePoleV = x.NegativePoleV,
-                        PositivePoleV = x.PositivePoleV,
-                        Resistance = x.Resistance,
-                        Result = x.Result,
-                        ShellVoltage = x.ShellVoltage,
-                        TestTime = x.TestTime,
-                        TrayCode = x.TrayCode,
-                        Voltage = x.Voltage
-                    }).ToList();
-                } 
-                list = list.Where(x => x.TestTime >= s);
-            }
-            if (!string.IsNullOrEmpty(endTime))
-            {
-                var s = DateTime.Parse(endTime);
-                list = list.Where(x => x.TestTime <= s);
-            }
-            return list.Select(x=>new bc_wcs_ocv_test_h
-            {
-                ID = x.ID,
-                BatteryCode = x.BatteryCode,
-                BatteryType = x.BatteryType,
-                CellTemperature = x.CellTemperature,
-                ChannelNo = x.ChannelNo,
-                EnvTemperature= x.EnvTemperature,
-                InsertTime = x.InsertTime,
-                IsSelected=false,
-                NegativePoleV  = x.NegativePoleV,
-                PositivePoleV = x.PositivePoleV,
-                Resistance = x.Resistance,
-                Result=x.Result,
-                ShellVoltage=x.ShellVoltage,
-                TestTime=x.TestTime,
-                TrayCode=x.TrayCode,
-                Voltage=x.Voltage 
-            }).ToList();
-        }
-        /// <summary>
-        /// 获取历史校准数据
-        /// </summary>
-        /// <param name="startTime"></param>
-        /// <param name="endTime"></param>
-        /// <returns></returns>
-        public List<ex_wcs_ocv_master_h> GetOcvMasterH(string startTime, string endTime)
-        {
-            var list = Db.Queryable<wcs_ocv_master_h>();
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
                 if (startTime == endTime)
                 {
                     list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
-                    return list.Select(x => new ex_wcs_ocv_master_h
+                    dt = list.Select(x => new
                     {
-                        AcutalError = x.AcutalError,
-                        ChannelNo = x.ChannelNo,
-                        ErrorSet = x.ErrorSet,
                         ID = x.ID,
-                        InsertTime = x.InsertTime,
                         IsSelected = false,
-                        MasterType = x.MasterType,
-                        OffSet = x.OffSet,
-                        StandardValue = x.StandardValue,
-                        TestReuslt = x.TestReuslt,
+                        TrayCode = x.TrayCode,
+                        BatteryCode = x.BatteryCode,
+                        BatteryType = x.BatteryType,
+                        ChannelNo = x.ChannelNo,
+                        Voltage = x.Voltage,
+                        Resistance = x.Resistance,
+                        ShellVoltage = x.ShellVoltage,
+                        NegativePoleV = x.NegativePoleV,
+                        PositivePoleV = x.PositivePoleV,
+                        CellTemperature = x.CellTemperature,
+                        EnvTemperature = x.EnvTemperature,
                         TestTime = x.TestTime,
-                        TestValue = x.TestValue
-                    }).ToList();
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["BatteryType"].ColumnName = "电芯类型";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["Voltage"].ColumnName = "极柱电压";
+                    dt.Columns["Resistance"].ColumnName = "电阻";
+                    dt.Columns["ShellVoltage"].ColumnName = "壳电压";
+                    dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+                    dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+                    dt.Columns["CellTemperature"].ColumnName = "电池温度";
+                    dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["Result"].ColumnName = "测试结果";
+                    return dt;
                 }
                 list = list.Where(x => x.TestTime >= s);
             }
@@ -354,21 +313,119 @@ namespace DataBase.DAL
                 var s = DateTime.Parse(endTime);
                 list = list.Where(x => x.TestTime <= s);
             }
-            return list.Select(x=>new ex_wcs_ocv_master_h
+            dt = list.Select(x => new
             {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                BatteryCode = x.BatteryCode,
+                BatteryType = x.BatteryType,
+                ChannelNo = x.ChannelNo,
+                Voltage = x.Voltage,
+                Resistance = x.Resistance,
+                ShellVoltage = x.ShellVoltage,
+                NegativePoleV = x.NegativePoleV,
+                PositivePoleV = x.PositivePoleV,
+                CellTemperature = x.CellTemperature,
+                EnvTemperature = x.EnvTemperature,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["BatteryType"].ColumnName = "电芯类型";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["Voltage"].ColumnName = "极柱电压";
+            dt.Columns["Resistance"].ColumnName = "电阻";
+            dt.Columns["ShellVoltage"].ColumnName = "壳电压";
+            dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+            dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+            dt.Columns["CellTemperature"].ColumnName = "电池温度";
+            dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Result"].ColumnName = "测试结果";
+            return dt;
+        }
+        /// <summary>
+        /// 获取历史校准数据
+        /// </summary>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public DataTable GetDTOcvMasterH(string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_ocv_master_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        MasterType = x.MasterType,
+                        ChannelNo = x.ChannelNo,
+                        StandardValue = x.StandardValue,
+                        TestValue = x.TestValue,
+                        ErrorSet = x.ErrorSet,
+                        AcutalError = x.AcutalError,
+                        TestReuslt = x.TestReuslt,
+                        OffSet = x.OffSet,
+                        TestTime = x.TestTime
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["MasterType"].ColumnName = "校准类型";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["StandardValue"].ColumnName = "标准值";
+                    dt.Columns["TestValue"].ColumnName = "测量值";
+                    dt.Columns["ErrorSet"].ColumnName = "允许误差";
+                    dt.Columns["AcutalError"].ColumnName = "实际误差";
+                    dt.Columns["TestReuslt"].ColumnName = "测量结果";
+                    dt.Columns["OffSet"].ColumnName = "补偿值";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                MasterType = x.MasterType,
+                ChannelNo = x.ChannelNo,
+                StandardValue = x.StandardValue,
+                TestValue = x.TestValue,
+                ErrorSet = x.ErrorSet,
                 AcutalError = x.AcutalError,
-                ChannelNo= x.ChannelNo,
-                ErrorSet= x.ErrorSet,
-                ID= x.ID,
-                InsertTime= x.InsertTime,
-                IsSelected=false,
-                MasterType= x.MasterType,
-                OffSet= x.OffSet,
-                StandardValue= x.StandardValue,
-                TestReuslt= x.TestReuslt,
-                TestTime= x.TestTime,
-                TestValue= x.TestValue
-            }).ToList();
+                TestReuslt = x.TestReuslt,
+                OffSet = x.OffSet,
+                TestTime = x.TestTime
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["MasterType"].ColumnName = "校准类型";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["StandardValue"].ColumnName = "标准值";
+            dt.Columns["TestValue"].ColumnName = "测量值";
+            dt.Columns["ErrorSet"].ColumnName = "允许误差";
+            dt.Columns["AcutalError"].ColumnName = "实际误差";
+            dt.Columns["TestReuslt"].ColumnName = "测量结果";
+            dt.Columns["OffSet"].ColumnName = "补偿值";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            return dt;
         }
         /// <summary>
         /// 获取历史报警数据
@@ -377,9 +434,10 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public List<ex_wcs_alarm_h> GetAlarmH(string alarmstr,string startTime, string endTime)
+        public DataTable GetDTAlarmH(string alarmstr, string startTime, string endTime)
         {
-            var list= Db.Queryable<wcs_alarm_h>();
+            var list = Db.Queryable<wcs_alarm_h>();
+            DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(alarmstr))
             {
                 list = list.Where(x => x.AlarmInfo.Contains(alarmstr));
@@ -387,45 +445,98 @@ namespace DataBase.DAL
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
-                if (startTime == endTime)
-                {
-                    list = list.Where(x => x.StartTime > s & x.StartTime < s.AddDays(1));
-                    return list.Select(x => new ex_wcs_alarm_h
-                    {
-                        DBLocation = x.DBLocation,
-                        SignalDB = x.SignalDB,
-                        AlarmInfo = x.AlarmInfo,
-                        StartTime = x.StartTime,
-                        EndTime = x.EndTime,
-                        StartFlag = x.StartFlag,
-                        IsSelected = false,
-                        AlarmID = x.AlarmID,
-                        EndFlag = x.EndFlag,
-                        ID = x.ID,
-                    }).ToList();
-                }
                 list = list.Where(x => x.StartTime >= s);
             }
             if (!string.IsNullOrEmpty(endTime))
             {
                 var s = DateTime.Parse(endTime);
-                list = list.Where(x => x.StartTime <= s);
+                list = list.Where(x => x.StartTime <= s.AddDays(1));
             }
-            return list.Select(x => new ex_wcs_alarm_h
+            dt = list.Select(x => new
             {
-                DBLocation = x.DBLocation,
-                SignalDB=x.SignalDB,
-                AlarmInfo=x.AlarmInfo,
-                StartTime=x.StartTime,
-                EndTime=x.EndTime, 
-                StartFlag=x.StartFlag,
-                IsSelected=false,
-                AlarmID=x.AlarmID,
-                EndFlag=x.EndFlag,
-                ID=x.ID,
-            }).ToList();
+                ID = x.ID,
+                IsSelected = false,
+                AlarmID = x.AlarmID,
+                AlarmInfo = x.AlarmInfo,
+                StartTime = x.StartTime,
+                EndTime = x.EndTime
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["AlarmID"].ColumnName = "报警编号";
+            dt.Columns["AlarmInfo"].ColumnName = "报警内容";
+            dt.Columns["StartTime"].ColumnName = "开始时间";
+            dt.Columns["EndTime"].ColumnName = "结束时间";
+            return dt;
         }
 
+        /// <summary>
+        /// 获取历史组盘数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTstackingH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_stacking_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["Result"].ColumnName = "测试结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Result"].ColumnName = "测试结果";
+            return dt;
+        }
 
 
         public bool InserProductionLog(wcs_device_production_log data)
@@ -572,9 +683,9 @@ namespace DataBase.DAL
         public bool UpdateUser(sys_user user)
         {
             return Db.Updateable(user).Where(x => x.ID == user.ID).ExecuteCommand() > 0;
-        }
-
+        } 
  
+
         /// <summary>
         /// 获取角色信息
         /// </summary>

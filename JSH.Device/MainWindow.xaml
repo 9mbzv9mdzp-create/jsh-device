@@ -64,7 +64,7 @@
 
 
                 <!--<ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>-->
-                <!--<ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>-->
+                <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
 
                         <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
                 <!--<ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>-->

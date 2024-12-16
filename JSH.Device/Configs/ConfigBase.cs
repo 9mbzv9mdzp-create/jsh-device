@@ -24,7 +24,7 @@ namespace JSH.Device.Configs
         public string LineName { get; set; } = "X X X 生产线";
         [Category("基础设置|界面显示")]
         [DisplayName("线路编号")]
-        public string LineCode { get; set; } = "LXSSS001";
+        public string LineCode { get; set; } = "LXSSS001"; 
         [Category("生产设置|班次")]
         [DisplayName("当前班次 ")]
         [ReadOnly(true)] 
@@ -40,7 +40,7 @@ namespace JSH.Device.Configs
         public string DayShiftInsertTime { get; set; }//记录白班的插入时间
         [Browsable(false )] 
         public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
-
+        
     }
     public enum Shifts
     {

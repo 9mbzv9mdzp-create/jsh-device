@@ -41,8 +41,8 @@ namespace JSH.Device.View
                 DataContext = this;
                 BtnStop.Click += BtnStop_Click;
                 BtnPlay.Click += BtnStart_Click;
-
-
+                BtnLog.Click += BtnLog_Click;
+                BtnData.Click += BtnData_Click;
                 ShowMsg("机器人请求上爪，回复机器人上爪[401]");
                 ShowMsg("机器人回复下爪，回复机器人上爪[101]");
                 ShowMsg("机器人请求上爪，回复机器人上爪[501]");
@@ -109,6 +109,23 @@ namespace JSH.Device.View
         public override string ConfigPath => throw new NotImplementedException();
         #endregion
 
+        #region UI事件 
+        private void BtnLog_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("14", new View.InternalView.LogsConfigData()
+            {
+                FilePath = "d:/data/device",
+            });
+        }
+        private void BtnData_Click(object sender, RoutedEventArgs e)
+        {
+            GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
+            {
+                Dt = GlobalPara.BaseDA.GetDTstackingH("", "", "", ""),
+               
+            });
+        }
 
+        #endregion
     }
 }

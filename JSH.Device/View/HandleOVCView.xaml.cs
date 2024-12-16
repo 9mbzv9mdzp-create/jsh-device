@@ -1011,6 +1011,9 @@ namespace JSH.Device.View
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData()
             {
                 //todo:构建显示数据
+                Dt = GlobalPara.BaseDA.GetDTOcvTestH("", "", "", ""),
+                Dt2 = GlobalPara.BaseDA.GetDTOcvMasterH("", ""),
+                Dt3 = GlobalPara.BaseDA.GetDTAlarmH("", "", ""),
                 
             });
         }

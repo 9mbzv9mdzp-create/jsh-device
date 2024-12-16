@@ -58,9 +58,5 @@ namespace DataBase.Entity
         public DateTime? TestTime { get; set; }
         public float OffSet { get; set; }
         public DateTime InsertTime { get; set; }  = DateTime.Now;
-    }
-    public class ex_wcs_ocv_master_h : wcs_ocv_master_h
-    { 
-        public bool IsSelected { get; set; }
-    }
+    } 
 }
