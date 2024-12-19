@@ -78,7 +78,7 @@ namespace Helper
         /// <returns></returns>
         public Response UploadScanHistory(wcsScannerH data)
         {
-            return Task.Run(() => Post<Response, wcsScannerH>(URL + "/api/DeviceState/UploadScanHistory", data)).Result;
+            return Task.Run(() => Post<Response, wcsScannerH>(URL + "api/DeviceState/UploadScanHistory", data)).Result;
         }
         /// <summary>
         /// 上传设备信息
@@ -87,7 +87,7 @@ namespace Helper
         /// <returns></returns>
         public Response UploadUploadDeviceInfo(DeviceInfo data)
         {
-            return Task.Run(() => Post<Response, DeviceInfo>(URL + "/api/DeviceState/UploadDeviceInfo", data)).Result;
+            return Task.Run(() => Post<Response, DeviceInfo>(URL + "api/DeviceState/UploadDeviceInfo", data)).Result;
         }
 
         /// <summary>
@@ -97,7 +97,7 @@ namespace Helper
         /// <returns></returns>
         public Response UploadUploadDeviceAlarm(wcs_alarm_h data)
         {
-            return Task.Run(() => Post<Response, wcs_alarm_h>(URL + "/api/DeviceState/UploadDeviceAlarm", data)).Result;
+            return Task.Run(() => Post<Response, wcs_alarm_h>(URL + "api/DeviceState/UploadDeviceAlarm", data)).Result;
         }
     }
 }

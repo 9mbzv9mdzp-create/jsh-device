@@ -225,7 +225,7 @@ namespace JSH.Device.Controls
         /// <param name="data"></param>
         protected void UploadDeviceInfo(DeviceInfo data)
         {
-            GlobalPara.WCSApi.UploadUploadDeviceInfo(data);
+           GlobalPara.WCSApi.UploadUploadDeviceInfo(data);
         }
         /// <summary>
         /// 在报警结束时上传至WCS

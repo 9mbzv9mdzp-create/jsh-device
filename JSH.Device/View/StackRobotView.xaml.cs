@@ -62,19 +62,19 @@ namespace JSH.Device.View
         /// <summary>
         /// 电芯扫码枪1
         /// </summary>
-        RFIDTCPReader commBatteryScan;
+        Scanner commBatteryScan;
         /// <summary>
         /// 电芯扫码枪2
         /// </summary>
-        RFIDTCPReader commBatteryScanTwo;
+        Scanner commBatteryScanTwo;
         /// <summary>
         /// 托盘扫码枪1
         /// </summary>
-        Scanner commTrayScan;
+        RFIDTCPReader commTrayScan;
         /// <summary>
         /// 托盘扫码枪2
         /// </summary>
-        Scanner commTrayScanTwo; 
+        RFIDTCPReader commTrayScanTwo; 
         /// <summary>
         /// PLC自动
         /// </summary>
@@ -229,11 +229,11 @@ namespace JSH.Device.View
         }
         protected override bool SelfCheck()
         { 
-            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false; 
-            if(!ConnectRFIDScan(ref commBatteryScan,Config.BatterycodeReaderConfig)) return false;
-            if (!ConnectRFIDScan(ref commBatteryScanTwo, Config.BatterycodeTwoReaderConfig)) return false;
-            if(!ConnectScan(ref commTrayScan,Config.TraycodeReaderConfig)) return false;
-            if(!ConnectScan(ref commTrayScanTwo,Config.TrayTwocodeReaderConfig)) return false;
+            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
+            if (!ConnectRFIDScan(ref commTrayScan, Config.BatterycodeReaderConfig)) return false;
+            if (!ConnectRFIDScan(ref commTrayScanTwo, Config.BatterycodeTwoReaderConfig)) return false;
+            if (!ConnectScan(ref commBatteryScan, Config.TraycodeReaderConfig)) return false;
+            if (!ConnectScan(ref commBatteryScanTwo, Config.TrayTwocodeReaderConfig)) return false;
             SystemToPC.SetSignalStatus(2, 1);
             commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
             ShowMsg("自检成功！");
