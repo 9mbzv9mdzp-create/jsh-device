@@ -20,6 +20,7 @@ using System.Reflection;
 using Communication.Interface;
 using Newtonsoft.Json;
 using Utility.FileHelper;
+using Fleck;
 
 namespace JSH.Device
 {
@@ -75,7 +76,8 @@ namespace JSH.Device
         )
         .Build();
          readonly LogWriter log = new LogWriter();
-
+        private WebSocketServer webSocket;
+        private List<IWebSocketConnection> allSockets = new List<IWebSocketConnection>();
         private void OnStartup(object sender, StartupEventArgs e)
         {
             // 尝试创建一个命名互斥锁
@@ -93,8 +95,14 @@ namespace JSH.Device
             _host.Start();
             //当启动的时候，找到数据库单例的引用。
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
-            GlobalPara.BaseDA.TestConnected(); 
+            GlobalPara.BaseDA.TestConnected();
 
+            webSocket = new WebSocketServer(GlobalPara.Config.WebSocketLog);
+            webSocket.Start(socket =>
+            {
+                socket.OnOpen = () => { allSockets.Add(socket); };
+                socket.OnClose = () => { allSockets.Remove(socket); }; 
+            });
 
 
             Assembly.GetExecutingAssembly().GetTypes()
@@ -109,10 +117,10 @@ namespace JSH.Device
         private void LogInstance_Log(object sender, LogEventArgs e)
         {
             //这里记录系统日志到本地  
-            //foreach (var socket in allSockets.ToList())
-            //{
-            //    socket.Send(JsonConvert.SerializeObject(e));
-            //}
+            foreach (var socket in allSockets.ToList())
+            {
+                socket.Send(JsonConvert.SerializeObject(e));
+            }
             string path = $"d:/data/device/{e.LogName}/{DateTime.Now.Year}/{DateTime.Now.Month}/{DateTime.Now:yyyyMMdd}.txt";
             log.Log(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss:ffff}:[{e.LogName}].[{e.Level}].[{e.ErrorCode}].{e.Message}");
         }

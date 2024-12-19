@@ -41,6 +41,7 @@ using Sygole.RfidReader;
 using Helper;
 using Model.VO;
 using Newtonsoft.Json;
+using System.Security.Claims;
 
 namespace JSH.Device.View
 {
@@ -205,6 +206,26 @@ namespace JSH.Device.View
             Initialzation();
         }
         #region 重写
+        protected override void UploadWCS()
+        {
+            UploadDeviceInfo(new Tools.Helper.Models.DeviceInfo()
+            {
+                Id = Config.PlcBindId,
+                Config = $"{Config.PLCConfig.IP}:{Config.PLCConfig.Port}",
+                State = new Tools.Helper.Models.DeviceState()
+                {
+                    LogServiceAddress =  GlobalPara.Config.WebSocketLog,
+                    PPM = PPM,
+                    PlcAuto = PLCAuto,
+                    IsRunning = IsRunning,
+                    RunDuration = RunDuration,
+                    UploadTime = DateTime.Now,
+                    AlarmInfo = alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
+                }
+            });
+
+        
+        }
         protected override bool SelfCheck()
         { 
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
@@ -278,36 +299,7 @@ namespace JSH.Device.View
             Main();
         }
         #endregion
-        #region chart
-        private void LoadedChart()
-        {
-            SeriesCollection = new SeriesCollection
-            {
-                 new LineSeries
-                {
-                    Title = "产量",
-                    Values = new ChartValues<double> { 60, 70, 80, 65 ,55 },
-
-                },
-                new LineSeries
-                {
-                    Title = "停机时间",
-                    Values = new ChartValues<double> { 3, 1, 0, 3 ,4 },
-
-                },
-
-
-            };
-
-            Labels = new[] { "09", "10", "11", "12", "13", "14", "15", "16", "17", "18" };
-            YFormatter = value => value + "PCS";
-        }
-
-        public SeriesCollection SeriesCollection { get; set; }
-        public string[] Labels { get; set; }
-        public Func<double, string> YFormatter { get; set; }
-
-        #endregion
+ 
 
         #region 私有方法
 
@@ -589,7 +581,8 @@ namespace JSH.Device.View
                                 AlarmStr.Remove(AlarmStr.Where(a => a.ID == block.ID).First());
                             });
                             //存入数据库
-                            GlobalPara.BaseDA.AlarmEnd(block);
+                            var data =  GlobalPara.BaseDA.AlarmEnd(block);
+                            UploadAlarmInfo(data);
 
                         }
 

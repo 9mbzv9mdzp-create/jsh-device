@@ -41,6 +41,7 @@ namespace JSH.Device.Tools.PropertyGird
         {
             var serial = pi.PropertyInfo.GetCustomAttribute<SerialAttribute>();
             var combBinds = pi.PropertyInfo.GetCustomAttribute<CombBindsAttribute>();
+            var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
             if (pi.ActualPropertyType.IsAbstract)
             {
                 ComboBox ci = new ComboBox();
@@ -297,6 +298,58 @@ namespace JSH.Device.Tools.PropertyGird
 
                 return expander;
             }  
+            else if(bindId != null)
+            {
+                var wcsUrl = GlobalPara.Config.WCSURL;
+                if (string.IsNullOrWhiteSpace(wcsUrl))
+                {
+                    return new TextBlock() { Text = $"WCS地址为空！" };
+                }
+
+                var deviceDetails = GlobalPara.WCSApi.GetDeviceDetailConfigs();
+                if (!deviceDetails.IsSuccess)
+                {
+                    return new TextBlock() { Text = $"获取WCS设备详细配置失败！{deviceDetails.Message}" };
+                }
+
+                var combo = new ComboBox
+                {
+                    IsReadOnly = true,
+
+                };
+                 
+                combo.ItemsSource = deviceDetails.Result.Select(de => de.Id+"_"+de.Description+"_"+de.ConfigType);
+
+                var value = pi.PropertyInfo.GetValue(pi.BaseValue)?.ToString();
+
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    int index = 0;
+                    for (int j = 0; j < combo.Items.Count; j++)
+                    {
+                        var item = combo.Items[j];
+                        if (item.ToString().Split('_')[0] == value)
+                        {
+                            index = j;
+                            break;
+                        }
+                    }
+                    combo.SelectedIndex = index;
+                }
+                else
+                {
+                    combo.SelectedIndex = 0;
+                    if (value == null)
+                    {
+                        pi.PropertyInfo.SetValue(pi.BaseValue, Convert.ChangeType(combo.SelectedItem.ToString().Split('_')[0], pi.ActualPropertyType));
+                    }
+                }
+                combo.SelectionChanged += (s, e) =>
+                {
+                    pi.PropertyInfo.SetValue(pi.BaseValue,Convert.ChangeType( combo.SelectedItem.ToString().Split('_')[0],pi.ActualPropertyType));
+                };
+                return combo;
+            }
             return base.CreateControl(pi, options);
         }
 

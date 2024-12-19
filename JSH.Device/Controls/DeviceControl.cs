@@ -1,5 +1,7 @@
 ﻿using Communication.Configs;
+using DataBase.Entity;
 using JSH.Device.Configs;
+using JSH.Device.Tools.Helper.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -65,7 +67,7 @@ namespace JSH.Device.Controls
                 {
                     try
                     {
-                        BackWork();
+                        BackWork(); 
                         await Task.Delay(5000);
                     }
                     catch (SqlSugar.SqlSugarException) { }
@@ -75,6 +77,23 @@ namespace JSH.Device.Controls
                         await Task.Delay(5000);
                     }
                    
+                }
+            });
+
+            Task.Run(async () =>
+            {
+                while (true)
+                {
+                    try
+                    {
+                        UploadWCS();
+                        await Task.Delay(1000);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowError($"上传WCS数据处理错误:{ex.GetExceptionString()}");
+                        await Task.Delay(5000);
+                    }
                 }
             });
         
@@ -200,7 +219,34 @@ namespace JSH.Device.Controls
             }
 
         }
+        /// <summary>
+        /// 上传设备信息
+        /// </summary>
+        /// <param name="data"></param>
+        protected void UploadDeviceInfo(DeviceInfo data)
+        {
+            GlobalPara.WCSApi.UploadUploadDeviceInfo(data);
+        }
+        /// <summary>
+        /// 在报警结束时上传至WCS
+        /// </summary>
+        /// <param name="data"></param>
+        protected void UploadAlarmInfo(wcs_alarm_h data)
+        {
+            GlobalPara.WCSApi.UploadUploadDeviceAlarm(data);
+        }
+        /// <summary>
+        /// 在扫码时上传信息
+        /// </summary>
+        /// <param name="data"></param>
+        protected void UploadScannData(wcsScannerH data)
+        {
+            GlobalPara.WCSApi.UploadScanHistory(data);
+        }
+        protected virtual void UploadWCS()
+        {
 
+        }
         /// <summary>
         /// 达到设置时间自动切换班次
         /// </summary>

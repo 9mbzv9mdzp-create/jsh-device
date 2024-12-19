@@ -9,6 +9,7 @@ namespace DataBase.Entity
     public class wcs_alarm_h
     {
         public int ID { get; set; } 
+        public string DeviceID { get; set; }
         public int AlarmID { get; set; }
         public string AlarmInfo { get; set; }
         public string  SignalDB { get; set; }
@@ -18,6 +19,5 @@ namespace DataBase.Entity
         public int EndFlag { get; set; }
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
-        public string DeviceID { get; set; }
     } 
 }

@@ -19,6 +19,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using RFIDTest.View;
 using SG_MODBUS_TCP;
 
 namespace RFIDTest
@@ -66,85 +67,55 @@ namespace RFIDTest
             }
         }
         private string infoMsg;
-
+         
         public event PropertyChangedEventHandler PropertyChanged;
 
-        SG_MODBUS_TCP.Modbus_TCP modbus = new Modbus_TCP();
+        public int ModType { get; set; }
+        int modeBusCount = 1;
+        int tcpCount = 1;
         private void Button_Click_1(object sender, RoutedEventArgs e)
         {
-            var result = modbus.Connect("192.168.1.10", 502);
-            ShowMsg($"连接{result}");
-        }
-
-        private void Button_Click_2(object sender, RoutedEventArgs e)
-        {
-            Read();
-
-        }
-        bool breakRead = false;
-        private void BtnContinueRead_Click(object sender, RoutedEventArgs e)
-        {
-            if (!breakRead)
+            if (ModType == 0)
             {
-                breakRead = true;
-                Task.Run(async () =>
+                RFID_ModbusView rm = new RFID_ModbusView();
+                TabItem item = new TabItem();
+                item.Content = rm;
+                item.Header = $"RFID_Modbus_{modeBusCount}_"+"{0}";
+                item.Tag = $"RFID_Modbus_{modeBusCount}_"+"{0}";
+                rm.ReadReuslt = (result) =>
                 {
-                    while (breakRead)
+                    Application.Current.Dispatcher.Invoke(() =>
                     {
-                        try
-                        {
-                            Read();
+                        string header = item.Tag.ToString();
+                        item.Header = string.Format(header, result);
+                    });
+                
 
-                        }
-                        catch (Exception ex)
-                        {
-
-                            ShowMsg(ex.Message);
-                        }
-                        await Task.Delay(500);
-                    }
-                });
+                };
+                modeBusCount++;
+                Tc.Items.Add(item);
             }
             else
             {
-                breakRead = false;
+                RFID_TCPView rm = new RFID_TCPView();
+                TabItem item = new TabItem();
+                item.Content = rm;
+                item.Header = $"RFID_TCP_{tcpCount}_" + "{0}";
+                item.Tag = $"RFID_TCP_{tcpCount}_" + "{0}";
+                rm.ReadReuslt = (result) =>
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        string header = item.Tag.ToString();
+                        item.Header = string.Format(header, result);//  header + "_" + result;
+                    });
+                };
+                tcpCount++;
+                Tc.Items.Add(item);
             }
         }
-        int maxLeght = 15;
-        private void Read()
-        {
-            int index = SelectIndex;//对于主站的编号 0-7
-            byte[] datas_r = new byte[15];//这里的大小等于PDA写入的大小
-            var result = modbus.ReadData(index, (ushort)0, maxLeght, ref datas_r);//这里同理，起始地址为0-35
 
-            if (result == Status_enum.SUCCESS)
-            {
-                ShowMsg($"读取站号[{SelectIndex}]数据成功:{Encoding.UTF8.GetString(datas_r)}");
-            }
-            else
-            {
-                ShowMsg($"读取[{SelectIndex}]数据失败{result}");
-            }
-        } 
-
-        private void BtnWirte_Click(object sender, RoutedEventArgs e)
-        {
-            string value = TbInput.Text;
-            if (string.IsNullOrEmpty(value)) return;
-            Type type = modbus.GetType();
-             
-            MethodInfo methodInfo = type.GetMethod("WriteData", BindingFlags.NonPublic | BindingFlags.Instance);
-            var data = Encoding.UTF8.GetBytes(value);
-            var result =(Status_enum) methodInfo.Invoke(modbus, new object[] { SelectIndex, (ushort)0, maxLeght, data });
-
-            if (result == Status_enum.SUCCESS)
-            {
-                ShowMsg($"写入站号[{SelectIndex}]数据{value}成功!");
-            }
-            else
-            {
-                ShowMsg($"写入站号[{SelectIndex}]数据:{value}失败{result}");
-            }
-        }
+     
+      
     }
 }

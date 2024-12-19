@@ -1,6 +1,7 @@
 ﻿using Communication.Configs;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -26,7 +27,12 @@ namespace JSH.Device
             DbUserName = "root",
             DbType = Communication.Configs.DBType.MySql,
         };
-         
+ 
+        [DisplayName("WCS接口地址")]
+        [Description("地址格式:https://192.168.11.10:7788")] 
+        public string WCSURL { get; set; }
+ 
+        public string WebSocketLog { get; set; } = "ws://127.0.0.1:9588";
         /// <summary>
         /// 信息字体大小
         /// </summary>

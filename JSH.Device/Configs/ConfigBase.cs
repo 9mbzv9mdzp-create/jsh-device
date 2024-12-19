@@ -19,7 +19,7 @@ namespace JSH.Device.Configs
         [Category("基础设置|界面显示")]
         [DisplayName("设备ID")]
         public string DeviceId { get; set; }
-
+   
         [Category("基础设置|界面显示")]
         [DisplayName("线路名称")]
         public string LineName { get; set; } = "X X X 生产线";
@@ -41,6 +41,8 @@ namespace JSH.Device.Configs
         public string DayShiftInsertTime { get; set; }//记录白班的插入时间
         [Browsable(false )] 
         public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
+
+       
         
     }
     public enum Shifts

@@ -1,5 +1,6 @@
 ﻿using Communication.Configs;
 using DataBase.DAL;
+using Helper;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ namespace JSH.Device
     {
         private static readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_Device_Config.json"; 
         private static SystemConfig config;
+        private static WCSApiHelper wcsApiHelper;
         #region 登录
 
         /// <summary>
@@ -98,10 +100,24 @@ namespace JSH.Device
 
         #region 数据库相关
 
-        public static BaseDataAccess BaseDA { get; set; } 
+        public static BaseDataAccess BaseDA { get; set; }
 
 
         #endregion
+
+        public static WCSApiHelper WCSApi
+        {
+            get
+            {
+           
+                if (wcsApiHelper == null)
+                {
+                    wcsApiHelper = new WCSApiHelper(Config.WCSURL);
+                }
+                wcsApiHelper.URL = Config.WCSURL;
+                return wcsApiHelper;
+            }
+        }
         /// <summary>
         /// 未登录或者登陆超时，自动跳转至登录页面
         /// </summary>

@@ -1,4 +1,5 @@
 ﻿using Communication.Configs;
+using JSH.Device.Tools.PropertyGird;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -13,7 +14,9 @@ namespace JSH.Device.Configs.RobotConfig
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
         public TCPConfig PLCConfig { get; set; }
-
+        [Category("通信设置|PLC")] 
+        [BindID]
+        public int PlcBindId { get; set; }
         [Category("通信设置|读码器")]
         [DisplayName("电芯读码器1通信配置")]
         public TCPClientConfig BatterycodeReaderConfig { get; set; }

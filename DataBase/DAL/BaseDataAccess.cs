@@ -157,16 +157,17 @@ namespace DataBase.DAL
                 DeviceID=alarm.DeviceID
             }).ExecuteCommand() > 0;
         }
-        public bool AlarmEnd(wcs_alarm_dic alarm)
-        { 
-          return Db.Updateable<wcs_alarm_h>()
-          .SetColumns(a => new wcs_alarm_h
-          {
-              EndFlag = 1,
-              EndTime = DateTime.Now
-          })
-          .Where(a => a.AlarmID == alarm.ID && a.EndFlag ==0&&a.DeviceID==alarm.DeviceID)
-          .ExecuteCommand() > 0;
+        public wcs_alarm_h AlarmEnd(wcs_alarm_dic alarm)
+        {
+              Db.Updateable<wcs_alarm_h>()
+            .SetColumns(a => new wcs_alarm_h
+            {
+                EndFlag = 1,
+                EndTime = DateTime.Now
+            })
+            .Where(a => a.AlarmID == alarm.ID && a.EndFlag == 0 && a.DeviceID == alarm.DeviceID).ExecuteCommand();
+
+            return Db.Queryable<wcs_alarm_h>().Where(a => a.AlarmID == alarm.ID).First();
         }
         public bool AlarmEndFromStart( )
         {

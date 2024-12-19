@@ -58,6 +58,9 @@
     <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
       <HintPath>..\packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
+    <Reference Include="Fleck, Version=1.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Fleck.1.2.0\lib\net45\Fleck.dll</HintPath>
+    </Reference>
     <Reference Include="LiveCharts, Version=0.9.7.0, Culture=neutral, PublicKeyToken=0bc1f845d1ebb8df, processorArchitecture=MSIL">
       <HintPath>..\packages\LiveCharts.0.9.7\lib\net45\LiveCharts.dll</HintPath>
     </Reference>
@@ -175,6 +178,9 @@
     <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\RBush.4.0.0\lib\net47\RBush.dll</HintPath>
     </Reference>
+    <Reference Include="RestSharp, Version=112.1.0.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.112.1.0\lib\net48\RestSharp.dll</HintPath>
+    </Reference>
     <Reference Include="SG_MODBUS_TCP, Version=9.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Lib\SG_MODBUS_TCP.dll</HintPath>
@@ -270,10 +276,15 @@
       <DependentUpon>PLCAlarmInfoWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="System\SystemConfig.cs" />
-    <Compile Include="Tools\CodeReader\BarcodeReader.cs" />
-    <Compile Include="Tools\CodeReader\RFIDReader.cs" />
-    <Compile Include="Tools\CodeReader\Scanner.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
+    <Compile Include="Tools\Helper\HttpHelper.cs" />
+    <Compile Include="Tools\Helper\Models\DeviceInfo.cs" />
+    <Compile Include="Tools\Helper\Models\DeviceState.cs" />
+    <Compile Include="Tools\Helper\Models\Response.cs" />
+    <Compile Include="Tools\Helper\Models\wcsDeviceConfigDetail.cs" />
+    <Compile Include="Tools\Helper\Models\wcsScannerH.cs" />
+    <Compile Include="Tools\Helper\WCSApiHelper.cs" />
+    <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
     <Compile Include="Tools\PropertyGird\RangedFloat.cs" />
     <Compile Include="Tools\ScannerBase\BarcodeReader.cs" />
