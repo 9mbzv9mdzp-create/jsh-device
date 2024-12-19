@@ -18,5 +18,6 @@ namespace DataBase.Entity
         public int EndFlag { get; set; }
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
+        public string DeviceID { get; set; }
     } 
 }

@@ -39,7 +39,7 @@ namespace JSH.Device.View.InternalView
         private DataTable dt;
         private DataTable dt2;
         private DataTable dt3;
-        public int DeviceId = 3;
+        public string DeviceId;
         public DataTable Dt { get => dt; set => SetProperty(ref dt, value); }
         public DataTable Dt2 { get =>dt2; set => SetProperty(ref dt2, value); }
         public DataTable Dt3 { get => dt3; set => SetProperty(ref dt3, value); }
@@ -73,9 +73,9 @@ namespace JSH.Device.View.InternalView
         private void SearchTestData(object sender, RoutedEventArgs e)
         {
             var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-            if (Data.DeviceId == 2)
+            if (Data.DeviceId == "2")
                 s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-            else if (Data.DeviceId == 1)
+            else if (Data.DeviceId == "1")
                 s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
 
             Data.Dt = s;
@@ -197,8 +197,7 @@ namespace JSH.Device.View.InternalView
         #region AlarmData
         private void SearchAlarmData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAlarmH(AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
-                if(Data.DeviceId == 2){ }
+            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId,AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
             Data.Dt3 = s;
         }
         private void AlarmCheckBox_Checked(object sender, RoutedEventArgs e)
@@ -299,7 +298,7 @@ namespace JSH.Device.View.InternalView
             List<CollectData> datas=new List<CollectData>();
             foreach (DataRow row in dataRows)
             {
-                if (Data.DeviceId == 3)
+                if (Data.DeviceId == "3")
                 {
                     datas.Add(new CollectData()
                     {
@@ -320,7 +319,7 @@ namespace JSH.Device.View.InternalView
             try
             {
                 var mesReuslt = "";
-                if (Data.DeviceId == 3)
+                if (Data.DeviceId == "3")
                 {
                     mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
                     {
@@ -328,7 +327,7 @@ namespace JSH.Device.View.InternalView
                         Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView.HandleConfigPath).MessPara,
                     });
                 }
-                else if(Data.DeviceId == 2)
+                else if(Data.DeviceId == "2")
                 {
 
                 }

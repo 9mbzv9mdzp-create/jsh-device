@@ -10,7 +10,7 @@ namespace DataBase.Entity
     {
         public int ID { get; set; }
         public string TrayCode { get; set; }
-        public string ChannelNo { get; set; }
+        public int ChannelNo { get; set; }
         public string BatteryCode { get; set; }
         public string Result { get; set; }
         public DateTime? TestTime { get; set; }

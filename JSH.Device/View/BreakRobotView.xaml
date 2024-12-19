@@ -99,10 +99,10 @@
                             <RowDefinition></RowDefinition>
                         </Grid.RowDefinitions>
 
-                        <myc:Tray x:Name="TrayBreak1" Grid.Row="0" MaxRow="2" TrayTitle="拆盘1" CellCount="24" Margin="5" ></myc:Tray>
+                        <myc:Tray x:Name="TrayBreak1" Grid.Row="0" MaxRow="2" TrayTitle="拆盘1" CellCount="36" Margin="5" ></myc:Tray>
 
-                        <myc:Tray x:Name="TrayBreak2" Grid.Row="1" MaxRow="2" TrayTitle="拆盘2" CellCount="24" Margin="5" ></myc:Tray>
-                        <myc:Tray Grid.Row="2" MaxRow="2" TrayTitle="复测盘" CellCount="24"                     Margin="5" ></myc:Tray>
+                        <myc:Tray x:Name="TrayBreak2" Grid.Row="1" MaxRow="2" TrayTitle="拆盘2" CellCount="36" Margin="5" ></myc:Tray>
+                        <myc:Tray Grid.Row="2" MaxRow="2" TrayTitle="复测盘" CellCount="36"                     Margin="5" ></myc:Tray>
 
                     </Grid>
 

@@ -42,9 +42,9 @@ namespace DataBase.DAL
         {
             return Db.Queryable<wcs_ocv_meter>().ToList();
         }
-        public List<wcs_alarm_dic> GetAlarms()
+        public List<wcs_alarm_dic> GetAlarms(string DeviceID)
         {
-            return Db.Queryable<wcs_alarm_dic>().ToList();
+            return Db.Queryable<wcs_alarm_dic>().Where(x=>x.DeviceID==DeviceID).ToList();
         }
         /// <summary>
         /// 根据设备编号更新对应的键值对配置 
@@ -154,6 +154,7 @@ namespace DataBase.DAL
                 SignalDB = alarm.SignalDB,
                 StartTime = DateTime.Now,
                 DBLocation = alarm.DBLocation, 
+                DeviceID=alarm.DeviceID
             }).ExecuteCommand() > 0;
         }
         public bool AlarmEnd(wcs_alarm_dic alarm)
@@ -164,7 +165,7 @@ namespace DataBase.DAL
               EndFlag = 1,
               EndTime = DateTime.Now
           })
-          .Where(a => a.AlarmID == alarm.ID && a.EndFlag ==0)
+          .Where(a => a.AlarmID == alarm.ID && a.EndFlag ==0&&a.DeviceID==alarm.DeviceID)
           .ExecuteCommand() > 0;
         }
         public bool AlarmEndFromStart( )
@@ -249,6 +250,8 @@ namespace DataBase.DAL
                 TestValue = master.TestValue,
             }).ExecuteCommand() > 0;
         }
+
+        #region DeviceData页面数据
         /// <summary>
         /// 获取历史OCV测试数据
         /// </summary>
@@ -434,9 +437,9 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTAlarmH(string alarmstr, string startTime, string endTime)
+        public DataTable GetDTAlarmH(string DeviceID,string alarmstr, string startTime, string endTime)
         {
-            var list = Db.Queryable<wcs_alarm_h>();
+            var list = Db.Queryable<wcs_alarm_h>().Where(x => x.DeviceID == DeviceID);
             DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(alarmstr))
             {
@@ -606,7 +609,7 @@ namespace DataBase.DAL
             dt.Columns["Result"].ColumnName = "解绑结果";
             return dt;
         }
-
+        #endregion
         public bool InserProductionLog(wcs_device_production_log data)
         {
             return Db.Insertable(data).ExecuteCommand() > 0;
@@ -673,6 +676,7 @@ namespace DataBase.DAL
             var result = Db.Queryable<sys_user>().Any(x => x.suAccountNum == user.suAccountNum && x.suPwd == user.suPwd);
             return result;
         }
+        #region 用户、角色
         /// <summary>
         /// 获取用户信息
         /// </summary>
@@ -797,6 +801,97 @@ namespace DataBase.DAL
         {
             return Db.Updateable(role).Where(x => x.ID == role.ID).ExecuteCommand() > 0;
         }
+        #endregion
+
+        #region 组盘机器人
+        /// <summary>
+        /// 获取组盘数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_stacking_test> GetStackingTest(int TrayType)
+        {
+            return Db.Queryable<wcs_stacking_test>().Where(x=>x.TrayType== TrayType).ToList();
+        }
+        /// <summary>
+        /// 添加单条组盘数据
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool AddStackTest(wcs_stacking_test StackingTest)
+        {
+            return Db.Insertable(StackingTest).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 修改单条组盘数据
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool UpdateStackTest(wcs_stacking_test StackingTest,string battcode)
+        {
+            return Db.Updateable(StackingTest).ExecuteCommand() > 0;
+        }
+        public bool UpdateStackTest(int type,int channel,string battcode,string result)
+        {
+            return Db.Updateable<wcs_stacking_test>()
+                .SetColumns(it => new wcs_stacking_test
+                {
+                    BatteryCode = battcode,
+                    TestTime = DateTime.Now,
+                    Result= result, 
+                })
+                .Where(x => x.TrayType == type & x.ChannelNo == channel)
+                .ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加历史组盘记录
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool AddSTackH(wcs_stacking_test StackingTest)
+        {
+            return Db.Insertable<wcs_stacking_h>(new wcs_stacking_h
+            {
+                BatteryCode=StackingTest.BatteryCode,
+                ChannelNo=StackingTest.ChannelNo,
+                Result=StackingTest.Result,
+                TestTime=StackingTest.TestTime,
+                TrayCode=StackingTest.TrayCode, 
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除条码
+        /// </summary>
+        /// <param name="type">托盘1、2</param>
+        public List<wcs_stacking_test> ClearSTackTest(int type)
+        {
+            Db.Updateable<wcs_stacking_test>().SetColumns(it => new wcs_stacking_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type).ToList();
+        }
+        /// <summary>
+        /// 清除电芯条码 添加托盘条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="traycode"></param>
+        /// <returns></returns>
+        public List<wcs_stacking_test> ClearSTackTest(int type,string traycode)
+        {
+            Db.Updateable<wcs_stacking_test>().SetColumns(it => new wcs_stacking_test
+            {
+                BatteryCode = "",
+                TrayCode = traycode,
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type).ToList();
+        }
+        #endregion
     }
 }
     

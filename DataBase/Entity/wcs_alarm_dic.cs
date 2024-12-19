@@ -14,5 +14,6 @@ namespace DataBase.Entity
 
         public int DBLocation { get; set; }
         public string SignalStartDB { get; set; }
+        public string DeviceID { get; set; }
     }
 }

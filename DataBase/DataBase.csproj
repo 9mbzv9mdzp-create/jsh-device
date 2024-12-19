@@ -100,6 +100,8 @@
     <Compile Include="Entity\sys_role.cs" />
     <Compile Include="Entity\sys_uploadoutput_status.cs" />
     <Compile Include="Entity\sys_user.cs" />
+    <Compile Include="Entity\VO\DeviceInfo.cs" />
+    <Compile Include="Entity\VO\DeviceState.cs" />
     <Compile Include="Entity\wcs_alarm_dic.cs" />
     <Compile Include="Entity\wcs_alarm_h.cs" />
     <Compile Include="Entity\wcs_break_h.cs" />
@@ -111,6 +113,7 @@
     <Compile Include="Entity\wcs_ocv_test.cs" />
     <Compile Include="Entity\wcs_screen_config.cs" />
     <Compile Include="Entity\wcs_stacking_h.cs" />
+    <Compile Include="Entity\wcs_stacking_test.cs" />
     <Compile Include="GetDBBase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

@@ -160,6 +160,10 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="NModbus4, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\NModbus4.dll</HintPath>
+    </Reference>
     <Reference Include="PropertyTools, Version=0.0.1.0, Culture=neutral, PublicKeyToken=ea0c9f2b460934d0, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Lib\PropertyTools.dll</HintPath>
@@ -171,12 +175,20 @@
     <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\RBush.4.0.0\lib\net47\RBush.dll</HintPath>
     </Reference>
+    <Reference Include="SG_MODBUS_TCP, Version=9.0.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\SG_MODBUS_TCP.dll</HintPath>
+    </Reference>
     <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
       <HintPath>..\packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
     </Reference>
     <Reference Include="SqlSugar, Version=5.1.4.170, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\Debug\SqlSugar.dll</HintPath>
+    </Reference>
+    <Reference Include="Sygole.RfidReader, Version=1.21.0.10, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\Sygole.RfidReader.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -264,6 +276,10 @@
     <Compile Include="Tools\DiskProvider.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
     <Compile Include="Tools\PropertyGird\RangedFloat.cs" />
+    <Compile Include="Tools\ScannerBase\BarcodeReader.cs" />
+    <Compile Include="Tools\ScannerBase\RFIDModebusReader.cs" />
+    <Compile Include="Tools\ScannerBase\RFIDTCPReader.cs" />
+    <Compile Include="Tools\ScannerBase\Scanner.cs" />
     <Compile Include="View\BreakRobotView.xaml.cs">
       <DependentUpon>BreakRobotView.xaml</DependentUpon>
     </Compile>
@@ -457,10 +473,13 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="jsh_device.sql" />
+    <Content Include="Lib\NModbus4.dll" />
     <Content Include="Lib\PropertyTools.dll" />
     <Content Include="Lib\PropertyTools.pdb" />
     <Content Include="Lib\PropertyTools.Wpf.dll" />
     <Content Include="Lib\PropertyTools.Wpf.pdb" />
+    <Content Include="Lib\SG_MODBUS_TCP.dll" />
+    <Content Include="Lib\Sygole.RfidReader.dll" />
     <Content Include="Lib\Wpf.Ui.Abstractions.dll" />
     <Content Include="Lib\Wpf.Ui.DependencyInjection.dll" />
     <Content Include="Lib\Wpf.Ui.dll" />

@@ -152,7 +152,7 @@ namespace JSH.Device.View
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData()
             {
                  Dt=GlobalPara.BaseDA.GetDTBreakH("","","",""),
-                 DeviceId=1
+                 DeviceId=Config.DeviceId,
 
             });
         }

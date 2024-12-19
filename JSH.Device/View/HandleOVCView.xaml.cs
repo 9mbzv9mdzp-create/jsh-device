@@ -277,7 +277,7 @@ namespace JSH.Device.View
 
             if (InDesignMode) return;
             Config = JsonHelper.ReadJson<HandleOCVConfig>(ConfigPath, true);
-            Alarms = GlobalPara.BaseDA.GetAlarms();
+            Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
             GlobalPara.BaseDA.AlarmEndFromStart();//把没有完结的报警自动结束，标记为异常结束
             LogName = "手动OCV日志";
             TestData = GlobalPara.BaseDA.GetCurrentOcvTest();
@@ -1013,8 +1013,8 @@ namespace JSH.Device.View
                 //todo:构建显示数据
                 Dt = GlobalPara.BaseDA.GetDTOcvTestH("", "", "", ""),
                 Dt2 = GlobalPara.BaseDA.GetDTOcvMasterH("", ""),
-                Dt3 = GlobalPara.BaseDA.GetDTAlarmH("", "", ""),
-                
+                Dt3 = GlobalPara.BaseDA.GetDTAlarmH(Config.DeviceId,"", "", ""),
+                DeviceId=Config.DeviceId
             });
         }
         private void BtnConfig_Click(object sender, RoutedEventArgs e)

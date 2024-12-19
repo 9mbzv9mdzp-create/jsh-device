@@ -16,7 +16,8 @@ namespace JSH.Device.Configs
         [DisplayName("标题名称")]
         public string TitleName { get; set; } = "X X X 测 试 系 统";
 
-        [ReadOnly(true)]
+        [Category("基础设置|界面显示")]
+        [DisplayName("设备ID")]
         public string DeviceId { get; set; }
 
         [Category("基础设置|界面显示")]

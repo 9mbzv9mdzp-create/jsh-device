@@ -64,6 +64,7 @@
     <Compile Include="FileHelper\FileHelper.cs" />
     <Compile Include="FileHelper\IniFile.cs" />
     <Compile Include="FileHelper\LogWriter.cs" />
+    <Compile Include="HttpHelper\HttpHelper.cs" />
     <Compile Include="JConverter\AttributeBasedJsonConverter.cs" />
     <Compile Include="JsonHelper.cs" />
     <Compile Include="JConverter\PolyConverter.cs" />
