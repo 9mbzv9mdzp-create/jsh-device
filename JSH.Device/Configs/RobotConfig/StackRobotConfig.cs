@@ -13,16 +13,25 @@ namespace JSH.Device.Configs.RobotConfig
     {
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
-        public TCPConfig PLCConfig { get; set; }
-        [Category("通信设置|PLC")] 
+        public SiemensConfig PLCConfig { get; set; }
+        [Category("通信设置|PLC")]
+        [DisplayName("PLC类型配置")]
         [BindID]
         public int PlcBindId { get; set; }
-        [Category("通信设置|读码器")]
+        [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器1通信配置")]
         public TCPClientConfig BatterycodeReaderConfig { get; set; }
-        [Category("通信设置|读码器")]
+        [Category("通信设置|电芯读码器")]
+        [DisplayName("电芯读码器1类型配置")]
+        [BindID]
+        public int BatterycodeReaderId { get; set; }
+        [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器2通信配置")]
         public TCPClientConfig BatterycodeTwoReaderConfig { get; set; }
+        [Category("通信设置|电芯读码器")]
+        [DisplayName("电芯读码器2类型配置")]
+        [BindID]
+        public int BatterycodeTwoReaderId { get; set; }
 
         [Category("通信设置|读码器")]
         [DisplayName("组盘1读码器通信配置")]
@@ -90,11 +99,6 @@ namespace JSH.Device.Configs.RobotConfig
 
 
 
-        [Category("通信设置|上层通信")]
-        [DisplayName("WCS接口地址")]
-        [Description("地址格式:https://192.168.11.10:7788")]
-
-        public string WCSURL { get; set; }
         [Category("通信设置|上层通信")]
         [DisplayName("MES接口地址")]
         [Description("地址格式:https://192.168.11.10:7788")]

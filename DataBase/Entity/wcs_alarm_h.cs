@@ -9,7 +9,7 @@ namespace DataBase.Entity
     public class wcs_alarm_h
     {
         public int ID { get; set; } 
-        public string DeviceID { get; set; }
+        public int DeviceID { get; set; }
         public int AlarmID { get; set; }
         public string AlarmInfo { get; set; }
         public string  SignalDB { get; set; }

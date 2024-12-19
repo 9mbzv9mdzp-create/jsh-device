@@ -42,7 +42,7 @@ namespace DataBase.DAL
         {
             return Db.Queryable<wcs_ocv_meter>().ToList();
         }
-        public List<wcs_alarm_dic> GetAlarms(string DeviceID)
+        public List<wcs_alarm_dic> GetAlarms(int DeviceID)
         {
             return Db.Queryable<wcs_alarm_dic>().Where(x=>x.DeviceID==DeviceID).ToList();
         }
@@ -438,7 +438,7 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTAlarmH(string DeviceID,string alarmstr, string startTime, string endTime)
+        public DataTable GetDTAlarmH(int DeviceID,string alarmstr, string startTime, string endTime)
         {
             var list = Db.Queryable<wcs_alarm_h>().Where(x => x.DeviceID == DeviceID);
             DataTable dt = new DataTable();

@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2024-12-19 11:40:36
+Date: 2024-12-19 18:32:11
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -102,7 +102,7 @@ CREATE TABLE `wcs_alarm_dic` (
   `SignalDB` varchar(255) DEFAULT NULL,
   `DBLocation` int(11) DEFAULT NULL,
   `SignalStartDB` varchar(255) DEFAULT NULL,
-  `DeviceID` varchar(255) NOT NULL,
+  `DeviceID` int(11) NOT NULL,
   PRIMARY KEY (`ID`)
 ) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8;
 
@@ -180,7 +180,7 @@ INSERT INTO `wcs_alarm_dic` VALUES ('64', '预留', 'V8025.7', '7', 'V8022', '3'
 DROP TABLE IF EXISTS `wcs_alarm_h`;
 CREATE TABLE `wcs_alarm_h` (
   `ID` int(11) NOT NULL AUTO_INCREMENT,
-  `DeviceID` varchar(255) NOT NULL,
+  `DeviceID` int(11) NOT NULL,
   `AlarmID` int(11) DEFAULT NULL,
   `AlarmInfo` varchar(255) DEFAULT NULL,
   `SignalDB` varchar(255) DEFAULT NULL,

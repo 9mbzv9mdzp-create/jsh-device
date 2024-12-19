@@ -18,7 +18,7 @@ namespace JSH.Device.Configs
 
         [Category("基础设置|界面显示")]
         [DisplayName("设备ID")]
-        public string DeviceId { get; set; }
+        public int DeviceId { get; set; }
    
         [Category("基础设置|界面显示")]
         [DisplayName("线路名称")]

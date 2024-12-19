@@ -62,19 +62,19 @@ namespace JSH.Device.View
         /// <summary>
         /// 电芯扫码枪1
         /// </summary>
-        BarcodeReader commBatteryScan;
+        RFIDTCPReader commBatteryScan;
         /// <summary>
         /// 电芯扫码枪2
         /// </summary>
-        BarcodeReader commBatteryScanTwo;
+        RFIDTCPReader commBatteryScanTwo;
         /// <summary>
         /// 托盘扫码枪1
         /// </summary>
-        BarcodeReader commTrayScan;
+        Scanner commTrayScan;
         /// <summary>
         /// 托盘扫码枪2
         /// </summary>
-        BarcodeReader commTrayScanTwo; 
+        Scanner commTrayScanTwo; 
         /// <summary>
         /// PLC自动
         /// </summary>
@@ -208,6 +208,7 @@ namespace JSH.Device.View
         #region 重写
         protected override void UploadWCS()
         {
+            if (Config == null||Config.PLCConfig==null) return;
             UploadDeviceInfo(new Tools.Helper.Models.DeviceInfo()
             {
                 Id = Config.PlcBindId,
@@ -228,12 +229,11 @@ namespace JSH.Device.View
         }
         protected override bool SelfCheck()
         { 
-            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            if (!ConnectScan(ref commBatteryScan, Config.BatterycodeReaderConfig)) return false;
-            if (!ConnectScan(ref commBatteryScanTwo, Config.BatterycodeTwoReaderConfig)) return false;
-            if (!ConnectScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
-            if (!ConnectScan(ref commTrayScanTwo, Config.TrayTwocodeReaderConfig)) return false;
-
+            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false; 
+            if(!ConnectRFIDScan(ref commBatteryScan,Config.BatterycodeReaderConfig)) return false;
+            if (!ConnectRFIDScan(ref commBatteryScanTwo, Config.BatterycodeTwoReaderConfig)) return false;
+            if(!ConnectScan(ref commTrayScan,Config.TraycodeReaderConfig)) return false;
+            if(!ConnectScan(ref commTrayScanTwo,Config.TrayTwocodeReaderConfig)) return false;
             SystemToPC.SetSignalStatus(2, 1);
             commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
             ShowMsg("自检成功！");
@@ -275,27 +275,7 @@ namespace JSH.Device.View
             {
                 ShowError("PLC报警中");
                 return;
-            }
-            #region 上传设备信息 
-            //string[] str = new string[AlarmStr.ToArray().Length];
-            //foreach (var item in AlarmStr.ToArray())
-            //{
-            //    str[item.ID] = item.AlarmInfo;
-            //}
-            //Utility.HttpHelper.HttpHelper.HttpPost(Config.WCSURL + "/api/DeviceState/UploadDeviceInfo", JsonConvert.SerializeObject(new DeviceInfo()
-            //{
-            //    Id=int.Parse(Config.DeviceId),
-            //    State=new DeviceState()
-            //    {
-            //       LogServiceAddress=ConfigPath, 
-            //       IsRunning=IsRunning,
-            //       PlcAuto=PLCAuto,
-            //       AlarmInfo= str,
-            //       PPM=PPM,
-            //       RunDuration=1
-            //    }, 
-            //}));
-            #endregion
+            } 
             Main();
         }
         #endregion
@@ -382,7 +362,8 @@ namespace JSH.Device.View
             TrayBreak2.BtRescan.Click += TrayReScan;
 
             if (InDesignMode) return;
-            Config = JsonHelper.ReadJson<StackRobotConfig>(ConfigPath, true); 
+            Config = JsonHelper.ReadJson<StackRobotConfig>(ConfigPath, true);
+            Config.DeviceId = Config.PlcBindId;
             Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
             TrayOneBatteryCodes = GlobalPara.BaseDA.GetStackingTest(1);
             TrayTwoBatteryCodes = GlobalPara.BaseDA.GetStackingTest(2);
@@ -451,9 +432,27 @@ namespace JSH.Device.View
         #region 扫码枪
 
         #region 扫码枪连接 
-        bool ConnectScan(ref BarcodeReader barcode, Communication.Configs.ConfigBase configBase)
+        bool ConnectRFIDScan(ref RFIDTCPReader reader,TCPClientConfig config)
         {
+            reader=new RFIDTCPReader(config);
+            if (!reader.Connection(out string msg))
+            {
+                ShowMsg($"{msg} ");
+                return false;
+            }
+            ShowMsg($"{msg} "); 
             return true; 
+        }
+        bool ConnectScan(ref Scanner scanner,TCPClientConfig config)
+        {
+            scanner = new Scanner(config);
+            if (!scanner.Connection(out string msg))
+            {
+                ShowMsg($"{msg} ");
+                return false;
+            }
+            ShowMsg($"{msg} ");
+            return true;
         }
         #endregion
 
@@ -620,6 +619,12 @@ namespace JSH.Device.View
                             ShowMsg($"电芯1获取条码成功[{code}]");
                             ScanBatteryCodes[0] = Config.ScanBatteryCodeOne = code;
                             UIDataDisplay(ScanTrayBreak, ScanBatteryCodes);
+                            UploadScannData(new Tools.Helper.Models.wcsScannerH()
+                            {
+                                ScannerCode=code,
+                                RecordTime=DateTime.Now,
+                                ScannerId=Config.DeviceId,
+                            });
                             BattScanStep[0] = 2;
                         }
                         else
@@ -684,6 +689,12 @@ namespace JSH.Device.View
                             ShowMsg($"电芯2获取条码成功[{code}]");
                             ScanBatteryCodes[1]=Config.ScanBatteryCodeTwo=code;
                             UIDataDisplay(ScanTrayBreak, ScanBatteryCodes);
+                            UploadScannData(new Tools.Helper.Models.wcsScannerH()
+                            {
+                                ScannerCode = code,
+                                RecordTime = DateTime.Now,
+                                ScannerId = Config.DeviceId,
+                            }); 
                             BattScanStep[1] = 2;
                         }
                         else
@@ -746,7 +757,7 @@ namespace JSH.Device.View
             #endregion
             #region 移位机械手
 
-            #region 移位上机械手1
+            #region 移位上机械手
 
             #region 抓取位1上爪
             if (PLCReqUpClaw > 0)
@@ -757,10 +768,10 @@ namespace JSH.Device.View
                     ClawBatteryCodes[0] = GrabBatteryCodes[0];
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
                     UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    ShowMsg($"抓取位1 移位上机械手1，发送PLC指令成功");
+                    ShowMsg($"抓取位1 移位上机械手，发送PLC指令成功");
                 }
                 else
-                    ShowError($"抓取位1 移位上机械手1，发送PLC指令失败");
+                    ShowError($"抓取位1 移位上机械手，发送PLC指令失败");
             }
             #endregion
             #region 抓取位2上爪
@@ -769,19 +780,27 @@ namespace JSH.Device.View
                 var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                 if (result.IsSuccess)
                 { 
-                    ClawBatteryCodes[0] = GrabBatteryCodes[0];
+                    ClawBatteryCodes[1] = GrabBatteryCodes[1];
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
                     UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    ShowMsg($"抓取位2 移位上机械手1，发送PLC指令成功");
+                    ShowMsg($"抓取位2 移位上机械手，发送PLC指令成功");
                 }
                 else
-                    ShowError($"抓取位2 移位上机械手1，发送PLC指令失败");
+                    ShowError($"抓取位2 移位上机械手，发送PLC指令失败");
+                GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+                {
+                    Count = 1,
+                    DeviceID = Config.DeviceId,
+                    OperationTime = DateTime.Now,
+                    OperationType = "UpClaw",
+                    Result = result.IsSuccess ? 1 : 2
+                });
             }
             #endregion
 
             #endregion
 
-            #region 移位下机械手1
+            #region 移位下机械手
             #region 组盘1下爪
             if (PLCReqDownClaw > 0)
             {
@@ -790,14 +809,25 @@ namespace JSH.Device.View
                 if (result.IsSuccess)
                 {
                     TrayOneBatteryCodes.Where(x => x.ChannelNo == channel).First().BatteryCode = ClawBatteryCodes[0];
+                    TrayOneBatteryCodes.Where(x => x.ChannelNo == (channel + 1)).First().BatteryCode = ClawBatteryCodes[1];
                     UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
                     GlobalPara.BaseDA.UpdateStackTest(1, channel, ClawBatteryCodes[0], "1");
+                    GlobalPara.BaseDA.UpdateStackTest(1, (channel + 1), ClawBatteryCodes[1], "1");
                     ClawBatteryCodes[0] = "";
+                    ClawBatteryCodes[1] = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    ShowMsg($"组盘1 移位下机械手1，发送PLC指令成功");
+                    ShowMsg($"组盘1 移位下机械手，发送PLC指令成功");
                 }
                 else
-                    ShowError($"组盘1 移位下机械手1，发送PLC指令失败");
+                    ShowError($"组盘1 移位下机械手，发送PLC指令失败");
+                GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+                {
+                    Count = 1,
+                    DeviceID = Config.DeviceId,
+                    OperationTime = DateTime.Now,
+                    OperationType = "DownClaw",
+                    Result = result.IsSuccess ? 1 : 2
+                });
             }
             #endregion
             #region 组盘2下爪
@@ -808,14 +838,25 @@ namespace JSH.Device.View
                 if (result.IsSuccess)
                 {
                     TrayTwoBatteryCodes.Where(x => x.ChannelNo == channel).First().BatteryCode = ClawBatteryCodes[0];
+                    TrayTwoBatteryCodes.Where(x => x.ChannelNo == (channel+1)).First().BatteryCode = ClawBatteryCodes[1];
                     UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
                     GlobalPara.BaseDA.UpdateStackTest(2, channel, ClawBatteryCodes[0], "1");
+                    GlobalPara.BaseDA.UpdateStackTest(2, (channel + 1), ClawBatteryCodes[1], "1");
                     ClawBatteryCodes[0] = "";
+                    ClawBatteryCodes[1] = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    ShowMsg($"组盘2 移位下机械手1，发送PLC指令成功");
+                    ShowMsg($"组盘2 移位下机械手，发送PLC指令成功");
                 }
                 else
-                    ShowError($"组盘2 移位下机械手1，发送PLC指令失败");
+                    ShowError($"组盘2 移位下机械手，发送PLC指令失败");
+                GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+                {
+                    Count = 1,
+                    DeviceID = Config.DeviceId,
+                    OperationTime = DateTime.Now,
+                    OperationType = "DownClaw",
+                    Result = result.IsSuccess ? 1 : 2
+                });
             }
             #endregion
             #region NG拉带 下爪
@@ -826,107 +867,28 @@ namespace JSH.Device.View
                 if (result.IsSuccess)
                 {
                     NGBatteryCodes[channel] = ClawBatteryCodes[0];
+                    NGBatteryCodes[(channel+1)] = ClawBatteryCodes[1];
                     UIDataDisplay(NGTrayBreak, NGBatteryCodes);
                     ClawBatteryCodes[0] = "";
+                    ClawBatteryCodes[1] = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
                     ShowMsg($"NG拉带 移位下机械手1，发送PLC指令成功");
                 }
                 else
                     ShowError($"NG拉带 移位下机械手1，发送PLC指令失败");
+                GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+                {
+                    Count = 1,
+                    DeviceID = Config.DeviceId,
+                    OperationTime = DateTime.Now,
+                    OperationType = "DownClaw",
+                    Result = result.IsSuccess ? 1 : 2
+                });
+
             }
             #endregion
             #endregion
 
-            #region 移位上机械手2
-
-            #region 抓取位1上爪
-            if (PLCReqUpClaw > 0)
-            { 
-                var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                if (result.IsSuccess)
-                {
-                    ClawBatteryCodes[1] = GrabBatteryCodes[1];
-                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    ShowMsg($"抓取位1 移位上机械手2，发送PLC指令成功");
-                }
-                else
-                    ShowError($"抓取位1 移位上机械手2，发送PLC指令失败");
-            }
-            #endregion
-            #region 抓取位2上爪
-            if (PLCReqUpClaw > 0)
-            { 
-                var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                if (result.IsSuccess)
-                {  
-                    ClawBatteryCodes[1] = GrabBatteryCodes[1];
-                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    ShowMsg($"抓取位2 移位上机械手2，发送PLC指令成功");
-                }
-                else
-                    ShowError($"抓取位2 移位上机械手2，发送PLC指令失败");
-            }
-            #endregion
-            #endregion
-
-            #region 移位下机械手2
-            #region 组盘1下爪
-            if (PLCReqDownClaw > 0)
-            {
-                int channel = 0;
-                var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                if (result.IsSuccess)
-                {
-                    TrayOneBatteryCodes.Where(x => x.ChannelNo == channel).First().BatteryCode = ClawBatteryCodes[1];
-                    UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
-                    GlobalPara.BaseDA.UpdateStackTest(1, channel, ClawBatteryCodes[1], "1");
-                    ClawBatteryCodes[1] = "";
-                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    ShowMsg($"组盘1 移位下机械手2，发送PLC指令成功");
-                }
-                else
-                    ShowError($"组盘1 移位下机械手2，发送PLC指令失败");
-            }
-            #endregion
-            #region 组盘2下爪
-            if (PLCReqDownClaw > 0)
-            {
-                int channel = 0;
-                var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                if (result.IsSuccess)
-                {
-                    TrayTwoBatteryCodes.Where(x => x.ChannelNo == channel).First().BatteryCode = ClawBatteryCodes[1];
-                    UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
-                    GlobalPara.BaseDA.UpdateStackTest(2, channel, ClawBatteryCodes[1], "1");
-                    ClawBatteryCodes[1] = "";
-                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    ShowMsg($"组盘2 移位下机械手2，发送PLC指令成功");
-                }
-                else
-                    ShowError($"组盘2 移位下机械手2，发送PLC指令失败");
-            }
-            #endregion
-            #region NG拉带 下爪
-            if (PLCReqDownClaw > 0)
-            {
-                int channel = 0;
-                var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                if (result.IsSuccess)
-                {
-                    NGBatteryCodes[channel] = ClawBatteryCodes[1];
-                    UIDataDisplay(NGTrayBreak, NGBatteryCodes);
-                    ClawBatteryCodes[1] = "";
-                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    ShowMsg($"NG拉带 移位下机械手2，发送PLC指令成功");
-                }
-                else
-                    ShowError($"NG拉带 移位下机械手2，发送PLC指令失败");
-            }
-            #endregion
-
-            #endregion
             #endregion
             #region 托盘1请求扫码
             if (PLCReqTrayScan == 1)
