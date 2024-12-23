@@ -44,7 +44,7 @@ namespace JSH.Device.Configs.RobotConfig
 
         [Category("基础设置|测试配置")]
         [DisplayName("通道数")]
-        public string ChannelCount { get; set; }
+        public int ChannelCount { get; set; }
         [Category("基础设置|NG拉带")]
         [DisplayName("条码1")]
         [Browsable(false)]

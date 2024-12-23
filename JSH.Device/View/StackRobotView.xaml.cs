@@ -153,19 +153,19 @@ namespace JSH.Device.View
         /// <summary>
         /// 请求托盘1扫码
         /// </summary>
-        public int PLCReqTrayScan { get; set; }
+        public bool PLCReqTrayScan { get; set; }
         /// <summary>
         /// 请求托盘2扫码
         /// </summary>
-        public int PLCReqTrayTwoScan { get; set; }
+        public bool PLCReqTrayTwoScan { get; set; }
         /// <summary>
         /// 托盘1组盘完成
         /// </summary>
-        public int PLCReqTrayOK { get; set; }
+        public bool PLCReqTrayOK { get; set; }
         /// <summary>
         /// 托盘2组盘完成
         /// </summary>
-        public int PLCReqTrayTwoOK { get; set; }
+        public bool PLCReqTrayTwoOK { get; set; }
         /// <summary>
         /// 请求电芯扫码
         /// </summary>
@@ -223,9 +223,7 @@ namespace JSH.Device.View
                     UploadTime = DateTime.Now,
                     AlarmInfo = alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
                 }
-            });
-
-        
+            }); 
         }
         protected override bool SelfCheck()
         { 
@@ -365,8 +363,8 @@ namespace JSH.Device.View
             Config = JsonHelper.ReadJson<StackRobotConfig>(ConfigPath, true);
             Config.DeviceId = Config.PlcBindId;
             Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
-            TrayOneBatteryCodes = GlobalPara.BaseDA.GetStackingTest(1);
-            TrayTwoBatteryCodes = GlobalPara.BaseDA.GetStackingTest(2);
+            TrayOneBatteryCodes = GlobalPara.BaseDA.GetStackingTest(1,Config.ChannelCount);
+            TrayTwoBatteryCodes = GlobalPara.BaseDA.GetStackingTest(2, Config.ChannelCount);
             GlobalPara.BaseDA.AlarmEndFromStart();
             LogName = "组盘机器人日志";
 
@@ -497,10 +495,10 @@ namespace JSH.Device.View
             PLCAuto = plcValues[0] == 1;
             PLCAlarm = plcValues[1] == 1;
             PLCInitialization = plcValues[2] == 1;
-            PLCReqTrayScan = plcValues[3];
-            PLCReqTrayTwoScan = plcValues[4];
-            PLCReqTrayOK = plcValues[5];
-            PLCReqTrayTwoOK= plcValues[6];
+            PLCReqTrayScan = plcValues[3]==1;
+            PLCReqTrayTwoScan = plcValues[4] == 1;
+            PLCReqTrayOK = plcValues[5] == 1;
+            PLCReqTrayTwoOK= plcValues[6] == 1   ;
             PLCReqBattScan = plcValues[7] == 1;
             PLCReqBattMove = plcValues[8] == 1;
             PLCReqUpClaw = plcValues[9];
@@ -768,7 +766,7 @@ namespace JSH.Device.View
                     ClawBatteryCodes[0] = GrabBatteryCodes[0];
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
                     UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    ShowMsg($"抓取位1 移位上机械手，发送PLC指令成功");
+                    ShowMsg($"抓取位1 移位上机械手[{GrabBatteryCodes[0]}]，发送PLC指令成功");
                 }
                 else
                     ShowError($"抓取位1 移位上机械手，发送PLC指令失败");
@@ -813,6 +811,8 @@ namespace JSH.Device.View
                     UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
                     GlobalPara.BaseDA.UpdateStackTest(1, channel, ClawBatteryCodes[0], "1");
                     GlobalPara.BaseDA.UpdateStackTest(1, (channel + 1), ClawBatteryCodes[1], "1");
+                    GlobalPara.BaseDA.AddSTackH(new wcs_stacking_test { BatteryCode = ClawBatteryCodes[0], ChannelNo = channel, Result = "1", TestTime = DateTime.Now, TrayType = 1, TrayCode = TrayBreak1.TbTrayCode.Text });
+                    GlobalPara.BaseDA.AddSTackH(new wcs_stacking_test { BatteryCode = ClawBatteryCodes[1], ChannelNo = (channel + 1), Result = "1", TestTime = DateTime.Now, TrayType = 1, TrayCode = TrayBreak1.TbTrayCode.Text });
                     ClawBatteryCodes[0] = "";
                     ClawBatteryCodes[1] = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
@@ -842,6 +842,8 @@ namespace JSH.Device.View
                     UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
                     GlobalPara.BaseDA.UpdateStackTest(2, channel, ClawBatteryCodes[0], "1");
                     GlobalPara.BaseDA.UpdateStackTest(2, (channel + 1), ClawBatteryCodes[1], "1");
+                    GlobalPara.BaseDA.AddSTackH(new wcs_stacking_test { BatteryCode = ClawBatteryCodes[0], ChannelNo = channel, Result = "1", TestTime = DateTime.Now, TrayType = 2, TrayCode = TrayBreak2.TbTrayCode.Text });
+                    GlobalPara.BaseDA.AddSTackH(new wcs_stacking_test { BatteryCode = ClawBatteryCodes[1], ChannelNo = (channel +1), Result = "1", TestTime = DateTime.Now, TrayType = 2, TrayCode = TrayBreak2.TbTrayCode.Text });
                     ClawBatteryCodes[0] = "";
                     ClawBatteryCodes[1] = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
@@ -891,7 +893,7 @@ namespace JSH.Device.View
 
             #endregion
             #region 托盘1请求扫码
-            if (PLCReqTrayScan == 1)
+            if (PLCReqTrayScan)
             {
                 if (TrayScanStep[0] == 0)
                 {
@@ -930,7 +932,7 @@ namespace JSH.Device.View
                         //托盘校验
                         //if (!true)
                         {
-                            TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1, TrayBreak1.TbTrayCode.Text);
+                            TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1, TrayBreak1.TbTrayCode.Text,Config.ChannelCount);
                             UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
                             var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                             if (result.IsSuccess)
@@ -970,7 +972,7 @@ namespace JSH.Device.View
             }
             #endregion
             #region 托盘2请求扫码
-            if (PLCReqTrayTwoScan == 1)
+            if (PLCReqTrayTwoScan)
             {
                 if (TrayScanStep[1] == 0)
                 {
@@ -1007,13 +1009,13 @@ namespace JSH.Device.View
                         //托盘校验
                         //if (!true)
                         {
-                            TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2, TrayBreak2.TbTrayCode.Text);
+                            TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2, TrayBreak2.TbTrayCode.Text, Config.ChannelCount);
                             UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
                             var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                             if (result.IsSuccess)
-                                ShowMsg("托盘1校验成功，发送PLC指令成功");
+                                ShowMsg("托盘2校验成功，发送PLC指令成功");
                             else
-                                ShowError($"托盘1获取条码成功，发送PLC指令失败");
+                                ShowError($"托盘2获取条码成功，发送PLC指令失败");
 
                         }
                         //else 
@@ -1036,9 +1038,9 @@ namespace JSH.Device.View
                 {
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"托盘1获取条码失败，发送PLC指令成功");
+                        ShowMsg($"托盘2获取条码失败，发送PLC指令成功");
                     else
-                        ShowError($"托盘1获取条码失败，发送PLC指令失败");
+                        ShowError($"托盘2获取条码失败，发送PLC指令失败");
                 }
             }
             else
@@ -1047,7 +1049,7 @@ namespace JSH.Device.View
             }
             #endregion
             #region 托盘1组盘完成
-            if (PLCReqTrayOK==1)
+            if (PLCReqTrayOK)
             {
                 if (!Config.OfflineMode)
                 {
@@ -1059,7 +1061,7 @@ namespace JSH.Device.View
                     if (result.IsSuccess)
                     {
                         TrayBreak1.TbTrayCode.Text = Config.TrayBatteryCodeOne = "";
-                        TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1);
+                        TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1, Config.ChannelCount);
                         UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
                         ShowMsg($"托盘1组盘完成，发送PLC指令成功");
                     }
@@ -1070,7 +1072,7 @@ namespace JSH.Device.View
             }
             #endregion
             #region 托盘2组盘完成
-            if (PLCReqTrayTwoOK == 1)
+            if (PLCReqTrayTwoOK)
             {
                 if (!Config.OfflineMode)
                 {
@@ -1082,7 +1084,7 @@ namespace JSH.Device.View
                     if (result.IsSuccess)
                     {
                         TrayBreak2.TbTrayCode.Text = Config.TrayBatteryCodeTwo = "";
-                        TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2);
+                        TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2, Config.ChannelCount);
                         UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
                         ShowMsg($"托盘2组盘完成，发送PLC指令成功");
                     }
@@ -1163,7 +1165,7 @@ namespace JSH.Device.View
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
             {
                 Dt = GlobalPara.BaseDA.GetDTstackingH("", "", "", ""),
-               
+               DeviceId=Config.DeviceId
             });
         }
 

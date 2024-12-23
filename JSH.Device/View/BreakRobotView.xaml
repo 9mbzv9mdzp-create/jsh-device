@@ -102,7 +102,7 @@
                         <myc:Tray x:Name="TrayBreak1" Grid.Row="0" MaxRow="2" TrayTitle="拆盘1" CellCount="36" Margin="5" ></myc:Tray>
 
                         <myc:Tray x:Name="TrayBreak2" Grid.Row="1" MaxRow="2" TrayTitle="拆盘2" CellCount="36" Margin="5" ></myc:Tray>
-                        <myc:Tray Grid.Row="2" MaxRow="2" TrayTitle="复测盘" CellCount="36"                     Margin="5" ></myc:Tray>
+                        <myc:Tray x:Name="TrayBreakRetest" Grid.Row="2" MaxRow="2" TrayTitle="复测盘" CellCount="36"                     Margin="5" ></myc:Tray>
 
                     </Grid>
 
@@ -117,7 +117,7 @@
 
                             <Grid>
                                 <Image   Grid.Row="1" Width="210" Height="110" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                <myc:Tray Width="190" Height="100" MaxRow="1" TrayTitle="机器人夹爪"  TitleFontSize="14"  IsTray="False" CellCount="4" ></myc:Tray>
+                                <myc:Tray x:Name="ClawTrayBreak"  Width="190" Height="100" MaxRow="1" TrayTitle="机器人夹爪"  TitleFontSize="14"  IsTray="False" CellCount="2" ></myc:Tray>
                             </Grid>
                         </StackPanel>
                     </Grid>
@@ -132,13 +132,13 @@
                         
                     
                             <Image  Width="210" Height="110" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                            <myc:Tray Grid.Row="0"   Width="200" Height="100" MaxRow="1" TrayTitle="机器人配对位" IsTray="False" CellCount="4" ></myc:Tray>
+                        <myc:Tray x:Name="PairTrayBreak" Grid.Row="0"   Width="200" Height="100" MaxRow="1" TrayTitle="机器人配对位" IsTray="False" CellCount="4" ></myc:Tray>
 
 
 
 
                             <Image   Grid.Row="1" Width="210" Height="110" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                            <myc:Tray Grid.Row="1" Width="200" Height="100" MaxRow="1" TrayTitle="二次注液拉带" IsTray="False" CellCount="4" ></myc:Tray>
+                        <myc:Tray x:Name="ShdTrayBreak" Grid.Row="1" Width="200" Height="100" MaxRow="1" TrayTitle="二次注液拉带" IsTray="False" CellCount="4" ></myc:Tray>
                          
 
                     </Grid>

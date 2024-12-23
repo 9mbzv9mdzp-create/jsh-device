@@ -117,10 +117,7 @@ namespace JSH.Device.Controls
        
         public event Action<object, RoutedEventArgs> OnRescanClick;
 
-
-        private string trayCode;
-        
-        public string TrayCode { get => trayCode; set => trayCode = value; }
+         
         /// <summary>
         /// 设置格子状态(线程安全)
         /// </summary>
@@ -159,6 +156,26 @@ namespace JSH.Device.Controls
                         border.ToolTip = status == 0 ? (i+1).ToString() : (i+1) + "\r\n" + StackingTests[i].BatteryCode;
                     }
                 } 
+            }));
+
+        }
+        public void SetCell(List<wcs_break_test> StackingTests)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (StackingTests == null || StackingTests.Count == 0) return;
+                for (int i = 0; i < StackingTests.Count; i++)
+                {
+                    dicCell.TryGetValue(i + 1, out Border border);
+                    int status = int.Parse(StackingTests[i].Result);
+                    border.Background = GetColor(status);
+                    border.Tag = StackingTests[i].BatteryCode + "_" + status;
+                    if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
+                    {
+                        textBlock.Text = status == 0 ? string.Empty : StackingTests[i].BatteryCode;
+                        border.ToolTip = status == 0 ? (i + 1).ToString() : (i + 1) + "\r\n" + StackingTests[i].BatteryCode;
+                    }
+                }
             }));
 
         }

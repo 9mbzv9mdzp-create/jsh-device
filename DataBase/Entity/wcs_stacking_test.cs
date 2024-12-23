@@ -10,7 +10,7 @@ namespace DataBase.Entity
     {
         public int ID { get; set; }
         /// <summary>
-        /// 托盘类型：（1：组盘、2：组盘）
+        /// 托盘类型：（1：组盘1、2：组盘2）
         /// </summary>
         public int TrayType { get; set; }
         public string TrayCode { get; set; }
