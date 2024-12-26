@@ -1,6 +1,7 @@
 ﻿using Communication.Configs;
 using DataBase.DAL;
 using Helper;
+using JSH.Device.Tools.Helper;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,7 @@ namespace JSH.Device
         private static readonly string ConfigPath = Directory.GetCurrentDirectory() + @"\JSH_Device_Config.json"; 
         private static SystemConfig config;
         private static WCSApiHelper wcsApiHelper;
+        private static FMSApiHelper httpHelper;
         #region 登录
 
         /// <summary>
@@ -116,6 +118,19 @@ namespace JSH.Device
                 }
                 wcsApiHelper.URL = Config.WCSURL;
                 return wcsApiHelper;
+            }
+        }
+        public static FMSApiHelper FMSApi
+        {
+            get
+            {
+
+                if (httpHelper == null)
+                {
+                    httpHelper = new FMSApiHelper(Config.FMSURL);
+                }
+                httpHelper.URL = Config.FMSURL;
+                return httpHelper;
             }
         }
         /// <summary>

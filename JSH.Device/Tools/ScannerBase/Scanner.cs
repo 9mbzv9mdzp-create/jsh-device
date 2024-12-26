@@ -17,12 +17,15 @@ namespace JSH.Device.Tools.ScannerBase
         public override bool IsConnected { get =>  tcc.IsConnected; protected set => base.IsConnected = value; }
         public Scanner(TCPConfig tcpConfig) : base(tcpConfig)
         {
-            if (!(tcpConfig is TCPClientConfig c))
+            if (tcpConfig is TCPClientConfig c)
+            {
+                tcc = new TCPClientComm(c);
+            }
+            else
             {
                 throw new Exception($"传入错误的配置类型`{tcpConfig.GetType()}`");
             }
-            tcc = new TCPClientComm(c);
-            
+
         }
         /// <summary>
         /// 触发扫码

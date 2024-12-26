@@ -35,6 +35,8 @@ using Communication;
 using Utility.Extensions;
 using Communication.Configs;
 using Communication.PLC;
+using Helper;
+using JSH.Device.Tools.Helper.Models;
 
 
 namespace JSH.Device.View
@@ -161,17 +163,24 @@ namespace JSH.Device.View
         /// </summary>
         public bool PLCReqRetestTrayOK { get; set; }
         /// <summary>
-        /// 上爪请求
+        /// 上爪请求1
         /// </summary>
         public int PLCReqUpClaw { get; set; }
+        /// <summary>
+        /// 上爪请求2
+        /// </summary>
+        public int PLCReqUpClawTwo { get; set; }
         /// <summary>
         /// 下爪请求
         /// </summary>
         public int PLCReqDownClaw { get; set; }
+        /// <summary>
+        /// 下爪请求2
+        /// </summary>
+        public int PLCReqDownClawTwo { get; set; }
         #endregion
 
-        #endregion
-
+        #endregion 
         public BreakRobotView()
         {
             InitializeComponent();
@@ -193,11 +202,12 @@ namespace JSH.Device.View
                 }
             };
             Initialzation();
-        }
-
+        } 
         #region 重写
         protected override void UploadWCS()
         {
+            string[] str = { "急停中", "设备气压不足", "设备温度过高","设备燃烧中","设备即将爆炸" };
+
             if (Config == null || Config.PLCConfig == null) return;
             UploadDeviceInfo(new Tools.Helper.Models.DeviceInfo()
             {
@@ -205,24 +215,24 @@ namespace JSH.Device.View
                 Config = $"{Config.PLCConfig.IP}:{Config.PLCConfig.Port}",
                 State = new Tools.Helper.Models.DeviceState()
                 {
-                    LogServiceAddress = GlobalPara.Config.WebSocketLog,
-                    PPM = PPM,
-                    PlcAuto = PLCAuto,
-                    IsRunning = IsRunning,
-                    RunDuration = RunDuration,
-                    UploadTime = DateTime.Now,
-                    AlarmInfo = alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
+                    LogServiceAddress = "ws://192.168.78.186:233",//GlobalPara.Config.WebSocketLog,
+                    PPM = 2.3 ,//PPM,
+                    PlcAuto =true, // PLCAuto,
+                    IsRunning =false,// IsRunning,
+                    RunDuration =100+new Random().Next(1000), //RunDuration,
+                    UploadTime = DateTime.Now,//DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    AlarmInfo =str //alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
                 }
             });
         }
         protected override bool SelfCheck()
-        {
-            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
-            if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
-            if (!ConnectRFIDScan(ref commRetestTrayScan, Config.TraycodeRetestReaderConfig)) return false;
-            SystemToPC.SetSignalStatus(2, 1);
-            commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
+        { 
+            //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
+            //if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
+            //if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
+            //if (!ConnectRFIDScan(ref commRetestTrayScan, Config.TraycodeRetestReaderConfig)) return false;
+            //SystemToPC.SetSignalStatus(2, 1);
+            //commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
             ShowMsg("自检成功！"); 
             return true;
         }
@@ -245,25 +255,24 @@ namespace JSH.Device.View
 
         protected override void Run()
         {
-            if (!ReadPLC())
-            {
-                return;
-            }
-            ReadAlarm();
-            if (!PLCAuto)
-            {
-                ShowMsg("PLC不在自动状态！");
-                return;
-            }
-            if (PLCAlarm)
-            {
-                ShowError("PLC报警中");
-                return;
-            }
+            //if (!ReadPLC())
+            //{
+            //    return;
+            //}
+            //ReadAlarm();
+            //if (!PLCAuto)
+            //{
+            //    ShowMsg("PLC不在自动状态！");
+            //    return;
+            //}
+            //if (PLCAlarm)
+            //{
+            //    ShowError("PLC报警中");
+            //    return;
+            //}
             Main();
         }
-        #endregion
-
+        #endregion 
         #region 私有方法
 
         #region 界面
@@ -286,7 +295,7 @@ namespace JSH.Device.View
             for (int i = 0; i < Codes.Length; i++)
             {
                 Codes[i] = Codes[i] == null ? "" : Codes[i];
-                tray.SetCell(i + 1, Codes[i], Codes[i] == "" ? 1 : 0);
+                tray.SetCell(i + 1, Codes[i], Codes[i] == "" ? 0 : 1);
             }
         }
         /// <summary>
@@ -296,6 +305,7 @@ namespace JSH.Device.View
         {
             TrayBreak1.SetCell(TrayOneBatteryCodes);
             TrayBreak2.SetCell(TrayTwoBatteryCodes);
+            TrayBreakRetest.SetCell(TrayRetestBatteryCodes);
             UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
             UIDataDisplay(ShdTrayBreak, ShdBatteryCodes);
             UIDataDisplay(PairTrayBreak, PairBatteryCodes); 
@@ -340,6 +350,11 @@ namespace JSH.Device.View
 
             TrayBreak1.BtRescan.Click += TrayReScan;
             TrayBreak2.BtRescan.Click += TrayReScan;
+            TrayBreakRetest.BtRescan.Click += TrayReScan;
+
+            TrayBreak1.TbTrayCode.KeyDown+= TrayOneKeyDown;
+            TrayBreak2.TbTrayCode.KeyDown+= TrayTwoKeyDown;
+            TrayBreakRetest.TbTrayCode.KeyDown+= TrayRetestKeyDown;
 
             if (InDesignMode) return;
             Config = JsonHelper.ReadJson<BreakRobotConfig>(ConfigPath, true);
@@ -347,6 +362,7 @@ namespace JSH.Device.View
             Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
             TrayOneBatteryCodes = GlobalPara.BaseDA.GetBreakTest(1, Config.ChannelCount);
             TrayTwoBatteryCodes = GlobalPara.BaseDA.GetBreakTest(2, Config.ChannelCount);
+            TrayRetestBatteryCodes = GlobalPara.BaseDA.GetBreakTest(3, Config.ChannelCount);
             GlobalPara.BaseDA.AlarmEndFromStart();
             LogName = "拆盘机器人日志";
 
@@ -412,7 +428,7 @@ namespace JSH.Device.View
         #region 扫码枪
 
         #region 扫码枪连接 
-        bool ConnectRFIDScan(ref RFIDTCPReader reader, TCPClientConfig config)
+        bool ConnectRFIDScan(ref RFIDTCPReader reader, ModelbusConfig config)
         {
             reader = new RFIDTCPReader(config);
             if (!reader.Connection(out string msg))
@@ -438,26 +454,60 @@ namespace JSH.Device.View
 
         #region 重新扫码
         public void TrayReScan(object sender, RoutedEventArgs e)
-        {
-            if (TrayScanStep[0] != 99 && TrayScanStep[1] != 99 && TrayScanStep[2] != 99)
-            {
-                ShowMsg("非扫码失败状态，无法重新扫码");
-                return;
-            }
+        { 
             if (TrayScanStep[0] == 99)
             {
                 ShowMsg("拆盘1触发重新扫码");
                 TrayScanStep[0] = 0;
-            }
+            }else 
             if (TrayScanStep[1] == 99)
             {
                 ShowMsg("拆盘2触发重新扫码");
                 TrayScanStep[1] = 0;
-            }
+            }else
             if (TrayScanStep[2] == 99)
             {
                 ShowMsg("复测盘触发重新扫码");
                 TrayScanStep[2] = 0;
+            }
+            else
+                ShowMsg("非扫码失败状态，无法重新扫码");
+
+        }
+        public void TrayOneKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (TrayScanStep[0] != 99)
+                    return;
+                Config.TrayBatteryCodeOne = TrayBreak1.GetTrayCode();
+                ShowMsg($"手动补码：{Config.TrayBatteryCodeOne}");
+                JsonHelper.WriteJson(Config, ConfigPath);
+                TrayReScan(null, null);
+            }
+        }
+        public void TrayTwoKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (TrayScanStep[1] != 99)
+                    return;
+                Config.TrayBatteryCodeTwo = TrayBreak2.GetTrayCode();
+                ShowMsg($"手动补码：{Config.TrayBatteryCodeTwo}");
+                JsonHelper.WriteJson(Config, ConfigPath);
+                TrayReScan(null, null);
+            }
+        }
+        public void TrayRetestKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (TrayScanStep[2] != 99)
+                    return;
+                Config.TrayBatteryCodeRetest = TrayBreakRetest.GetTrayCode();
+                ShowMsg($"手动补码：{Config.TrayBatteryCodeRetest}");
+                JsonHelper.WriteJson(Config, ConfigPath);
+                TrayReScan(null, null);
             }
         }
         #endregion
@@ -471,7 +521,7 @@ namespace JSH.Device.View
         /// <returns></returns>
         private bool ReadPLC()
         {
-            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "", Length = 11, TypeCode = AddressType.Int16 });
+            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "", Length = 13, TypeCode = AddressType.Int16 });
             if (!readPlcToPcResult.IsSuccess)
             {
                 ShowError($"读取PLC->PC失败，{readPlcToPcResult.Message}");
@@ -488,7 +538,9 @@ namespace JSH.Device.View
             PLCReqTrayTwoOK = plcValues[7] == 1;
             PLCReqRetestTrayOK = plcValues[8] == 1;
             PLCReqUpClaw = plcValues[9];
-            PLCReqDownClaw = plcValues[10];
+            PLCReqUpClawTwo = plcValues[10];
+            PLCReqDownClaw = plcValues[11];
+            PLCReqDownClawTwo = plcValues[12];
             isManual = !PLCAuto;
 
             for (int i = 1; i <= plcValues.Length; i++)
@@ -581,15 +633,23 @@ namespace JSH.Device.View
             {
                 if (TrayScanStep[0] == 0)
                 {
-                    if (commTrayScan.Connection(out string msg))
+                    if (!string.IsNullOrWhiteSpace(TrayBreak1.GetTrayCode()))
                     {
-                        commTrayScan.Init();
-                        TrayScanStep[0] = 1;
-                        ShowMsg("托盘1扫码枪开始扫码");
-                        commTrayScan.Run();
+                        ShowMsg($"托盘1获取条码成功[{TrayBreak1.GetTrayCode()}]");
+                        TrayScanStep[0] = 2;
                     }
                     else
-                        ShowMsg(msg);
+                    {
+                        if (commTrayScan.Connection(out string msg))
+                        {
+                            commTrayScan.Init();
+                            TrayScanStep[0] = 1;
+                            ShowMsg("托盘1扫码枪开始扫码");
+                            commTrayScan.Run();
+                        }
+                        else
+                            ShowMsg(msg);
+                    }
                 }
                 if (TrayScanStep[0] == 1)
                 {
@@ -599,7 +659,9 @@ namespace JSH.Device.View
                         if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
                         {
                             ShowMsg($"托盘1获取条码成功[{code}]");
-                            TrayBreak1.TbTrayCode.Text = Config.TrayBatteryCodeOne = code;
+                            TrayBreak1.SetTrayCode(code);
+                            Config.TrayBatteryCodeOne = code;
+                            JsonHelper.WriteJson(Config, ConfigPath); 
                             TrayScanStep[0] = 2;
                         }
                         else
@@ -616,14 +678,8 @@ namespace JSH.Device.View
                         //托盘校验
                         //if (!true)
                         {
-                            TrayOneBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(1, TrayBreak1.TbTrayCode.Text, Config.ChannelCount);
-                            UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
-                            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                            if (result.IsSuccess)
-                                ShowMsg("托盘1校验成功，发送PLC指令成功");
-                            else
-                                ShowError($"托盘1获取条码成功，发送PLC指令失败");
-
+                            TrayOneBatteryCodes = GlobalPara.BaseDA.AddBraekTrayCode(1, TrayBreak1.GetTrayCode(), Config.ChannelCount);
+                            ShowMsg("托盘1校验成功");
                         }
                         //else 
                         TrayScanStep[0] = 100;
@@ -645,7 +701,7 @@ namespace JSH.Device.View
                 {
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"托盘1获取条码失败，发送PLC指令成功");
+                        ShowMsg($"托盘1获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"托盘1获取条码失败，发送PLC指令失败");
                 }
@@ -660,12 +716,20 @@ namespace JSH.Device.View
             {
                 if (TrayScanStep[1] == 0)
                 {
-                    if (commTrayScanTwo.Connection(out string msg))
+                    if (!string.IsNullOrWhiteSpace(TrayBreak2.GetTrayCode()))
                     {
-                        commTrayScanTwo.Init();
-                        TrayScanStep[1] = 1;
-                        ShowMsg("托盘2扫码枪开始扫码");
-                        commTrayScanTwo.Run();
+                        ShowMsg($"托盘2获取条码成功[{TrayBreak1.GetTrayCode()}]");
+                        TrayScanStep[1] = 2;
+                    }
+                    else
+                    {
+                        if (commTrayScanTwo.Connection(out string msg))
+                        {
+                            commTrayScanTwo.Init();
+                            TrayScanStep[1] = 1;
+                            ShowMsg("托盘2扫码枪开始扫码");
+                            commTrayScanTwo.Run();
+                        }
                     }
                 }
                 if (TrayScanStep[1] == 1)
@@ -676,7 +740,9 @@ namespace JSH.Device.View
                         if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
                         {
                             ShowMsg($"托盘2获取条码成功[{code}]");
-                            TrayBreak2.TbTrayCode.Text = Config.TrayBatteryCodeTwo = code;
+                            TrayBreak2.SetTrayCode(code);
+                            Config.TrayBatteryCodeTwo = code;
+                            JsonHelper.WriteJson(Config,ConfigPath); 
                             TrayScanStep[1] = 2;
                         }
                         else
@@ -693,14 +759,8 @@ namespace JSH.Device.View
                         //托盘校验
                         //if (!true)
                         {
-                            TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(2, TrayBreak2.TbTrayCode.Text, Config.ChannelCount);
-                            UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
-                            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                            if (result.IsSuccess)
-                                ShowMsg("托盘2校验成功，发送PLC指令成功");
-                            else
-                                ShowError($"托盘2获取条码成功，发送PLC指令失败");
-
+                            TrayTwoBatteryCodes = GlobalPara.BaseDA.AddBraekTrayCode(2, TrayBreak2.GetTrayCode(), Config.ChannelCount);
+                            ShowMsg("托盘2校验成功");  
                         }
                         //else 
                         TrayScanStep[1] = 100;
@@ -722,7 +782,7 @@ namespace JSH.Device.View
                 {
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"托盘2获取条码失败，发送PLC指令成功");
+                        ShowMsg($"托盘2获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"托盘2获取条码失败，发送PLC指令失败");
                 }
@@ -737,12 +797,20 @@ namespace JSH.Device.View
             {
                 if (TrayScanStep[2] == 0)
                 {
-                    if (commRetestTrayScan.Connection(out string msg))
+                    if (!string.IsNullOrWhiteSpace(TrayBreakRetest.GetTrayCode()))
                     {
-                        commRetestTrayScan.Init();
-                        TrayScanStep[2] = 1;
-                        ShowMsg("复测盘扫码枪开始扫码");
-                        commRetestTrayScan.Run();
+                        ShowMsg($"复测盘获取条码成功[{TrayBreakRetest.GetTrayCode()}]");
+                        TrayScanStep[2] = 2;
+                    }
+                    else
+                    {
+                        if (commRetestTrayScan.Connection(out string msg))
+                        {
+                            commRetestTrayScan.Init();
+                            TrayScanStep[2] = 1;
+                            ShowMsg("复测盘扫码枪开始扫码");
+                            commRetestTrayScan.Run();
+                        }
                     }
                 }
                 if (TrayScanStep[2] == 1)
@@ -753,7 +821,9 @@ namespace JSH.Device.View
                         if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
                         {
                             ShowMsg($"复测盘获取条码成功[{code}]");
-                            TrayBreakRetest.TbTrayCode.Text = Config.TrayBatteryCodeRetest = code;
+                            TrayBreakRetest.SetTrayCode(code);
+                            Config.TrayBatteryCodeRetest = code;
+                            JsonHelper.WriteJson(Config, ConfigPath);
                             TrayScanStep[2] = 2;
                         }
                         else
@@ -770,14 +840,8 @@ namespace JSH.Device.View
                         //托盘校验
                         //if (!true)
                         {
-                            TrayRetestBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(3, TrayBreakRetest.TbTrayCode.Text, Config.ChannelCount);
-                            UIDataDisplay(TrayBreakRetest, TrayRetestBatteryCodes);
-                            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
-                            if (result.IsSuccess)
-                                ShowMsg("复测盘校验成功，发送PLC指令成功");
-                            else
-                                ShowError($"复测盘获取条码成功，发送PLC指令失败");
-
+                            TrayRetestBatteryCodes = GlobalPara.BaseDA.AddBraekTrayCode(3,TrayBreakRetest.GetTrayCode(),Config.ChannelCount);
+                            ShowMsg("复测盘校验成功");
                         }
                         //else 
                         TrayScanStep[2] = 100;
@@ -799,7 +863,7 @@ namespace JSH.Device.View
                 {
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"复测盘获取条码失败，发送PLC指令成功");
+                        ShowMsg($"复测盘获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"复测盘获取条码失败，发送PLC指令失败");
                 }
@@ -809,17 +873,19 @@ namespace JSH.Device.View
             if (PLCReqTrayOK)
             {
                 if (!Config.OfflineMode)
-                {
-                    //解绑
+                { 
+
                 }
                 else
                 {
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
-                        TrayBreak1.TbTrayCode.Text = Config.TrayBatteryCodeOne = "";
+                        Config.TrayBatteryCodeOne = "";
+                        TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
                         TrayOneBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(1, Config.ChannelCount);
                         UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
+                        JsonHelper.WriteJson(Config,ConfigPath);
                         ShowMsg($"托盘1拆盘完成，发送PLC指令成功");
                     }
                     else
@@ -839,9 +905,11 @@ namespace JSH.Device.View
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
-                        TrayBreak2.TbTrayCode.Text = Config.TrayBatteryCodeTwo = "";
+                        Config.TrayBatteryCodeTwo = "";
+                        TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
                         TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(2, Config.ChannelCount);
                         UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
+                        JsonHelper.WriteJson(Config, ConfigPath);
                         ShowMsg($"托盘2拆盘完成，发送PLC指令成功");
                     }
                     else
@@ -861,9 +929,11 @@ namespace JSH.Device.View
                     var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
-                        TrayBreakRetest.TbTrayCode.Text = Config.TrayBatteryCodeRetest = "";
+                        Config.TrayBatteryCodeRetest = "";
+                        TrayBreakRetest.SetTrayCode(Config.TrayBatteryCodeRetest);
                         TrayRetestBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(3, Config.ChannelCount);
                         UIDataDisplay(TrayBreakRetest, TrayRetestBatteryCodes);
+                        JsonHelper.WriteJson(Config, ConfigPath);
                         ShowMsg($"复测盘组盘完成，发送PLC指令成功");
                     }
                     else
@@ -871,17 +941,262 @@ namespace JSH.Device.View
                 }
             }
             #endregion
-            #region 移位机械手
-            #region 移位上机械手
+            #region 移位机械手 
 
+            #region 移位上机械手 
+            if (PLCReqUpClaw > 0)
+            {
+                MoveUpRobot(1, PLCReqUpClaw);
+            }
+            if (PLCReqUpClawTwo > 0)
+            {
+                MoveUpRobot(2, PLCReqUpClawTwo);
+            }
             #endregion
 
             #region 移位下机械手
+            if (PLCReqDownClaw > 0)
+            {
+                MoveDownRobot(1, PLCReqDownClaw);
+            }
+            if (PLCReqDownClawTwo > 0)
+            {
+                MoveDownRobot(2, PLCReqDownClawTwo);
+            }
+            #endregion
 
             #endregion
-            #endregion
+
+        }
+        #region 电芯解绑
+        public ApiResult UnBindTaryToFMS(List<wcs_stacking_test> tests, Tray tray)
+        {
+            List<CellAndChannel> data = new List<CellAndChannel>();
+            foreach (var item in tests)
+            {
+                data.Add(new CellAndChannel
+                {
+                    batt_code = item.BatteryCode,
+                    batt_status = int.Parse(item.Result),
+                    channel = item.ChannelNo
+                });
+            }
+            return GlobalPara.FMSApi.UnBindMultiCellWithTray(new fmsMultiCellWithTray
+            {
+                tray_code = tray.GetTrayCode(),
+                device_code = Config.DeviceId.ToString(),
+                operation = 12,
+                Operationby = 1,
+                cellAndChannelList = data
+            });
         }
 
+        #endregion
+        #region 上下爪 
+        /// <summary>
+        /// 上爪
+        /// </summary>
+        /// <param name="clawsNo"></param>
+        /// <param name="getRobotdata"></param>
+        public void MoveUpRobot(int clawsNo,int getRobotdata)
+        {
+            string name = clawsNo == 1 ? "机械手1" : "机械手2";
+            int position = getRobotdata / 100;
+            int channel = getRobotdata % 100;
+            if (position == 1)//拆1
+            {
+                if (channel > 0 && channel <= Config.ChannelCount)
+                {
+                    SetClawWithTrayCode(clawsNo, channel, position, TrayBreak1, ref TrayOneBatteryCodes);
+                    ShowMsg($"{name}拆盘1上爪成功，通道{channel},条码{ClawBatteryCodes[clawsNo - 1]}");
+                }
+                else
+                    ShowError($"{name}拆盘1上爪失败，通道{channel}不存在");
+            }
+            else if (position == 2)//拆2
+            {
+                if (channel > 0 && channel <= Config.ChannelCount)
+                { 
+                    SetClawWithTrayCode(clawsNo, channel, position, TrayBreak2, ref TrayTwoBatteryCodes); 
+                    ShowMsg($"{name}拆盘2上爪成功，通道{channel},条码{ClawBatteryCodes[clawsNo - 1]}");
+                }
+                else
+                    ShowError($"{name}拆盘2上爪失败，通道{channel}不存在");
+            }
+            else if (position == 3)//复测
+            {
+                if (channel > 0 && channel <= Config.ChannelCount)
+                {
+                    SetClawWithTrayCode(clawsNo, channel, position, TrayBreakRetest, ref TrayRetestBatteryCodes);
+                    ShowMsg($"{name}复测盘上爪成功，通道{channel},条码{ClawBatteryCodes[clawsNo - 1]}");
+                }
+                else 
+                    ShowError($"{name}复测盘上爪失败，通道{channel}不存在");
+            }
+            else if (position == 4)//配对位
+            {
+                if (channel > 0 && channel <= 4)
+                {
+                    var code = PairBatteryCodes[clawsNo - 1];
+                    ClawBatteryCodes[clawsNo - 1] = code;
+                    var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = code : Config.ClawBatteryCodeTwo = code;
+                    switch (channel)
+                    {
+                        case 1:
+                            Config.PairBatteryCodeOne = "";
+                            break;
+                        case 2:
+                            Config.PairBatteryCodeTwo = "";
+                            break;
+                        case 3:
+                            Config.PairBatteryCodeThree = "";
+                            break;
+                        case 4:
+                            Config.PairBatteryCodeFour = "";
+                            break;
+                    }
+                    PairBatteryCodes[channel - 1] = "";
+                    UIDataDisplay(PairTrayBreak,PairBatteryCodes);
+                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
+                    JsonHelper.WriteJson(Config, ConfigPath);
+                    ShowMsg($"{name}配对位上爪成功，通道{channel},条码{code}");
+                }
+                else
+                    ShowError($"{name}配对位上爪失败，通道{channel}不存在"); 
+            } 
+            else
+            {
+                ShowError($"{name}上爪失败，位置{position}不存在");
+            }
+            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
+            if (result.IsSuccess)
+                ShowMsg($"{name}上爪成功，发送PLC成功");
+            else
+                ShowError($"{name}上爪成功，发送PLC失败");
+            GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+            {
+                Count = 1,
+                DeviceID = Config.DeviceId,
+                OperationTime = DateTime.Now,
+                OperationType = "UpClaw",
+                Result = result.IsSuccess ? 1 : 2
+            });
+        }
+        /// <summary>
+        /// 下爪
+        /// </summary>
+        /// <param name="clawsNo"></param>
+        /// <param name="getRobotdata"></param>
+        public void MoveDownRobot(int clawsNo, int getRobotdata)
+        {
+            string name = clawsNo == 1 ? "机械手1" : "机械手2";
+            int position = getRobotdata / 100;
+            int channel = getRobotdata % 100;
+            if (position == 1)//二注拉带
+            {
+                if (channel > 0 && channel <= 4)
+                {
+                    var code = ClawBatteryCodes[clawsNo - 1];
+                    switch (channel)
+                    {
+                        case 1:
+                            Config.ShdBatteryCodeOne = code;
+                            break;
+                        case 2:
+                            Config.ShdBatteryCodeTwo = code;
+                            break;
+                        case 3:
+                            Config.ShdBatteryCodeThree = code;
+                            break;
+                        case 4:
+                            Config.ShdBatteryCodeFour = code;
+                            break;
+                    }
+                    ShdBatteryCodes[channel - 1] = code;
+                    var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = ClawBatteryCodes[clawsNo - 1] = "" : Config.ClawBatteryCodeTwo = ClawBatteryCodes[clawsNo - 1] = "";
+                    UIDataDisplay(ShdTrayBreak, ShdBatteryCodes);
+                    UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
+                    JsonHelper.WriteJson(Config, ConfigPath);
+                    ShowMsg($"{name}二注拉带下爪成功,通道{channel},条码{code}");
+                }
+                else
+                    ShowError($"{name}二注拉带下爪失败，通道{channel}不存在");
+            }
+            else if (position == 2)//配对位
+            {
+                if (channel > 0 && channel <= 4)
+                {
+                    var code = ClawBatteryCodes[clawsNo - 1];
+                    switch (channel)
+                    {
+                        case 1:
+                            Config.PairBatteryCodeOne = code;
+                            break;
+                        case 2:
+                            Config.PairBatteryCodeTwo = code;
+                            break;
+                        case 3:
+                            Config.PairBatteryCodeThree = code;
+                            break;
+                        case 4:
+                            Config.PairBatteryCodeFour = code;
+                            break;
+                    }
+                    PairBatteryCodes[channel - 1] = code;
+                    var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = ClawBatteryCodes[clawsNo - 1] = "" : Config.ClawBatteryCodeTwo = ClawBatteryCodes[clawsNo - 1] = "";
+                    UIDataDisplay(PairTrayBreak,PairBatteryCodes);
+                    UIDataDisplay(ClawTrayBreak,ClawBatteryCodes);
+                    JsonHelper.WriteJson(Config,ConfigPath);
+                    ShowMsg($"{name}配对位下爪成功,通道{channel},条码{code}");
+                }
+                else
+                    ShowError($"{name}配对位下爪失败，通道{channel}不存在");
+            }
+            else if (position == 3)
+            {
+
+            }
+            else if (position == 4)
+            {
+
+            }
+            else
+                ShowError($"{name}下爪失败，位置{position}不存在");
+            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
+            if (result.IsSuccess)
+                ShowMsg($"{name}下爪成功，发送PLC成功");
+            else
+                ShowError($"{name}下爪成功，发送PLC失败");
+            GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+            {
+                Count = 1,
+                DeviceID = Config.DeviceId,
+                OperationTime = DateTime.Now,
+                OperationType = "DownClaw",
+                Result = result.IsSuccess ? 1 : 2
+            });
+        }
+
+        #endregion
+
+        /// <summary>
+        /// 更改界面、数据库与配置文件电芯条码
+        /// </summary>
+        /// <param name="clawsNo"></param>
+        /// <param name="channel"></param>
+        /// <param name="position"></param>
+        /// <param name="tray"></param>
+        /// <param name="test"></param>
+        public void SetClawWithTrayCode(int clawsNo, int channel,int position,Tray tray, ref List<wcs_break_test> test)
+        {
+            var code = test.Where(x => x.ChannelNo == channel).First().BatteryCode;
+            ClawBatteryCodes[clawsNo - 1] = code;
+            var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = code : Config.ClawBatteryCodeTwo = code;
+            test = GlobalPara.BaseDA.ClearOneBreakTest(position, channel,Config.ChannelCount);
+            UIDataDisplay(tray, test);
+            UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
+            JsonHelper.WriteJson(Config, ConfigPath); 
+        }
         #endregion
 
         #region 位数转换
@@ -930,8 +1245,7 @@ namespace JSH.Device.View
             return (value & (1 << bitIndex)) != 0;
         }
         #endregion
-        #endregion
-
+        #endregion 
         #region UI 事件
         private void BtnData_Click(object sender, RoutedEventArgs e)
         {

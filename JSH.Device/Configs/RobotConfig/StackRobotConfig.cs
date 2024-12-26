@@ -35,10 +35,10 @@ namespace JSH.Device.Configs.RobotConfig
 
         [Category("通信设置|读码器")]
         [DisplayName("组盘1读码器通信配置")]
-        public TCPClientConfig TraycodeReaderConfig { get; set; }
+        public ModelbusConfig TraycodeReaderConfig { get; set; }
         [Category("通信设置|读码器")]
         [DisplayName("组盘2读码器通信配置")]
-        public TCPClientConfig TrayTwocodeReaderConfig { get; set; }
+        public ModelbusConfig TrayTwocodeReaderConfig { get; set; }
 
 
 

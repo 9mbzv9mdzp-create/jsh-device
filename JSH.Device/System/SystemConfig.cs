@@ -31,7 +31,11 @@ namespace JSH.Device
         [DisplayName("WCS接口地址")]
         [Description("地址格式:https://192.168.11.10:7788")] 
         public string WCSURL { get; set; }
- 
+
+        [DisplayName("FMS接口地址")]
+        [Description("地址格式:http://192.168.78.179:8029/")]
+        public string FMSURL { get; set; }
+
         public string WebSocketLog { get; set; } = "ws://127.0.0.1:9588";
         /// <summary>
         /// 信息字体大小

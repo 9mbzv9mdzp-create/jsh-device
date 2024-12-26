@@ -22,13 +22,13 @@ namespace JSH.Device.Configs.RobotConfig
 
         [Category("通信设置|托盘读码器")]
         [DisplayName("拆盘1读码器通信配置")]
-        public TCPClientConfig TraycodeReaderConfig { get; set; }
+        public ModelbusConfig TraycodeReaderConfig { get; set; }
         [Category("通信设置|托盘读码器")]
         [DisplayName("拆盘2读码器通信配置")]
-        public TCPClientConfig TraycodeTwoReaderConfig { get; set; }
+        public ModelbusConfig TraycodeTwoReaderConfig { get; set; }
         [Category("通信设置|托盘读码器")]
         [DisplayName("复测盘读码器通信配置")]
-        public TCPClientConfig TraycodeRetestReaderConfig { get; set; }
+        public ModelbusConfig TraycodeRetestReaderConfig { get; set; }
 
 
         [Category("基础设置|测试配置")]

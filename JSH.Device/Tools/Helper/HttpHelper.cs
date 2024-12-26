@@ -4,20 +4,34 @@ using RestSharp;
 using System;
 using System.Net;
 using System.Threading.Tasks;
-
+using JSH.Device.Tools.Helper.Models;
+using DataBase.Entity; 
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 namespace Helper
 {
     public class HttpHelper
-    {
-         
-        private static async Task<T> CallApi<T>( string urlAll, Method method, object  body = null) where T : class,new()
+    { 
+        public string URL { get; set; }
+        public HttpHelper(string url)
+        {
+            URL=url;
+        }
+        private static async Task<T> CallApi<T>( string urlAll, Method method, object  body = null, string header = null) where T : class,new()
         {
             T def;
             using (RestClient client = new RestClient(urlAll))
             {
                 RestRequest request = new RestRequest() { Method = method };
+                if (header != null)
+                {
+                    request.AddHeader("Authorization", header);
+                } 
                 if (body != null)
-                    request.AddParameter("application/json", body, ParameterType.RequestBody);
+                {
+                    var str = JsonConvert.SerializeObject(body);
+                    request.AddParameter("application/json", JsonConvert.SerializeObject(body), ParameterType.RequestBody);
+                }
                 var response = await client.ExecuteAsync(request);
                 if (response.StatusCode == HttpStatusCode.OK && response.Content != null)
                 {
@@ -29,9 +43,7 @@ namespace Helper
                 }
             }
             return def;
-        }
-
-      
+        } 
         /// <summary>
         ///  Get请求
         /// </summary>
@@ -40,7 +52,7 @@ namespace Helper
         /// <returns></returns>
         public static async Task<Result> Get<Result>(string urlAll) where Result : class,new()
         {
-          return  await  CallApi<Result>(urlAll, Method.Get);
+          return  await CallApi<Result>(urlAll, Method.Get);
         }
 
     
@@ -52,9 +64,10 @@ namespace Helper
         /// <param name="urlAll"></param>
         /// <param name="body"></param>
         /// <returns></returns>
-        public static async Task<Result> Post <Result,Body>(string urlAll,Body body) where Body : class, new() where Result : class,new()
-        {
-            return await CallApi<Result>(urlAll, Method.Post, body);
+        public static async Task<Result> Post <Result,Body>(string urlAll,Body body,string header=null) where Body : class, new() where Result : class,new()
+        { 
+            return await CallApi<Result>(urlAll, Method.Post, body, header);
         } 
+
     }
 }

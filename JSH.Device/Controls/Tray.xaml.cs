@@ -147,7 +147,8 @@ namespace JSH.Device.Controls
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
                     dicCell.TryGetValue(i+1, out Border border);
-                    int status = int.Parse(StackingTests[i].Result);
+                    StackingTests[i].BatteryCode= StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
+                    int status = StackingTests[i].BatteryCode == "" ? 0 : 1;
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
@@ -167,7 +168,8 @@ namespace JSH.Device.Controls
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
                     dicCell.TryGetValue(i + 1, out Border border);
-                    int status = int.Parse(StackingTests[i].Result);
+                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
+                    int status = StackingTests[i].BatteryCode == "" ? 0 : 1;
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
@@ -211,15 +213,23 @@ namespace JSH.Device.Controls
                 TbTrayCode.Text = trayCode;
             }));
         }
+        public string GetTrayCode()
+        {
+            string trayCode = Application.Current.Dispatcher.Invoke(new Func<string>(() =>
+            {
+                return TbTrayCode.Text;
+            }));
+            return trayCode;
+        }
 
         SolidColorBrush GetColor(int status)
         {
             switch (status)
             {
                 case 0:
-                    return Brushes.Lime;
-                case 1:
                     return Brushes.Gray;
+                case 1:
+                    return Brushes.Lime;
                 case 2:
                     return Brushes.Red;
                 case 3:
@@ -231,7 +241,7 @@ namespace JSH.Device.Controls
                 case 6:
                     return Brushes.Olive; 
                 default:
-                    return Brushes.Gray;
+                    return Brushes.Black;
             }
         }
 

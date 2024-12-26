@@ -29,14 +29,14 @@ namespace JSH.Device.View
             InitializeComponent();
             var timeTick = new DispatcherTimer()
             {
-                Interval = TimeSpan.FromSeconds(1),
+                Interval = TimeSpan.FromSeconds(3),
             };
             timeTick.Tick += (s, e) =>
             {
                 CardNum.Focus();
                 if (IsLogin)
                 {
-                    timeTick.Stop();
+                    //timeTick.Stop();
                 }
             };
             timeTick.Start();

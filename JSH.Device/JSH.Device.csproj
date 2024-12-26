@@ -277,9 +277,11 @@
     </Compile>
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
+    <Compile Include="Tools\Helper\FMSApiHelper.cs" />
     <Compile Include="Tools\Helper\HttpHelper.cs" />
     <Compile Include="Tools\Helper\Models\DeviceInfo.cs" />
     <Compile Include="Tools\Helper\Models\DeviceState.cs" />
+    <Compile Include="Tools\Helper\Models\fmsMultiCellWithTray.cs" />
     <Compile Include="Tools\Helper\Models\Response.cs" />
     <Compile Include="Tools\Helper\Models\wcsDeviceConfigDetail.cs" />
     <Compile Include="Tools\Helper\Models\wcsScannerH.cs" />

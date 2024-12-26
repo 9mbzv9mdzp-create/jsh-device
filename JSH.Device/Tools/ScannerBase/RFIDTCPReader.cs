@@ -22,11 +22,11 @@ namespace JSH.Device.Tools.ScannerBase
         public override bool IsConnected { get; protected set; }
         public RFIDTCPReader(TCPConfig tcpConfig) : base(tcpConfig)
         {
-            if (!(tcpConfig is  ModelbusConfig c))
+            if (tcpConfig is ModelbusConfig c)
             {
-                throw new Exception($"传入错误的配置类型`{tcpConfig.GetType()}`");
+                return;
             }
-
+            throw new Exception($"传入错误的配置类型`{tcpConfig.GetType()}`");
         }
         public override bool Connection(out string msg)
         {

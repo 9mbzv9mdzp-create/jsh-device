@@ -832,17 +832,26 @@ namespace DataBase.DAL
         {
             return Db.Updateable(StackingTest).ExecuteCommand() > 0;
         }
-        public bool UpdateStackTest(int type,int channel,string battcode,string result)
+        /// <summary>
+        /// 添加单个电芯条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="channel"></param>
+        /// <param name="battcode"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        public List<wcs_stacking_test> UpdateStackTest(int type,int channel,string battcode,string result)
         {
-            return Db.Updateable<wcs_stacking_test>()
-                .SetColumns(it => new wcs_stacking_test
-                {
-                    BatteryCode = battcode,
-                    TestTime = DateTime.Now,
-                    Result= result, 
-                })
-                .Where(x => x.TrayType == type & x.ChannelNo == channel)
-                .ExecuteCommand() > 0;
+            Db.Updateable<wcs_stacking_test>()
+               .SetColumns(it => new wcs_stacking_test
+               {
+                   BatteryCode = battcode,
+                   TestTime = DateTime.Now,
+                   Result = result,
+               })
+               .Where(x => x.TrayType == type & x.ChannelNo == channel)
+               .ExecuteCommand();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type).ToList();
         }
         /// <summary>
         /// 添加历史组盘记录
@@ -951,9 +960,11 @@ namespace DataBase.DAL
             }).ExecuteCommand() > 0;
         }
         /// <summary>
-        /// 清除条码
+        /// 清除所有拆盘数据
         /// </summary>
-        /// <param name="type">托盘1、2、3</param>
+        /// <param name="type">1：拆1  2：拆2  3：复测</param>
+        /// <param name="ChannelNo">通道总数</param>
+        /// <returns></returns>
         public List<wcs_break_test> ClearBreakTest(int type, int ChannelNo)
         {
             Db.Updateable<wcs_break_test>().SetColumns(it => new wcs_break_test
@@ -966,22 +977,46 @@ namespace DataBase.DAL
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
-        /// 清除电芯条码 添加托盘条码
+        /// 添加托盘条码
         /// </summary>
         /// <param name="type"></param>
         /// <param name="traycode"></param>
         /// <returns></returns>
-        public List<wcs_break_test> ClearBreakTest(int type, string traycode, int ChannelNo)
+        public List<wcs_break_test> AddBraekTrayCode(int type, string traycode, int ChannelNo)
         {
             Db.Updateable<wcs_break_test>().SetColumns(it => new wcs_break_test
-            {
-                BatteryCode = "",
-                TrayCode = traycode,
-                Result = "0",
+            { 
+                TrayCode = traycode, 
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
         }
+        /// <summary>
+        /// 添加电芯
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="tests"></param>
+        /// <returns></returns>
+        public List<wcs_break_test> AddBreakBattCode(int type,List<wcs_break_test> tests)
+        {
+            return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= tests.Count).ToList();
+        }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param> 
+        /// <returns></returns>
+        public List<wcs_break_test> ClearOneBreakTest(int type, int channel,int count)
+        {
+            Db.Updateable<wcs_break_test>().SetColumns(it => new wcs_break_test
+            {
+                BatteryCode="",
+                TrayCode="",
+                Result = "0",
+                TestTime= DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        } 
 
 
         #endregion 
