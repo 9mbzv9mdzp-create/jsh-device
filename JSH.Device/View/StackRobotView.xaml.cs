@@ -213,10 +213,10 @@ namespace JSH.Device.View
             };
             Initialzation();
         }
-        #region 重写
+        #region 重写 
+        string[] str = { "急停中", "", "" };
         protected override void UploadWCS()
         { 
-            string[] str = { "急停中", "设备气压不足", "设备温度过高", "设备燃烧中", "设备即将爆炸" };
             if (Config == null||Config.PLCConfig==null) return;
             UploadDeviceInfo(new Tools.Helper.Models.DeviceInfo()
             {
@@ -224,7 +224,7 @@ namespace JSH.Device.View
                 Config = $"{Config.PLCConfig.IP}:{Config.PLCConfig.Port}",
                 State = new Tools.Helper.Models.DeviceState()
                 {
-                    LogServiceAddress = "ws://192.168.78.186:233",// GlobalPara.Config.WebSocketLog,
+                    LogServiceAddress = "ws://192.168.78.188:233",// GlobalPara.Config.WebSocketLog,
                     PPM = PPM,
                     PlcAuto = PLCAuto,
                     IsRunning = IsRunning,
@@ -235,7 +235,7 @@ namespace JSH.Device.View
             }); 
         }
         protected override bool SelfCheck()
-        { 
+        {
             //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TrayTwocodeReaderConfig)) return false;
@@ -491,7 +491,7 @@ namespace JSH.Device.View
                     return;
                 Config.TrayBatteryCodeOne = TrayBreak1.GetTrayCode();
                 ShowMsg($"手动补码：{Config.TrayBatteryCodeOne}");
-                JsonHelper.WriteJson(Config, ConfigPath);
+                WriteConfig(Config);
                 TrayReScan(null, null);
             }
         }
@@ -503,7 +503,7 @@ namespace JSH.Device.View
                     return;
                 Config.TrayBatteryCodeTwo = TrayBreak2.GetTrayCode();
                 ShowMsg($"手动补码：{Config.TrayBatteryCodeTwo}");
-                JsonHelper.WriteJson(Config,ConfigPath);
+                WriteConfig(Config);
                 TrayReScan(null, null);
             }
         }
@@ -744,8 +744,8 @@ namespace JSH.Device.View
                                 ScannerCode = code,
                                 RecordTime = DateTime.Now,
                                 ScannerId = Config.DeviceId,
-                            }); 
-                            JsonHelper.WriteJson(Config, ConfigPath);
+                            });
+                            WriteConfig(Config);
                             BattScanStep[1] = 2;
                         }
                         else
@@ -803,7 +803,7 @@ namespace JSH.Device.View
                     ScanBatteryCodes[1] = Config.ScanBatteryCodeTwo = "";
                     UIDataDisplay(GrabTrayBreak,GrabBatteryCodes);
                     UIDataDisplay(ScanTrayBreak, ScanBatteryCodes);
-                    JsonHelper.WriteJson(Config, ConfigPath);
+                    WriteConfig(Config);
                     ShowMsg($"允许电芯移位，发送PLC指令成功");
                 }
                 else
@@ -868,8 +868,8 @@ namespace JSH.Device.View
                         {
                             ShowMsg($"托盘1获取条码成功[{code}]");
                             TrayBreak1.SetTrayCode(code);
-                            Config.TrayBatteryCodeOne = code; 
-                            JsonHelper.WriteJson(Config, ConfigPath);
+                            Config.TrayBatteryCodeOne = code;
+                            WriteConfig(Config);
                             TrayScanStep[0] = 2;
                         }
                         else
@@ -956,7 +956,7 @@ namespace JSH.Device.View
                             ShowMsg($"托盘2获取条码成功[{code}]");
                             TrayBreak2.SetTrayCode(code);
                             Config.TrayBatteryCodeTwo = code;
-                            JsonHelper.WriteJson(Config, ConfigPath); 
+                            WriteConfig(Config);
                             TrayScanStep[1] = 2;
                         }
                         else
@@ -1028,7 +1028,7 @@ namespace JSH.Device.View
                             TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
                             TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1, Config.ChannelCount);
                             UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
-                            JsonHelper.WriteJson(Config, ConfigPath);
+                            WriteConfig(Config);
                             ShowMsg($"托盘1组盘完成，发送PLC指令成功");
                         }
                         else
@@ -1048,7 +1048,7 @@ namespace JSH.Device.View
                         TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
                         TrayOneBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(1, Config.ChannelCount);
                         UIDataDisplay(TrayBreak1, TrayOneBatteryCodes);
-                        JsonHelper.WriteJson(Config,ConfigPath);
+                        WriteConfig(Config);
                         ShowMsg($"托盘1组盘完成，发送PLC指令成功");
                     }
                     else
@@ -1073,7 +1073,7 @@ namespace JSH.Device.View
                             TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
                             TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2, Config.ChannelCount);
                             UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
-                            JsonHelper.WriteJson(Config, ConfigPath);
+                            WriteConfig(Config);
                             ShowMsg($"托盘2组盘完成，发送PLC指令成功");
                         }
                         else
@@ -1091,7 +1091,7 @@ namespace JSH.Device.View
                         TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
                         TrayTwoBatteryCodes = GlobalPara.BaseDA.ClearSTackTest(2, Config.ChannelCount);
                         UIDataDisplay(TrayBreak2, TrayTwoBatteryCodes);
-                        JsonHelper.WriteJson(Config,ConfigPath);
+                        WriteConfig(Config);
                         ShowMsg($"托盘2组盘完成，发送PLC指令成功");
                     }
                     else
@@ -1146,7 +1146,7 @@ namespace JSH.Device.View
                     GrabBatteryCodes[index] = Config.GrabBatteryCodeOne = "";
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
                     UIDataDisplay(GrabTrayBreak, GrabBatteryCodes);
-                    JsonHelper.WriteJson(Config, ConfigPath);
+                    WriteConfig(Config);
                     ShowMsg($"{name}抓取位上爪成功，通道{channel},条码{code}");
                 }
                 else
@@ -1233,7 +1233,7 @@ namespace JSH.Device.View
                     var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = ClawBatteryCodes[clawsNo - 1] = "" : Config.ClawBatteryCodeTwo = ClawBatteryCodes[clawsNo - 1] = "";
                     UIDataDisplay(NGTrayBreak, NGBatteryCodes);
                     UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-                    JsonHelper.WriteJson(Config, ConfigPath);
+                    WriteConfig(Config);
                     ShowMsg($"{name}NG拉带下爪成功,通道{channel},条码{code}");
                 }
                 else
@@ -1279,7 +1279,7 @@ namespace JSH.Device.View
             var s = clawsNo == 1 ? Config.ClawBatteryCodeOne = "" : Config.ClawBatteryCodeTwo = ""; 
             UIDataDisplay(tray, test);
             UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
-            JsonHelper.WriteJson(Config, ConfigPath);
+            WriteConfig(Config);
         }
         #endregion
 
@@ -1349,10 +1349,20 @@ namespace JSH.Device.View
         }
         private void BtnData_Click(object sender, RoutedEventArgs e)
         {
+            string[] strs = { "急停中", "", "" };
+            if (str[0] == "")
+            {
+                str = strs;
+            } 
+            PLCAuto = PLCAuto == true ? false : true;
+            if (PLCAuto)
+            {
+                str[0] = "";
+            }
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
             {
                 Dt = GlobalPara.BaseDA.GetDTstackingH("", "", "", ""),
-               DeviceId=Config.DeviceId
+                DeviceId = Config.DeviceId
             });
         }
 

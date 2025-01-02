@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2024-12-26 13:58:27
+Date: 2025-01-02 16:42:06
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -47,7 +47,7 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int(11) DEFAULT NULL,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
@@ -75,6 +75,9 @@ INSERT INTO `sys_uploadoutput_status` VALUES ('20', '2024-12-23 08:00:00', '2024
 INSERT INTO `sys_uploadoutput_status` VALUES ('21', '2024-12-23 20:00:00', '2024-12-24 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('22', '2024-12-24 20:00:00', '2024-12-25 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('23', '2024-12-25 20:00:00', '2024-12-26 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('24', '2024-12-26 20:00:00', '2024-12-27 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('25', '2024-12-29 20:00:00', '2024-12-30 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('26', '2024-12-30 20:00:00', '2024-12-31 08:00:00', null, '0');
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -89,7 +92,7 @@ CREATE TABLE `sys_user` (
   `suPwd` varchar(255) DEFAULT NULL COMMENT '密码',
   `suBriefIntroduction` varchar(500) NOT NULL DEFAULT '' COMMENT '用户简介',
   PRIMARY KEY (`ID`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user
@@ -97,7 +100,6 @@ CREATE TABLE `sys_user` (
 INSERT INTO `sys_user` VALUES ('1', '00001', '1', 'admin', '管理员', 'd4a28aad4d2391f69ecaf0386bb4e10d', '');
 INSERT INTO `sys_user` VALUES ('3', '00003', '1', '233', '233', '271ba7a76ff2bd4552da5062d2e587d6', ' ');
 INSERT INTO `sys_user` VALUES ('4', '00004', '3', 'jiboda', 'PRD', '00f46b7334ec3ff974e480c939375f22', ' ');
-INSERT INTO `sys_user` VALUES ('5', '1779736718', '3', 'jy', 'jjy', '15b12f92588f73dcfb9018458480dc05', '');
 
 -- ----------------------------
 -- Table structure for wcs_alarm_dic

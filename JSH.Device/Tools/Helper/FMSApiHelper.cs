@@ -40,6 +40,7 @@ namespace Helper
         {
             return Task.Run(() => HttpHelper.Post<ApiResult, fmsMultiCellWithTray>(URL + "api/Group/UnBindMultiCellWithTray", fmsMultiCell, "Bearer " + GetToken())).Result;
         }
+
     }
     #region fms
     public class userLoginDTO

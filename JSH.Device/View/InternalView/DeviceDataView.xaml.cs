@@ -75,7 +75,7 @@ namespace JSH.Device.View.InternalView
             var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             if (Data.DeviceId == 17)
                 s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-            else if (Data.DeviceId == 1)
+            else if (Data.DeviceId == 43)
                 s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
 
             Data.Dt = s;
