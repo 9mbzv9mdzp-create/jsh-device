@@ -73,11 +73,16 @@ namespace Communication.PLC
                     
                     };  
                 case AddressType.Byte:
-                    var readByte = s7.ReadByte(fb.Address) ;
+                    var readByte = s7.Read(fb.Address,length) ;
+                    if (readByte.Content == null)
+                    {
+                        readByte.Content = new byte[] { 0 };
+                    }
                     return new ResultFormat()
                     {
                         TypeCode = fb.TypeCode,
-                        Result = readByte.Content,
+                        Result = length == 1 ? readByte.Content[0] : 0,
+                        Results = length > 1 ? readByte.Content : null,
                         Message = readByte.Message,
                         IsSuccess = readByte.IsSuccess
                     };

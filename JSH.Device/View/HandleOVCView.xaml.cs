@@ -10,6 +10,7 @@ using Communication.SerialPortm;
 using Communication.TCP;
 using ControlzEx.Standard;
 using DataBase.Entity;
+using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls; 
@@ -76,7 +77,7 @@ namespace JSH.Device.View
         private bool pLCAuto;
         private bool isManual;
         private List<wcs_alarm_dic> Alarms;
-        private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
+
         private wcs_ocv_test testData = new wcs_ocv_test()
         {
             ChannelNo = 1,
@@ -97,7 +98,7 @@ namespace JSH.Device.View
         private bool needMaster;
         private int masterType =1;
         private string batteryCode;
-        private bool plcInAlarm;
+
         private string testType ="左右测试";
         private bool isMsa;
         private int msaCount;
@@ -125,7 +126,7 @@ namespace JSH.Device.View
         }
 
  
-        public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
+
 
 
         public wcs_ocv_test TestData { get => testData; set => SetProperty(ref testData, value); }
@@ -161,11 +162,8 @@ namespace JSH.Device.View
                 }
             }
 
-        }
-
-        public string BatteryCode { get => batteryCode; set => SetProperty(ref batteryCode,value); }
-        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm,value); }
-
+        } 
+        public string BatteryCode { get => batteryCode; set => SetProperty(ref batteryCode,value); } 
         public string TestType { get => testType; set => SetProperty(ref testType,value); }
         public bool IsMsa { get => isMsa; set =>SetProperty(ref isMsa,value); }
         public int MsaCount { get => msaCount; set => SetProperty(ref msaCount,value); } 
@@ -431,67 +429,7 @@ namespace JSH.Device.View
 
             return true;
         }
-         
-        /// <summary>
-        /// 读取PLC报警信息
-        /// </summary>
-        private void ReadAlarm()
-        {
-            var groupDB = Alarms.GroupBy(a => a.SignalStartDB) 
-                            .ToDictionary(g => g.Key, g => g.ToList());
-
-            foreach (var db in groupDB)
-            {
-                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Int32 });
-                if (!reader.IsSuccess)
-                {
-                    ShowError(reader.Message);
-                    continue;
-                }
-
-                var value = (int)reader.Result;
-              
-                foreach (var block in db.Value)
-                {
-                    var isAlarm = GetBitValue(value, block.DBLocation);
-                    if (isAlarm)
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() == 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Add(new AlarmData()
-                                {
-                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{block.AlarmInfo}",
-                                    ID = block.ID,
-                                    AlarmTime = DateTime.Now,
-                                });
-                                //存入数据库
-                                GlobalPara.BaseDA.AlarmStart(block);
-                            });
-                        } 
-                    }
-                    else
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() > 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == block.ID).First());
-                            });
-                            //存入数据库
-                            GlobalPara.BaseDA.AlarmEnd(block);
-
-                        }
-
-                    }
-                }
-                PlcInAlarm = AlarmStr.Count > 0;
-            }
-
-           
-            
-        }
+     
 
         private void MainTest()
         {
@@ -978,7 +916,7 @@ namespace JSH.Device.View
             {
                 return;
             }
-            ReadAlarm();
+            ReadAlarm(Alarms,commPLC);
             if (!PLCAuto)
             {
                 ShowMsg("PLC不在自动状态！");
