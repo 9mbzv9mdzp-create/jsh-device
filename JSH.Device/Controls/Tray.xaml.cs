@@ -64,7 +64,14 @@ namespace JSH.Device.Controls
         typeof(Tray),
         new PropertyMetadata(true, OnIsTrayChanged));
 
-         
+        public static readonly DependencyProperty IsClearProperty =
+        DependencyProperty.Register(
+        "IsClear",
+        typeof(bool),
+        typeof(Tray),
+        new PropertyMetadata(true, OnIsClearChanged));
+
+
         public int MaxRow
         {
             get { return (int)GetValue(MaxRowProperty); }
@@ -90,8 +97,16 @@ namespace JSH.Device.Controls
             get { return (bool)GetValue(IsTrayProperty); }
             set { SetValue(IsTrayProperty, value); }
         }
+        public bool IsClear
+        {
+            get { return (bool)GetValue(IsClearProperty); }
+            set { SetValue(IsClearProperty, value); }
+        }
 
-
+        private static void OnIsClearChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            ((Tray)d).BorderClear.Visibility = (bool)e.NewValue ? Visibility.Visible : Visibility.Collapsed;
+        }
         private static void OnIsTrayChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((Tray)d).BorderTray.Visibility = (bool)e.NewValue ? Visibility.Visible : Visibility.Collapsed;
@@ -220,6 +235,14 @@ namespace JSH.Device.Controls
                 return TbTrayCode.Text;
             }));
             return trayCode;
+        }
+        public int GetCellNum()
+        {
+            int cellNum = Application.Current.Dispatcher.Invoke(new Func<int>(() =>
+            {
+                return ComNum.SelectedItem == null ? 0 : int.Parse(((ComboBoxItem)ComNum.SelectedItem).Content.ToString());
+            }));
+            return cellNum;
         }
 
         SolidColorBrush GetColor(int status)

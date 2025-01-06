@@ -58,8 +58,7 @@ namespace JSH.Device.View
         /// <summary>
         /// PLC报警
         /// </summary>
-        private List<wcs_alarm_dic> Alarms;
-        private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
+        private List<wcs_alarm_dic> Alarms; 
         /// <summary>
         /// PLC自动
         /// </summary>
@@ -67,11 +66,7 @@ namespace JSH.Device.View
         /// <summary>
         /// PLC手动
         /// </summary>
-        private bool isManual;
-        /// <summary>
-        /// PLC是否报警
-        /// </summary>
-        private bool plcInAlarm;
+        private bool isManual; 
         /// <summary>
         /// 托盘扫码流程步
         /// </summary>
@@ -119,10 +114,8 @@ namespace JSH.Device.View
         {
             get => config;
             set => SetProperty(ref config, value);
-        }
-        public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
-        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
-        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
+        } 
+        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); } 
 
         #region PLC信号
 
@@ -259,7 +252,7 @@ namespace JSH.Device.View
             //{
             //    return;
             //}
-            //ReadAlarm();
+            //ReadAlarm(Alarms, commPLC);
             //if (!PLCAuto)
             //{
             //    ShowMsg("PLC不在自动状态！");
@@ -1203,7 +1196,6 @@ namespace JSH.Device.View
             WriteConfig(Config); 
         }
         #endregion
-
         #region 位数转换
 
         /// <summary>

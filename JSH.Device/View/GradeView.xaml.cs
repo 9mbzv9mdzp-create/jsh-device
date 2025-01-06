@@ -47,8 +47,7 @@ namespace JSH.Device.View
         /// <summary>
         /// PLC报警
         /// </summary>
-        private List<wcs_alarm_dic> Alarms;
-        private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
+        private List<wcs_alarm_dic> Alarms; 
         /// <summary>
         /// PLC自动
         /// </summary>
@@ -68,10 +67,8 @@ namespace JSH.Device.View
         {
             get => config;
             set => SetProperty(ref config, value);
-        }
-        public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
-        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
-        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
+        } 
+        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); } 
         #endregion
         public GradeView():base()
         {

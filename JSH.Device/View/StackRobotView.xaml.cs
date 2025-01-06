@@ -86,8 +86,7 @@ namespace JSH.Device.View
         /// <summary>
         /// PLC报警
         /// </summary>
-        private List<wcs_alarm_dic> Alarms;
-        private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
+        private List<wcs_alarm_dic> Alarms; 
         /// <summary>
         /// PLC是否报警
         /// </summary>
@@ -130,10 +129,8 @@ namespace JSH.Device.View
         {
             get => config;
             set => SetProperty(ref config, value);
-        }
-        public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
-        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
-        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
+        } 
+        public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); } 
          
         #endregion
 
@@ -214,7 +211,7 @@ namespace JSH.Device.View
             Initialzation();
         }
         #region 重写 
-        string[] str = { "急停中", "", "" };
+        string[] str = { "急停中"};
         protected override void UploadWCS()
         { 
             if (Config == null||Config.PLCConfig==null) return;
@@ -272,7 +269,7 @@ namespace JSH.Device.View
             //{
             //    return;
             //}
-            //ReadAlarm();
+            //ReadAlarm(Alarms, commPLC);
             //if (!PLCAuto)
             //{
             //    ShowMsg("PLC不在自动状态！");
@@ -369,6 +366,8 @@ namespace JSH.Device.View
             TrayBreak2.BtRescan.Click += TrayReScan;
             TrayBreak1.TbTrayCode.KeyDown += TrayOneKeyDown;
             TrayBreak2.TbTrayCode.KeyDown += TrayTwoKeyDown;
+
+            NGTrayBreak.BtClear.Click += ClearBattCode;
 
             if (InDesignMode) return;
             Config = JsonHelper.ReadJson<StackRobotConfig>(ConfigPath, true);
@@ -508,7 +507,6 @@ namespace JSH.Device.View
             }
         }
         #endregion
-
         #endregion
 
         #region 数据读取
@@ -564,66 +562,7 @@ namespace JSH.Device.View
             }
 
             return true;
-        }
-        /// <summary>
-        /// 读取PLC报警
-        /// </summary>
-        /// <returns></returns>
-        private void ReadAlarm()
-        {
-            var groupDB = Alarms.GroupBy(a => a.SignalStartDB)
-                            .ToDictionary(g => g.Key, g => g.ToList());
-
-            foreach (var db in groupDB)
-            {
-                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Int32 });
-                if (!reader.IsSuccess)
-                {
-                    ShowError(reader.Message);
-                    continue;
-                }
-
-                var value = (int)reader.Result;
-
-                foreach (var block in db.Value)
-                {
-                    var isAlarm = GetBitValue(value, block.DBLocation);
-                    if (isAlarm)
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() == 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Add(new AlarmData()
-                                {
-                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{block.AlarmInfo}",
-                                    ID = block.ID,
-                                    AlarmTime = DateTime.Now,
-                                });
-                                //存入数据库
-                                GlobalPara.BaseDA.AlarmStart(block);
-                            });
-                        }
-                    }
-                    else
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() > 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == block.ID).First());
-                            });
-                            //存入数据库
-                            var data =  GlobalPara.BaseDA.AlarmEnd(block);
-                            UploadAlarmInfo(data);
-
-                        }
-
-                    }
-                }
-                PlcInAlarm = AlarmStr.Count > 0;
-            } 
-        }
+        } 
 
         void Main()
         {
@@ -1281,54 +1220,45 @@ namespace JSH.Device.View
             UIDataDisplay(ClawTrayBreak, ClawBatteryCodes);
             WriteConfig(Config);
         }
-        #endregion
 
-        #region 位数转换
-
-        /// <summary>
-        /// 将整型值解析为布尔数组，表示每个位的值。
-        /// </summary>
-        /// <param name="value">PLC返回的整型值。</param>
-        /// <param name="bitCount">要解析的位数（默认为32位）。</param>
-        /// <returns>布尔数组，表示每个位的值。</returns>
-        public static bool[] GetBits(int value, int bitCount = 32)
+        #region 清除电芯条码
+        private void ClearBattCode(object sender, RoutedEventArgs e)
         {
-            if (bitCount < 1 || bitCount > 32)
-                throw new ArgumentOutOfRangeException(nameof(bitCount), "位数必须在1到32之间。");
-
-            var bits = new bool[bitCount];
-            for (int i = 0; i < bitCount; i++)
+            var num = NGTrayBreak.GetCellNum();
+            if (num <= 0)
+                GlobalPara.ShowSnackbar("提示", "请先左边下拉框中选择需要清除的电芯");
+            else
             {
-                bits[i] = (value & (1 << i)) != 0;
-            }
-            return bits;
-        }
-        /// <summary>
-        /// 从双字节整型值中提取指定位的信息。
-        /// </summary>
-        /// <param name="value">PLC返回的整型值。</param>
-        /// <param name="bitIndex">要获取的位的索引（0表示最低位）。</param>
-        /// <returns>返回指定位的布尔值（true表示该位为1，false表示该位为0）。</returns>
-        public bool GetBitValue(int value, int bitIndex)
-        {
-            if (bitIndex < 0 || bitIndex >= 32)
-                throw new ArgumentOutOfRangeException(nameof(bitIndex), "位索引必须在0到31之间。");
+                if (NGBatteryCodes[num - 1] == "")
+                {
+                    GlobalPara.ShowSnackbar("提示", "该电芯条码已清除");
+                    return;
+                }
 
-            return (value & (1 << bitIndex)) != 0;
-        }
-        /// <summary>
-        /// 从单字节（short）值中提取指定位的信息。
-        /// </summary>
-        /// <param name="value">short 类型的整型值。</param>
-        /// <param name="bitIndex">要获取的位的索引（0表示最低位）。</param>
-        /// <returns>返回指定位的布尔值（true 表示该位为 1，false 表示该位为 0）。</returns>
-        public static bool GetBitValue(short value, int bitIndex)
-        {
-            if (bitIndex < 0 || bitIndex >= 16)
-                throw new ArgumentOutOfRangeException(nameof(bitIndex), "位索引必须在 0 到 15 之间。");
-            return (value & (1 << bitIndex)) != 0;
+                NGBatteryCodes[num - 1] = "";
+                switch (num)
+                {
+                    case 1:
+                        Config.NGBatteryCodeOne = "";
+                        break;
+                    case 2:
+                        Config.NGBatteryCodeTwo = "";
+                        break;
+                    case 3:
+                        Config.NGBatteryCodeThree = "";
+                        break;
+                    case 4:
+                        Config.NGBatteryCodeFour = "";
+                        break;
+                }
+                UIDataDisplay(NGTrayBreak, NGBatteryCodes);
+                JsonHelper.WriteJson(Config, ConfigPath);
+                ShowMsg($"清除了NG拉带中第{num}个电芯条码");
+            }
         }
         #endregion
+        #endregion
+
 
         #endregion
         #region UI事件 
@@ -1349,7 +1279,7 @@ namespace JSH.Device.View
         }
         private void BtnData_Click(object sender, RoutedEventArgs e)
         {
-            string[] strs = { "急停中", "", "" };
+            string[] strs = { "急停中" };
             if (str[0] == "")
             {
                 str = strs;
@@ -1357,7 +1287,7 @@ namespace JSH.Device.View
             PLCAuto = PLCAuto == true ? false : true;
             if (PLCAuto)
             {
-                str[0] = "";
+                str = new string[] { };
             }
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
             {
