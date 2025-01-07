@@ -63,20 +63,20 @@
 
 
 
-                <ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
-                <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
-
+                        <ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
+                        <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
                         <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
-                <!--<ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>-->
-                <ui:NavigationViewItem Content="分档机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:GradeView}"/>
-                <!--<ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>-->
-                <!--<ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>-->
+                        <ui:NavigationViewItem Content="中航OCV测试"  TargetPageTag="9"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:AVICHandleOCVView}"/>
+                        <!--<ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>-->
+                        <!--<ui:NavigationViewItem Content="分档机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:GradeView}"/>-->
+                        <!--<ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>-->
+                        <!--<ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>-->
 
 
 
 
                         <!--隐藏内容-->
-              
+
                         <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>
                         <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础数据"     TargetPageTag="11"  TargetPageType="{x:Type view2:DeviceDataView}"/>
                         <ui:NavigationViewItem Visibility="Hidden"   Content="设备基础配置"     TargetPageTag="12"  TargetPageType="{x:Type view2:DeviceConfigView}"/>

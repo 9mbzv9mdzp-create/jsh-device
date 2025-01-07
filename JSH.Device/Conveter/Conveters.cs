@@ -161,5 +161,36 @@ namespace JSH.Device.Conveter
 
             return stringValue;
         }
-    }
+    } 
+    public class ResultToBackgroundConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (int.Parse(value.ToString()) is int result)
+            {
+                if (result == 0)
+                {
+                    return Brushes.Gray;
+                }
+                else if (result == 1)
+                {
+                    return Brushes.LawnGreen;
+                }
+                else if (result == 2)
+                {
+                    return Brushes.Red;
+                }
+                else if (result == 3)
+                {
+                    return Brushes.Yellow;
+                }
+            }
+            return Brushes.White;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    } 
 }
