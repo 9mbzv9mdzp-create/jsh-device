@@ -225,13 +225,13 @@ namespace JSH.Device.View
             //if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
             //if (!ConnectRFIDScan(ref commRetestTrayScan, Config.TraycodeRetestReaderConfig)) return false;
             //SystemToPC.SetSignalStatus(2, 1);
-            //commPLC.Write(new WriteFormat() { Address = "DB501.0", Value = 1 });
+            //commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
             ShowMsg("自检成功！"); 
             return true;
         }
         protected override bool Stop()
         {
-            commPLC?.Write(new WriteFormat() { Address = "DB501.0", Value = 0 });
+            commPLC?.Write(new WriteFormat() { Address = " ", Value = 0 });
             commPLC?.Disconnect();
             commTrayScan?.Disconnection();
             commTrayScanTwo?.Disconnection();
@@ -522,16 +522,18 @@ namespace JSH.Device.View
             var plcValues = readPlcToPcResult.Results.OfType<short>().ToArray();
             PLCAuto = plcValues[0] == 1;
             PLCAlarm = plcValues[1] == 1;
-            PLCReqUpClaw = plcValues[2];
-            PLCReqDownClaw = plcValues[3];
-            PLCReqUpClawTwo = plcValues[4];
-            PLCReqDownClawTwo = plcValues[5];
-            PLCReqTrayScan = plcValues[15] == 1;
-            PLCReqTrayOK = plcValues[16] == 1;
-            PLCReqTrayTwoScan = plcValues[17] == 1;
-            PLCReqTrayTwoOK = plcValues[18] == 1;
-            PLCReqRetestTrayScan = plcValues[19] == 1;
-            PLCReqRetestTrayOK = plcValues[20] == 1;  
+            PLCInitialization = plcValues[2] == 1;
+            PLCReqTrayScan = plcValues[3] == 1;
+            PLCReqTrayTwoScan = plcValues[4] == 1;
+            PLCReqRetestTrayScan = plcValues[5] == 1;
+            PLCReqTrayOK= plcValues[6] == 1;
+            PLCReqTrayTwoOK = plcValues[7] == 1;
+            PLCReqRetestTrayOK = plcValues[8] == 1;
+            PLCReqUpClaw = plcValues[9];
+            PLCReqUpClawTwo = plcValues[10];
+            PLCReqDownClaw = plcValues[11];
+            PLCReqDownClawTwo = plcValues[12];
+            isManual = !PLCAuto;
 
             for (int i = 1; i <= plcValues.Length; i++)
             {
@@ -676,7 +678,7 @@ namespace JSH.Device.View
                     }
                     else
                     {
-                        var result = commPLC.Write(new WriteFormat { Address = "DB501.30", Value = 1 });
+                        var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                         if (result.IsSuccess)
                             ShowMsg($"托盘1获取条码成功，发送PLC指令成功");
                         else
@@ -689,9 +691,9 @@ namespace JSH.Device.View
                 }
                 if (TrayScanStep[0] == 100)
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.30", Value = 2 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"托盘1获取条码失败，发送PLC指令成功");
+                        ShowMsg($"托盘1获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"托盘1获取条码失败，发送PLC指令失败");
                 }
@@ -757,7 +759,7 @@ namespace JSH.Device.View
                     }
                     else
                     {
-                        var result = commPLC.Write(new WriteFormat { Address = "DB501.34", Value = 1 });
+                        var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                         if (result.IsSuccess)
                             ShowMsg($"托盘2获取条码成功，发送PLC指令成功");
                         else
@@ -770,9 +772,9 @@ namespace JSH.Device.View
                 }
                 if (TrayScanStep[1] == 100)
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.34", Value = 2 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"托盘2获取条码失败，发送PLC指令成功");
+                        ShowMsg($"托盘2获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"托盘2获取条码失败，发送PLC指令失败");
                 }
@@ -838,7 +840,7 @@ namespace JSH.Device.View
                     }
                     else
                     {
-                        var result = commPLC.Write(new WriteFormat { Address = "DB501.38", Value = 1 });
+                        var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                         if (result.IsSuccess)
                             ShowMsg($"复测盘获取条码成功，发送PLC指令成功");
                         else
@@ -851,9 +853,9 @@ namespace JSH.Device.View
                 }
                 if (TrayScanStep[2] == 100)
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.38", Value = 2 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 2 });
                     if (result.IsSuccess)
-                        ShowMsg($"复测盘获取条码失败，发送PLC指令成功");
+                        ShowMsg($"复测盘获取条码成功，发送PLC指令成功");
                     else
                         ShowError($"复测盘获取条码失败，发送PLC指令失败");
                 }
@@ -868,7 +870,7 @@ namespace JSH.Device.View
                 }
                 else
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.32", Value = 1 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
                         Config.TrayBatteryCodeOne = "";
@@ -892,7 +894,7 @@ namespace JSH.Device.View
                 }
                 else
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.36", Value = 1 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
                         Config.TrayBatteryCodeTwo = "";
@@ -916,7 +918,7 @@ namespace JSH.Device.View
                 }
                 else
                 {
-                    var result = commPLC.Write(new WriteFormat { Address = "DB501.40", Value = 1 });
+                    var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
                     if (result.IsSuccess)
                     {
                         Config.TrayBatteryCodeRetest = "";
@@ -999,7 +1001,6 @@ namespace JSH.Device.View
             string name = clawsNo == 1 ? "机械手1" : "机械手2";
             int position = getRobotdata / 100;
             int channel = getRobotdata % 100;
-            string signal = clawsNo == 1 ? "DB501.4" : "DB501.8";
             if (position == 1)//拆1
             {
                 if (channel > 0 && channel <= Config.ChannelCount)
@@ -1065,7 +1066,7 @@ namespace JSH.Device.View
             {
                 ShowError($"{name}上爪失败，位置{position}不存在");
             }
-            var result = commPLC.Write(new WriteFormat { Address = signal, Value = 1 });
+            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
             if (result.IsSuccess)
                 ShowMsg($"{name}上爪成功，发送PLC成功");
             else
@@ -1089,7 +1090,6 @@ namespace JSH.Device.View
             string name = clawsNo == 1 ? "机械手1" : "机械手2";
             int position = getRobotdata / 100;
             int channel = getRobotdata % 100;
-            string signal = clawsNo == 1 ? "DB501.6" : "DB501.10";
             if (position == 1)//二注拉带
             {
                 if (channel > 0 && channel <= 4)
@@ -1160,7 +1160,7 @@ namespace JSH.Device.View
             }
             else
                 ShowError($"{name}下爪失败，位置{position}不存在");
-            var result = commPLC.Write(new WriteFormat { Address = signal, Value = 1 });
+            var result = commPLC.Write(new WriteFormat { Address = "", Value = 1 });
             if (result.IsSuccess)
                 ShowMsg($"{name}下爪成功，发送PLC成功");
             else
