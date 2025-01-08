@@ -1297,5 +1297,30 @@ namespace JSH.Device.View
         }
 
         #endregion
+        #region 后台线程 自动切换交接班 上传MES产量 
+        protected override void BackWork()
+        {
+            if (config == null) return;
+            AutoSwitchShifts(config);
+            foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(status.StartTime) || string.IsNullOrWhiteSpace(status.EndTime)) continue;
+                    if (true)//上传MES
+                    {
+                        GlobalPara.BaseDA.UpdataLoadOutputStatus(status.ID, 1);
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+        }
+        #endregion 
+        #region MES
+
+        #endregion
     }
 }
