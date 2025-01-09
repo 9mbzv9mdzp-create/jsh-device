@@ -283,6 +283,7 @@
     <Compile Include="Tools\Helper\Models\DeviceInfo.cs" />
     <Compile Include="Tools\Helper\Models\DeviceState.cs" />
     <Compile Include="Tools\Helper\Models\fmsMultiCellWithTray.cs" />
+    <Compile Include="Tools\Helper\Models\fmsSelectDataResultList.cs" />
     <Compile Include="Tools\Helper\Models\Response.cs" />
     <Compile Include="Tools\Helper\Models\wcsDeviceConfigDetail.cs" />
     <Compile Include="Tools\Helper\Models\wcsScannerH.cs" />
