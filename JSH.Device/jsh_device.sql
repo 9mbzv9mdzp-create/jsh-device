@@ -10,10 +10,108 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2025-01-06 14:45:42
+Date: 2025-01-10 17:00:29
 */
 
 SET FOREIGN_KEY_CHECKS=0;
+
+-- ----------------------------
+-- Table structure for avic_ocv_test
+-- ----------------------------
+DROP TABLE IF EXISTS `avic_ocv_test`;
+CREATE TABLE `avic_ocv_test` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL,
+  `BatteryCode` varchar(255) DEFAULT NULL,
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `Voltage` float DEFAULT NULL COMMENT '电压',
+  `PositivePoleV` float DEFAULT NULL COMMENT '正极壳电压',
+  `NegativePoleV` float DEFAULT NULL COMMENT '负极壳电压',
+  `ShellVoltage` float DEFAULT NULL COMMENT '壳电压',
+  `Resistance` float DEFAULT NULL COMMENT '内阻',
+  `EnvTemperature` float DEFAULT NULL COMMENT '环境温度',
+  `CellTemperature` float DEFAULT NULL COMMENT '电池温度',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果 0：未测试、1：测试ok、2：测试ng、3：已分选',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of avic_ocv_test
+-- ----------------------------
+INSERT INTO `avic_ocv_test` VALUES ('1', 'AC010001000124271', '0ALCESJ23KD00DCBPM000131', '1', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('2', 'AC010001000124271', '0ALCESJ23KD00DCBPM000132', '2', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('3', 'AC010001000124271', '0ALCESJ23KD00DC9Y0040235', '3', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('4', 'AC010001000124271', '0ALCESJ23KD00DCBPM000155', '4', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('5', 'AC010001000124271', '0ALCESJ23KD00DCBPM000161', '5', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('6', 'AC010001000124271', '0ALCESJ23KD00DCBPM000015', '6', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('7', 'AC010001000124271', '0ALCESJ23KD00DCBPM000164', '7', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('8', 'AC010001000124271', '0ALCESJ23KD00DCBNM040166', '8', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('9', 'AC010001000124271', '0ALCESJ23KD00DCBPM000152', '9', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '0');
+INSERT INTO `avic_ocv_test` VALUES ('10', 'AC010001000124271', '0ALCESJ23KD00DCBNM040093', '10', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('11', 'AC010001000124271', '0ALCESJ23KD00DCBNM040076', '11', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('12', 'AC010001000124271', '0ALCESJ23KD00DCB1M040232', '12', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('13', 'AC010001000124271', '0ALCESJ23KD00DD1C0040215', '13', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('14', 'AC010001000124271', '0ALCESJ23KD00DCBPM000158', '14', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('15', 'AC010001000124271', '0ALCESJ23KD00DCBPM000061', '15', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('16', 'AC010001000124271', '0ALCESJ23KD00DCCBL040207', '16', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('17', 'AC010001000124271', '0ALCESJ23KD00DCBPM000163', '17', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('18', 'AC010001000124271', '0ALCESJ23KD00DCBPM000141', '18', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '1');
+INSERT INTO `avic_ocv_test` VALUES ('19', 'AC010001000124271', '0ALCESJ23KD00DCAEM040187', '19', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('20', 'AC010001000124271', '0ALCESJ23KD00DCBPM000056', '20', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('21', 'AC010001000124271', '0ALCESJ23KD00DCBPM000148', '21', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('22', 'AC010001000124271', '0ALCESJ23KD00DCBPM000162', '22', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('23', 'AC010001000124271', '0ALCESJ23KD00DCBNM040204', '23', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('24', 'AC010001000124271', '0ALCESJ23KD00DCC3ML40476', '24', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('25', 'AC010001000124271', '0ALCESJ23KD00DCBPM000062', '25', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('26', 'AC010001000124271', '0ALCESJ23KD00DCCBL040208', '26', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('27', 'AC010001000124271', '0ALCESJ23KD00DCBPM000193', '27', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '2');
+INSERT INTO `avic_ocv_test` VALUES ('28', 'AC010001000124271', '0ALCESJ23KD00DCBPM000142', '28', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('29', 'AC010001000124271', '0ALCESJ23KD00DCAEM040188', '29', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('30', 'AC010001000124271', '0ALCESJ23KD00DCBPM000057', '30', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('31', 'AC010001000124271', '0ALCESJ23KD00DCBPM000149', '31', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('32', 'AC010001000124271', '0ALCESJ23KD00DCBPM000165', '32', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('33', 'AC010001000124271', '0ALCESJ23KD00DCBNM040205', '33', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('34', 'AC010001000124271', '0ALCESJ23KD00DCC3ML40477', '34', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('35', 'AC010001000124271', '0ALCESJ23KD00DCBPM000063', '35', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('36', 'AC010001000124271', '0ALCESJ23KD00DCCBL040209', '36', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:00', '3');
+INSERT INTO `avic_ocv_test` VALUES ('37', ' ', ' ', '37', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('38', ' ', ' ', '38', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('39', ' ', ' ', '39', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('40', ' ', ' ', '40', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('41', ' ', ' ', '41', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('42', ' ', ' ', '42', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('43', ' ', ' ', '43', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('44', ' ', ' ', '44', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('45', ' ', ' ', '45', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('46', ' ', ' ', '46', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('47', ' ', ' ', '47', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `avic_ocv_test` VALUES ('48', ' ', ' ', '48', '0', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+
+-- ----------------------------
+-- Table structure for avic_ocv_test_h
+-- ----------------------------
+DROP TABLE IF EXISTS `avic_ocv_test_h`;
+CREATE TABLE `avic_ocv_test_h` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL,
+  `BatteryCode` varchar(255) DEFAULT NULL,
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `Voltage` float DEFAULT NULL COMMENT '电压',
+  `PositivePoleV` float DEFAULT NULL COMMENT '正极壳电压',
+  `NegativePoleV` float DEFAULT NULL COMMENT '负极壳电压',
+  `ShellVoltage` float DEFAULT NULL COMMENT '壳电压',
+  `Resistance` float DEFAULT NULL COMMENT '内阻',
+  `EnvTemperature` float DEFAULT NULL COMMENT '环境温度',
+  `CellTemperature` float DEFAULT NULL COMMENT '电池温度',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果 0：未测试、1：测试ok、2：测试ng、3：已分选',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of avic_ocv_test_h
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for sys_role
@@ -47,7 +145,7 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int(11) DEFAULT NULL,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
@@ -80,6 +178,14 @@ INSERT INTO `sys_uploadoutput_status` VALUES ('25', '2024-12-29 20:00:00', '2024
 INSERT INTO `sys_uploadoutput_status` VALUES ('26', '2024-12-30 20:00:00', '2024-12-31 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('27', '2025-01-02 20:00:00', '2025-01-03 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('28', '2025-01-05 20:00:00', '2025-01-06 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('29', '2025-01-06 20:00:00', '2025-01-07 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('30', '2025-01-07 20:00:00', '2025-01-08 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('31', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('32', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('33', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('34', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('35', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('36', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
 
 -- ----------------------------
 -- Table structure for sys_user

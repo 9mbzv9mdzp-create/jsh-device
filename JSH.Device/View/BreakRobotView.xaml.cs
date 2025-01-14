@@ -216,7 +216,7 @@ namespace JSH.Device.View
                     UploadTime = DateTime.Now,
                     AlarmInfo =str //alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
                 }
-            });
+            }); 
         }
         protected override bool SelfCheck()
         { 
