@@ -40,7 +40,15 @@ namespace Helper
         {
             return Task.Run(() => HttpHelper.Post<ApiResult, fmsMultiCellWithTray>(URL + "api/Group/UnBindMultiCellWithTray", fmsMultiCell, "Bearer " + GetToken())).Result;
         }
-
+        /// <summary>
+        /// 获取电源结果
+        /// </summary>
+        /// <param name="fmsSelectData"></param>
+        /// <returns></returns>
+        public ApiResult SelectDataResultList(fmsSelectDataResultList fmsSelectData)
+        {
+            return Task.Run(() => HttpHelper.Post<ApiResult, fmsSelectDataResultList>(URL + "api/Group/SelectDataResultList", fmsSelectData, "Bearer " + GetToken())).Result;
+        }
     }
     #region fms
     public class userLoginDTO

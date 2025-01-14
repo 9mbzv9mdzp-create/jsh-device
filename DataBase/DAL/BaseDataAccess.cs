@@ -1015,14 +1015,10 @@ namespace DataBase.DAL
                 TestTime= DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
-        }
+        } 
 
 
-        #endregion
-
-        #region 中航OCV 
-
-        #endregion
+        #endregion 
     }
 }
     

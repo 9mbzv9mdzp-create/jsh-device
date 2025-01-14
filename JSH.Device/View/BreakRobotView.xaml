@@ -54,15 +54,20 @@
                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
                 </StackPanel>
             </Grid>
-           
 
-            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="机 器 人 拆 盘 系 统"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold">
+
+            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="{Binding Config.TitleName}"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold">
               
             </TextBlock>
 
             <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
-                <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-                    FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
+                <StackPanel Orientation="Horizontal">
+
+                    <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
+FontSize="24" Text="{Binding Config.LineName}"   FontWeight="Bold"/>
+                    <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
+FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
+                </StackPanel>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
             </StackPanel>
@@ -70,7 +75,7 @@
                 <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}"  
                    FontSize="24" 
                    HorizontalAlignment="Left" 
-                   VerticalAlignment="Bottom" Text="班次：白班"    FontWeight="Bold"/>
+                   VerticalAlignment="Bottom" Text="{Binding CurrentShift,StringFormat='班次：{0}'}"    FontWeight="Bold"/>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
             </StackPanel>
         </Grid>
