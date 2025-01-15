@@ -2,6 +2,7 @@
 using Communication.Base;
 using Communication.Configs;
 using DataBase.Entity;
+using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
 using JSH.Device.Tools.Helper.Models;
 using System;
@@ -15,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Utility;
+using Utility.Extensions;
 using Wpf.Ui.Controls;
 using static JSH.Device.View.HandleOVCView;
 using ConfigBase = JSH.Device.Configs.ConfigBase;
@@ -317,62 +319,56 @@ namespace JSH.Device.Controls
                 Alarms = dics;
             }
             if(dics == null || dics.Count == 0) { return; }
-            var groupDB = Alarms.GroupBy(a => a.SignalStartDB)
+            var groupDB = Alarms.GroupBy(a => a.SignalDB.Split(',')[0])
                             .ToDictionary(g => g.Key, g => g.ToList());
 
             foreach (var db in groupDB)
             {
                 ushort readLength = (ushort)db.Value.First().ReadLength;
-                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Byte, Length = readLength });
+                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Byte });
                 if (!reader.IsSuccess)
                 {
                     ShowError(reader.Message);
                     continue;
                 }
+                byte byteValue = reader.Result.CastTo<byte>(0); 
 
-                byte[] bytes = new byte[reader.Results.Count];
-                ((IList<byte>)reader.Results).CopyTo(bytes, 0);
-
-                for (int i = 0; i < readLength; i++)
+                for (int j = 0; j < db.Value.Count; j++)
                 {
-                    var byteValue = bytes[i];
-                    var alarmInfo = db.Value[i]; 
-                    for (int j = 0; j < 8; j++)
+                    var alarmInfo = db.Value[j];
+                    bool isAlarm = ((byteValue >> j) & 0x01) == 1;
+                    if (isAlarm)
                     {
-                        bool isAlarm = ((byteValue >> j) & 0x01) == 1;
-                        if (isAlarm)
+                        if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() == 0)
                         {
-                            if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() == 0)
+                            App.Current?.Dispatcher.Invoke(() =>
                             {
-                                App.Current?.Dispatcher.Invoke(() =>
+                                AlarmStr.Add(new AlarmData()
                                 {
-                                    AlarmStr.Add(new AlarmData()
-                                    {
-                                        AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{alarmInfo.AlarmInfo}",
-                                        ID = alarmInfo.ID,
-                                        AlarmTime = DateTime.Now,
-                                    });
-                                    //存入数据库
-                                    GlobalPara.BaseDA.AlarmStart(alarmInfo);
-                                });
-                            }
-                        }
-                        else
-                        {
-                            if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() > 0)
-                            {
-                                App.Current?.Dispatcher.Invoke(() =>
-                                {
-                                    AlarmStr.Remove(AlarmStr.Where(a => a.ID == alarmInfo.ID).First());
+                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{alarmInfo.AlarmInfo}",
+                                    ID = alarmInfo.ID,
+                                    AlarmTime = DateTime.Now,
                                 });
                                 //存入数据库
-                                GlobalPara.BaseDA.AlarmEnd(alarmInfo); 
-                            } 
+                                GlobalPara.BaseDA.AlarmStart(alarmInfo);
+                            });
                         }
                     }
-
+                    else
+                    {
+                        if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() > 0)
+                        {
+                            App.Current?.Dispatcher.Invoke(() =>
+                            {
+                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == alarmInfo.ID).First());
+                            });
+                            //存入数据库
+                            GlobalPara.BaseDA.AlarmEnd(alarmInfo);
+                        }
+                    }
                 }
-                PlcInAlarm = AlarmStr.Count > 0; 
+                 
+                PlcInAlarm = AlarmStr.Count > 0;
             }
         }
         #endregion
