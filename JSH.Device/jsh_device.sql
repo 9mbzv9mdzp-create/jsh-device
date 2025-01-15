@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2025-01-10 17:00:29
+Date: 2025-01-15 17:12:30
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -145,47 +145,50 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int(11) DEFAULT NULL,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
 -- ----------------------------
-INSERT INTO `sys_uploadoutput_status` VALUES ('1', '2024-12-02 20:00:00', '2024-12-03 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('2', '2024-12-02 20:00:00', '2024-12-03 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('3', '2024-12-03 08:00:00', '2024-12-03 20:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('4', '2024-12-03 20:00:00', '2024-12-04 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('5', '2024-12-04 20:00:00', '2024-12-05 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('6', '2024-12-04 20:00:00', '2024-12-05 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('7', '2024-12-05 20:00:00', '2024-12-06 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('8', '2024-12-08 20:00:00', '2024-12-09 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('9', '2024-12-09 20:00:00', '2024-12-10 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('10', '2024-12-11 20:00:00', '2024-12-12 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('11', '2024-12-12 20:00:00', '2024-12-13 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('12', '2024-12-15 20:00:00', '2024-12-16 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('13', '2024-12-16 20:00:00', '2024-12-17 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('14', '2024-12-17 20:00:00', '2024-12-18 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('15', '2024-12-18 08:00:00', '2024-12-18 20:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('16', '2024-12-18 20:00:00', '2024-12-19 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('17', '2024-12-19 08:00:00', '2024-12-19 20:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('18', '2024-12-19 20:00:00', '2024-12-20 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('19', '2024-12-22 20:00:00', '2024-12-23 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('20', '2024-12-23 08:00:00', '2024-12-23 20:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('21', '2024-12-23 20:00:00', '2024-12-24 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('22', '2024-12-24 20:00:00', '2024-12-25 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('23', '2024-12-25 20:00:00', '2024-12-26 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('24', '2024-12-26 20:00:00', '2024-12-27 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('25', '2024-12-29 20:00:00', '2024-12-30 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('26', '2024-12-30 20:00:00', '2024-12-31 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('27', '2025-01-02 20:00:00', '2025-01-03 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('28', '2025-01-05 20:00:00', '2025-01-06 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('29', '2025-01-06 20:00:00', '2025-01-07 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('30', '2025-01-07 20:00:00', '2025-01-08 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('31', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('32', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('33', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('34', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('35', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
-INSERT INTO `sys_uploadoutput_status` VALUES ('36', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('1', '2024-12-02 20:00:00', '2024-12-03 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('2', '2024-12-02 20:00:00', '2024-12-03 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('3', '2024-12-03 08:00:00', '2024-12-03 20:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('4', '2024-12-03 20:00:00', '2024-12-04 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('5', '2024-12-04 20:00:00', '2024-12-05 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('6', '2024-12-04 20:00:00', '2024-12-05 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('7', '2024-12-05 20:00:00', '2024-12-06 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('8', '2024-12-08 20:00:00', '2024-12-09 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('9', '2024-12-09 20:00:00', '2024-12-10 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('10', '2024-12-11 20:00:00', '2024-12-12 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('11', '2024-12-12 20:00:00', '2024-12-13 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('12', '2024-12-15 20:00:00', '2024-12-16 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('13', '2024-12-16 20:00:00', '2024-12-17 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('14', '2024-12-17 20:00:00', '2024-12-18 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('15', '2024-12-18 08:00:00', '2024-12-18 20:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('16', '2024-12-18 20:00:00', '2024-12-19 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('17', '2024-12-19 08:00:00', '2024-12-19 20:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('18', '2024-12-19 20:00:00', '2024-12-20 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('19', '2024-12-22 20:00:00', '2024-12-23 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('20', '2024-12-23 08:00:00', '2024-12-23 20:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('21', '2024-12-23 20:00:00', '2024-12-24 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('22', '2024-12-24 20:00:00', '2024-12-25 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('23', '2024-12-25 20:00:00', '2024-12-26 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('24', '2024-12-26 20:00:00', '2024-12-27 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('25', '2024-12-29 20:00:00', '2024-12-30 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('26', '2024-12-30 20:00:00', '2024-12-31 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('27', '2025-01-02 20:00:00', '2025-01-03 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('28', '2025-01-05 20:00:00', '2025-01-06 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('29', '2025-01-06 20:00:00', '2025-01-07 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('30', '2025-01-07 20:00:00', '2025-01-08 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('31', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('32', '2025-01-08 20:00:00', '2025-01-09 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('33', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('34', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('35', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('36', '2025-01-09 20:00:00', '2025-01-10 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('37', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('38', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('39', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -217,9 +220,6 @@ CREATE TABLE `wcs_alarm_dic` (
   `ID` int(11) NOT NULL AUTO_INCREMENT,
   `AlarmInfo` varchar(255) DEFAULT NULL,
   `SignalDB` varchar(255) DEFAULT NULL,
-  `DBLocation` int(11) DEFAULT NULL,
-  `SignalStartDB` varchar(255) DEFAULT NULL,
-  `ReadLength` int(11) DEFAULT NULL,
   `DeviceID` int(11) NOT NULL,
   PRIMARY KEY (`ID`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
@@ -227,70 +227,70 @@ CREATE TABLE `wcs_alarm_dic` (
 -- ----------------------------
 -- Records of wcs_alarm_dic
 -- ----------------------------
-INSERT INTO `wcs_alarm_dic` VALUES ('1', '设备气压不足', 'V8018.0', '24', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('2', '工1侧推气缸伸出报警', 'V8018.1', '25', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('3', '工1侧推气缸缩回报警', 'V8018.2', '26', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('4', '工2侧推气缸伸出报警', 'V8018.3', '27', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('5', '工2侧推气缸缩回报警', 'V8018.4', '28', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('6', '竖向测试气缸伸出报警', 'V8018.5', '29', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('7', '竖向测试气缸缩回报警', 'V8018.6', '30', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('8', '旋转气缸工1去测试报警', 'V8018.7', '31', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('9', '旋转气缸工2去测试报警', 'V8019.0', '16', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('10', '左右测试气缸伸出报警', 'V8019.1', '17', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('11', '左右测试气缸缩回报警', 'V8019.2', '18', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('12', '左右升降气缸上升报警', 'V8019.3', '19', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('13', '左右升降气缸下降报警', 'V8019.4', '20', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('14', '风扇报警1', 'V8019.5', '21', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('15', '运行中进料口异常(光栅报警)', 'V8019.6', '22', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('16', '电柜左门禁报警', 'V8019.7', '23', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('17', '电柜右门禁报警', 'V8020.0', '8', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('18', '急停中', 'V8020.1', '9', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('19', '上机OCV测试超时', 'V8020.2', '10', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('20', '扫码结果不正确', 'V8020.3', '11', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('21', '测试NG', 'V8020.4', '12', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('22', '电池防反', 'V8020.5', '13', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('23', '预留', 'V8020.6', '14', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('24', '预留', 'V8020.7', '15', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('25', '预留', 'V8021.0', '0', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('26', '预留', 'V8021.1', '1', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('27', '预留', 'V8021.2', '2', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('28', '预留', 'V8021.3', '3', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('29', '预留', 'V8021.4', '4', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('30', '预留', 'V8021.5', '5', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('31', '预留', 'V8021.6', '6', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('32', '预留', 'V8021.7', '7', 'V8018', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('33', '初始化未完成', 'V8022.0', '24', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('34', '初始化自动状态', 'V8022.1', '25', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('35', '左右升降气缸未在上升', 'V8022.2', '26', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('36', '左右测试气缸未缩回', 'V8022.3', '27', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('37', '上机禁止移', 'V8022.4', '28', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('38', '测试结果错', 'V8022.5', '29', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('39', '上机反馈错误结果超时', 'V8022.6', '30', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('40', '上机允许移超时', 'V8022.7', '31', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('41', '上位机测试型号匹配错误', 'V8023.0', '16', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('42', '预留', 'V8023.1', '17', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('43', '预留', 'V8023.2', '18', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('44', '预留', 'V8023.3', '19', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('45', '预留', 'V8023.4', '20', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('46', '预留', 'V8023.5', '21', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('47', '预留', 'V8023.6', '22', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('48', '预留', 'V8023.7', '23', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('49', '预留', 'V8024.0', '8', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('50', '预留', 'V8024.1', '9', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('51', '预留', 'V8024.2', '10', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('52', '预留', 'V8024.3', '11', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('53', '预留', 'V8024.4', '12', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('54', '预留', 'V8024.5', '13', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('55', '预留', 'V8024.6', '14', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('56', '预留', 'V8024.7', '15', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('57', '预留', 'V8025.0', '0', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('58', '预留', 'V8025.1', '1', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('59', '预留', 'V8025.2', '2', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('60', '预留', 'V8025.3', '3', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('61', '预留', 'V8025.4', '4', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('62', '预留', 'V8025.5', '5', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('63', '预留', 'V8025.6', '6', 'V8022', '32', '3');
-INSERT INTO `wcs_alarm_dic` VALUES ('64', '预留', 'V8025.7', '7', 'V8022', '32', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('1', '设备气压不足', 'V8018.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('2', '工1侧推气缸伸出报警', 'V8018.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('3', '工1侧推气缸缩回报警', 'V8018.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('4', '工2侧推气缸伸出报警', 'V8018.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('5', '工2侧推气缸缩回报警', 'V8018.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('6', '竖向测试气缸伸出报警', 'V8018.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('7', '竖向测试气缸缩回报警', 'V8018.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('8', '旋转气缸工1去测试报警', 'V8018.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('9', '旋转气缸工2去测试报警', 'V8019.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('10', '左右测试气缸伸出报警', 'V8019.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('11', '左右测试气缸缩回报警', 'V8019.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('12', '左右升降气缸上升报警', 'V8019.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('13', '左右升降气缸下降报警', 'V8019.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('14', '风扇报警1', 'V8019.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('15', '运行中进料口异常(光栅报警)', 'V8019.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('16', '电柜左门禁报警', 'V8019.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('17', '电柜右门禁报警', 'V8020.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('18', '急停中', 'V8020.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('19', '上机OCV测试超时', 'V8020.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('20', '扫码结果不正确', 'V8020.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('21', '测试NG', 'V8020.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('22', '电池防反', 'V8020.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('23', '预留', 'V8020.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('24', '预留', 'V8020.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('25', '预留', 'V8021.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('26', '预留', 'V8021.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('27', '预留', 'V8021.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('28', '预留', 'V8021.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('29', '预留', 'V8021.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('30', '预留', 'V8021.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('31', '预留', 'V8021.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('32', '预留', 'V8021.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('33', '初始化未完成', 'V8022.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('34', '初始化自动状态', 'V8022.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('35', '左右升降气缸未在上升', 'V8022.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('36', '左右测试气缸未缩回', 'V8022.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('37', '上机禁止移', 'V8022.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('38', '测试结果错', 'V8022.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('39', '上机反馈错误结果超时', 'V8022.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('40', '上机允许移超时', 'V8022.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('41', '上位机测试型号匹配错误', 'V8023.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('42', '预留', 'V8023.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('43', '预留', 'V8023.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('44', '预留', 'V8023.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('45', '预留', 'V8023.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('46', '预留', 'V8023.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('47', '预留', 'V8023.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('48', '预留', 'V8023.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('49', '预留', 'V8024.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('50', '预留', 'V8024.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('51', '预留', 'V8024.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('52', '预留', 'V8024.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('53', '预留', 'V8024.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('54', '预留', 'V8024.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('55', '预留', 'V8024.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('56', '预留', 'V8024.7', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('57', '预留', 'V8025.0', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('58', '预留', 'V8025.1', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('59', '预留', 'V8025.2', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('60', '预留', 'V8025.3', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('61', '预留', 'V8025.4', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('62', '预留', 'V8025.5', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('63', '预留', 'V8025.6', '3');
+INSERT INTO `wcs_alarm_dic` VALUES ('64', '预留', 'V8025.7', '3');
 
 -- ----------------------------
 -- Table structure for wcs_alarm_h

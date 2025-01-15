@@ -152,8 +152,7 @@ namespace DataBase.DAL
                 AlarmID = alarm.ID,
                 StartFlag = 1,
                 SignalDB = alarm.SignalDB,
-                StartTime = DateTime.Now,
-                DBLocation = alarm.DBLocation, 
+                StartTime = DateTime.Now, 
                 DeviceID=alarm.DeviceID
             }).ExecuteCommand() > 0;
         }

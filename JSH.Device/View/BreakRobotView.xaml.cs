@@ -557,66 +557,7 @@ namespace JSH.Device.View
             }
             return true;
 
-        }
-        /// <summary>
-        /// 读取PLC报警
-        /// </summary>
-        /// <returns></returns>
-        private void ReadAlarm()
-        {
-            var groupDB = Alarms.GroupBy(a => a.SignalStartDB)
-                            .ToDictionary(g => g.Key, g => g.ToList());
-
-            foreach (var db in groupDB)
-            {
-                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Int32 });
-                if (!reader.IsSuccess)
-                {
-                    ShowError(reader.Message);
-                    continue;
-                }
-
-                var value = (int)reader.Result;
-
-                foreach (var block in db.Value)
-                {
-                    var isAlarm = GetBitValue(value, block.DBLocation);
-                    if (isAlarm)
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() == 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Add(new AlarmData()
-                                {
-                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{block.AlarmInfo}",
-                                    ID = block.ID,
-                                    AlarmTime = DateTime.Now,
-                                });
-                                //存入数据库
-                                GlobalPara.BaseDA.AlarmStart(block);
-                            });
-                        }
-                    }
-                    else
-                    {
-                        if (AlarmStr.Where(a => a.ID == block.ID).Count() > 0)
-                        {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == block.ID).First());
-                            });
-                            //存入数据库
-                            var data = GlobalPara.BaseDA.AlarmEnd(block);
-                            UploadAlarmInfo(data);
-
-                        }
-
-                    }
-                }
-                PlcInAlarm = AlarmStr.Count > 0;
-            }
-        }
+        } 
 
         void Main()
         {

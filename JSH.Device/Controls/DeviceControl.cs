@@ -324,7 +324,7 @@ namespace JSH.Device.Controls
 
             foreach (var db in groupDB)
             {
-                ushort readLength = (ushort)db.Value.First().ReadLength;
+                
                 var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Byte });
                 if (!reader.IsSuccess)
                 {

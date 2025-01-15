@@ -10,11 +10,7 @@ namespace DataBase.Entity
     {
         public int ID { get; set; }
         public string AlarmInfo { get; set; }
-        public string SignalDB { get; set; }
-
-        public int DBLocation { get; set; }
-        public string SignalStartDB { get; set; }
-        public int ReadLength { get; set; }
+        public string SignalDB { get; set; } 
         public int DeviceID { get; set; }
     }
 }
