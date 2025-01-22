@@ -134,17 +134,40 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         <Grid.RowDefinitions>
                             <RowDefinition></RowDefinition>
                             <RowDefinition></RowDefinition>
-                        </Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions> 
                         
-                    
+                        <Grid Grid.Row="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
                             <Image  Width="210" Height="110" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                        <myc:Tray x:Name="PairTrayBreak" Grid.Row="0"   Width="200" Height="100" MaxRow="1" TrayTitle="机器人配对位"  IsClear="False" IsTray="False" CellCount="4" ></myc:Tray>
+                            <myc:Tray x:Name="E99TrayBreak" Grid.Row="0"   Width="200" Height="100" MaxRow="1" TrayTitle="E99拉带"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
+                            <Image  Width="210" Height="110" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                            <myc:Tray x:Name="NGTrayBreak" Grid.Row="1"   Width="200" Height="100" MaxRow="1" TrayTitle="NG拉带"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
+                        </Grid>
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <Image  Width="210" Height="110" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                            <myc:Tray x:Name="OKCacheTrayBreak" Grid.Row="0"   Width="200" Height="100" MaxRow="1" TrayTitle="OK缓存位"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
+                            <Image  Width="210" Height="110" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                            <myc:Tray x:Name="ReCacheTrayBreak" Grid.Row="1"   Width="200" Height="100" MaxRow="1" TrayTitle="复测缓存位"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
+                        </Grid>
 
-
-
-
+                        <Grid Grid.Row="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <Image   Grid.Row="0" Width="210" Height="110" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                            <myc:Tray x:Name="OKBelt1TrayBreak" Grid.Row="0" Width="200" Height="100" MaxRow="1" TrayTitle="OK拉带1"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
                             <Image   Grid.Row="1" Width="210" Height="110" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                        <myc:Tray x:Name="ShdTrayBreak" Grid.Row="1" Width="200" Height="100" MaxRow="1" TrayTitle="二次注液拉带"  IsClear="False" IsTray="False" CellCount="4" ></myc:Tray>
+                            <myc:Tray x:Name="OKBelt2TrayBreak" Grid.Row="1" Width="200" Height="100" MaxRow="1" TrayTitle="OK拉带2"  IsClear="False" IsTray="False" CellCount="2" ></myc:Tray>
+                        </Grid>
                          
 
                     </Grid>

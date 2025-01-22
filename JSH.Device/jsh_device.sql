@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2025-01-15 17:12:30
+Date: 2025-01-22 13:57:59
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -145,7 +145,7 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int(11) DEFAULT NULL,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
@@ -189,6 +189,10 @@ INSERT INTO `sys_uploadoutput_status` VALUES ('36', '2025-01-09 20:00:00', '2025
 INSERT INTO `sys_uploadoutput_status` VALUES ('37', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
 INSERT INTO `sys_uploadoutput_status` VALUES ('38', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
 INSERT INTO `sys_uploadoutput_status` VALUES ('39', '2025-01-13 20:00:00', '2025-01-14 08:00:00', null, '1');
+INSERT INTO `sys_uploadoutput_status` VALUES ('40', '2025-01-15 20:00:00', '2025-01-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('41', '2025-01-17 20:00:00', '2025-01-18 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('42', '2025-01-20 20:00:00', '2025-01-21 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('43', '2025-01-21 20:00:00', '2025-01-22 08:00:00', null, '0');
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -551,114 +555,114 @@ CREATE TABLE `wcs_break_test` (
 -- ----------------------------
 -- Records of wcs_break_test
 -- ----------------------------
-INSERT INTO `wcs_break_test` VALUES ('1', '1', '', '1', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('2', '1', '', '2', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('3', '1', '', '3', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('4', '1', '', '4', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('5', '1', '', '5', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('6', '1', '', '6', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('7', '1', '', '7', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('8', '1', '', '8', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('9', '1', '', '9', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('10', '1', '', '10', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('11', '1', '', '11', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('12', '1', '', '12', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('13', '1', '', '13', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('14', '1', '', '14', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('15', '1', '', '15', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('16', '1', '', '16', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('17', '1', '', '17', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('18', '1', '', '18', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('19', '1', '', '19', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('20', '1', '', '20', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('21', '1', '', '21', '', '0', '2024-12-26 10:27:42');
-INSERT INTO `wcs_break_test` VALUES ('22', '1', '', '22', '', '0', '2024-12-26 10:28:43');
-INSERT INTO `wcs_break_test` VALUES ('23', '1', '', '23', '', '0', '2024-12-26 10:31:37');
-INSERT INTO `wcs_break_test` VALUES ('24', '1', '', '24', '', '0', '2024-12-26 10:33:33');
-INSERT INTO `wcs_break_test` VALUES ('25', '1', 'Test20241211', '25', '0ALCESJ23KD00DCBPM000135', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('26', '1', 'Test20241211', '26', '0ALCESJ23KD00DD1E0040007', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('27', '1', 'Test20241211', '27', '0ALCESJ23KD00DCCX0040152', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('28', '1', 'Test20241211', '28', '0ALCESJ23KD00DCBPM000147', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('29', '1', 'Test20241211', '29', '0ALCESJ23KD00DCBPM000136', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('30', '1', 'Test20241211', '30', '0ALCESJ23KD00DCBPM000133', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('31', '1', 'Test20241211', '31', '0ALCESJ23KD00DD1DH040279', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('32', '1', 'Test20241211', '32', '0ALCESJ23KD00DCBPM000165', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('33', '1', 'Test20241211', '33', '0ALCESJ23KD00DCBPM000051', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('34', '1', 'Test20241211', '34', '0ALCESJ23KD00DCBPM000058', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('35', '1', 'Test20241211', '35', '0ALCESJ23KD00DCB1M040050', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('36', '1', 'Test20241211', '36', '0ALCESJ23KD00DCC3ML40496', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('37', '2', 'TestCode20241217', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('38', '2', 'TestCode20241217', '2', '0ALCESJ23KD00DC9Y0040235', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('39', '2', 'TestCode20241217', '3', '0ALCESJ23KD00DCBPM000155', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('40', '2', 'TestCode20241217', '4', '0ALCESJ23KD00DCBPM000161', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('41', '2', 'TestCode20241217', '5', '0ALCESJ23KD00DCBPM000015', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('42', '2', 'TestCode20241217', '6', '0ALCESJ23KD00DCBPM000164', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('43', '2', 'TestCode20241217', '7', '0ALCESJ23KD00DCBNM040166', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('44', '2', 'TestCode20241217', '8', '0ALCESJ23KD00DCBPM000152', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('45', '2', 'TestCode20241217', '9', '0ALCESJ23KD00DCBNM040093', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('46', '2', 'TestCode20241217', '10', '0ALCESJ23KD00DCBNM040076', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('47', '2', 'TestCode20241217', '11', '0ALCESJ23KD00DCB1M040232', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('48', '2', 'TestCode20241217', '12', '0ALCESJ23KD00DD1C0040215', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('49', '2', 'TestCode20241217', '13', '0ALCESJ23KD00DCBPM000158', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('50', '2', 'TestCode20241217', '14', '0ALCESJ23KD00DCBPM000061', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('51', '2', 'TestCode20241217', '15', '0ALCESJ23KD00DCCBL040207', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('52', '2', '', '16', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('53', '2', '', '17', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('54', '2', '', '18', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('55', '2', '', '19', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('56', '2', '', '20', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('57', '2', '', '21', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('58', '2', '', '22', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('59', '2', 'TestCode20241217', '23', '0ALCESJ23KD00DCC3ML40476', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('60', '2', 'TestCode20241217', '24', '0ALCESJ23KD00DD1D0040116', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('61', '2', 'TestCode20241217', '25', '0ALCESJ23KD00DCBPM000135', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('62', '2', 'TestCode20241217', '26', '0ALCESJ23KD00DD1E0040007', '1', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('63', '2', '', '27', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('64', '2', '', '28', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('65', '2', '', '29', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('66', '2', '', '30', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('67', '2', '', '31', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('68', '2', '', '32', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('69', '2', '', '33', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('70', '2', '', '34', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('71', '2', '', '35', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('72', '2', '', '36', '', '0', '2024-12-10 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('73', '3', '', '1', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('74', '3', '', '2', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('75', '3', '', '3', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('76', '3', '', '4', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('77', '3', '', '5', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('78', '3', '', '6', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('79', '3', '', '7', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('80', '3', '', '8', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('81', '3', '', '9', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('82', '3', '', '10', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('83', '3', '', '11', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('84', '3', '', '12', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('85', '3', '', '13', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('86', '3', '', '14', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('87', '3', '', '15', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('88', '3', '', '16', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('89', '3', '', '17', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('90', '3', '', '18', '', '0', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('91', '3', 'TestCode20241223', '19', '0ALCESJ23KD00DCBPM000056', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('92', '3', 'TestCode20241223', '20', '0ALCESJ23KD00DCBPM000148', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('93', '3', 'TestCode20241223', '21', '0ALCESJ23KD00DCBPM000162', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('94', '3', 'TestCode20241223', '22', '0ALCESJ23KD00DCBNM040204', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('95', '3', 'TestCode20241223', '23', '0ALCESJ23KD00DCC3ML40476', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('96', '3', 'TestCode20241223', '24', '0ALCESJ23KD00DD1D0040116', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('97', '3', 'TestCode20241223', '25', '0ALCESJ23KD00DCBPM000135', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('98', '3', 'TestCode20241223', '26', '0ALCESJ23KD00DD1E0040007', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('99', '3', 'TestCode20241223', '27', '0ALCESJ23KD00DCCX0040152', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('100', '3', 'TestCode20241223', '28', '0ALCESJ23KD00DCBPM000147', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('101', '3', 'TestCode20241223', '29', '0ALCESJ23KD00DCBPM000136', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('102', '3', 'TestCode20241223', '30', '0ALCESJ23KD00DCBPM000133', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('103', '3', 'TestCode20241223', '31', '0ALCESJ23KD00DD1DH040279', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('104', '3', 'TestCode20241223', '32', '0ALCESJ23KD00DCBPM000165', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('105', '3', 'TestCode20241223', '33', '0ALCESJ23KD00DCBPM000051', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('106', '3', 'TestCode20241223', '34', '0ALCESJ23KD00DCBPM000058', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('107', '3', 'TestCode20241223', '35', '0ALCESJ23KD00DCB1M040050', '1', '2024-12-23 09:00:00');
-INSERT INTO `wcs_break_test` VALUES ('108', '3', 'TestCode20241223', '36', '0ALCESJ23KD00DCC3ML40496', '1', '2024-12-23 09:00:00');
+INSERT INTO `wcs_break_test` VALUES ('1', '1', '', '1', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('2', '1', '', '2', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('3', '1', '', '3', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('4', '1', '', '4', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('5', '1', '', '5', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('6', '1', '', '6', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('7', '1', '', '7', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('8', '1', '', '8', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('9', '1', '', '9', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('10', '1', '', '10', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('11', '1', '', '11', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('12', '1', '', '12', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('13', '1', '', '13', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('14', '1', '', '14', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('15', '1', '', '15', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('16', '1', '', '16', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('17', '1', '', '17', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('18', '1', '', '18', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('19', '1', '', '19', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('20', '1', '', '20', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('21', '1', '', '21', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('22', '1', '', '22', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('23', '1', '', '23', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('24', '1', '', '24', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('25', '1', '', '25', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('26', '1', '', '26', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('27', '1', '', '27', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('28', '1', '', '28', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('29', '1', '', '29', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('30', '1', '', '30', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('31', '1', '', '31', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('32', '1', '', '32', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_break_test` VALUES ('37', '2', 'TestCode2', '1', 'testcode2025012208211', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('38', '2', 'TestCode2', '2', 'testcode2025012208212', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('39', '2', 'TestCode2', '3', 'testcode2025012208213', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('40', '2', 'TestCode2', '4', 'testcode2025012208214', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('41', '2', 'TestCode2', '5', 'testcode2025012208215', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('42', '2', 'TestCode2', '6', 'testcode2025012208216', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('43', '2', 'TestCode2', '7', 'testcode2025012208217', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('44', '2', 'TestCode2', '8', 'testcode2025012208218', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('45', '2', 'TestCode2', '9', 'testcode2025012208219', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('46', '2', 'TestCode2', '10', 'testcode20250122082110', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('47', '2', 'TestCode2', '11', 'testcode20250122082111', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('48', '2', 'TestCode2', '12', 'testcode20250122082112', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('49', '2', 'TestCode2', '13', 'testcode20250122082113', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('50', '2', 'TestCode2', '14', 'testcode20250122082114', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('51', '2', 'TestCode2', '15', 'testcode20250122082115', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('52', '2', 'TestCode2', '16', 'testcode20250122082116', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('53', '2', 'TestCode2', '17', 'testcode20250122082117', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('54', '2', 'TestCode2', '18', 'testcode20250122082118', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('55', '2', 'TestCode2', '19', 'testcode20250122082119', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('56', '2', 'TestCode2', '20', 'testcode20250122082120', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('57', '2', 'TestCode2', '21', 'testcode20250122082121', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('58', '2', 'TestCode2', '22', 'testcode20250122082122', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('59', '2', '', '23', '', '0', '2025-01-22 08:36:29');
+INSERT INTO `wcs_break_test` VALUES ('60', '2', '', '24', '', '0', '2025-01-22 08:36:45');
+INSERT INTO `wcs_break_test` VALUES ('61', '2', '', '25', '', '0', '2025-01-22 08:32:13');
+INSERT INTO `wcs_break_test` VALUES ('62', '2', '', '26', '', '0', '2025-01-22 08:32:25');
+INSERT INTO `wcs_break_test` VALUES ('63', '2', 'TestCode2', '27', 'testcode20250122082127', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('64', '2', 'TestCode2', '28', 'testcode20250122082128', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('65', '2', 'TestCode2', '29', 'testcode20250122082129', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('66', '2', '', '30', '', '0', '2025-01-22 08:33:29');
+INSERT INTO `wcs_break_test` VALUES ('67', '2', '', '31', '', '0', '2025-01-22 08:33:52');
+INSERT INTO `wcs_break_test` VALUES ('68', '2', 'TestCode2', '32', 'testcode20250122082132', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('69', '2', 'TestCode2', '33', 'testcode20250122082133', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('70', '2', 'TestCode2', '34', 'testcode20250122082134', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('71', '2', 'TestCode2', '35', 'testcode20250122082135', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('72', '2', 'TestCode2', '36', 'testcode20250122082136', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_break_test` VALUES ('73', '3', '', '1', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('74', '3', '', '2', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('75', '3', '', '3', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('76', '3', '', '4', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('77', '3', '', '5', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('78', '3', '', '6', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('79', '3', '', '7', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('80', '3', '', '8', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('81', '3', '', '9', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('82', '3', '', '10', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('83', '3', '', '11', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('84', '3', '', '12', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('85', '3', '', '13', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('86', '3', '', '14', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('87', '3', '', '15', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('88', '3', '', '16', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('89', '3', '', '17', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('90', '3', '', '18', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('91', '3', '', '19', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('92', '3', '', '20', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('93', '3', '', '21', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('94', '3', '', '22', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('95', '3', '', '23', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('96', '3', '', '24', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('97', '3', '', '25', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('98', '3', '', '26', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('99', '3', '', '27', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('100', '3', '', '28', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('101', '3', '', '29', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('102', '3', '', '30', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('103', '3', '', '31', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('104', '3', '', '32', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('105', '3', '', '33', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('106', '3', '', '34', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('107', '3', '', '35', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_break_test` VALUES ('108', '3', '', '36', '', '0', '2025-01-22 08:40:39');
 
 -- ----------------------------
 -- Table structure for wcs_device_config_detail

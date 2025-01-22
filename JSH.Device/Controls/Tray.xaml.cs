@@ -154,6 +154,7 @@ namespace JSH.Device.Controls
             }));
 
         }
+
         public void SetCell(List<wcs_stacking_test> StackingTests)
         {
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
@@ -162,8 +163,8 @@ namespace JSH.Device.Controls
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
                     dicCell.TryGetValue(i+1, out Border border);
-                    StackingTests[i].BatteryCode= StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
-                    int status = StackingTests[i].BatteryCode == "" ? 0 : 1;
+                    StackingTests[i].BatteryCode= StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode; 
+                    int status = int.Parse(StackingTests[i].Result);
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
@@ -183,8 +184,8 @@ namespace JSH.Device.Controls
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
                     dicCell.TryGetValue(i + 1, out Border border);
-                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
-                    int status = StackingTests[i].BatteryCode == "" ? 0 : 1;
+                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode; 
+                    int status =int.Parse(StackingTests[i].Result);
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
@@ -250,19 +251,19 @@ namespace JSH.Device.Controls
             switch (status)
             {
                 case 0:
-                    return Brushes.Gray;
+                    return Brushes.White;
                 case 1:
                     return Brushes.Lime;
                 case 2:
-                    return Brushes.Red;
+                    return Brushes.Orange;
                 case 3:
-                    return Brushes.Yellow;
+                    return Brushes.Red;
                 case 4:
-                    return Brushes.Purple;
+                    return Brushes.Red;
                 case 5:
-                    return Brushes.Pink;
+                    return Brushes.Purple;
                 case 6:
-                    return Brushes.Olive; 
+                    return Brushes.Yellow; 
                 default:
                     return Brushes.Black;
             }

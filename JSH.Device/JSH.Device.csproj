@@ -268,6 +268,7 @@
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\SortRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
@@ -341,6 +342,9 @@
     </Compile>
     <Compile Include="View\Show3DView.xaml.cs">
       <DependentUpon>Show3DView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\SortView.xaml.cs">
+      <DependentUpon>SortView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\StackRobotView.xaml.cs">
       <DependentUpon>StackRobotView.xaml</DependentUpon>
@@ -448,6 +452,10 @@
     <Page Include="View\Show3DView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\SortView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\StackRobotView.xaml">
       <Generator>MSBuild:Compile</Generator>

@@ -35,48 +35,63 @@ namespace JSH.Device.Configs.RobotConfig
         [DisplayName("通道数")]
         public int ChannelCount { get; set; }
 
-        [Category("基础设置|机器人配对位")]
-        [DisplayName("条码1")]
-        [Browsable(false)]
-        public string PairBatteryCodeOne { get; set; }
-        [Category("基础设置|机器人配对位")]
-        [DisplayName("条码2")]
-        [Browsable(false)]
-        public string PairBatteryCodeTwo { get; set; }
-        [Category("基础设置|机器人配对位")]
-        [DisplayName("条码3")]
-        [Browsable(false)]
-        public string PairBatteryCodeThree { get; set; }
-        [Category("基础设置|机器人配对位")]
-        [DisplayName("条码4")]
-        [Browsable(false)]
-        public string PairBatteryCodeFour { get; set; }
 
-        [Category("基础设置|二注拉带")]
-        [DisplayName("条码1")]
+        #region
+
+        [Category("基础设置|E99拉带")]
         [Browsable(false)]
-        public string ShdBatteryCodeOne { get; set; }
-        [Category("基础设置|二注拉带")]
-        [DisplayName("条码2")]
+        public string[] E99BatteryCode = new string[2];
         [Browsable(false)]
-        public string ShdBatteryCodeTwo { get; set; }
-        [Category("基础设置|二注拉带")]
-        [DisplayName("条码3")]
+        public int[] E99BatteryCodeStatus  = new int[2]; 
+
+
+        [Category("基础设置|NG拉带")]
         [Browsable(false)]
-        public string ShdBatteryCodeThree { get; set; }
-        [Category("基础设置|二注拉带")]
-        [DisplayName("条码4")]
+        public string[] NGBatteryCode = new string[2];
         [Browsable(false)]
-        public string ShdBatteryCodeFour { get; set; }
+        public int[] NGBatteryCodeStatus  = new int[2]; 
+
+
+        [Category("基础设置|OK缓存位")]
+        [Browsable(false)]
+        public string[] OKCacheBatteryCode = new string[2]; 
+        [Browsable(false)]
+        public int[] OKCacheBatteryCodeStatus = new int[2]; 
+
+
+        [Category("基础设置|复测缓存位")]
+        [Browsable(false)]
+        public string[] ReCacheBatteryCode = new string[2];
+        [Browsable(false)]
+        public int[] ReCacheBatteryCodeStatus = new int[2];
+         
+
+
+
+        [Category("基础设置|OK拉带1")]
+        [Browsable(false)]
+        public string[] OKBelt1BatteryCode= new string[2];
+        [Browsable(false)]
+        public int[] OKBelt1BatteryCodeStatus = new int[2]; 
+
+
+        [Category("基础设置|OK拉带2")]
+        [Browsable(false)]
+        public string[] OKBelt2BatteryCode = new string[2];
+        [Browsable(false)]
+        public int[] OKBelt2BatteryCodeStatus = new int[2];
+         
+
+
 
         [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码1")]
         [Browsable(false)]
-        public string ClawBatteryCodeOne { get; set; }
-        [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码2")]
+        public string[] ClawBatteryCode = new string[2];
         [Browsable(false)]
-        public string ClawBatteryCodeTwo { get; set; }
+        public int[] ClawBatteryCodeStatus = new int[2];
+         
+
+        #endregion
 
         [Category("基础设置|托盘条码")]
         [DisplayName("条码1")]
@@ -91,6 +106,8 @@ namespace JSH.Device.Configs.RobotConfig
         [DisplayName("复测条码")]
         [Browsable(false)]
         public string TrayBatteryCodeRetest { get; set; }
+
+
 
         [Category("通信设置|上层通信")]
         [DisplayName("MES接口地址")]

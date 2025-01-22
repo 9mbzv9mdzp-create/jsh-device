@@ -811,24 +811,22 @@ namespace DataBase.DAL
         public List<wcs_stacking_test> GetStackingTest(int TrayType,int ChannelNo)
         {
             return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
-        }
-        /// <summary>
-        /// 添加单条组盘数据
-        /// </summary>
-        /// <param name="StackingTest"></param>
-        /// <returns></returns>
-        public bool AddStackTest(wcs_stacking_test StackingTest)
-        {
-            return Db.Insertable(StackingTest).ExecuteCommand() > 0;
-        }
+        } 
         /// <summary>
         /// 修改单条组盘数据
         /// </summary>
         /// <param name="StackingTest"></param>
         /// <returns></returns>
-        public bool UpdateStackTest(wcs_stacking_test StackingTest,string battcode)
+        public bool UpdateStackTest(wcs_stacking_test StackingTest)
         {
-            return Db.Updateable(StackingTest).ExecuteCommand() > 0;
+            return Db.Updateable<wcs_stacking_test>()
+                .SetColumns(it => new wcs_stacking_test
+                {
+                    BatteryCode = StackingTest.BatteryCode,
+                    TestTime = StackingTest.TestTime,
+                    Result = StackingTest.Result,
+                    TrayCode = StackingTest.TrayCode
+                }).Where(x => x.ChannelNo == StackingTest.ChannelNo & x.TrayType == StackingTest.TrayType).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 添加单个电芯条码
@@ -899,6 +897,24 @@ namespace DataBase.DAL
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
             return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type&x.ChannelNo<= ChannelNo).ToList();
         }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="channel"></param>
+        /// <param name="count"></param>
+        /// <returns></returns>
+        public List<wcs_stacking_test> ClearOneStackTest(int type, int channel, int count)
+        {
+            Db.Updateable<wcs_stacking_test>().SetColumns(it => new wcs_stacking_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
         #endregion
 
         #region 拆盘机器人
@@ -918,29 +934,15 @@ namespace DataBase.DAL
         /// <returns></returns>
         public bool AddBreakTest(wcs_break_test BreakTest)
         {
-            return Db.Insertable(BreakTest).ExecuteCommand() > 0;
-        }
-        /// <summary>
-        /// 修改单条拆盘数据
-        /// </summary>
-        /// <param name="BreakTest"></param>
-        /// <returns></returns>
-        public bool UpdateBreakTest(wcs_break_test BreakTest, string battcode)
-        {
-            return Db.Updateable(BreakTest).ExecuteCommand() > 0;
-        }
-        public bool UpdateBreakTest(int type, int channel, string battcode, string result)
-        {
             return Db.Updateable<wcs_break_test>()
                 .SetColumns(it => new wcs_break_test
                 {
-                    BatteryCode = battcode,
-                    TestTime = DateTime.Now,
-                    Result = result,
-                })
-                .Where(x => x.TrayType == type & x.ChannelNo == channel)
-                .ExecuteCommand() > 0;
-        }
+                    BatteryCode = BreakTest.BatteryCode,
+                    TestTime = BreakTest.TestTime,
+                    Result = BreakTest.Result,
+                    TrayCode = BreakTest.TrayCode
+                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0; 
+        }   
         /// <summary>
         /// 添加历史拆盘记录
         /// </summary>
@@ -988,17 +990,7 @@ namespace DataBase.DAL
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
-        }
-        /// <summary>
-        /// 添加电芯
-        /// </summary>
-        /// <param name="type"></param>
-        /// <param name="tests"></param>
-        /// <returns></returns>
-        public List<wcs_break_test> AddBreakBattCode(int type,List<wcs_break_test> tests)
-        {
-            return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= tests.Count).ToList();
-        }
+        } 
         /// <summary>
         /// 清除单个电芯条码
         /// </summary>
@@ -1014,10 +1006,8 @@ namespace DataBase.DAL
                 TestTime= DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
-        } 
-
-
-        #endregion 
+        }  
+        #endregion
     }
 }
     

@@ -11,6 +11,10 @@ namespace JSH.Device.Configs.RobotConfig
 {
     public class StackRobotConfig : ConfigBase
     {
+        [Category("通信设置|COM口")]
+        [DisplayName("UPS-COM")]
+        public SerialConfig UPSCOMConfig { get; set; }
+
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
         public SiemensConfig PLCConfig { get; set; }
@@ -45,22 +49,33 @@ namespace JSH.Device.Configs.RobotConfig
         [Category("基础设置|测试配置")]
         [DisplayName("通道数")]
         public int ChannelCount { get; set; }
-        [Category("基础设置|NG拉带")]
-        [DisplayName("条码1")]
+
+        #region
+        [Category("基础设置|NG拉带")] 
         [Browsable(false)]
-        public string NGBatteryCodeOne { get; set; }
-        [Category("基础设置|NG拉带")]
-        [DisplayName("条码2")]
+        public string[] NGBatteryCode =new string[4];
         [Browsable(false)]
-        public string NGBatteryCodeTwo { get; set; }
-        [Category("基础设置|NG拉带")]
-        [DisplayName("条码3")]
+        public int[] NGBatteryCodeStatus = new int[4];
+
+        [Category("基础设置|机器人夹爪")] 
         [Browsable(false)]
-        public string NGBatteryCodeThree { get; set; }
-        [Category("基础设置|NG拉带")]
-        [DisplayName("条码4")]
+        public string[] ClawBatteryCode = new string[2]; 
         [Browsable(false)]
-        public string NGBatteryCodeFour { get; set; }
+        public int[] ClawBatteryCodeStatus = new int[2];
+
+        [Category("基础设置|抓取位")]
+        [Browsable(false)]
+        public string[] GrabBatteryCode = new string[2];
+        [Browsable(false)]
+        public int[] GrabBatteryCodeStatus = new int[2];
+
+        [Category("基础设置|扫码位")] 
+        [Browsable(false)]
+        public string[] ScanBatteryCode=new string[2]; 
+        [Browsable(false)]
+        public int[] ScanBatteryCodeStatus = new int[2];
+
+
 
         [Category("基础设置|托盘条码")]
         [DisplayName("组盘条码1")]
@@ -70,33 +85,7 @@ namespace JSH.Device.Configs.RobotConfig
         [DisplayName("组盘条码2")]
         [Browsable(false)]
         public string TrayBatteryCodeTwo { get; set; }
-        [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码1")]
-        [Browsable(false)]
-        public string ClawBatteryCodeOne { get; set; } 
-        [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码2")]
-        [Browsable(false)]
-        public string ClawBatteryCodeTwo { get; set; }
-
-        [Category("基础设置|抓取位")]
-        [DisplayName("条码1")]
-        [Browsable(false)]
-        public string GrabBatteryCodeOne { get; set; }
-        [Category("基础设置|抓取位")]
-        [DisplayName("条码2")]
-        [Browsable(false)]
-        public string GrabBatteryCodeTwo { get; set; }
-
-        [Category("基础设置|扫码位")]
-        [DisplayName("条码1")]
-        [Browsable(false)]
-        public string ScanBatteryCodeOne { get; set; }
-        [Category("基础设置|扫码位")]
-        [DisplayName("条码2")]
-        [Browsable(false)]
-        public string ScanBatteryCodeTwo { get; set; }
-
+        #endregion
 
 
         [Category("通信设置|上层通信")]

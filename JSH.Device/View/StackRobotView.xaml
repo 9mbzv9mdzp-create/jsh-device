@@ -8,7 +8,7 @@
              xmlns:myc="clr-namespace:JSH.Device.Controls" 
              xmlns:sys="clr-namespace:System;assembly=mscorlib" 
              xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter"
-             d:DataContext="{d:DesignInstance local:BreakRobotView ,IsDesignTimeCreatable=True}"
+             d:DataContext="{d:DesignInstance local:StackRobotView ,IsDesignTimeCreatable=True}"
              mc:Ignorable="d" 
              d:Background="#FF3D3C6A"
              d:DesignHeight="890" d:DesignWidth="1920">
