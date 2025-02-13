@@ -609,6 +609,10 @@ namespace JSH.Device.View
                         }
                   
                     }
+                    if (string.IsNullOrWhiteSpace(result))
+                    {
+                        result = "1";
+                    }
                     tempTest.Result = result;
                     tempTest.TestTime = DateTime.Now;
                     tempTest.BatteryType = TestType == "左右测试" ? 1 : 2;
@@ -626,9 +630,9 @@ namespace JSH.Device.View
                         Result = intResult
                     });
                   
-                    if (string.IsNullOrEmpty(result))
+                    if (result == "1")
                     { 
-                        result = "1";
+                    
                         intResult = 1;
                     }
                     else
@@ -691,7 +695,7 @@ namespace JSH.Device.View
                     wcs_ocv_master tempMaster = new wcs_ocv_master()
                     {
                         ID=MasterData.ID,
-                        StandardValue = MasterData.StandardValue,
+                        StandardValue = TestType == "左右测试" ? config.MasterStandardValueLR : config.MasterStandardValueUR,
                         ErrorSet = TestType == "左右测试"?config.HandErrorSetLr:config.HandErrorSetOd,
                         MasterType = MasterType,
                         OffSet= TestType == "左右测试" ? config.HandOffsetLr : config.HandOffsetOd,

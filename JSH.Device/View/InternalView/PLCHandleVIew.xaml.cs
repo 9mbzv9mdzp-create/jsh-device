@@ -194,7 +194,7 @@ namespace JSH.Device.View.InternalView
                 {
                     while (true)
                     {
-                        try
+                         try
                         {
                             Read(SignalItems);
                             Read(SwitchItems);

@@ -82,6 +82,15 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("竖向探针清零块条码")]
         public string ClearCodeUD { get; set; }
 
+
+        [Category("参数设置|校准块标准值")]
+        [DisplayName("竖向探针校准标准值")]
+        public float MasterStandardValueUR { get; set; }
+        [Category("参数设置|校准块标准值")]
+        [DisplayName("左右探针校准标准值")]
+        public float MasterStandardValueLR { get; set; }
+
+
         [Category("参数设置|MES上传数据")]
         [DisplayName("启用上传")]
         public bool EnableMes { get; set; }
