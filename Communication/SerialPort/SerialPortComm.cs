@@ -29,9 +29,9 @@ namespace Communication.SerialPortm
                         StopBits = Config.StopBits,
                         WriteTimeout = Config.WriteTimeout,
                         ReadTimeout = Config.ReadTimeout,
-                        PortName = Config.PortName,
+                        PortName = Config.PortName, 
                     };
-                }
+                } 
                 return sp;
             }
         }

@@ -43,6 +43,7 @@ using DocumentFormat.OpenXml.Drawing;
 using System.Xml.Linq;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
 using DocumentFormat.OpenXml.InkML;
+using System.IO.Ports;
 
 
 namespace JSH.Device.View
@@ -133,7 +134,10 @@ namespace JSH.Device.View
         /// 复测托盘扫码枪
         /// </summary>
         RFIDTCPReader commRetestTrayScan;
-
+        /// <summary>
+        /// UPS
+        /// </summary>
+        SerialPortComm commUPS;
         #endregion
         #region 属性
         public BreakRobotConfig Config
@@ -246,7 +250,7 @@ namespace JSH.Device.View
         }
         protected override bool SelfCheck()
         { 
-            //if(!ConnectDevice<SerialPortComm>(ref ))
+            //if(!ConnectSerial(ref commUPS,Config.UPSConfig)) return false;
             //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
@@ -540,7 +544,34 @@ namespace JSH.Device.View
             return true;
         }
         #endregion
+        #region UPS
 
+        bool ConnectSerial(ref SerialPortComm comm, SerialConfig config)
+        {
+            comm = new SerialPortComm(config);
+            var result = comm.Connect();
+            if (!result.IsSuccess)
+            {
+                ShowError(result.Message);
+                return false;
+            }
+            ShowMsg(result.Message);
+            comm.SerialPort.DataReceived += DataReceivedHandler;
+            return true;
+        }
+        void DataReceivedHandler(object sender, SerialDataReceivedEventArgs e)
+        {
+            SerialPort sp = (SerialPort)sender;
+            string indata = sp.ReadExisting();  
+            if (indata == "!")
+            {
+                ShowError("UPS供电断开!");
+                Stop();
+                IsRunning = false;
+            }
+        }
+
+        #endregion
         #region 扫码枪
 
         #region 扫码枪连接 
@@ -683,6 +714,12 @@ namespace JSH.Device.View
 
         } 
 
+        private bool ReadUPS(object sender, SerialDataReceivedEventArgs e)
+        {
+            SerialPort sp = (SerialPort)sender;
+            string indata = sp.ReadExisting();
+            return true;
+        }
         void Main()
         { 
             #region 拆盘扫码请求
