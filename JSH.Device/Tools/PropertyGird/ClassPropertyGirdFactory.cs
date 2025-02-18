@@ -142,7 +142,16 @@ namespace JSH.Device.Tools.PropertyGird
                     dp.SelectedDateTime = DateTime.Parse(pi.GetValue().ToString());
                     dp.SelectedDateTimeChanged += (ds, de) =>
                     {
-                        pi.SetValue(TimeSpan.Parse( dp.SelectedDateTime?.ToString("HH:mm")));
+                        try
+                        {
+                            pi.SetValue(TimeSpan.Parse(dp.SelectedDateTime?.ToString("HH:mm")));
+                        }
+                        catch (Exception)
+                        {
+                            pi.SetValue(TimeSpan.Parse( DateTime.Parse("1991-01-12 00:00:00").ToString("HH:mm")));
+                            MessageBox.Show("请勿手动输入，点击右边钟表按钮进行选择时间");
+                        }
+
                     }; 
                 }
                 dp.Culture = CultureInfo.CurrentCulture; 

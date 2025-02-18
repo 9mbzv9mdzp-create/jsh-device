@@ -25,8 +25,9 @@ namespace Communication.PLC
             {
                 Port = Config.Port,
                 ConnectTimeOut = Config.ConnectTimeOut,
-                ReceiveTimeOut = Config.ReceiveTimeOut,
-                Slot = 1
+                ReceiveTimeOut = Config.ReceiveTimeOut, 
+                Slot = Config.Slot,
+                Rack = Config.Rack,
             };
             var result = s7.ConnectServer();
 

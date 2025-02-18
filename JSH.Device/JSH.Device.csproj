@@ -298,6 +298,9 @@
     <Compile Include="View\BreakRobotView.xaml.cs">
       <DependentUpon>BreakRobotView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\FullScanView.xaml.cs">
+      <DependentUpon>FullScanView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\GradeView.xaml.cs">
       <DependentUpon>GradeView.xaml</DependentUpon>
     </Compile>
@@ -390,6 +393,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="View\BreakRobotView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\FullScanView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

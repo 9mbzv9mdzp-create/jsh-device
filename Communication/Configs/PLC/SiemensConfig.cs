@@ -9,7 +9,9 @@ namespace Communication.Configs
     public class SiemensConfig : PLCConfig
     {
         public HslCommunication.Profinet.Siemens.SiemensPLCS SiemensPLCS { get; set; }
+        public byte Slot { get; set; }
+        public byte Rack { get; set; }
 
-   
+
     }
 }
