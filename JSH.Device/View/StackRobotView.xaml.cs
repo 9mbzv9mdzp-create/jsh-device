@@ -44,6 +44,7 @@ using Newtonsoft.Json;
 using System.Security.Claims;
 using JSH.Device.Tools.Helper.Models;
 using Communication.SerialPortm;
+using System.IO.Ports;
 namespace JSH.Device.View
 {
     /// <summary>
@@ -59,7 +60,7 @@ namespace JSH.Device.View
         /// <summary>
         /// UPS
         /// </summary>
-        CommunicationBase commUPS;
+        SerialPortComm commUPS;
         /// <summary>
         /// PLC
         /// </summary>
@@ -246,7 +247,7 @@ namespace JSH.Device.View
         }
         protected override bool SelfCheck()
         {
-            //if(!ConnectDevice<SerialPortComm>(ref commUPS,Config.UPSCOMConfig))return false;
+            //if(!ConnectSerial(ref commUPS,Config.UPSCOMConfig))return false;
             //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
             //if (!ConnectRFIDScan(ref commTrayScanTwo, Config.TrayTwocodeReaderConfig)) return false;
@@ -534,6 +535,34 @@ namespace JSH.Device.View
             comm = connect.Content;
             return true;
         }
+        #endregion
+        #region UPS
+
+        bool ConnectSerial(ref SerialPortComm comm, SerialConfig config)
+        {
+            comm = new SerialPortComm(config);
+            var result = comm.Connect();
+            if (!result.IsSuccess)
+            {
+                ShowError(result.Message);
+                return false;
+            }
+            ShowMsg(result.Message);
+            comm.SerialPort.DataReceived += DataReceivedHandler;
+            return true;
+        }
+        void DataReceivedHandler(object sender, SerialDataReceivedEventArgs e)
+        {
+            SerialPort sp = (SerialPort)sender;
+            string indata = sp.ReadExisting();
+            if (indata == "!")
+            {
+                ShowError("UPS供电断开!");
+                Stop();
+                IsRunning = false;
+            }
+        }
+
         #endregion
 
         #region 扫码枪
@@ -993,7 +1022,7 @@ namespace JSH.Device.View
                     }
                 }
             }
-            if (scanStatus==3)
+            if (scanStatus == 3)
             {
                 var result = commPLC.Write(new WriteFormat { Address = scanEndBlock, Value = 1 });
                 if (result.IsSuccess)

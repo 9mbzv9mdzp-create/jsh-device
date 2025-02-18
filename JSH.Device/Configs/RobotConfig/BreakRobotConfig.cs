@@ -30,6 +30,9 @@ namespace JSH.Device.Configs.RobotConfig
         [DisplayName("复测盘读码器通信配置")]
         public ModelbusConfig TraycodeRetestReaderConfig { get; set; }
 
+        [Category("通信设置|UPS")]
+        [DisplayName("UPS通讯配置")]
+        public SerialConfig UPSConfig { get; set; }
 
         [Category("基础设置|测试配置")]
         [DisplayName("通道数")]

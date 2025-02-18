@@ -31,7 +31,7 @@ namespace Communication.SerialPortm
                         ReadTimeout = Config.ReadTimeout,
                         PortName = Config.COMNmae,
                     };
-                }
+                } 
                 return sp;
             }
         }
