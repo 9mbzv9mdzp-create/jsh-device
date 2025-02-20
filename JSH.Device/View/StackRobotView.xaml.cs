@@ -261,6 +261,7 @@ namespace JSH.Device.View
 
         protected override bool Stop()
         {
+            commUPS?.Disconnect();
             commPLC?.Write(new WriteFormat() { Address = "DB501.0", Value = 0 });
             commPLC?.Disconnect();
             commBatteryScan?.Disconnection();
@@ -817,7 +818,7 @@ namespace JSH.Device.View
             int position = getRobotdata / 100;
             int channel = getRobotdata % 100;
             string signal = clawsNo == 1 ? "DB501.4" : "DB501.8";
-            if (position == 1)//抓取位
+            if (position == 1)
             {
             }
             else if (position == 2)

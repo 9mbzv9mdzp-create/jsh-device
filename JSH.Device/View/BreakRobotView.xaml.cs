@@ -262,6 +262,7 @@ namespace JSH.Device.View
         }
         protected override bool Stop()
         {
+            commUPS?.Disconnect();
             commPLC?.Write(new WriteFormat() { Address = "DB501.0", Value = 0 });
             commPLC?.Disconnect();
             commTrayScan?.Disconnection();
@@ -488,9 +489,9 @@ namespace JSH.Device.View
             GlobalPara.BaseDA.AlarmEndFromStart();
             LogName = "拆盘机器人日志";
 
-            TrayBreak1.TbTrayCode.Text = Config.TrayBatteryCodeOne;
-            TrayBreak2.TbTrayCode.Text = Config.TrayBatteryCodeTwo;
-            TrayBreakRetest.TbTrayCode.Text = Config.TrayBatteryCodeRetest;
+            TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
+            TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
+            TrayBreakRetest.SetTrayCode(Config.TrayBatteryCodeRetest);
 
 
 

@@ -11,6 +11,9 @@ namespace JSH.Device.Configs.RobotConfig
 {
     public class SortRobotConfig:ConfigBase
     {
+        [Category("通信设置|COM口")]
+        [DisplayName("UPS-COM")]
+        public SerialConfig UPSCOMConfig { get; set; }
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
         public SiemensConfig PLCConfig { get; set; }
@@ -27,7 +30,7 @@ namespace JSH.Device.Configs.RobotConfig
 
 
         [Category("基础设置|测试配置")]
-        [DisplayName("通道数")]
+        [DisplayName("托盘电池总数")]
         public int ChannelCount { get; set; }
 
 
@@ -39,14 +42,12 @@ namespace JSH.Device.Configs.RobotConfig
         [DisplayName("复测位托盘条码")]
         [Browsable(false)]
         public string TrayBatteryCodeTwo { get; set; }
+
         [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码1")]
         [Browsable(false)]
-        public string ClawBatteryCodeOne { get; set; }
-        [Category("基础设置|机器人夹爪")]
-        [DisplayName("条码2")]
+        public string[] ClawBatteryCode = new string[2];
         [Browsable(false)]
-        public string ClawBatteryCodeTwo { get; set; }
+        public int[] ClawBatteryCodeStatus=new int[2];
 
 
         [Category("通信设置|上层通信")]

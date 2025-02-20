@@ -319,7 +319,7 @@ namespace JSH.Device.Controls
                 Alarms = dics;
             }
             if(dics == null || dics.Count == 0) { return; }
-            var groupDB = Alarms.GroupBy(a => a.SignalDB.Split(',')[0])
+            var groupDB = Alarms.GroupBy(a => a.SignalDB.Split('.')[0])
                             .ToDictionary(g => g.Key, g => g.ToList());
 
             foreach (var db in groupDB)

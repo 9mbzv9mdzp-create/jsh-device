@@ -47,7 +47,7 @@ namespace JSH.Device.Configs.RobotConfig
 
 
         [Category("基础设置|测试配置")]
-        [DisplayName("通道数")]
+        [DisplayName("托盘电池总数")]
         public int ChannelCount { get; set; }
 
         #region

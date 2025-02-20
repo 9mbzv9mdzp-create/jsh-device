@@ -928,7 +928,7 @@ namespace DataBase.DAL
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
-        /// 添加单条拆盘数据
+        /// 添加单条数据
         /// </summary>
         /// <param name="BreakTest"></param>
         /// <returns></returns>
@@ -960,7 +960,7 @@ namespace DataBase.DAL
             }).ExecuteCommand() > 0;
         }
         /// <summary>
-        /// 清除所有拆盘数据
+        /// 清除托盘数据
         /// </summary>
         /// <param name="type">1：拆1  2：拆2  3：复测</param>
         /// <param name="ChannelNo">通道总数</param>
@@ -1006,7 +1006,102 @@ namespace DataBase.DAL
                 TestTime= DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
-        }  
+        }
+        #endregion
+
+        #region 分选
+
+        /// <summary>
+        /// 获取分选数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_sort_test> GetSortTest(int TrayType, int ChannelNo)
+        {
+            return Db.Queryable<wcs_sort_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加单条数据
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddSortTest(wcs_sort_test BreakTest)
+        {
+            return Db.Updateable<wcs_sort_test>()
+                .SetColumns(it => new wcs_sort_test
+                {
+                    BatteryCode = BreakTest.BatteryCode,
+                    TestTime = BreakTest.TestTime,
+                    Result = BreakTest.Result,
+                    TrayCode = BreakTest.TrayCode
+                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加历史记录
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddSortH(wcs_sort_test BreakTest)
+        {
+            return Db.Insertable<wcs_sort_h>(new wcs_sort_h
+            {
+                BatteryCode = BreakTest.BatteryCode,
+                ChannelNo = BreakTest.ChannelNo,
+                Result = BreakTest.Result,
+                TestTime = BreakTest.TestTime,
+                TrayCode = BreakTest.TrayCode,
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除托盘数据
+        /// </summary>
+        /// <param name="type">1：拆1  2：拆2  3：复测</param>
+        /// <param name="ChannelNo">通道总数</param>
+        /// <returns></returns>
+        public List<wcs_sort_test> ClearSortTest(int type, int ChannelNo)
+        {
+            Db.Updateable<wcs_sort_test>().SetColumns(it => new wcs_sort_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_sort_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加托盘条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="traycode"></param>
+        /// <returns></returns>
+        public List<wcs_sort_test> AddSortTrayCode(int type, string traycode, int ChannelNo)
+        {
+            Db.Updateable<wcs_sort_test>().SetColumns(it => new wcs_sort_test
+            {
+                TrayCode = traycode,
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_sort_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param> 
+        /// <returns></returns>
+        public List<wcs_sort_test> ClearOneSortTest(int type, int channel, int count)
+        {
+            Db.Updateable<wcs_sort_test>().SetColumns(it => new wcs_sort_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_sort_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
+
+
         #endregion
     }
 }
