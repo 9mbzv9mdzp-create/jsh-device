@@ -139,7 +139,7 @@ namespace JSH.Device
         /// <returns></returns>
         public static bool TimeoutAutoNav()
         {
-            if (!IsLogin || (DateTime.Now - LastMotionTime).TotalSeconds > Config.OperationTimeout)
+            if (!IsLogin || (DateTime.Now - LastMotionTime).TotalMinutes > Config.OperationTimeout)
             {
                 ShowSnackbar?.Invoke("登录超时", "长时间未操作，自动注销，请重新登录！");
                 NavigateView?.Invoke("1");

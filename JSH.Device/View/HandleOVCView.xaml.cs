@@ -490,7 +490,7 @@ namespace JSH.Device.View
                     Config.MSACount = 0;
                     WriteConfig(Config);
                 }
-
+                App.Current?.Dispatcher.Invoke(() => TbBatterCode.IsEnabled = false); 
                 var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7000", Value = testType });
                 ShowMsg($"扫码成功,写入plc{plcWrite.IsSuccess.GetBoolString()}");
             }
@@ -677,6 +677,7 @@ namespace JSH.Device.View
                     ShowMsg($"电芯[{TestData.BatteryCode}],极柱电压[{TestData.Voltage}]," +
                       $"正极壳压[{TestData.PositivePoleV}],负极壳压[{TestData.NegativePoleV}],内阻[{TestData.Resistance}]," +
                       $"电池温度[{TestData.CellTemperature}],结果[{TestData.ResultStr}]");
+                    App.Current?.Dispatcher.Invoke(() => TbBatterCode.IsEnabled = true);
                 } 
             }
             //请求校准
@@ -730,9 +731,9 @@ namespace JSH.Device.View
                     }
                     var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = MasterData.TestReuslt  });
                     ShowMsg($"校准{(MasterData.TestReuslt==1).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
-
+                    App.Current?.Dispatcher.Invoke(() => TbBatterCode.IsEnabled = true); 
                 }
-         
+
             } 
             if (PLCCleraStart)
             {
@@ -759,6 +760,7 @@ namespace JSH.Device.View
                     Clear_Data = tempData;
                     var plcWrite = commPLC.Write(new WriteFormat() { Address = "V7004", Value = result });
                     ShowMsg($"调零{(result == 0).GetBoolString()}写入plc{plcWrite.IsSuccess.GetBoolString()}");
+                    App.Current?.Dispatcher.Invoke(() => TbBatterCode.IsEnabled = true); 
                 }
             }
         }
