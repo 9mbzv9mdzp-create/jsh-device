@@ -27,7 +27,11 @@ namespace JSH.Device
             DbUserName = "root",
             DbType = Communication.Configs.DBType.MySql,
         };
- 
+        /// <summary>
+        /// 菜单显示
+        /// </summary>
+
+        public string MenuList { get; set; } = "1,2,3,4,5,6,7,8,9";
         [DisplayName("WCS接口地址")]
         [Description("地址格式:https://192.168.11.10:7788")] 
         public string WCSURL { get; set; }

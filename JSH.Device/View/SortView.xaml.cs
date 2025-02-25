@@ -176,6 +176,26 @@ namespace JSH.Device.View
 
 
         #region 重写 
+        string[] str = { "急停中" };
+        protected override void UploadWCS()
+        {
+            if (Config == null || Config.PLCConfig == null) return;
+            UploadDeviceInfo(new Tools.Helper.Models.DeviceInfo()
+            {
+                Id = Config.PlcBindId,
+                Config = $"{Config.PLCConfig.IP}:{Config.PLCConfig.Port}",
+                State = new Tools.Helper.Models.DeviceState()
+                {
+                    LogServiceAddress = "ws://192.168.78.188:233",// GlobalPara.Config.WebSocketLog,
+                    PPM = PPM,
+                    PlcAuto = PLCAuto,
+                    IsRunning = IsRunning,
+                    RunDuration = RunDuration,
+                    UploadTime = DateTime.Now,//DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    AlarmInfo = str,// alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
+                }
+            });
+        }
         protected override void Run()
         {
             //if (!ReadPLC())
@@ -1104,10 +1124,25 @@ namespace JSH.Device.View
             });
         }
         private void BtnData_Click(object sender, RoutedEventArgs e)
-        { 
+        {
+            //string[] strs = { "急停中" };
+            //if (str[0] == "")
+            //{
+            //    str = strs;
+            //}
+            PLCAuto = PLCAuto == true ? false : true;
+            if (PLCAuto)
+            {
+                str = new string[] { };
+            }
+            else
+            {
+                str = new string[] { "急停中" };
+            }
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
             {
-                Dt = null,
+                Dt = GlobalPara.BaseDA.GetDTSortH("", "", "", ""),
+                Dt3 = GlobalPara.BaseDA.GetDTAlarmH(Config.DeviceId, "", "", ""),
                 DeviceId = Config.DeviceId
             });
         }

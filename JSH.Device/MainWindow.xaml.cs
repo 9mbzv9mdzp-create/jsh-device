@@ -66,7 +66,8 @@ namespace JSH.Device
         )
         {
             InitializeComponent();
-            ProgramInfo(); 
+            ProgramInfo();
+            MenuShow();
             var timeTick = new DispatcherTimer()
             {
                 Interval = TimeSpan.FromSeconds(1),
@@ -84,10 +85,12 @@ namespace JSH.Device
             timeTick.Start();
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
-            var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
+            //var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
+            var first = Config.MenuList.Split(',')[1];
             if (first != null)
             {
-                GlobalPara.CachePageTag = first.TargetPageTag;
+                //GlobalPara.CachePageTag = first.TargetPageTag;
+                GlobalPara.CachePageTag = first;
             }
             navigationService1 = navigationService;
             snackbarService1 = snackbarService; 
@@ -130,6 +133,20 @@ namespace JSH.Device
             GenerateTime = File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyyMMdd-HHmmss");
             VersionNo = Assembly.GetExecutingAssembly().GetName().Version.ToString();
         }
+        private void MenuShow()
+        {
+            var menulist = Config.MenuList.Split(',');
+            var menuItems = Nv.MenuItems;
+            foreach (NavigationViewItem item in menuItems)
+            {
+                if (menulist.Contains(item.TargetPageTag.ToString()))
+                {
+                    item.Visibility = Visibility.Visible;
+                }
+                else
+                    item.Visibility = Visibility.Collapsed;
+            }
+        }
         private void MainWindow_MouseMove(object sender, MouseEventArgs e)
         {
             LastMotionTime = DateTime.Now; 
@@ -145,7 +162,7 @@ namespace JSH.Device
         {
             get => time;
             set
-            {
+            { 
 
                 time = value;
                 OnPropertyChanged();

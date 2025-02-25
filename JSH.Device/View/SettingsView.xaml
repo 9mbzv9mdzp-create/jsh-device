@@ -38,6 +38,14 @@
                                     <TextBlock Foreground="{StaticResource TitileColor}" Text="系统名称: "  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.SystemName}"  />
                                 </Grid>
+                                <Grid Margin="10" >
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"></ColumnDefinition>
+                                        <ColumnDefinition  ></ColumnDefinition>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="菜单列表: "  VerticalAlignment="Center"  />
+                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.MenuList}"  />
+                                </Grid>
 
                                 <Grid Margin="10"  >
                                     <Grid.ColumnDefinitions>

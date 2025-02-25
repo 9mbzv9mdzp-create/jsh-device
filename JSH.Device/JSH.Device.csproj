@@ -298,6 +298,12 @@
     <Compile Include="View\BreakRobotView.xaml.cs">
       <DependentUpon>BreakRobotView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\CapacityBreakRobotView.xaml.cs">
+      <DependentUpon>CapacityBreakRobotView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\CapacityStackRobotView.xaml.cs">
+      <DependentUpon>CapacityStackRobotView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\FullScanView.xaml.cs">
       <DependentUpon>FullScanView.xaml</DependentUpon>
     </Compile>
@@ -336,6 +342,9 @@
     </Compile>
     <Compile Include="View\InternalView\UpdateUserView.xaml.cs">
       <DependentUpon>UpdateUserView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\OCVSortView.xaml.cs">
+      <DependentUpon>OCVSortView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
@@ -396,6 +405,14 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="View\CapacityBreakRobotView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\CapacityStackRobotView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\FullScanView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -447,6 +464,10 @@
     <Page Include="View\InternalView\UpdateUserView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\OCVSortView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\OCVTestView.xaml">
       <Generator>MSBuild:Compile</Generator>
