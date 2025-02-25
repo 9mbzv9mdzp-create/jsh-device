@@ -1299,6 +1299,7 @@ namespace JSH.Device.View
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData
             {
                 Dt = GlobalPara.BaseDA.GetDTstackingH("", "", "", ""),
+                Dt3 = GlobalPara.BaseDA.GetDTAlarmH(Config.DeviceId, "", "", ""),
                 DeviceId = Config.DeviceId
             });
         }

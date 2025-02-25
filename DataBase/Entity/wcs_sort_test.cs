@@ -16,7 +16,7 @@ namespace DataBase.Entity
         public string Result { get; set; }
         public DateTime? TestTime { get; set; }
     }
-    public class wcs_sort_h : wcs_sort_test
+    public class wcs_sort_h : wcs_stacking_h
     {
 
     }

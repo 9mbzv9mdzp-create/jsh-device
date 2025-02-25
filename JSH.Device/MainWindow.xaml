@@ -69,8 +69,9 @@
                         <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
                 <!--<ui:NavigationViewItem Content="OCV测试"  TargetPageTag="8"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:OCVTestView}"/>-->
                 <ui:NavigationViewItem Content="分选机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:SortView}"/>
-                <!--<ui:NavigationViewItem Content="新机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon Box16}" TargetPageType="{x:Type view:RobotView}"/>-->
-                <!--<ui:NavigationViewItem   Content="3D区"     TargetPageTag="7" Icon="{ui:SymbolIcon PositionBackward24}" TargetPageType="{x:Type view:Show3DView}"/>-->
+                        <ui:NavigationViewItem Content="容量拆盘机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:CapacityBreakRobotView}"/>
+                        <ui:NavigationViewItem   Content="容量组盘机器人"     TargetPageTag="7" Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:CapacityStackRobotView}"/>
+                        <ui:NavigationViewItem Content="OCV分选机"    TargetPageTag="9" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVSortView}" Cursor="Hand"/>
 
 
 

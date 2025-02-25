@@ -73,11 +73,18 @@ namespace JSH.Device.View.InternalView
         private void SearchTestData(object sender, RoutedEventArgs e)
         {
             var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-            if (Data.DeviceId == 17)
+            if (Data.DeviceId == 17)//组盘
                 s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-            else if (Data.DeviceId == 43)
+            else if (Data.DeviceId == 43)//拆盘
                 s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
-
+            else if (Data.DeviceId == 118)//容量组盘
+                s = GlobalPara.BaseDA.GetDTCapastackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 119)//容量分选
+                s = GlobalPara.BaseDA.GetDTSortH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 120)//OCV分选
+                s = GlobalPara.BaseDA.GetDTOCVSortH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 121)//容量拆盘
+                s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
@@ -197,8 +204,8 @@ namespace JSH.Device.View.InternalView
         #region AlarmData
         private void SearchAlarmData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId,AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
-            Data.Dt3 = s;
+            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId,AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text); 
+            Data.Dt3 = s; 
         }
         private void AlarmCheckBox_Checked(object sender, RoutedEventArgs e)
         {
@@ -291,7 +298,8 @@ namespace JSH.Device.View.InternalView
         {
             var s = Data.Dt3 == null ? tabItem3.Visibility = Visibility.Collapsed : tabItem3.Visibility = Visibility.Visible;
             s = Data.Dt2 == null ? tabItem2.Visibility = Visibility.Collapsed : tabItem2.Visibility = Visibility.Visible;
-            s = Data.Dt == null ? tabItem1.Visibility = Visibility.Collapsed : tabItem1.Visibility = Visibility.Visible; 
+            s = Data.Dt == null ? tabItem1.Visibility = Visibility.Collapsed : tabItem1.Visibility = Visibility.Visible;
+            if (Data.Dt2 == null) Reload.Visibility = Visibility.Collapsed;
         }
         void ReUpLoad(List<DataRow> dataRows)
         {

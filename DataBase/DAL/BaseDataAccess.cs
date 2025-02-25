@@ -510,8 +510,76 @@ namespace DataBase.DAL
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
-                    dt.Columns["TestTime"].ColumnName = "绑定时间";
-                    dt.Columns["Result"].ColumnName = "绑定结果";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "时间";
+            dt.Columns["Result"].ColumnName = "结果";
+            return dt;
+        }
+
+        /// <summary>
+        /// 获取历史容量组盘数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTCapastackingH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_capacitystacking_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
                     return dt;
                 }
                 list = list.Where(x => x.TestTime >= s);
@@ -540,6 +608,7 @@ namespace DataBase.DAL
             dt.Columns["Result"].ColumnName = "绑定结果";
             return dt;
         }
+
 
         /// <summary>
         /// 获取历史拆盘数据
@@ -578,8 +647,8 @@ namespace DataBase.DAL
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
-                    dt.Columns["TestTime"].ColumnName = "解绑时间";
-                    dt.Columns["Result"].ColumnName = "解绑结果";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
                     return dt;
                 }
                 list = list.Where(x => x.TestTime >= s);
@@ -606,6 +675,211 @@ namespace DataBase.DAL
             dt.Columns["ChannelNo"].ColumnName = "通道号";
             dt.Columns["TestTime"].ColumnName = "解绑时间";
             dt.Columns["Result"].ColumnName = "解绑结果";
+            return dt;
+        }
+
+        /// <summary>
+        /// 获取历史容量拆盘数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTCapaBreakH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_capacitybreak_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "解绑时间";
+            dt.Columns["Result"].ColumnName = "解绑结果";
+            return dt;
+        }
+
+
+        /// <summary>
+        /// 获取历史容量分选数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTSortH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_sort_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "时间";
+            dt.Columns["Result"].ColumnName = "结果";
+            return dt;
+        }
+
+        /// <summary>
+        /// 获取历史OCV分选数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTOCVSortH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_ocvsort_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "时间";
+            dt.Columns["Result"].ColumnName = "结果";
             return dt;
         }
         #endregion
@@ -916,6 +1190,121 @@ namespace DataBase.DAL
             return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
         }
         #endregion
+        #region 容量组盘
+        /// <summary>
+        /// 获取组盘数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_capacitystacking_test> GetCapaStackingTest(int TrayType, int ChannelNo)
+        {
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 修改单条组盘数据
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool UpdateCapaStackTest(wcs_capacitystacking_test StackingTest)
+        {
+            return Db.Updateable<wcs_capacitystacking_test>()
+                .SetColumns(it => new wcs_capacitystacking_test
+                {
+                    BatteryCode = StackingTest.BatteryCode,
+                    TestTime = StackingTest.TestTime,
+                    Result = StackingTest.Result,
+                    TrayCode = StackingTest.TrayCode
+                }).Where(x => x.ChannelNo == StackingTest.ChannelNo & x.TrayType == StackingTest.TrayType).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加单个电芯条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="channel"></param>
+        /// <param name="battcode"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        public List<wcs_capacitystacking_test> UpdateCapaStackTest(int type, int channel, string battcode, string result)
+        {
+            Db.Updateable<wcs_capacitystacking_test>()
+               .SetColumns(it => new wcs_capacitystacking_test
+               {
+                   BatteryCode = battcode,
+                   TestTime = DateTime.Now,
+                   Result = result,
+               })
+               .Where(x => x.TrayType == type & x.ChannelNo == channel)
+               .ExecuteCommand();
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type).ToList();
+        }
+        /// <summary>
+        /// 添加历史组盘记录
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool AddCapaSTackH(wcs_capacitystacking_test StackingTest)
+        {
+            return Db.Insertable<wcs_capacitystacking_h>(new wcs_capacitystacking_h
+            {
+                BatteryCode = StackingTest.BatteryCode,
+                ChannelNo = StackingTest.ChannelNo,
+                Result = StackingTest.Result,
+                TestTime = StackingTest.TestTime,
+                TrayCode = StackingTest.TrayCode,
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除条码
+        /// </summary>
+        /// <param name="type">托盘1、2</param>
+        public List<wcs_capacitystacking_test> ClearCapaSTackTest(int type, int ChannelNo)
+        {
+            Db.Updateable<wcs_capacitystacking_test>().SetColumns(it => new wcs_capacitystacking_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 清除电芯条码 添加托盘条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="traycode"></param>
+        /// <returns></returns>
+        public List<wcs_capacitystacking_test> ClearCapaSTackTest(int type, string traycode, int ChannelNo)
+        {
+            Db.Updateable<wcs_capacitystacking_test>().SetColumns(it => new wcs_capacitystacking_test
+            {
+                BatteryCode = "",
+                TrayCode = traycode,
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="channel"></param>
+        /// <param name="count"></param>
+        /// <returns></returns>
+        public List<wcs_capacitystacking_test> ClearOneCapaStackTest(int type, int channel, int count)
+        {
+            Db.Updateable<wcs_capacitystacking_test>().SetColumns(it => new wcs_capacitystacking_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
+
+        #endregion
 
         #region 拆盘机器人
         /// <summary>
@@ -1008,8 +1397,100 @@ namespace DataBase.DAL
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
         }
         #endregion
+        #region 容量拆盘
+        /// <summary>
+        /// 获取拆盘数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_capacitybreak_test> GetCapaBreakTest(int TrayType, int ChannelNo)
+        {
+            return Db.Queryable<wcs_capacitybreak_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加单条数据
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddCapaBreakTest(wcs_capacitybreak_test BreakTest)
+        {
+            return Db.Updateable<wcs_capacitybreak_test>()
+                .SetColumns(it => new wcs_capacitybreak_test
+                {
+                    BatteryCode = BreakTest.BatteryCode,
+                    TestTime = BreakTest.TestTime,
+                    Result = BreakTest.Result,
+                    TrayCode = BreakTest.TrayCode
+                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加历史拆盘记录
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddCapaBreakH(wcs_capacitybreak_test BreakTest)
+        {
+            return Db.Insertable<wcs_capacitybreak_h>(new wcs_capacitybreak_h
+            {
+                BatteryCode = BreakTest.BatteryCode,
+                ChannelNo = BreakTest.ChannelNo,
+                Result = BreakTest.Result,
+                TestTime = BreakTest.TestTime,
+                TrayCode = BreakTest.TrayCode,
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除托盘数据
+        /// </summary>
+        /// <param name="type">1：拆1  2：拆2  3：复测</param>
+        /// <param name="ChannelNo">通道总数</param>
+        /// <returns></returns>
+        public List<wcs_capacitybreak_test> ClearCapaBreakTest(int type, int ChannelNo)
+        {
+            Db.Updateable<wcs_capacitybreak_test>().SetColumns(it => new wcs_capacitybreak_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_capacitybreak_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加托盘条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="traycode"></param>
+        /// <returns></returns>
+        public List<wcs_capacitybreak_test> AddCapaBraekTrayCode(int type, string traycode, int ChannelNo)
+        {
+            Db.Updateable<wcs_capacitybreak_test>().SetColumns(it => new wcs_capacitybreak_test
+            {
+                TrayCode = traycode,
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_capacitybreak_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param> 
+        /// <returns></returns>
+        public List<wcs_capacitybreak_test> ClearOneCapaBreakTest(int type, int channel, int count)
+        {
+            Db.Updateable<wcs_capacitybreak_test>().SetColumns(it => new wcs_capacitybreak_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_capacitybreak_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
 
-        #region 分选
+        #endregion
+
+        #region 容量分选
 
         /// <summary>
         /// 获取分选数据
@@ -1102,6 +1583,97 @@ namespace DataBase.DAL
         }
 
 
+        #endregion
+        #region OCV分选
+        /// <summary>
+        /// 获取分选数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_ocvsort_test> GetOCVSortTest(int TrayType, int ChannelNo)
+        {
+            return Db.Queryable<wcs_ocvsort_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加单条数据
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddOCVSortTest(wcs_ocvsort_test BreakTest)
+        {
+            return Db.Updateable<wcs_ocvsort_test>()
+                .SetColumns(it => new wcs_ocvsort_test
+                {
+                    BatteryCode = BreakTest.BatteryCode,
+                    TestTime = BreakTest.TestTime,
+                    Result = BreakTest.Result,
+                    TrayCode = BreakTest.TrayCode
+                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加历史记录
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddOCVSortH(wcs_ocvsort_test BreakTest)
+        {
+            return Db.Insertable<wcs_ocvsort_h>(new wcs_ocvsort_h
+            {
+                BatteryCode = BreakTest.BatteryCode,
+                ChannelNo = BreakTest.ChannelNo,
+                Result = BreakTest.Result,
+                TestTime = BreakTest.TestTime,
+                TrayCode = BreakTest.TrayCode,
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除托盘数据
+        /// </summary>
+        /// <param name="type">1：拆1  2：拆2  3：复测</param>
+        /// <param name="ChannelNo">通道总数</param>
+        /// <returns></returns>
+        public List<wcs_ocvsort_test> ClearOCVSortTest(int type, int ChannelNo)
+        {
+            Db.Updateable<wcs_ocvsort_test>().SetColumns(it => new wcs_ocvsort_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_ocvsort_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加托盘条码
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="traycode"></param>
+        /// <returns></returns>
+        public List<wcs_ocvsort_test> AddOCVSortTrayCode(int type, string traycode, int ChannelNo)
+        {
+            Db.Updateable<wcs_ocvsort_test>().SetColumns(it => new wcs_ocvsort_test
+            {
+                TrayCode = traycode,
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_ocvsort_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 清除单个电芯条码
+        /// </summary>
+        /// <param name="type"></param> 
+        /// <returns></returns>
+        public List<wcs_ocvsort_test> ClearOneOCVSortTest(int type, int channel, int count)
+        {
+            Db.Updateable<wcs_ocvsort_test>().SetColumns(it => new wcs_ocvsort_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
+            return Db.Queryable<wcs_ocvsort_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
         #endregion
     }
 }
