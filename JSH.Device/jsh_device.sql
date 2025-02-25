@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50613
 File Encoding         : 65001
 
-Date: 2025-01-22 13:57:59
+Date: 2025-02-25 17:38:10
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -665,6 +665,260 @@ INSERT INTO `wcs_break_test` VALUES ('107', '3', '', '35', '', '0', '2025-01-22 
 INSERT INTO `wcs_break_test` VALUES ('108', '3', '', '36', '', '0', '2025-01-22 08:40:39');
 
 -- ----------------------------
+-- Table structure for wcs_capacitybreak_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_capacitybreak_h`;
+CREATE TABLE `wcs_capacitybreak_h` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '解绑时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_capacitybreak_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_capacitybreak_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_capacitybreak_test`;
+CREATE TABLE `wcs_capacitybreak_test` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayType` int(11) DEFAULT NULL COMMENT '托盘类型：（1：拆盘1、2：拆盘2、3：复测盘）',
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=109 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_capacitybreak_test
+-- ----------------------------
+INSERT INTO `wcs_capacitybreak_test` VALUES ('1', '1', '', '1', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('2', '1', '', '2', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('3', '1', '', '3', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('4', '1', '', '4', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('5', '1', '', '5', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('6', '1', '', '6', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('7', '1', '', '7', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('8', '1', '', '8', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('9', '1', '', '9', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('10', '1', '', '10', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('11', '1', '', '11', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('12', '1', '', '12', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('13', '1', '', '13', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('14', '1', '', '14', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('15', '1', '', '15', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('16', '1', '', '16', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('17', '1', '', '17', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('18', '1', '', '18', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('19', '1', '', '19', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('20', '1', '', '20', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('21', '1', '', '21', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('22', '1', '', '22', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('23', '1', '', '23', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('24', '1', '', '24', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('25', '1', '', '25', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('26', '1', '', '26', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('27', '1', '', '27', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('28', '1', '', '28', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('29', '1', '', '29', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('30', '1', '', '30', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('31', '1', '', '31', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('32', '1', '', '32', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('37', '2', 'TestCode2', '1', 'testcode2025012208211', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('38', '2', 'TestCode2', '2', 'testcode2025012208212', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('39', '2', 'TestCode2', '3', 'testcode2025012208213', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('40', '2', 'TestCode2', '4', 'testcode2025012208214', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('41', '2', 'TestCode2', '5', 'testcode2025012208215', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('42', '2', 'TestCode2', '6', 'testcode2025012208216', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('43', '2', 'TestCode2', '7', 'testcode2025012208217', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('44', '2', 'TestCode2', '8', 'testcode2025012208218', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('45', '2', 'TestCode2', '9', 'testcode2025012208219', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('46', '2', 'TestCode2', '10', 'testcode20250122082110', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('47', '2', 'TestCode2', '11', 'testcode20250122082111', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('48', '2', 'TestCode2', '12', 'testcode20250122082112', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('49', '2', 'TestCode2', '13', 'testcode20250122082113', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('50', '2', 'TestCode2', '14', 'testcode20250122082114', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('51', '2', 'TestCode2', '15', 'testcode20250122082115', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('52', '2', 'TestCode2', '16', 'testcode20250122082116', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('53', '2', 'TestCode2', '17', 'testcode20250122082117', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('54', '2', 'TestCode2', '18', 'testcode20250122082118', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('55', '2', 'TestCode2', '19', 'testcode20250122082119', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('56', '2', 'TestCode2', '20', 'testcode20250122082120', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('57', '2', 'TestCode2', '21', 'testcode20250122082121', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('58', '2', 'TestCode2', '22', 'testcode20250122082122', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('59', '2', '', '23', '', '0', '2025-01-22 08:36:29');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('60', '2', '', '24', '', '0', '2025-01-22 08:36:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('61', '2', '', '25', '', '0', '2025-01-22 08:32:13');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('62', '2', '', '26', '', '0', '2025-01-22 08:32:25');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('63', '2', 'TestCode2', '27', 'testcode20250122082127', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('64', '2', 'TestCode2', '28', 'testcode20250122082128', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('65', '2', 'TestCode2', '29', 'testcode20250122082129', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('66', '2', '', '30', '', '0', '2025-01-22 08:33:29');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('67', '2', '', '31', '', '0', '2025-01-22 08:33:52');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('68', '2', 'TestCode2', '32', 'testcode20250122082132', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('69', '2', 'TestCode2', '33', 'testcode20250122082133', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('70', '2', 'TestCode2', '34', 'testcode20250122082134', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('71', '2', 'TestCode2', '35', 'testcode20250122082135', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('72', '2', 'TestCode2', '36', 'testcode20250122082136', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('73', '3', '', '1', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('74', '3', '', '2', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('75', '3', '', '3', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('76', '3', '', '4', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('77', '3', '', '5', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('78', '3', '', '6', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('79', '3', '', '7', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('80', '3', '', '8', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('81', '3', '', '9', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('82', '3', '', '10', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('83', '3', '', '11', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('84', '3', '', '12', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('85', '3', '', '13', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('86', '3', '', '14', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('87', '3', '', '15', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('88', '3', '', '16', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('89', '3', '', '17', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('90', '3', '', '18', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('91', '3', '', '19', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('92', '3', '', '20', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('93', '3', '', '21', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('94', '3', '', '22', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('95', '3', '', '23', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('96', '3', '', '24', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('97', '3', '', '25', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('98', '3', '', '26', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('99', '3', '', '27', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('100', '3', '', '28', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('101', '3', '', '29', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('102', '3', '', '30', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('103', '3', '', '31', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('104', '3', '', '32', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('105', '3', '', '33', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('106', '3', '', '34', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('107', '3', '', '35', '', '0', '2025-01-22 08:40:39');
+INSERT INTO `wcs_capacitybreak_test` VALUES ('108', '3', '', '36', '', '0', '2025-01-22 08:40:39');
+
+-- ----------------------------
+-- Table structure for wcs_capacitystacking_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_capacitystacking_h`;
+CREATE TABLE `wcs_capacitystacking_h` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_capacitystacking_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_capacitystacking_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_capacitystacking_test`;
+CREATE TABLE `wcs_capacitystacking_test` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayType` int(11) DEFAULT NULL COMMENT '托盘类型：（1：组盘、2：组盘）',
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_capacitystacking_test
+-- ----------------------------
+INSERT INTO `wcs_capacitystacking_test` VALUES ('1', '1', 'AC010001000124271', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('2', '1', 'AC010001000124271', '2', '0ALCESJ23KD00DCBPM000132', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('3', '1', 'AC010001000124271', '3', '0ALCESJ23KD00DC9Y0040235', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('4', '1', 'AC010001000124271', '4', '0ALCESJ23KD00DCBPM000155', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('5', '1', 'AC010001000124271', '5', '0ALCESJ23KD00DCBPM000161', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('6', '1', 'AC010001000124271', '6', '0ALCESJ23KD00DCBPM000015', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('7', '1', 'AC010001000124271', '7', '0ALCESJ23KD00DCBPM000164', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('8', '1', 'AC010001000124271', '8', '0ALCESJ23KD00DCBNM040166', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('9', '1', 'AC010001000124271', '9', '0ALCESJ23KD00DCBPM000152', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('10', '1', 'AC010001000124271', '10', '0ALCESJ23KD00DCBNM040093', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('11', '1', 'AC010001000124271', '11', '0ALCESJ23KD00DCBNM040076', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('12', '1', 'AC010001000124271', '12', '0ALCESJ23KD00DCB1M040232', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('13', '1', 'AC010001000124271', '13', '0ALCESJ23KD00DD1C0040215', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('14', '1', 'AC010001000124271', '14', '0ALCESJ23KD00DCBPM000158', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('15', '1', 'AC010001000124271', '15', '0ALCESJ23KD00DCBPM000061', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('16', '1', 'AC010001000124271', '16', '0ALCESJ23KD00DCCBL040207', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('17', '1', 'AC010001000124271', '17', '0ALCESJ23KD00DCBPM000163', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('18', '1', 'AC010001000124271', '18', '0ALCESJ23KD00DCBPM000141', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('19', '1', 'AC010001000124271', '19', '0ALCESJ23KD00DCAEM040187', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('20', '1', 'AC010001000124271', '20', '0ALCESJ23KD00DCBPM000056', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('21', '1', 'AC010001000124271', '21', '0ALCESJ23KD00DCBPM000148', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('22', '1', 'AC010001000124271', '22', '0ALCESJ23KD00DCBPM000162', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('23', '1', 'AC010001000124271', '23', '0ALCESJ23KD00DCBNM040204', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('24', '1', 'AC010001000124271', '24', '0ALCESJ23KD00DCC3ML40476', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('25', '1', 'AC010001000124271', '25', '0ALCESJ23KD00DCBPM000062', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('26', '1', 'AC010001000124271', '26', '0ALCESJ23KD00DCCBL040208', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('27', '1', 'AC010001000124271', '27', '0ALCESJ23KD00DCBPM000193', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('28', '1', 'AC010001000124271', '28', '0ALCESJ23KD00DCBPM000142', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('29', '1', 'AC010001000124271', '29', '0ALCESJ23KD00DCAEM040188', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('30', '1', 'AC010001000124271', '30', '0ALCESJ23KD00DCBPM000057', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('31', '1', 'AC010001000124271', '31', '0ALCESJ23KD00DCBPM000149', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('32', '1', 'AC010001000124271', '32', '0ALCESJ23KD00DCBPM000165', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('33', '1', 'AC010001000124271', '33', '0ALCESJ23KD00DCBNM040205', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('34', '1', 'AC010001000124271', '34', '0ALCESJ23KD00DCC3ML40477', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('35', '1', 'AC010001000124271', '35', '0ALCESJ23KD00DCBPM000063', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('36', '1', 'AC010001000124271', '36', '0ALCESJ23KD00DCCBL040209', '1', '2024-12-24 11:11:39');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('37', '2', '', '1', '123', '1', '2024-12-26 13:45:18');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('38', '2', '', '2', '456', '1', '2024-12-26 13:46:35');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('39', '2', '', '3', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('40', '2', '', '4', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('41', '2', '', '5', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('42', '2', '', '6', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('43', '2', '', '7', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('44', '2', '', '8', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('45', '2', '', '9', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('46', '2', '', '10', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('47', '2', '', '11', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('48', '2', '', '12', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('49', '2', '', '13', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('50', '2', '', '14', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('51', '2', '', '15', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('52', '2', '', '16', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('53', '2', '', '17', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('54', '2', '', '18', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('55', '2', '', '19', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('56', '2', '', '20', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('57', '2', '', '21', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('58', '2', '', '22', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('59', '2', '', '23', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('60', '2', '', '24', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('61', '2', '', '25', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('62', '2', '', '26', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('63', '2', '', '27', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('64', '2', '', '28', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('65', '2', '', '29', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('66', '2', '', '30', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('67', '2', '', '31', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('68', '2', '', '32', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('69', '2', '', '33', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('70', '2', '', '34', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('71', '2', '', '35', '', '0', '2024-12-24 11:12:01');
+INSERT INTO `wcs_capacitystacking_test` VALUES ('72', '2', '', '36', '', '0', '2024-12-24 11:12:01');
+
+-- ----------------------------
 -- Table structure for wcs_device_config_detail
 -- ----------------------------
 DROP TABLE IF EXISTS `wcs_device_config_detail`;
@@ -959,6 +1213,115 @@ CREATE TABLE `wcs_key_value_config` (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for wcs_ocvsort_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_ocvsort_h`;
+CREATE TABLE `wcs_ocvsort_h` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '解绑时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_ocvsort_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_ocvsort_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_ocvsort_test`;
+CREATE TABLE `wcs_ocvsort_test` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayType` int(11) DEFAULT NULL COMMENT '托盘类型：（1：分选盘1、2：复测盘）',
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_ocvsort_test
+-- ----------------------------
+INSERT INTO `wcs_ocvsort_test` VALUES ('1', '1', '', '1', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('2', '1', '', '2', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('3', '1', '', '3', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('4', '1', '', '4', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('5', '1', '', '5', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('6', '1', '', '6', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('7', '1', '', '7', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('8', '1', '', '8', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('9', '1', '', '9', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('10', '1', '', '10', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('11', '1', '', '11', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('12', '1', '', '12', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('13', '1', '', '13', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('14', '1', '', '14', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('15', '1', '', '15', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('16', '1', '', '16', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('17', '1', '', '17', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('18', '1', '', '18', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('19', '1', '', '19', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('20', '1', '', '20', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('21', '1', '', '21', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('22', '1', '', '22', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('23', '1', '', '23', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('24', '1', '', '24', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('25', '1', '', '25', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('26', '1', '', '26', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('27', '1', '', '27', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('28', '1', '', '28', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('29', '1', '', '29', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('30', '1', '', '30', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('31', '1', '', '31', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('32', '1', '', '32', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_ocvsort_test` VALUES ('37', '2', 'TestCode2', '1', 'testcode2025012208211', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('38', '2', 'TestCode2', '2', 'testcode2025012208212', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('39', '2', 'TestCode2', '3', 'testcode2025012208213', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('40', '2', 'TestCode2', '4', 'testcode2025012208214', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('41', '2', 'TestCode2', '5', 'testcode2025012208215', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('42', '2', 'TestCode2', '6', 'testcode2025012208216', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('43', '2', 'TestCode2', '7', 'testcode2025012208217', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('44', '2', 'TestCode2', '8', 'testcode2025012208218', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('45', '2', 'TestCode2', '9', 'testcode2025012208219', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('46', '2', 'TestCode2', '10', 'testcode20250122082110', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('47', '2', 'TestCode2', '11', 'testcode20250122082111', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('48', '2', 'TestCode2', '12', 'testcode20250122082112', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('49', '2', 'TestCode2', '13', 'testcode20250122082113', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('50', '2', 'TestCode2', '14', 'testcode20250122082114', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('51', '2', 'TestCode2', '15', 'testcode20250122082115', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('52', '2', 'TestCode2', '16', 'testcode20250122082116', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('53', '2', 'TestCode2', '17', 'testcode20250122082117', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('54', '2', 'TestCode2', '18', 'testcode20250122082118', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('55', '2', 'TestCode2', '19', 'testcode20250122082119', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('56', '2', 'TestCode2', '20', 'testcode20250122082120', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('57', '2', 'TestCode2', '21', 'testcode20250122082121', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('58', '2', 'TestCode2', '22', 'testcode20250122082122', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('59', '2', '', '23', '', '0', '2025-01-22 08:36:29');
+INSERT INTO `wcs_ocvsort_test` VALUES ('60', '2', '', '24', '', '0', '2025-01-22 08:36:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('61', '2', '', '25', '', '0', '2025-01-22 08:32:13');
+INSERT INTO `wcs_ocvsort_test` VALUES ('62', '2', '', '26', '', '0', '2025-01-22 08:32:25');
+INSERT INTO `wcs_ocvsort_test` VALUES ('63', '2', 'TestCode2', '27', 'testcode20250122082127', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('64', '2', 'TestCode2', '28', 'testcode20250122082128', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('65', '2', 'TestCode2', '29', 'testcode20250122082129', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('66', '2', '', '30', '', '0', '2025-01-22 08:33:29');
+INSERT INTO `wcs_ocvsort_test` VALUES ('67', '2', '', '31', '', '0', '2025-01-22 08:33:52');
+INSERT INTO `wcs_ocvsort_test` VALUES ('68', '2', 'TestCode2', '32', 'testcode20250122082132', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('69', '2', 'TestCode2', '33', 'testcode20250122082133', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('70', '2', 'TestCode2', '34', 'testcode20250122082134', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('71', '2', 'TestCode2', '35', 'testcode20250122082135', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('72', '2', 'TestCode2', '36', 'testcode20250122082136', '6', '2025-01-22 08:21:45');
+
+-- ----------------------------
 -- Table structure for wcs_ocv_master
 -- ----------------------------
 DROP TABLE IF EXISTS `wcs_ocv_master`;
@@ -1212,6 +1575,115 @@ INSERT INTO `wcs_screen_config` VALUES ('59', 'V8142.2', '左右升降气缸下�
 INSERT INTO `wcs_screen_config` VALUES ('60', 'V8142.3', '安全继电器复位', '', '1', 'bool');
 INSERT INTO `wcs_screen_config` VALUES ('61', 'V7002', '探针使用次数清零', null, '3', 'short');
 INSERT INTO `wcs_screen_config` VALUES ('62', 'V7304', '屏蔽光栅', null, '2', 'short');
+
+-- ----------------------------
+-- Table structure for wcs_sort_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_sort_h`;
+CREATE TABLE `wcs_sort_h` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '解绑时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_sort_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_sort_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_sort_test`;
+CREATE TABLE `wcs_sort_test` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `TrayType` int(11) DEFAULT NULL COMMENT '托盘类型：（1：分选盘1、2：复测盘）',
+  `TrayCode` varchar(255) DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int(11) DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of wcs_sort_test
+-- ----------------------------
+INSERT INTO `wcs_sort_test` VALUES ('1', '1', '', '1', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('2', '1', '', '2', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('3', '1', '', '3', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('4', '1', '', '4', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('5', '1', '', '5', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('6', '1', '', '6', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('7', '1', '', '7', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('8', '1', '', '8', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('9', '1', '', '9', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('10', '1', '', '10', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('11', '1', '', '11', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('12', '1', '', '12', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('13', '1', '', '13', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('14', '1', '', '14', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('15', '1', '', '15', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('16', '1', '', '16', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('17', '1', '', '17', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('18', '1', '', '18', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('19', '1', '', '19', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('20', '1', '', '20', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('21', '1', '', '21', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('22', '1', '', '22', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('23', '1', '', '23', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('24', '1', '', '24', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('25', '1', '', '25', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('26', '1', '', '26', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('27', '1', '', '27', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('28', '1', '', '28', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('29', '1', '', '29', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('30', '1', '', '30', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('31', '1', '', '31', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('32', '1', '', '32', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_sort_test` VALUES ('37', '2', 'TestCode2', '1', 'testcode2025012208211', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('38', '2', 'TestCode2', '2', 'testcode2025012208212', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('39', '2', 'TestCode2', '3', 'testcode2025012208213', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('40', '2', 'TestCode2', '4', 'testcode2025012208214', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('41', '2', 'TestCode2', '5', 'testcode2025012208215', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('42', '2', 'TestCode2', '6', 'testcode2025012208216', '1', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('43', '2', 'TestCode2', '7', 'testcode2025012208217', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('44', '2', 'TestCode2', '8', 'testcode2025012208218', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('45', '2', 'TestCode2', '9', 'testcode2025012208219', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('46', '2', 'TestCode2', '10', 'testcode20250122082110', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('47', '2', 'TestCode2', '11', 'testcode20250122082111', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('48', '2', 'TestCode2', '12', 'testcode20250122082112', '2', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('49', '2', 'TestCode2', '13', 'testcode20250122082113', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('50', '2', 'TestCode2', '14', 'testcode20250122082114', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('51', '2', 'TestCode2', '15', 'testcode20250122082115', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('52', '2', 'TestCode2', '16', 'testcode20250122082116', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('53', '2', 'TestCode2', '17', 'testcode20250122082117', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('54', '2', 'TestCode2', '18', 'testcode20250122082118', '3', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('55', '2', 'TestCode2', '19', 'testcode20250122082119', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('56', '2', 'TestCode2', '20', 'testcode20250122082120', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('57', '2', 'TestCode2', '21', 'testcode20250122082121', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('58', '2', 'TestCode2', '22', 'testcode20250122082122', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('59', '2', '', '23', '', '0', '2025-01-22 08:36:29');
+INSERT INTO `wcs_sort_test` VALUES ('60', '2', '', '24', '', '0', '2025-01-22 08:36:45');
+INSERT INTO `wcs_sort_test` VALUES ('61', '2', '', '25', '', '0', '2025-01-22 08:32:13');
+INSERT INTO `wcs_sort_test` VALUES ('62', '2', '', '26', '', '0', '2025-01-22 08:32:25');
+INSERT INTO `wcs_sort_test` VALUES ('63', '2', 'TestCode2', '27', 'testcode20250122082127', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('64', '2', 'TestCode2', '28', 'testcode20250122082128', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('65', '2', 'TestCode2', '29', 'testcode20250122082129', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('66', '2', '', '30', '', '0', '2025-01-22 08:33:29');
+INSERT INTO `wcs_sort_test` VALUES ('67', '2', '', '31', '', '0', '2025-01-22 08:33:52');
+INSERT INTO `wcs_sort_test` VALUES ('68', '2', 'TestCode2', '32', 'testcode20250122082132', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('69', '2', 'TestCode2', '33', 'testcode20250122082133', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('70', '2', 'TestCode2', '34', 'testcode20250122082134', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('71', '2', 'TestCode2', '35', 'testcode20250122082135', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_sort_test` VALUES ('72', '2', 'TestCode2', '36', 'testcode20250122082136', '6', '2025-01-22 08:21:45');
 
 -- ----------------------------
 -- Table structure for wcs_stacking_h
