@@ -152,9 +152,10 @@ namespace JSH.Device.Controls
                     {
                         Run();
                         UpdateProductionInfo();
-                        await Task.Delay(800);
+                        await Task.Delay(800,token);
                     }
                     catch (SqlSugar.SqlSugarException) { }
+                    catch (OperationCanceledException) { }
                     catch (Exception ex)
                     {
                         ShowError($"运行时错误！停止运行\r\n{ex.Message}");
