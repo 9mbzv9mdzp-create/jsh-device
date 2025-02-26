@@ -44,6 +44,7 @@
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.EnterpriseServices" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -56,6 +57,8 @@
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
@@ -88,7 +91,73 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
-    <Compile Include="Web References\NDMes\Reference.cs">
+    <Compile Include="Settings.cs" />
+    <Compile Include="Web References\CellTestIntegrationService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\CtiCompleteProcessLotForEachService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\CtiGetCurrentProcessLotResultService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\DataCollectForResourceFAIService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\KmedianService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MachineIntegrationService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiBindSFCintoTrayService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiChangeResourceAndProcessLotService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiCheckProcessLotService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiCheckSFCStatusExService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiCloseNcAndProcessService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiDataCollectForProcessLotForEachService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiPassSfcService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\MiStepToOtherOperationService\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.map</DependentUpon>
@@ -101,11 +170,268 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <None Include="Web References\NDMes\miDataCollectForProcessLotForEachResponse.datasource">
+    <None Include="Web References\CellTestIntegrationService\CellTestIntegrationServiceService.wsdl" />
+    <None Include="Web References\CellTestIntegrationService\completeFormationResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\NDMes\MiDataCollectForProcessLotForEachServiceService.wsdl" />
-    <None Include="Web References\NDMes\Reference.map">
+    <None Include="Web References\CellTestIntegrationService\completeOCVResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\completeStandbyResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getCellListByTrayIdResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getCellTestResultByTrayIdResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getChannelStatusResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getOcvTypeResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getProcessFilePathByTrayIdResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\getStandbyDurationResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\isFormationReadyResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\postAGResultResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\postICResultResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\postOCVResultResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\releaseTrayIdResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\removeCellFromTrayIdResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CellTestIntegrationService\startStandbyResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CtiCompleteProcessLotForEachService\ctiCompleteProcessLotForEachResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CtiCompleteProcessLotForEachService\CtiCompleteProcessLotForEachServiceService.wsdl" />
+    <None Include="Web References\CtiCompleteProcessLotForEachService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\CtiGetCurrentProcessLotResultService\ctiGetCurrentProcessLotResultResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CtiGetCurrentProcessLotResultService\CtiGetCurrentProcessLotResultServiceService.wsdl" />
+    <None Include="Web References\CtiGetCurrentProcessLotResultService\getOperationRefResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CtiGetCurrentProcessLotResultService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\DataCollectForResourceFAIService\dataCollectForResourceFAIResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\DataCollectForResourceFAIService\DataCollectForResourceFAIServiceService.wsdl" />
+    <None Include="Web References\DataCollectForResourceFAIService\erroAvoidResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\DataCollectForResourceFAIService\getCustomDataValueExResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\DataCollectForResourceFAIService\getDcParametersResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\DataCollectForResourceFAIService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\KmedianService\kmeCollectResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\KmedianService\KmedianServiceService.wsdl" />
+    <None Include="Web References\KmedianService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MachineIntegrationService\assembleProcessLotAndDataCollectExResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\assemblyAndDataCollectionResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\assemblyComponentResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\cellInboxAssemblyResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\cellInboxCompleteAndBindTrayResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\checkBomInventoryResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\createSfcAndDataCollectResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForCoatingScaleResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForHotPressResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForModuleTestResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForProcessLotExResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForProcessLotLocalReworkResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForProcessLotResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForResourceResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForSfcExResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForSfcLocalReworkResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\dataCollectForSfcResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\getCellOCVValueResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\getShopOrderReleaseByResourceResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\heartbeatValidationResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\inProcessLotPreCheckResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\isBakingReadyResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\MachineIntegrationServiceService.wsdl" />
+    <None Include="Web References\MachineIntegrationService\nonConformanceForProcessLotResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\nonConformanceForSfcResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\processLotCompleteResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\processLotStartResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MachineIntegrationService\resourceStatusChangeResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\sfcBindPostCompleteResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\sfcCompleteResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\sfcStartResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\start2ndInjectionResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\startCompleteRelabeledSFCResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MachineIntegrationService\startHeadWeldingResponse1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiBindSFCintoTrayService\miBindSFCintoTrayResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiBindSFCintoTrayService\MiBindSFCintoTrayServiceService.wsdl" />
+    <None Include="Web References\MiBindSFCintoTrayService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiChangeResourceAndProcessLotService\miChangeResourceAndProcessLotResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiChangeResourceAndProcessLotService\MiChangeResourceAndProcessLotServiceService.wsdl" />
+    <None Include="Web References\MiChangeResourceAndProcessLotService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiCheckProcessLotService\miCheckProcessLotResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiCheckProcessLotService\MiCheckProcessLotServiceService.wsdl" />
+    <None Include="Web References\MiCheckProcessLotService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiCheckSFCStatusExService\miCheckSFCStatusExResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiCheckSFCStatusExService\MiCheckSFCStatusExServiceService.wsdl" />
+    <None Include="Web References\MiCheckSFCStatusExService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiCloseNcAndProcessService\closeNcAndProcessResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiCloseNcAndProcessService\MiCloseNcAndProcessServiceService.wsdl" />
+    <None Include="Web References\MiCloseNcAndProcessService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiDataCollectForProcessLotForEachService\miDataCollectForProcessLotForEachResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiDataCollectForProcessLotForEachService\MiDataCollectForProcessLotForEachServiceService.wsdl" />
+    <None Include="Web References\MiDataCollectForProcessLotForEachService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiPassSfcService\miPassSfcResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiPassSfcService\MiPassSfcServiceService.wsdl" />
+    <None Include="Web References\MiPassSfcService\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\MiStepToOtherOperationService\miStepToOtherOperationResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\MiStepToOtherOperationService\MiStepToOtherOperationServiceService.wsdl" />
+    <None Include="Web References\MiStepToOtherOperationService\Reference.map">
       <Generator>MSDiscoCodeGenerator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
@@ -120,16 +446,159 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://qhmes.catlbattery.com:8103/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService%3fwsdl">
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\CellTestIntegrationServiceService.wsdl">
       <UrlBehavior>Dynamic</UrlBehavior>
-      <RelPath>Web References\NDMes\</RelPath>
-      <UpdateFromURL>http://qhmes.catlbattery.com:8103/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService%3fwsdl</UpdateFromURL>
+      <RelPath>Web References\CellTestIntegrationService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\CellTestIntegrationServiceService.wsdl</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>
       </CachedDynamicPropName>
       <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
-      <CachedSettingsPropName>ApiHandle_NDMes_MiDataCollectForProcessLotForEachServiceService</CachedSettingsPropName>
+      <CachedSettingsPropName>ApiHandle_CellTestIntegrationServiceService_CellTestIntegrationServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\CtiCompleteProcessLotForEachServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\CtiCompleteProcessLotForEachService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\CtiCompleteProcessLotForEachServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_CtiCompleteProcessLotForEachServiceService_CtiCompleteProcessLotForEachServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\CtiGetCurrentProcessLotResultServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\CtiGetCurrentProcessLotResultService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\CtiGetCurrentProcessLotResultServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_CtiGetCurrentProcessLotResultServiceService_CtiGetCurrentProcessLotResultServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\DataCollectForResourceFAIServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\DataCollectForResourceFAIService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\DataCollectForResourceFAIServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_DataCollectForResourceFAIService_DataCollectForResourceFAIServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\KmedianServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\KmedianService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\KmedianServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_KmedianService_KmedianServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MachineIntegrationServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MachineIntegrationService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MachineIntegrationServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MachineIntegrationServiceService_MachineIntegrationServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiBindSFCintoTrayServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiBindSFCintoTrayService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiBindSFCintoTrayServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiBindSFCintoTrayServiceService_MiBindSFCintoTrayServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiChangeResourceAndProcessLotServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiChangeResourceAndProcessLotService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiChangeResourceAndProcessLotServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiChangeResourceAndProcessLotServiceService_MiChangeResourceAndProcessLotServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiCheckProcessLotServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiCheckProcessLotService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiCheckProcessLotServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiCheckProcessLotService_MiCheckProcessLotServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiCheckSFCStatusExServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiCheckSFCStatusExService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiCheckSFCStatusExServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiCheckSFCStatusExServiceService_MiCheckSFCStatusExServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiCloseNcAndProcessServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiCloseNcAndProcessService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiCloseNcAndProcessServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiCloseNcAndProcessService_MiCloseNcAndProcessServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiDataCollectForProcessLotForEachServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiDataCollectForProcessLotForEachService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiDataCollectForProcessLotForEachServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcessLotForEachServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiPassSfcServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiPassSfcService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiPassSfcServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiPassSfcServiceService_MiPassSfcServiceService</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="D:\Project\宁德MES_WSDL\MiStepToOtherOperationServiceService.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\MiStepToOtherOperationService\</RelPath>
+      <UpdateFromURL>D:\Project\宁德MES_WSDL\MiStepToOtherOperationServiceService.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>ApiHandle_MiStepToOtherOperationServiceService_MiStepToOtherOperationServiceService</CachedSettingsPropName>
     </WebReferenceUrl>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

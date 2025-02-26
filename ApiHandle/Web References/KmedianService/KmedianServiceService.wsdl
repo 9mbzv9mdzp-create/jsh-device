@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://celltest.ws.atlmes.com/" targetNamespace="http://celltest.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://celltest.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="baseResponse" type="tns:baseResponse" />
+      <xs:element name="kmeCollect" type="tns:kmeCollect" />
+      <xs:element name="kmeCollectResponse" type="tns:kmeCollectResponse" />
+      <xs:element name="kmedianCollectRequest" type="tns:kmedianCollectRequest" />
+      <xs:element name="kmedianCollectResponse" type="tns:kmedianCollectResponse" />
+      <xs:complexType name="kmeCollect">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="KmedianCollectRequest" type="tns:kmedianCollectRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="kmedianCollectRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="processLot" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+          <xs:element minOccurs="0" name="operationRevision" type="xs:string" />
+          <xs:element name="mode" type="tns:ModeTrayMatrix" />
+          <xs:element name="resource" type="xs:string" />
+          <xs:element name="dcGroupSequence" type="xs:string" />
+          <xs:element name="modeProcessSfc" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="kmeCollectResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:kmedianCollectResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="kmedianCollectResponse">
+        <xs:complexContent mixed="false">
+          <xs:extension base="tns:baseResponse">
+            <xs:sequence />
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:complexType name="baseResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:simpleType name="ModeTrayMatrix">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="ROW-FIRST" />
+          <xs:enumeration value="COLUMN-FIRST" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="kmeCollectIn">
+    <wsdl:part name="parameters" element="tns:kmeCollect" />
+  </wsdl:message>
+  <wsdl:message name="kmeCollectOut">
+    <wsdl:part name="kmeCollectResponse" element="tns:kmeCollectResponse" />
+  </wsdl:message>
+  <wsdl:portType name="KmedianService">
+    <wsdl:operation name="kmeCollect" parameterOrder="parameters">
+      <wsdl:input message="tns:kmeCollectIn" />
+      <wsdl:output message="tns:kmeCollectOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="KmedianServiceBinding" type="tns:KmedianService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="kmeCollect">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="KmedianServiceService">
+    <wsdl:port name="KmedianServicePort" binding="tns:KmedianServiceBinding">
+      <address location="http://scmes5p154.catlbattery.com:50400/atlmeswebservice/KmedianServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

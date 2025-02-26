@@ -1,6 +1,6 @@
 ﻿
 using ApiHandle.Models;
-using ApiHandle.NDMes;
+using ApiHandle.MiDataCollectForProcessLotForEachService;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace ApiHandle
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
             MiDataCollectForProcessLotForEachServiceService wsProxy = new MiDataCollectForProcessLotForEachServiceService();
-
+            
             wsProxy.Credentials = new System.Net.NetworkCredential(data.Para.User, data.Para.Pwd);
             wsProxy.PreAuthenticate = true;
             wsProxy.Timeout = 50000;//超时时间，单位是毫秒。

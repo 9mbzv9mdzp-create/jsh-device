@@ -13,7 +13,7 @@
 // 
 #pragma warning disable 1591
 
-namespace ApiHandle.NDMes {
+namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     using System.Diagnostics;
     using System;
     using System.Xml.Serialization;
@@ -36,7 +36,7 @@ namespace ApiHandle.NDMes {
         
         /// <remarks/>
         public MiDataCollectForProcessLotForEachServiceService() {
-            this.Url = global::ApiHandle.Properties.Settings.Default.ApiHandle_NDMes_MiDataCollectForProcessLotForEachServiceService;
+            this.Url = global::ApiHandle.Properties.Settings.Default.ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcessLotForEachServiceService;
             if ((this.IsLocalFileSystemWebService(this.Url) == true)) {
                 this.UseDefaultCredentials = true;
                 this.useDefaultCredentialsSetExplicitly = false;

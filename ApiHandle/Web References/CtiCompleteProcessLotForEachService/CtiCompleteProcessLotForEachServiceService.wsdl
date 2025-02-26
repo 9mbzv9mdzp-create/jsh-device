@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://celltestintegration.ws.atlmes.com/" targetNamespace="http://celltestintegration.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://celltestintegration.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="baseResponse" type="tns:baseResponse" />
+      <xs:element name="completeProcessLotForEachRequest" type="tns:completeProcessLotForEachRequest" />
+      <xs:element name="completeProcessLotForEachResponse" type="tns:completeProcessLotForEachResponse" />
+      <xs:element name="completeSfcArrayData" type="tns:completeSfcArrayData" />
+      <xs:element name="ctiCompleteProcessLotForEach" type="tns:ctiCompleteProcessLotForEach" />
+      <xs:element name="ctiCompleteProcessLotForEachResponse" type="tns:ctiCompleteProcessLotForEachResponse" />
+      <xs:complexType name="ctiCompleteProcessLotForEach">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="CompleteProcessLotForEachRequest" type="tns:completeProcessLotForEachRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="completeProcessLotForEachRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="processLot" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+          <xs:element minOccurs="0" name="operationRevision" type="xs:string" />
+          <xs:element name="resource" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="ctiCompleteProcessLotForEachResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:completeProcessLotForEachResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="completeProcessLotForEachResponse">
+        <xs:complexContent mixed="false">
+          <xs:extension base="tns:baseResponse">
+            <xs:sequence>
+              <xs:element minOccurs="0" maxOccurs="unbounded" name="sfcArray" type="tns:completeSfcArrayData" />
+            </xs:sequence>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:complexType name="baseResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="completeSfcArrayData">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="sfc" type="xs:string" />
+          <xs:element minOccurs="0" name="code" type="xs:string" />
+          <xs:element minOccurs="0" name="operation" type="xs:string" />
+          <xs:element minOccurs="0" name="nc" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ctiCompleteProcessLotForEachIn">
+    <wsdl:part name="parameters" element="tns:ctiCompleteProcessLotForEach" />
+  </wsdl:message>
+  <wsdl:message name="ctiCompleteProcessLotForEachOut">
+    <wsdl:part name="ctiCompleteProcessLotForEachResponse" element="tns:ctiCompleteProcessLotForEachResponse" />
+  </wsdl:message>
+  <wsdl:portType name="CtiCompleteProcessLotForEachService">
+    <wsdl:operation name="ctiCompleteProcessLotForEach" parameterOrder="parameters">
+      <wsdl:input message="tns:ctiCompleteProcessLotForEachIn" />
+      <wsdl:output message="tns:ctiCompleteProcessLotForEachOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="CtiCompleteProcessLotForEachServiceBinding" type="tns:CtiCompleteProcessLotForEachService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ctiCompleteProcessLotForEach">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CtiCompleteProcessLotForEachServiceService">
+    <wsdl:port name="CtiCompleteProcessLotForEachServicePort" binding="tns:CtiCompleteProcessLotForEachServiceBinding">
+      <address location="http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CtiCompleteProcessLotForEachServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -126,7 +126,7 @@
   </wsdl:binding>
   <wsdl:service name="MiDataCollectForProcessLotForEachServiceService">
     <wsdl:port name="MiDataCollectForProcessLotForEachServicePort" binding="tns:MiDataCollectForProcessLotForEachServiceBinding">
-      <address location="http://qhmesp058.catlbattery.com:50200/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+      <address location="http://ndmes3p022.catlbattery.com:50100/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

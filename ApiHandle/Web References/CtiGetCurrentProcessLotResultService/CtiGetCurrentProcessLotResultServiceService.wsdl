@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://celltestintegration.ws.atlmes.com/" targetNamespace="http://celltestintegration.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://celltestintegration.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="BusinessException" type="tns:BusinessException" />
+      <xs:element name="ctiGetCurrentProcessLotResult" type="tns:ctiGetCurrentProcessLotResult" />
+      <xs:element name="ctiGetCurrentProcessLotResultResponse" type="tns:ctiGetCurrentProcessLotResultResponse" />
+      <xs:element name="customSfcArrayData" type="tns:customSfcArrayData" />
+      <xs:element name="getCurrentProcessLotResultRequest" type="tns:getCurrentProcessLotResultRequest" />
+      <xs:element name="getCurrentProcessLotResultResponse" type="tns:getCurrentProcessLotResultResponse" />
+      <xs:element name="getOperationRef" type="tns:getOperationRef" />
+      <xs:element name="getOperationRefResponse" type="tns:getOperationRefResponse" />
+      <xs:element name="miCommonResponse" type="tns:miCommonResponse" />
+      <xs:complexType name="ctiGetCurrentProcessLotResult">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="GetCurrentProcessLotResultRequest" type="tns:getCurrentProcessLotResultRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="getCurrentProcessLotResultRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="processLot" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+          <xs:element minOccurs="0" name="operationRevision" type="xs:string" />
+          <xs:element name="user" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="ctiGetCurrentProcessLotResultResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:getCurrentProcessLotResultResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="getCurrentProcessLotResultResponse">
+        <xs:complexContent mixed="false">
+          <xs:extension base="tns:miCommonResponse">
+            <xs:sequence>
+              <xs:element minOccurs="0" maxOccurs="unbounded" name="sfcArray" type="tns:customSfcArrayData" />
+            </xs:sequence>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:complexType name="miCommonResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="customSfcArrayData">
+        <xs:sequence>
+          <xs:element name="sfc" type="xs:string" />
+          <xs:element name="code" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="getOperationRef">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="arg0" type="xs:string" />
+          <xs:element minOccurs="0" name="arg1" type="xs:string" />
+          <xs:element minOccurs="0" name="arg2" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="getOperationRefResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="BusinessException">
+        <xs:sequence>
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="details" type="xs:anyType" />
+          <xs:element name="errorCode" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ctiGetCurrentProcessLotResultIn">
+    <wsdl:part name="parameters" element="tns:ctiGetCurrentProcessLotResult" />
+  </wsdl:message>
+  <wsdl:message name="ctiGetCurrentProcessLotResultOut">
+    <wsdl:part name="ctiGetCurrentProcessLotResultResponse" element="tns:ctiGetCurrentProcessLotResultResponse" />
+  </wsdl:message>
+  <wsdl:message name="getOperationRefIn">
+    <wsdl:part name="parameters" element="tns:getOperationRef" />
+  </wsdl:message>
+  <wsdl:message name="getOperationRefOut">
+    <wsdl:part name="getOperationRefResponse" element="tns:getOperationRefResponse" />
+  </wsdl:message>
+  <wsdl:message name="getOperationRefFault">
+    <wsdl:part name="BusinessException" element="tns:BusinessException" />
+  </wsdl:message>
+  <wsdl:portType name="CtiGetCurrentProcessLotResultService">
+    <wsdl:operation name="ctiGetCurrentProcessLotResult" parameterOrder="parameters">
+      <wsdl:input message="tns:ctiGetCurrentProcessLotResultIn" />
+      <wsdl:output message="tns:ctiGetCurrentProcessLotResultOut" />
+    </wsdl:operation>
+    <wsdl:operation name="getOperationRef" parameterOrder="parameters">
+      <wsdl:input message="tns:getOperationRefIn" />
+      <wsdl:output message="tns:getOperationRefOut" />
+      <wsdl:fault name="BusinessException" message="tns:getOperationRefFault" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="CtiGetCurrentProcessLotResultServiceBinding" type="tns:CtiGetCurrentProcessLotResultService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ctiGetCurrentProcessLotResult">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getOperationRef">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="BusinessException">
+        <soap:fault use="literal" name="BusinessException" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CtiGetCurrentProcessLotResultServiceService">
+    <wsdl:port name="CtiGetCurrentProcessLotResultServicePort" binding="tns:CtiGetCurrentProcessLotResultServiceBinding">
+      <address location="http://ndmes3p031.catlbattery.com:50200/atlmeswebservice/CtiGetCurrentProcessLotResultServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
