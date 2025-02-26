@@ -281,6 +281,9 @@
     <Compile Include="InfoWindow\PLCAlarmInfoWindow.xaml.cs">
       <DependentUpon>PLCAlarmInfoWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="LocalDbSetWindow.xaml.cs">
+      <DependentUpon>LocalDbSetWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
     <Compile Include="Tools\Helper\FMSApiHelper.cs" />
@@ -307,6 +310,9 @@
     </Compile>
     <Compile Include="View\CapacityStackRobotView.xaml.cs">
       <DependentUpon>CapacityStackRobotView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ExcpetionWindow.xaml.cs">
+      <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\FullScanView.xaml.cs">
       <DependentUpon>FullScanView.xaml</DependentUpon>
@@ -380,6 +386,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="LocalDbSetWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -414,6 +424,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\CapacityStackRobotView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ExcpetionWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

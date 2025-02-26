@@ -23,6 +23,7 @@ using JSH.Device.View;
 using JSH.Device.Tools;
 using System.IO;
 using System.Reflection;
+using DataBase.DAL;
 
 namespace JSH.Device
 {
@@ -67,22 +68,7 @@ namespace JSH.Device
         {
             InitializeComponent();
             ProgramInfo();
-            MenuShow();
-            var timeTick = new DispatcherTimer()
-            {
-                Interval = TimeSpan.FromSeconds(1),
-            };
-            timeTick.Tick += (s, e) =>
-            {
-                Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
-                DiskInfo = DiskProvider.GetDatabaseUsage();
-                if (IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
-                {
-                    ShowSnackbarEvent("超时", "长时间未登录，自动注销");
-                    OnLogin?.Invoke(IsLogin = false);
-                }
-            };
-            timeTick.Start();
+            MenuShow(); 
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
             //var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
@@ -109,6 +95,33 @@ namespace JSH.Device
                 {
                     Nv.GoBack();
                 };
+                var timeTick = new DispatcherTimer()
+                {
+                    Interval = TimeSpan.FromSeconds(1),
+                };
+                timeTick.Tick += (ts, te) =>
+                {
+                    Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
+                    DiskInfo = DiskProvider.GetDatabaseUsage();
+                    if (IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
+                    {
+                        ShowSnackbarEvent("超时", "长时间未登录，自动注销");
+                        OnLogin?.Invoke(IsLogin = false);
+                    }
+                };
+                //当启动的时候，找到数据库单例的引用。 
+                if (!BaseDA.TestConnected().IsSuccess)
+                {
+                    MessageBox.Show("数据库连接失败，请重新配置数据库连接！");
+                    LocalDbSetWindow localDb = new LocalDbSetWindow();
+                   var result =  localDb.ShowDialog() ?? false;
+                    if (!result)
+                    {
+                        MessageBox.Show("数据库连接配置错误，自动关闭程序！");
+                        Application.Current.Shutdown();
+                    }
+                }
+                timeTick.Start();
             }; 
             Closing += (s, e) =>
             { 

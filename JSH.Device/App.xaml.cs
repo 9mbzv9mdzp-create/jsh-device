@@ -21,6 +21,7 @@ using Communication.Interface;
 using Newtonsoft.Json;
 using Utility.FileHelper;
 using Fleck;
+using Utility;
 
 namespace JSH.Device
 {
@@ -90,12 +91,10 @@ namespace JSH.Device
                 MessageBox.Show("程序已经在运行。","提示");
                 return;
             }
+            this.DispatcherUnhandledException += App_DispatcherUnhandledException;
 
-
-            _host.Start();
-            //当启动的时候，找到数据库单例的引用。
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
-            GlobalPara.BaseDA.TestConnected();
+            _host.Start();
 
             webSocket = new WebSocketServer(GlobalPara.Config.WebSocketLog);
             webSocket.Start(socket =>
@@ -112,6 +111,17 @@ namespace JSH.Device
               .ToList().ForEach(instance => instance.Log += LogInstance_Log);
 
 
+        }
+
+        private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        {
+            string path = $"d:/data/device/Excpetion/{DateTime.Now.Year}/{DateTime.Now.Month}/{DateTime.Now:yyyyMMdd}.txt";
+            string info = e.Exception.GetExceptionString();
+            log.Log(path, info); 
+            MainWindow.Hide();
+            ExcpetionWindow ew = new ExcpetionWindow(info);
+            ew.ShowDialog();
+            Environment.Exit(0);
         }
 
         private void LogInstance_Log(object sender, LogEventArgs e)

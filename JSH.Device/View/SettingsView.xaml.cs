@@ -42,7 +42,7 @@ namespace JSH.Device.View
         public SettingsView() : base()
         {
             InitializeComponent();
-
+            if (InDesignMode) return;
             AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(OnLostFocus), true);
 
             IsVisibleChanged += SettingsView_IsVisibleChanged;
