@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,6 +19,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Utility;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using Path = System.IO.Path;
 
 namespace JSH.Device.View.InternalView
@@ -34,7 +36,7 @@ namespace JSH.Device.View.InternalView
     {
         private DeviceConfigData data; 
         public DeviceConfigData Data { get => data; set => SetProperty(ref data,value); }
-        public DeviceConfigView()
+        public DeviceConfigView() : base()
         {
             InitializeComponent();
             Loaded += (s, e) =>
@@ -58,16 +60,25 @@ namespace JSH.Device.View.InternalView
                 { 
                     if (JsonHelper.CheckSameObject(Data.Config,Data.FilePath))
                     {
-                        GlobalPara.ShowSnackbar("提示", "参数未做更改");
+                        GlobalPara.ShowSnackbar("提示", "参数未做更改", false);
                         return;
+                    }
+                    string userInfo = string.Empty;
+                    var old = JsonHelper.ReadJson<ConfigBase>(Data.FilePath);
+                    var diffs= Utility.Extensions.ObjectComparer.CompareObjects(old, Data.Config);
+
+                    StringBuilder sb = new StringBuilder();
+                    foreach (var difference in diffs)
+                    {
+                        sb.AppendLine($"操作内容：修改了[{difference.PropertyName}]--修改前:[{difference.OldValue}] 修改后:[{difference.NewValue}]");
                     }
                     BackConfig(Data.FilePath); 
                     JsonHelper.WriteJson(Data.Config, Data.FilePath);
-                    GlobalPara.ShowSnackbar("提示", "保存参数成功"); 
+                    GlobalPara.ShowSnackbar("提示", $"保存参数成功\r\n{sb}", true); 
                 }
                 catch (Exception ex)
                 {
-                    GlobalPara.ShowSnackbar("提示", $"保存参数失败{ex.GetExceptionString()}"); 
+                    GlobalPara.ShowSnackbar("提示", $"保存参数失败{ex.GetExceptionString()}", false); 
                 }
             };
         }
@@ -95,5 +106,5 @@ namespace JSH.Device.View.InternalView
             }
 
         }
-    }
+    } 
 }

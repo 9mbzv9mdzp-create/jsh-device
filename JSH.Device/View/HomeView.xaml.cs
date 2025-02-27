@@ -1,4 +1,4 @@
-﻿using JSH.Device.Controls;
+﻿using JSH.Device.Controls; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,6 +54,12 @@ namespace JSH.Device.View
             if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
             {
                 IsLogin = true;
+                var user = BaseDA.GetUser_suCardNum(cardstr);
+                var role = BaseDA.GetRole(user.suSRID);
+                var mainWindow = ((MainWindow)App.Current.MainWindow);
+                mainWindow.Role = role.srBriefIntroduction;
+                mainWindow.CardNum = user.suCardNum;
+                GlobalPara.ShowSnackbar("提示", $"{(LoginMethodComboBox.SelectedValue as ComboBoxItem).Content}-->{role.srBriefIntroduction}:{user.suName} 卡号:{user.suCardNum} 登录成功", true);
                 NavigateView?.Invoke(CachePageTag);
                 OnLogin?.Invoke(true);
             }
@@ -94,13 +100,13 @@ namespace JSH.Device.View
         {
             if (string.IsNullOrEmpty(AccountNum.Text) || string.IsNullOrEmpty(Password.Password))
             {
-                ShowSnackbar?.Invoke("提示", "账号或密码不能为空");
+                ShowSnackbar?.Invoke("提示", "账号或密码不能为空", false);
                 return false;
             }
             var user = GlobalPara.BaseDA.GetUser_AccountNum(AccountNum.Text);
             if (user == null)
             {
-                ShowSnackbar?.Invoke("提示", "用户不存在");
+                ShowSnackbar?.Invoke("提示", "用户不存在", false);
                 return false;
             }
             else
@@ -109,15 +115,16 @@ namespace JSH.Device.View
                 string pwdmd5 = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(user.suCardNum + user.suAccountNum + Password.Password))).Replace("-", null).ToLower();
                 if (pwdmd5 == user.suPwd)
                 {
-                    ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
+                  
                     MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
                     mainWindow.UserName = user.suName;
+                    cardstr = user.suCardNum;
                     MainWindow.Jurisdiction = int.Parse(BaseDA.GetRole(user.suSRID).srJurisdiction);
                     return true;
                 }
                 else
                 {
-                    ShowSnackbar?.Invoke("提示", "密码错误");
+                    ShowSnackbar?.Invoke("提示", "密码错误", false);
                     return false;
                 }
             }
@@ -128,12 +135,11 @@ namespace JSH.Device.View
             var user = GlobalPara.BaseDA.GetUser_suCardNum(cardstr);
             if (user == null)
             {
-                ShowSnackbar?.Invoke("提示", "用户不存在");
+                ShowSnackbar?.Invoke("提示", "用户不存在", false);
                 return false;
             }
             else
-            {
-                ShowSnackbar?.Invoke("提示", $"用户:{user.suName}登录成功！！！");
+            { 
                 MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
                 mainWindow.UserName = user.suName;
                 MainWindow.Jurisdiction = int.Parse(BaseDA.GetRole(user.suSRID).srJurisdiction);
