@@ -42,9 +42,15 @@ namespace JSH.Device.View
         public SettingsView() : base()
         {
             InitializeComponent();
-
+            if (InDesignMode) return;
             AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(OnLostFocus), true);
-
+            PreviewMouseDown += (s, e) =>
+            {
+                if (GlobalPara.TimeoutAutoNav())
+                {
+                    e.Handled = true;
+                }
+            };
             IsVisibleChanged += SettingsView_IsVisibleChanged;
             if (InDesignMode)
             {
@@ -59,7 +65,7 @@ namespace JSH.Device.View
         {
             if (!IsVisible)
             {
-                GlobalPara.ShowSnackbar("提示", "保存成功！");
+                GlobalPara.ShowSnackbar("提示", "保存成功！", false);
                 changed = false;
             }
         }
@@ -85,7 +91,7 @@ namespace JSH.Device.View
         { 
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "非管理员无法添加用户！");
+                GlobalPara.ShowSnackbar("提示", "非管理员无法添加用户！", false);
                 return;
             }
             AddUserView addUser = new AddUserView();
@@ -100,7 +106,7 @@ namespace JSH.Device.View
         { 
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "非管理员无法删除用户！");
+                GlobalPara.ShowSnackbar("提示", "非管理员无法删除用户！", false);
                 return;
             }
             if (MessageBox.Show("是否删除该用户？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
@@ -111,10 +117,10 @@ namespace JSH.Device.View
             sys_user user = clickedButton.DataContext as sys_user;
             if (GlobalPara.BaseDA.DeleteUser(user.suAccountNum))
             {
-                GlobalPara.ShowSnackbar("提示", "删除成功！");
+                GlobalPara.ShowSnackbar("提示", "删除成功！", false);
             }
             else
-                GlobalPara.ShowSnackbar("提示", "删除失败！");
+                GlobalPara.ShowSnackbar("提示", "删除失败！", false);
             BindUserdata();
         }
         private void EditUserButton_Click(object sender, RoutedEventArgs e)
@@ -138,7 +144,7 @@ namespace JSH.Device.View
             { 
                 if (MainWindow.Jurisdiction > 2)
                 {
-                    GlobalPara.ShowSnackbar("提示", "非管理员无法编辑其他用户！");
+                    GlobalPara.ShowSnackbar("提示", "非管理员无法编辑其他用户！", false);
                     return;
                 }
                 user.suSRID = GlobalPara.BaseDA.GetUser_AccountNum(user.suAccountNum).suSRID;
@@ -156,7 +162,7 @@ namespace JSH.Device.View
         { 
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "非管理员无法添加角色！");
+                GlobalPara.ShowSnackbar("提示", "非管理员无法添加角色！", false);
                 return;
             }
             AddRoleView addRole = new AddRoleView();
@@ -171,7 +177,7 @@ namespace JSH.Device.View
         {
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "非管理员无法删除角色！");
+                GlobalPara.ShowSnackbar("提示", "非管理员无法删除角色！", false);
                 return;
             }
             if (MessageBox.Show("是否删除该角色？", "提示", MessageBoxButton.YesNo) == MessageBoxResult.No)
@@ -182,17 +188,17 @@ namespace JSH.Device.View
             sys_role role = clickedButton.DataContext as sys_role;
             if (GlobalPara.BaseDA.DeleteRole(role.ID))
             {
-                GlobalPara.ShowSnackbar("提示", "删除成功！");
+                GlobalPara.ShowSnackbar("提示", "删除成功！", false);
             }
             else
-                GlobalPara.ShowSnackbar("提示", "删除失败！");
+                GlobalPara.ShowSnackbar("提示", "删除失败！", false);
             BindRoledata();
         }
         private void EditRoleButton_Click(object sender, RoutedEventArgs e)
         {
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "非管理员无法编辑角色！");
+                GlobalPara.ShowSnackbar("提示", "非管理员无法编辑角色！", false);
                 return;
             }
             Button clickedButton = sender as Button;

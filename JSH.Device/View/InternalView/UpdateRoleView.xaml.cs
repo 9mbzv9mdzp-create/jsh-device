@@ -55,12 +55,12 @@ namespace JSH.Device.View.InternalView
         {
             if (string.IsNullOrEmpty(txtsrName.Text))
             {
-                GlobalPara.ShowSnackbar("提示", "角色名称不能为空");
+                GlobalPara.ShowSnackbar("提示", "角色名称不能为空", false);
                 return;
             }
             if (string.IsNullOrEmpty(txtsrBriefIntroduction.Text))
             {
-                GlobalPara.ShowSnackbar("提示", "角色简介不能为空");
+                GlobalPara.ShowSnackbar("提示", "角色简介不能为空", false);
                 return;
             } 
             if (GlobalPara.BaseDA.UpdateRole(new sys_role
@@ -71,10 +71,10 @@ namespace JSH.Device.View.InternalView
                 srJurisdiction = ComsrJurisdiction.SelectionBoxItem.ToString() 
             }))
             {
-                GlobalPara.ShowSnackbar("提示", "修改成功");
+                GlobalPara.ShowSnackbar("提示", "修改成功", false);
                 this.Close();
             }else
-                GlobalPara.ShowSnackbar("提示", "修改失败");
+                GlobalPara.ShowSnackbar("提示", "修改失败", false);
         }
         private void CancelButton_Click(object sender, RoutedEventArgs e)
         {

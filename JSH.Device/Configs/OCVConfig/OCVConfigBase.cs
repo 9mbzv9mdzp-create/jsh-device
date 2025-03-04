@@ -1,16 +1,13 @@
 ﻿using Communication.Configs;
-using Communication.DataAnnotations;
 using JSH.Device.Tools.PropertyGird;
-using PropertyTools.DataAnnotations;
 using System;
-using System.Collections.Generic; 
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.IO.Ports;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using DescriptionAttribute = PropertyTools.DataAnnotations.DescriptionAttribute;
-using ReadOnlyAttribute = PropertyTools.DataAnnotations.ReadOnlyAttribute;
+using System.Threading.Tasks; 
 
 namespace JSH.Device.Configs.OCVConfig
 { 
@@ -47,7 +44,7 @@ namespace JSH.Device.Configs.OCVConfig
 
         [Category("参数设置|校准参数")]
         [DisplayName("上次校准时间")]
-        [ReadOnly(true)]
+        [PropertyTools.DataAnnotations.ReadOnly(true)]
         public DateTime LastMasterTime { get; set; } = DateTime.Parse("2014-12-12 08:12:44");
         [Category("参数设置|校准参数")]
         [DisplayName("启用校准1")]

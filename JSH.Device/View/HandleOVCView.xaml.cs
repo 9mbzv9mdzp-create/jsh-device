@@ -964,7 +964,7 @@ namespace JSH.Device.View
         {
             if (MainWindow.Jurisdiction > 2)
             {
-                GlobalPara.ShowSnackbar("提示", "账号权限不足");
+                GlobalPara.ShowSnackbar("提示", "账号权限不足", false);
                 return;
             }
             GlobalPara.NavigateViewPara("12", new View.InternalView.DeviceConfigData()

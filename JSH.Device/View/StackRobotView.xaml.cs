@@ -1212,12 +1212,12 @@ namespace JSH.Device.View
         {
             var num = NGTrayBreak.GetCellNum();
             if (num <= 0)
-                GlobalPara.ShowSnackbar("提示", "请先左边下拉框中选择需要清除的电芯");
+                GlobalPara.ShowSnackbar("提示", "请先左边下拉框中选择需要清除的电芯", false);
             else
             {
                 if (NGBatteryCodes[num - 1] == "")
                 {
-                    GlobalPara.ShowSnackbar("提示", "该电芯条码已清除");
+                    GlobalPara.ShowSnackbar("提示", "该电芯条码已清除", true);
                     return;
                 } 
                 NGBatteryCodes[num - 1] = Config.NGBatteryCode[num - 1] = "";

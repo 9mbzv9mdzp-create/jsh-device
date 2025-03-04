@@ -6,39 +6,47 @@ namespace Communication.Configs
 {
     public class DBConfig : ConfigBase
     {
-         
 
-        [Category("数据库|数据库配置")] 
+
+
         /// <summary>
         /// 数据库类型
-        /// </summary> 
+        /// </summary>
+        [Category("数据库|数据库配置")]
+        [DisplayName("数据库类型")]
         public DBType DbType { get; set; }
         /// <summary>
         /// 数据库的ip
         /// </summary> 
         [Category("数据库|数据库配置")]
+        [DisplayName("IP地址")]
         public string DbIp { get; set; } = "192.168.22.22";
         /// <summary>
         /// 数据库实例名
         /// </summary> 
         [Category("数据库|数据库配置")]
+        [DisplayName("实例名")]
         public string DbName { get; set; } = "capanew";
         /// <summary>
         /// 数据库端口
         /// </summary> 
         [Category("数据库|数据库配置")]
+        [DisplayName("端口")]
         public int DbPort { get; set; } = 3306;
         /// <summary>
         /// 数据库登入名
         /// </summary> 
         [Category("数据库|数据库配置")]
+        [DisplayName("用户名")]
         public string DbUserName { get; set; } = "root";
         /// <summary>
         /// 数据库登入密码
         /// </summary> 
         [Category("数据库|数据库配置")]
+        [DisplayName("密码")]
+        [PasswordPropertyText]
         public string DbPassWord { get; set; } = "root";
- 
+
     }
     /// <summary>
     /// 数据库类型

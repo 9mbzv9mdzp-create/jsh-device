@@ -1,0 +1,22 @@
+﻿<Window x:Class="JSH.Device.ExcpetionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JSH.Device.View"
+        mc:Ignorable="d"
+        Background="{StaticResource BackColor}" WindowStartupLocation="CenterScreen"
+        Title="位置异常" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+        </Grid.RowDefinitions>
+        <Grid>
+            <ScrollViewer> 
+                <TextBlock x:Name="TbInfo" Foreground="{StaticResource TitileColor}" Margin="5" TextWrapping="Wrap" FontSize="15">qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq</TextBlock>
+            </ScrollViewer>
+        </Grid>
+        <Button x:Name="BtnClose" Click="BtnClose_Click" Grid.Row="1" Content="关闭" HorizontalAlignment="Center" Margin="15"></Button>
+    </Grid>
+</Window>
