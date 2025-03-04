@@ -146,13 +146,29 @@ namespace JSH.Device.View
             set => SetProperty(ref config, value);
         }
         public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
+        public int PLCStatus { get; set; } = 0;
 
         #region PLC信号
 
         /// <summary>
         /// PLC自动
         /// </summary>
-        public bool PLCAuto { get => pLCAuto; set => SetProperty(ref pLCAuto, value); }
+        public bool PLCAuto
+        {
+            get => pLCAuto;
+            set
+            {
+                SetProperty(ref pLCAuto, value);
+                if (value)
+                {
+                    PLCStatus = 1;
+                }
+                else
+                {
+                    PLCStatus = 4;
+                }
+            }
+        }
         /// <summary>
         /// PLC报警
         /// </summary>
@@ -240,11 +256,11 @@ namespace JSH.Device.View
                 {
                     LogServiceAddress = "ws://192.168.78.188:233",//GlobalPara.Config.WebSocketLog,
                     PPM = PPM,
-                    PlcAuto = PLCAuto,
+                    PlcStatus = PLCStatus,
                     IsRunning = IsRunning,
                     RunDuration = RunDuration,
                     UploadTime = DateTime.Now,
-                    AlarmInfo = str //alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
+                    AlarmInfos = str //alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
                 }
             });
         }

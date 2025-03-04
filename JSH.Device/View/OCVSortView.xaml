@@ -10,7 +10,7 @@
              xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter"
              d:DataContext="{d:DesignInstance local:OCVSortView ,IsDesignTimeCreatable=True}"
              mc:Ignorable="d" 
-             d:Background="#FF3D3C6A"
+             d:Background="{StaticResource BackColor}"
              d:DesignHeight="890" d:DesignWidth="1920">
     <UserControl.Resources>
 
@@ -39,22 +39,22 @@
             </Grid.ColumnDefinitions>
 
 
-            <ui:TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="{Binding Config.TitleName}"  FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold"/>
+            <ui:TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="{Binding Config.TitleName}"  FontSize="{StaticResource TitleFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold"/>
 
             <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
                 <StackPanel Orientation="Horizontal">
 
                     <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-FontSize="24" Text="{Binding Config.LineName}"   FontWeight="Bold"/>
+FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineName}"   FontWeight="Bold"/>
                     <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
+FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                 </StackPanel>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
             </StackPanel>
             <StackPanel Grid.Column="2"   HorizontalAlignment="Left"    VerticalAlignment="Bottom"  >
                 <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}"  
-       FontSize="24" 
+       FontSize="{StaticResource HeadFontSize}" 
        HorizontalAlignment="Left" 
        VerticalAlignment="Bottom"  Text="{Binding CurrentShift,StringFormat='班次：{0}'}"    FontWeight="Bold"/>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
@@ -132,7 +132,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                            <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
                             <TextBox Grid.Row="1" 
          BorderThickness="0" 
          Margin="5" 
@@ -154,7 +154,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="25" ></TextBlock>
+                            <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
                             <TextBox Grid.Row="1" 
     BorderThickness="0" 
     Margin="5" 
@@ -178,7 +178,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
 
                                 <StackPanel Orientation="Vertical">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="PPM: "   FontWeight="Bold" FontFamily="Microsoft YaHei Light" />
+                                        <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="PPM: "   FontWeight="Bold" FontFamily="Microsoft YaHei Light" />
                                         <ToggleButton HorizontalAlignment="Right" x:Name="ToggleShowDetail" Background="Transparent" BorderThickness="0">
                                             <ToggleButton.Content>
                                                 <ui:SymbolIcon Symbol="Search24"/>
@@ -193,26 +193,26 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                                     </StackPanel>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Vertical">
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding PPM,StringFormat=' {0} PCS/Min'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding PPM,StringFormat=' {0} PCS/Min'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding GoodCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding GoodCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding BadCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding BadCount,StringFormat=' {0} PCS/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="24" Text="{Binding RunDuration,StringFormat=' {0}/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding RunDuration,StringFormat=' {0}/H'}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
                                 </StackPanel>
                             </Grid>

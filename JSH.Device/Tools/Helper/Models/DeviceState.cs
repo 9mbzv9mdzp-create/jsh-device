@@ -18,13 +18,18 @@ namespace JSH.Device.Tools.Helper.Models
         /// </summary>
         public bool IsRunning { get; set; }
         /// <summary>
-        /// PLC是否自动
+        /// PLC状态
+        /// 0.无连接
+        /// 1.自动
+        /// 2.待机
+        /// 3.停止
+        /// 4.手动
         /// </summary>
-        public bool PlcAuto { get; set; }
+        public int PlcStatus { get; set; }
         /// <summary>
         /// 当前报警信息
         /// </summary>
-        public string[] AlarmInfo { get; set; }
+        public string[] AlarmInfos { get; set; }
         /// <summary>
         /// PPM
         /// </summary>
