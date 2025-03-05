@@ -31,12 +31,12 @@ namespace JSH.Device.View.InternalView
         {
             if (txtsrName.Text == "" || txtsrBriefIntroduction.Text == "")
             {
-                GlobalPara.ShowSnackbar("提示", "请输入完整信息");
+                GlobalPara.ShowSnackbar("提示", "请输入完整信息",false);
                 return;
             }  
             if (GlobalPara.BaseDA.GetRole(txtsrName.Text) != null)
             {
-                GlobalPara.ShowSnackbar("提示", "已存在此角色");
+                GlobalPara.ShowSnackbar("提示", "已存在此角色", false);
                 return;
             }  
             ComboBoxItem selectedItem = (ComboBoxItem)ComsrJurisdiction.SelectedItem;
@@ -47,12 +47,12 @@ namespace JSH.Device.View.InternalView
                 srBriefIntroduction = txtsrBriefIntroduction.Text,
             }))
             {
-                GlobalPara.ShowSnackbar("提示", "添加成功");
+                GlobalPara.ShowSnackbar("提示", $"添加成功[{txtsrName.Text}]", true);
                 this.Close();
             }
             else
             {
-                GlobalPara.ShowSnackbar("提示", "添加失败");
+                GlobalPara.ShowSnackbar("提示", "添加失败", false);
             }
         }
         private void CancelButton_Click(object sender, RoutedEventArgs e)

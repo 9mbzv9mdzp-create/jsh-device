@@ -64,7 +64,7 @@ namespace JSH.Device.View.InternalView
             }
             else
                 // 路径不存在，显示提示信息
-                GlobalPara.ShowSnackbar("提示", "路径不存在！");
+                GlobalPara.ShowSnackbar("提示", "路径不存在！", false);
         }
         void LoadFiles(TreeViewItem parent, string path)
         {
@@ -135,7 +135,7 @@ namespace JSH.Device.View.InternalView
                 {
                     // 未找到匹配内容，显示提示信息
                     _lastFoundIndex = -1;
-                    GlobalPara.ShowSnackbar("提示", "未找到匹配内容！");
+                    GlobalPara.ShowSnackbar("提示", "未找到匹配内容！", false);
                 }
             }
         }

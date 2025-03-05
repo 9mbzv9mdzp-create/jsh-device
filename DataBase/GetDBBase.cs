@@ -2,6 +2,7 @@
 using Communication.Configs;
 using SqlSugar;
 using System;
+using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace DataBase.Core
 {
@@ -43,6 +44,12 @@ namespace DataBase.Core
         }
 
         public void SetConnStr(string connStr) => Db.Ado.Connection.ConnectionString = connStr;
+        public void SetConnStr(DBConfig config) => db = new SqlSugarClient(new ConnectionConfig()
+        {
+            DbType = SetDBType(config.DbType.ToString()),
+            ConnectionString = config.GetConnStr(),
+            IsAutoCloseConnection = true
+        });
         /// <summary>
         /// 检查数据库的连接
         /// </summary>

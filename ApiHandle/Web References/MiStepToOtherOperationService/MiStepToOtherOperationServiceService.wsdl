@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://machineintegration.ws.atlmes.com/" targetNamespace="http://machineintegration.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://machineintegration.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="miCommonResponse" type="tns:miCommonResponse" />
+      <xs:element name="miStepToOtherOperation" type="tns:miStepToOtherOperation" />
+      <xs:element name="miStepToOtherOperationResponse" type="tns:miStepToOtherOperationResponse" />
+      <xs:element name="stepToOtherOperationRequest" type="tns:stepToOtherOperationRequest" />
+      <xs:complexType name="miStepToOtherOperation">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="StepToOtherOperationRequest" type="tns:stepToOtherOperationRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="stepToOtherOperationRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="resource" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+          <xs:element name="operationRevision" type="xs:string" />
+          <xs:element name="plOrSfc" type="xs:string" />
+          <xs:element name="mode" type="xs:int" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="miStepToOtherOperationResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:miCommonResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="miCommonResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="miStepToOtherOperationIn">
+    <wsdl:part name="parameters" element="tns:miStepToOtherOperation" />
+  </wsdl:message>
+  <wsdl:message name="miStepToOtherOperationOut">
+    <wsdl:part name="miStepToOtherOperationResponse" element="tns:miStepToOtherOperationResponse" />
+  </wsdl:message>
+  <wsdl:portType name="MiStepToOtherOperationService">
+    <wsdl:operation name="miStepToOtherOperation" parameterOrder="parameters">
+      <wsdl:input message="tns:miStepToOtherOperationIn" />
+      <wsdl:output message="tns:miStepToOtherOperationOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="MiStepToOtherOperationServiceBinding" type="tns:MiStepToOtherOperationService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="miStepToOtherOperation">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="MiStepToOtherOperationServiceService">
+    <wsdl:port name="MiStepToOtherOperationServicePort" binding="tns:MiStepToOtherOperationServiceBinding">
+      <address location="http://ndmesp102.atlbattery.com:50200/atlmeswebservice/MiStepToOtherOperationServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

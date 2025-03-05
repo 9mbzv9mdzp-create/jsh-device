@@ -126,6 +126,7 @@ namespace JSH.Device.View
             set => SetProperty(ref config, value);
         }
         public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
+        public int PLCStatus { get; set; } = 0;
 
         #endregion
 
@@ -133,7 +134,22 @@ namespace JSH.Device.View
         /// <summary>
         /// PLC自动
         /// </summary>
-        public bool PLCAuto { get => pLCAuto; set => SetProperty(ref pLCAuto, value); }
+        public bool PLCAuto
+        {
+            get => pLCAuto;
+            set
+            {
+                SetProperty(ref pLCAuto, value);
+                if (value)
+                {
+                    PLCStatus = 1;
+                }
+                else
+                {
+                    PLCStatus = 4;
+                }
+            }
+        }
         /// <summary>
         /// PLC报警
         /// </summary>
@@ -222,11 +238,11 @@ namespace JSH.Device.View
                 {
                     LogServiceAddress = "ws://192.168.78.188:233",// GlobalPara.Config.WebSocketLog,
                     PPM = PPM,
-                    PlcAuto = PLCAuto,
+                    PlcStatus = PLCStatus,
                     IsRunning = IsRunning,
                     RunDuration = RunDuration,
                     UploadTime = DateTime.Now,//DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    AlarmInfo = str,// alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
+                    AlarmInfos = str,// alarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray(),
                 }
             });
         }
@@ -1183,12 +1199,12 @@ namespace JSH.Device.View
         {
             var num = NGTrayBreak.GetCellNum();
             if (num <= 0)
-                GlobalPara.ShowSnackbar("提示", "请先左边下拉框中选择需要清除的电芯");
+                GlobalPara.ShowSnackbar("提示", "请先左边下拉框中选择需要清除的电芯",false);
             else
             {
                 if (NGBatteryCodes[num - 1] == "")
                 {
-                    GlobalPara.ShowSnackbar("提示", "该电芯条码已清除");
+                    GlobalPara.ShowSnackbar("提示", "该电芯条码已清除", true);
                     return;
                 }
                 NGBatteryCodes[num - 1] = Config.NGBatteryCode[num - 1] = "";

@@ -1,5 +1,6 @@
 ﻿using Communication.Configs;
 using DataBase.DAL;
+using DataBase.Entity;
 using Helper;
 using JSH.Device.Tools.Helper;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,7 +38,7 @@ namespace JSH.Device
         /// <summary>
         /// 登录/注销时发生
         /// </summary>
-        public static Action<bool> OnLogin { get; set; }
+        public static Action<bool> OnLogin { get; set; } 
         #endregion
         #region 页面导航
 
@@ -61,8 +62,10 @@ namespace JSH.Device
 
         /// <summary>
         /// 显示小提示 参数：标题，内容
+        /// bool--true:保存操作信息，false:不保存
         /// </summary>
-        public static Action<string,string> ShowSnackbar { get; set; }
+        public static Action<string,string,bool> ShowSnackbar { get; set; }
+        public static Action<string> LogOperation { get; set; }
         #endregion
         #region 系统设置
         /// <summary>
@@ -133,6 +136,7 @@ namespace JSH.Device
                 return httpHelper;
             }
         }
+    
         /// <summary>
         /// 未登录或者登陆超时，自动跳转至登录页面
         /// </summary>
@@ -141,7 +145,7 @@ namespace JSH.Device
         {
             if (!IsLogin || (DateTime.Now - LastMotionTime).TotalMinutes > Config.OperationTimeout)
             {
-                ShowSnackbar?.Invoke("登录超时", "长时间未操作，自动注销，请重新登录！");
+                ShowSnackbar?.Invoke("登录超时", "长时间未操作，自动注销，请重新登录！", true);
                 NavigateView?.Invoke("1");
                 return true; 
             }

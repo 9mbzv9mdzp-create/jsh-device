@@ -23,6 +23,11 @@ using JSH.Device.View;
 using JSH.Device.Tools;
 using System.IO;
 using System.Reflection;
+using DataBase.DAL;
+using Utility.Event;
+using DataBase.Entity;
+using Utility.Extensions;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace JSH.Device
 {
@@ -34,7 +39,13 @@ namespace JSH.Device
         private ISnackbarService snackbarService1;
         private INavigationService navigationService1;
         private string userName = "XXX";
-        public static int Jurisdiction = 0;
+        private bool _isUserClosedPane; 
+        private bool _isPaneOpenedOrClosedFromCode;
+        private bool internalIsLogin;
+        private DiskInfo diskInfo;
+        private string role;
+        private string cardNum;
+        public static int Jurisdiction { get  ; set  ; }    
         public string UserName
         {
             get => userName;
@@ -45,6 +56,8 @@ namespace JSH.Device
                 OnPropertyChanged();
             }
         }
+        public string Role { get => role; set { role = value; OnPropertyChanged(); } }
+        public string CardNum { get => cardNum; set {  cardNum = value; OnPropertyChanged(); } }
         public DiskInfo DiskInfo
         {
             get => diskInfo; set 
@@ -67,22 +80,7 @@ namespace JSH.Device
         {
             InitializeComponent();
             ProgramInfo();
-            MenuShow();
-            var timeTick = new DispatcherTimer()
-            {
-                Interval = TimeSpan.FromSeconds(1),
-            };
-            timeTick.Tick += (s, e) =>
-            {
-                Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
-                DiskInfo = DiskProvider.GetDatabaseUsage();
-                if (IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
-                {
-                    ShowSnackbarEvent("超时", "长时间未登录，自动注销");
-                    OnLogin?.Invoke(IsLogin = false);
-                }
-            };
-            timeTick.Start();
+            MenuShow(); 
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
             //var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
@@ -109,6 +107,33 @@ namespace JSH.Device
                 {
                     Nv.GoBack();
                 };
+                var timeTick = new DispatcherTimer()
+                {
+                    Interval = TimeSpan.FromSeconds(1),
+                };
+                timeTick.Tick += (ts, te) =>
+                {
+                    Time = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}";
+                    DiskInfo = DiskProvider.GetDatabaseUsage();
+                    if (IsLogin && (DateTime.Now - LastMotionTime).TotalMinutes > GlobalPara.Config.OperationTimeout)
+                    {
+                        ShowSnackbarEvent("超时", "长时间未登录，自动注销", true);
+                        OnLogin?.Invoke(IsLogin = false);
+                    }
+                };
+                //当启动的时候，找到数据库单例的引用。 
+                if (!BaseDA.TestConnected().IsSuccess)
+                {
+                    MessageBox.Show("数据库连接失败，请重新配置数据库连接！");
+                    LocalDbSetWindow localDb = new LocalDbSetWindow();
+                   var result =  localDb.ShowDialog() ?? false;
+                    if (!result)
+                    {
+                        MessageBox.Show("数据库连接配置错误，自动关闭程序！");
+                        Application.Current.Shutdown();
+                    }
+                }
+                timeTick.Start();
             }; 
             Closing += (s, e) =>
             { 
@@ -120,7 +145,7 @@ namespace JSH.Device
             };
 
         }
-
+          
         private void ProgramInfo()
         {
             DiskInfo = new DiskInfo()
@@ -171,11 +196,7 @@ namespace JSH.Device
 
         public bool InternalIsLogin { get => internalIsLogin; set { internalIsLogin = value;OnPropertyChanged(); } }
 
-        private bool _isUserClosedPane;
-
-        private bool _isPaneOpenedOrClosedFromCode;
-        private bool internalIsLogin;
-        private DiskInfo diskInfo;
+      
 
         private void MainWindow_OnSizeChanged(object sender, SizeChangedEventArgs e)
         {
@@ -209,12 +230,22 @@ namespace JSH.Device
             _isUserClosedPane = true;
         }
 
-        private void ShowSnackbarEvent(string title, string msg)
+        private void ShowSnackbarEvent(string title, string msg,bool save)
         {
             snackbarService1.Show(title, msg, ControlAppearance.Dark,
                    new SymbolIcon(SymbolRegular.Warning24),
                   TimeSpan.FromSeconds(1.5d));
+            if (save)
+            {
+                string userInfo = string.Empty;
+                if (IsLogin)
+                {
+                    userInfo = $"[{Role}]:{UserName}_[{cardNum}]-->";
+                }
+                LogOperation?.Invoke(userInfo + msg); 
+            }
         }
+        
         private void Navigate(string tag)
         {
             Navigate(tag,null);
@@ -231,12 +262,13 @@ namespace JSH.Device
         {
             InternalIsLogin = isLogin;
         }
+      
         private void Nv_SelectionChanged(NavigationView sender, RoutedEventArgs args)
         {
             if (!IsLogin && sender.SelectedItem.TargetPageTag !="1")
             {
                 CachePageTag = sender.SelectedItem.TargetPageTag;
-                ShowSnackbarEvent("提示", "请先登录");
+                ShowSnackbarEvent("提示", "请先登录",false);
                 Nv.Navigate("1");
             }
             Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty,false);

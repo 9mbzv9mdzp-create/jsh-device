@@ -12,7 +12,7 @@ namespace ApiHandle.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.10.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.12.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -26,11 +26,158 @@ namespace ApiHandle.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
-        [global::System.Configuration.DefaultSettingValueAttribute("http://qhmesp058.catlbattery.com:50200/atlmeswebservice/MiDataCollectForProcessLo" +
-            "tForEachServiceService")]
-        public string ApiHandle_NDMes_MiDataCollectForProcessLotForEachServiceService {
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CellTestIntegrationServi" +
+            "ceService")]
+        public string ApiHandle_CellTestIntegrationServiceService_CellTestIntegrationServiceService {
             get {
-                return ((string)(this["ApiHandle_NDMes_MiDataCollectForProcessLotForEachServiceService"]));
+                return ((string)(this["ApiHandle_CellTestIntegrationServiceService_CellTestIntegrationServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CtiCompleteProcessLotFor" +
+            "EachServiceService")]
+        public string ApiHandle_CtiCompleteProcessLotForEachServiceService_CtiCompleteProcessLotForEachServiceService {
+            get {
+                return ((string)(this["ApiHandle_CtiCompleteProcessLotForEachServiceService_CtiCompleteProcessLotForEach" +
+                    "ServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p031.catlbattery.com:50200/atlmeswebservice/CtiGetCurrentProcessLotR" +
+            "esultServiceService")]
+        public string ApiHandle_CtiGetCurrentProcessLotResultServiceService_CtiGetCurrentProcessLotResultServiceService {
+            get {
+                return ((string)(this["ApiHandle_CtiGetCurrentProcessLotResultServiceService_CtiGetCurrentProcessLotResu" +
+                    "ltServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/MachineIntegrationServic" +
+            "eService")]
+        public string ApiHandle_MachineIntegrationServiceService_MachineIntegrationServiceService {
+            get {
+                return ((string)(this["ApiHandle_MachineIntegrationServiceService_MachineIntegrationServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/MiBindSFCintoTrayService" +
+            "Service")]
+        public string ApiHandle_MiBindSFCintoTrayServiceService_MiBindSFCintoTrayServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiBindSFCintoTrayServiceService_MiBindSFCintoTrayServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p031.catlbattery.com:50200/atlmeswebservice/MiChangeResourceAndProce" +
+            "ssLotServiceService")]
+        public string ApiHandle_MiChangeResourceAndProcessLotServiceService_MiChangeResourceAndProcessLotServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiChangeResourceAndProcessLotServiceService_MiChangeResourceAndProcessL" +
+                    "otServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p022.catlbattery.com:50100/atlmeswebservice/MiCheckSFCStatusExServic" +
+            "eService")]
+        public string ApiHandle_MiCheckSFCStatusExServiceService_MiCheckSFCStatusExServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiCheckSFCStatusExServiceService_MiCheckSFCStatusExServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p022.catlbattery.com:50100/atlmeswebservice/MiDataCollectForProcessL" +
+            "otForEachServiceService")]
+        public string ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcessLotForEachServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcess" +
+                    "LotForEachServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ly7mesp211.catlbattery.com:50100/atlmeswebservice/MiPassSfcServiceService")]
+        public string ApiHandle_MiPassSfcServiceService_MiPassSfcServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiPassSfcServiceService_MiPassSfcServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmesp102.atlbattery.com:50200/atlmeswebservice/MiStepToOtherOperationServ" +
+            "iceService")]
+        public string ApiHandle_MiStepToOtherOperationServiceService_MiStepToOtherOperationServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiStepToOtherOperationServiceService_MiStepToOtherOperationServiceServi" +
+                    "ce"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ly7mesp211.catlbattery.com:50100/atlmeswebservice/MiCloseNcAndProcessServi" +
+            "ceService")]
+        public string ApiHandle_MiCloseNcAndProcessService_MiCloseNcAndProcessServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiCloseNcAndProcessService_MiCloseNcAndProcessServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://ndmes3p031.catlbattery.com:50200/atlmeswebservice/MiCheckProcessLotService" +
+            "Service")]
+        public string ApiHandle_MiCheckProcessLotService_MiCheckProcessLotServiceService {
+            get {
+                return ((string)(this["ApiHandle_MiCheckProcessLotService_MiCheckProcessLotServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://scmes5p154.catlbattery.com:50400/atlmeswebservice/KmedianServiceService")]
+        public string ApiHandle_KmedianService_KmedianServiceService {
+            get {
+                return ((string)(this["ApiHandle_KmedianService_KmedianServiceService"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://scmes5p151.catlbattery.com:50100/atlmeswebservice/DataCollectForResourceFA" +
+            "IServiceService")]
+        public string ApiHandle_DataCollectForResourceFAIService_DataCollectForResourceFAIServiceService {
+            get {
+                return ((string)(this["ApiHandle_DataCollectForResourceFAIService_DataCollectForResourceFAIServiceServic" +
+                    "e"]));
             }
         }
     }

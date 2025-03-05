@@ -59,6 +59,7 @@
     <Compile Include="Event\EventManager.cs" />
     <Compile Include="Extensions\DataTableExtension.cs" />
     <Compile Include="Extensions\ListExtension.cs" />
+    <Compile Include="Extensions\ObjectComparer.cs" />
     <Compile Include="Extensions\ObjectExtension.cs" />
     <Compile Include="Extensions\TypeExtension.cs" />
     <Compile Include="FileHelper\FileHelper.cs" />

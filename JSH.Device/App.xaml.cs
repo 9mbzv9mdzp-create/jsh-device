@@ -21,6 +21,7 @@ using Communication.Interface;
 using Newtonsoft.Json;
 using Utility.FileHelper;
 using Fleck;
+using Utility;
 
 namespace JSH.Device
 {
@@ -90,12 +91,10 @@ namespace JSH.Device
                 MessageBox.Show("程序已经在运行。","提示");
                 return;
             }
+            this.DispatcherUnhandledException += App_DispatcherUnhandledException;
 
-
-            _host.Start();
-            //当启动的时候，找到数据库单例的引用。
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
-            GlobalPara.BaseDA.TestConnected();
+            _host.Start();
 
             webSocket = new WebSocketServer(GlobalPara.Config.WebSocketLog);
             webSocket.Start(socket =>
@@ -110,10 +109,26 @@ namespace JSH.Device
               .Select(type => _host.Services.GetService(type))
               .Where(instance => instance != null).Cast<DeviceControl>()
               .ToList().ForEach(instance => instance.Log += LogInstance_Log);
-
+            GlobalPara.LogOperation += LogOperationEvent;
 
         }
 
+        private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        {
+            string path = $"d:/data/device/Excpetion/{DateTime.Now.Year}年/{DateTime.Now.Month}月/{DateTime.Now:yyyyMMdd}.txt";
+            string info = e.Exception.GetExceptionString();
+            log.Log(path, info); 
+            MainWindow.Hide();
+            ExcpetionWindow ew = new ExcpetionWindow(info);
+            ew.ShowDialog();
+            Environment.Exit(0);
+        }
+
+        private void LogOperationEvent(string msg)
+        {
+            string path = $"d:/data/device/UserOperation/{DateTime.Now.Year}年/{DateTime.Now.Month}月/{DateTime.Now:yyyyMMdd}.txt";
+            log.Log(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss:ffff}:{msg}");
+        }
         private void LogInstance_Log(object sender, LogEventArgs e)
         {
             //这里记录系统日志到本地  
@@ -121,7 +136,7 @@ namespace JSH.Device
             {
                 socket.Send(JsonConvert.SerializeObject(e));
             }
-            string path = $"d:/data/device/{e.LogName}/{DateTime.Now.Year}/{DateTime.Now.Month}/{DateTime.Now:yyyyMMdd}.txt";
+            string path = $"d:/data/device/{e.LogName}/{DateTime.Now.Year}年/{DateTime.Now.Month}月/{DateTime.Now:yyyyMMdd}.txt";
             log.Log(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss:ffff}:[{e.LogName}].[{e.Level}].[{e.ErrorCode}].{e.Message}");
         }
 

@@ -71,17 +71,17 @@ namespace JSH.Device.View.InternalView
         {
             if (txtSuCardNum.Text == "" || txtSuName.Text == "" || txtSuAccountNum.Text == "" || txtSuPwd.Password == "" || txtSuCmPwd.Password == "")
             {
-                GlobalPara.ShowSnackbar("提示", "请输入完整信息");
+                GlobalPara.ShowSnackbar("提示", "请输入完整信息", false);
                 return;
             }
             if (txtSuPwd.Password != txtSuCmPwd.Password)
             {
-                GlobalPara.ShowSnackbar("提示", "两次密码不一致");
+                GlobalPara.ShowSnackbar("提示", "两次密码不一致", false);
                 return;
             }
             if (txtSuPwd.Password.Length < 6)
             {
-                GlobalPara.ShowSnackbar("提示", "密码长度不能小于6位");
+                GlobalPara.ShowSnackbar("提示", "密码长度不能小于6位", false);
                 return;
             }  
             MD5 md5 = MD5.Create();
@@ -98,10 +98,10 @@ namespace JSH.Device.View.InternalView
                 ID=user.ID
             }))
             {
-                GlobalPara.ShowSnackbar("提示", "修改成功");
+                GlobalPara.ShowSnackbar("提示", "修改成功", false);
                 this.Close();
             }else
-                GlobalPara.ShowSnackbar("提示", "修改失败");
+                GlobalPara.ShowSnackbar("提示", "修改失败", false);
         }
         private void CancelButton_Click(object sender, RoutedEventArgs e)
         {

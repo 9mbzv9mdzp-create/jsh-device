@@ -91,16 +91,16 @@ namespace JSH.Device.View.InternalView
         {
             if (Data.Dt == null)
             {
-                GlobalPara.ShowSnackbar("提示", "请先查询数据");
+                GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
                 return;
             }
             if (Data.Dt.Select("IsSelected = 1").Count() > 20)
             {
-                GlobalPara.ShowSnackbar("提示", "一次最多上传20条数据");
+                GlobalPara.ShowSnackbar("提示", "一次最多上传20条数据", false);
             }
             else if (Data.Dt.Select("IsSelected = 1").Count() == 0)
             {
-                GlobalPara.ShowSnackbar("提示", "勾选复选框上传数据");
+                GlobalPara.ShowSnackbar("提示", "勾选复选框上传数据", false);
             }
             else
             { 
@@ -137,12 +137,12 @@ namespace JSH.Device.View.InternalView
         {
             if (Data.Dt == null)
             {
-                GlobalPara.ShowSnackbar("提示", "请先查询数据");
+                GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
                 return;
             }
             if (Data.Dt.Select("IsSelected = 1").Count() == 0)
             {
-                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
+                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据", false);
             }
             else
             {
@@ -186,12 +186,12 @@ namespace JSH.Device.View.InternalView
         {
             if (Data.Dt2 == null)
             {
-                GlobalPara.ShowSnackbar("提示", "请先查询数据");
+                GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
                 return;
             }
             if (Data.Dt2.Select("IsSelected = 1").Count() == 0)
             {
-                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
+                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据", false);
             }
             else
             {
@@ -235,12 +235,12 @@ namespace JSH.Device.View.InternalView
         {
             if (Data.Dt3 == null)
             {
-                GlobalPara.ShowSnackbar("提示", "请先查询数据");
+                GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
                 return;
             }
             if (Data.Dt3.Select("IsSelected = 1").Count() == 0)
             {
-                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据");
+                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据", false);
             }
             else
             {
@@ -291,7 +291,7 @@ namespace JSH.Device.View.InternalView
                     worksheet.Cell(1, 1).InsertTable(dt);
                     workbook.SaveAs(filePath);
                 }
-                GlobalPara.ShowSnackbar("提示", "导出成功");
+                GlobalPara.ShowSnackbar("提示", "导出成功", false);
             }
         }
         void TabItemDisplay()
@@ -343,12 +343,12 @@ namespace JSH.Device.View.InternalView
                 {
 
                 }
-                GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt);
+                GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt, false);
                 ShowError("上传MES结果：" + mesReuslt);
             }
             catch (Exception ex)
             {
-                GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message);
+                GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message, false);
                 ShowError("上传MES失败：" + ex.Message);
             }
         }
