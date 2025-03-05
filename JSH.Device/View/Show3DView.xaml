@@ -70,7 +70,24 @@ FontSize="24" Text="生产线:xxx-001-4B"   FontWeight="Bold"/>
                 <ColumnDefinition Width="2*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
-            <Grid >                <Grid.RowDefinitions>                    <RowDefinition></RowDefinition>                    <RowDefinition Height="75"></RowDefinition>                </Grid.RowDefinitions>                <Grid x:Name="GridMain" Margin="15" Background="AntiqueWhite">                    <WindowsFormsHost x:Name="_host" />                </Grid>                <Grid Grid.Row="1">                    <StackPanel Orientation="Horizontal">                        <Button Content="打开" Click="Button_Click"></Button>                        <Button Content="关闭" Click="Button_Click_1"></Button>                        <Button Content="继续" Click="Button_Click_2"></Button>                        <Button Content="暂停" Click="Button_Click_3"></Button>                    </StackPanel>                </Grid>            </Grid>
+            <Grid >
+                <Grid.RowDefinitions>
+                    <RowDefinition></RowDefinition>
+                    <RowDefinition Height="75"></RowDefinition>
+                </Grid.RowDefinitions>
+                <Grid x:Name="GridMain" Margin="15" Background="AntiqueWhite">
+                    <WindowsFormsHost x:Name="_host" />
+                </Grid>
+                <Grid Grid.Row="1">
+                    <StackPanel Orientation="Horizontal">
+
+                        <Button Content="打开" Click="Button_Click"></Button>
+                        <Button Content="关闭" Click="Button_Click_1"></Button>
+                        <Button Content="继续" Click="Button_Click_2"></Button>
+                        <Button Content="暂停" Click="Button_Click_3"></Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
             <!--数据监控-->
             <Grid Grid.Column="2" >
                 <Grid.RowDefinitions>

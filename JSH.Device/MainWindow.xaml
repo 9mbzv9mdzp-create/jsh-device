@@ -72,7 +72,7 @@
                         <ui:NavigationViewItem Content="容量拆盘机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:CapacityBreakRobotView}"/>
                         <ui:NavigationViewItem   Content="容量组盘机器人"     TargetPageTag="7" Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:CapacityStackRobotView}"/>
                         <ui:NavigationViewItem Content="OCV分选机"    TargetPageTag="9" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVSortView}" Cursor="Hand"/>
-
+                        <ui:NavigationViewItem   Content="充气机/拘束机"     TargetPageTag="8" Icon="{ui:SymbolIcon AlignCenterHorizontal32}" TargetPageType="{x:Type view:InflatorView}"/>
 
 
 

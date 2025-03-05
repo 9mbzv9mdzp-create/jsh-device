@@ -160,6 +160,10 @@
     <Reference Include="Microsoft.Xaml.Behaviors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Xaml.Behaviors.Wpf.1.1.135\lib\net462\Microsoft.Xaml.Behaviors.dll</HintPath>
     </Reference>
+    <Reference Include="MySql.Data, Version=6.7.4.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\DataBase\bin\Debug\MySql.Data.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -190,7 +194,7 @@
     </Reference>
     <Reference Include="SqlSugar, Version=5.1.4.170, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\SqlSugar.dll</HintPath>
+      <HintPath>..\packages\SqlSugar.5.1.4.170\lib\SqlSugar.dll</HintPath>
     </Reference>
     <Reference Include="Sygole.RfidReader, Version=1.21.0.10, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -264,6 +268,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Configs\ConfigBase.cs" />
+    <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
@@ -315,6 +320,9 @@
     </Compile>
     <Compile Include="View\HomeView.xaml.cs">
       <DependentUpon>HomeView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InflatorView.xaml.cs">
+      <DependentUpon>InflatorView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\InternalView\AddRoleView.xaml.cs">
       <DependentUpon>AddRoleView.xaml</DependentUpon>
@@ -428,6 +436,10 @@
     <Page Include="View\HomeView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\InflatorView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\InternalView\AddRoleView.xaml">
       <Generator>MSBuild:Compile</Generator>
