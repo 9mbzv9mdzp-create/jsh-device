@@ -11,23 +11,38 @@ using System.Reflection;
 using System.Text;
 using System.Net;
 using DataBase.Entity;
+using System.Data;
+using ApiHandle.CellTestIntegrationService;
+using ParameterDataType = ApiHandle.MiDataCollectForProcessLotForEachService.ParameterDataType;
+using machineIntegrationParametricData = ApiHandle.MiDataCollectForProcessLotForEachService.machineIntegrationParametricData;
+using ApiHandle.CtiGetCurrentProcessLotResultService;
+using ApiHandle.KmedianService;
 
 namespace ApiHandle
 {
     public class CMES
     {
+        private readonly SaveMesLog saveLog = new SaveMesLog();
         public CMES()
         {
 
         }
         public CMES( Func<List<sys_mes_config_table>> getMesConfigs)
-        { 
-
+        {
+            GetMesConfigs = getMesConfigs;
         }
         private Func<List<sys_mes_config_table>> GetMesConfigs;
         ConfigParam cfparam = new ConfigParam();
-/*
-        public bool MasterUpload(string masterName, float[] masterList, string sCellFlag, out string sErrMsg)
+
+        /// <summary>
+        /// mes首件上传
+        /// </summary>
+        /// <param name="interfaceName"></param>
+        /// <param name="masterList"></param>
+        /// <param name="sCellFlag">默认值</param>
+        /// <param name="sErrMsg"></param>
+        /// <returns></returns>
+        public ResultOption MasterUpload(string interfaceName, float[] masterList, out string sErrMsg, string sCellFlag = "001CB6H000000")
         {
             int iRtn = 99;
             long ts = -1;
@@ -38,9 +53,7 @@ namespace ApiHandle
             DataList = new List<DataCollectForResourceFAIService.machineIntegrationParametricData>();
             stopWatch.Start();
             try
-            {
-                //getCurrentTypeFlagParam();
-                string interfaceName = GetInterfaceNameByStandbyAsName(masterName, out sErrMsg);
+            { 
                 if (!string.IsNullOrEmpty(interfaceName))
                 {
                     param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
@@ -52,8 +65,7 @@ namespace ApiHandle
                 }
                 else
                 {
-                    sErrMsg = "未找到" + masterName + "的首件上传配置接口名！";
-                    //return ResultOption.接口返回失败;
+                    sErrMsg = "未找到" + interfaceName + "的首件上传配置接口名！"; 
                 }
             }
             catch (Exception ex)
@@ -72,7 +84,7 @@ namespace ApiHandle
                     DataList.Add(masterData);
                 }
                 DataCollectForResourceFAIService.machineIntegrationParametricData resultData = new DataCollectForResourceFAIService.machineIntegrationParametricData();
-                resultData.name = param[GetVarName(p => cfparam.MasterResult)];// param.OcvParamName;
+                resultData.name = param[getVarName(p => cfparam.MasterResult)];// param.OcvParamName;
                 resultData.value = "True";
                 resultData.dataType = DataCollectForResourceFAIService.ParameterDataType.BOOLEAN;//.OcvParamType);
                 sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", resultData.name, resultData.value, resultData.dataType.ToString());
@@ -82,26 +94,26 @@ namespace ApiHandle
             DataCollectForResourceFAIService.DataCollectForResourceFAIServiceService wsProxy = new DataCollectForResourceFAIService.DataCollectForResourceFAIServiceService();
             try
             {
-                NetworkCredential verifiedLogon = new NetworkCredential(param[GetVarName(p => cfparam.user)], param[GetVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
-                wsProxy.Timeout = int.Parse(param[GetVarName(p => cfparam.timeout)]);// 50000;// 50000;//超时时间，单位是毫秒。
+                NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
+                wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;// 50000;//超时时间，单位是毫秒。
                 wsProxy.Credentials = verifiedLogon;      //验证信息
                 wsProxy.PreAuthenticate = true;
-                wsProxy.Url = param[GetVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+                wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
                 DataCollectForResourceFAIService.dataCollectForResourceFAIRequest Request = new DataCollectForResourceFAIService.dataCollectForResourceFAIRequest();
 
 
-                Request.site = param[GetVarName(p => cfparam.site)];// "2001";
-                Request.operation = param[GetVarName(p => cfparam.operation)];
-                Request.operationRevision = param[GetVarName(p => cfparam.operationRevision)];//"#";
-                Request.resource = param[GetVarName(p => cfparam.resource)];
-                Request.user = param[GetVarName(p => cfparam.user)];
-                Request.dcMode = param[GetVarName(p => cfparam.DcMode)];
-                Request.dcGroup = param[GetVarName(p => cfparam.dcGroup)];
-                Request.dcGroupRevision = param[GetVarName(p => cfparam.dcGroupRevision)];
-                Request.dcGroupSequence = param[GetVarName(p => cfparam.DcGroupSequence)];
-                Request.material = param[GetVarName(p => cfparam.Material)];
-                Request.materialRevision = param[GetVarName(p => cfparam.MaterialRevision)];
-                Request.sfc = param[GetVarName(p => cfparam.Sfc)];
+                Request.site = param[getVarName(p => cfparam.site)];// "2001";
+                Request.operation = param[getVarName(p => cfparam.operation)];
+                Request.operationRevision = param[getVarName(p => cfparam.operationRevision)];//"#";
+                Request.resource = param[getVarName(p => cfparam.resource)];
+                Request.user = param[getVarName(p => cfparam.user)];
+                Request.dcMode = param[getVarName(p => cfparam.DcMode)];
+                Request.dcGroup = param[getVarName(p => cfparam.dcGroup)];
+                Request.dcGroupRevision = param[getVarName(p => cfparam.dcGroupRevision)];
+                Request.dcGroupSequence = param[getVarName(p => cfparam.DcGroupSequence)];
+                Request.material = param[getVarName(p => cfparam.Material)];
+                Request.materialRevision = param[getVarName(p => cfparam.MaterialRevision)];
+                Request.sfc = param[getVarName(p => cfparam.Sfc)];
                 Request.parametricDataArray = DataList.ToArray();
                 stopWatch.Start();
                 DataCollectForResourceFAIService.dataCollectForResourceFAI wq = new DataCollectForResourceFAIService.dataCollectForResourceFAI();
@@ -130,7 +142,685 @@ namespace ApiHandle
                              iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
             return rtnResult;
 
-        }*/
+        }
+
+        /// <summary>
+        /// 
+        /// ocv测试数据收集加过站
+        /// </summary>
+        /// <returns>返回码 0 上传OK -1方法异常 其他上传NG</returns>
+        public ResultOption testOCVmiDataCollectForProcessLotForEach(string tray_code, string interfaceName, out string[] CellResults, out int mescode, out string sErrMsg, out dataCollectResultArrayData[] results, float[] ocv = null, float[] ir = null, float[] temperature = null, float[] oa = null, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = -1;
+            sErrMsg = "";
+            CellResults = null;
+            mescode = -1;
+            int cellCode = -1;
+            results = null;
+            StringBuilder sSaveMsg = new StringBuilder();
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            {
+            
+                if (tray_code == null || tray_code.Length == 0)
+                {
+                    sErrMsg = "输入托盘条码不能为空";
+                    //return ResultOption.参数设置异常;
+                }
+                else
+                { 
+                    if (!string.IsNullOrEmpty(interfaceName))
+                    {
+                        param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                        if (param.Keys.Count == 0)
+                        {
+                            sErrMsg = "接口参数未设置！";
+                            //return ResultOption.参数设置异常;
+                        }
+                    }
+                    else
+                    {
+                        sErrMsg = "未找到指定测试托盘盘状态" + interfaceName + "的静置收数配置接口名！";
+                   
+                    } 
+                }
+            }
+            catch (Exception ex)
+            {
+                sErrMsg = ex.Message;
+            }
+            string[] cellLists = null;
+            int iBatteryCount = 0;
+            if (string.IsNullOrEmpty(sErrMsg))
+            {
+                ResultOption subResult = getCellListByTrayId(tray_code, out cellLists, out iBatteryCount, out cellCode, out sErrMsg);
+                if (cellLists == null || (cellLists != null && cellLists.Length == 0))
+                {
+                    sErrMsg = "获取传入托盘" + tray_code + "获取电芯列表获取失败";
+                }
+
+                if (cellCode == 0 && cellLists.Where(x => !string.IsNullOrEmpty(x)).Count() > 0)
+                {
+                    if (ocv != null && cellLists.Length != ocv.Length)
+                    {
+                        sErrMsg = "传入托盘" + tray_code + "的电压数据数组长度" + ocv.Length + "与获取的电芯列表长度" + cellLists.Length + "不一致";
+                    }
+                    if (ir != null && cellLists.Length != ir.Length)
+                    {
+                        sErrMsg = "传入托盘" + tray_code + "的内阻数据数组长度长度" + ir.Length + "与获取的电芯列表长度" + cellLists.Length + "不一致";
+                    }
+                    if (temperature != null && cellLists.Length != temperature.Length)
+                    {
+                        sErrMsg = "传入托盘" + tray_code + "的温度数据数组长度长度" + temperature.Length + "与获取的电芯列表长度" + cellLists.Length + "不一致";
+                    }
+                    if (oa != null && cellLists.Length != oa.Length)
+                    {
+                        sErrMsg = "传入托盘" + tray_code + "的壳电压数据数组长度长度" + oa.Length + "与获取的电芯列表长度" + cellLists.Length + "不一致";
+                    }
+                }
+            }
+            if (cellCode == 0 && cellLists.Where(x => !string.IsNullOrEmpty(x)).Count() > 0)
+            {
+                dataCollectSfcParametricData[] dcp = new dataCollectSfcParametricData[cellLists.Length];
+                for (int n = 0; n < cellLists.Length; n++)
+                {
+                    if (string.IsNullOrEmpty(cellLists[n]))
+                        continue;
+                    dataCollectSfcParametricData getData = new dataCollectSfcParametricData();
+                    getData.sfc = cellLists[n];
+                    sSaveMsg.AppendFormat("<sfc:{0};", cellLists[n]);
+
+                    List<machineIntegrationParametricData>
+                         lstgetMachineDatas = new List<machineIntegrationParametricData>();//[getMachineDatasCount + 1];
+                    {
+                        #region
+                        //int dataIndex = 0;
+
+                        if (ocv != null && param.Keys.Contains(getVarName(p => cfparam.OcvParamName)))// == "True")
+                        {
+                            machineIntegrationParametricData
+                           getMachineOCVData = new machineIntegrationParametricData();
+
+                            getMachineOCVData.name = param[getVarName(p => cfparam.OcvParamName)];// param.OcvParamName;
+                            getMachineOCVData.value = ocv[n].ToString();
+                            getMachineOCVData.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.OcvParamType)]);//.OcvParamType);
+                            sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", getMachineOCVData.name, getMachineOCVData.value, getMachineOCVData.dataType.ToString());
+
+                            lstgetMachineDatas.Add(getMachineOCVData);//[dataIndex] = getMachineOCVData;
+                            // dataIndex++;
+                        }
+
+                        if (ir != null && param.Keys.Contains(getVarName(p => cfparam.ResiParamName)))// if ( param.selResiParam == "True")
+                        {
+                            machineIntegrationParametricData
+                            getMachineIRData = new machineIntegrationParametricData();
+                            getMachineIRData.name = param[getVarName(p => cfparam.ResiParamName)];//param.ResiParamName;
+                            getMachineIRData.value = ir[n].ToString();
+                            getMachineIRData.dataType = (ParameterDataType)Enum.Parse(typeof(   ParameterDataType), param[getVarName(p => cfparam.ResiParamType)]);// param.ResiParamType);
+                            sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", getMachineIRData.name, getMachineIRData.value, getMachineIRData.dataType.ToString());
+
+                            lstgetMachineDatas.Add(getMachineIRData);
+                            //  dataIndex++;
+                        }
+
+
+                        if (temperature != null && param.Keys.Contains(getVarName(p => cfparam.TemperatureParamName)))// if (param.selTemperatureParam == "True")
+                        {
+                            machineIntegrationParametricData
+                            temperatureData = new machineIntegrationParametricData();
+                            temperatureData.name = param[getVarName(p => cfparam.TemperatureParamName)];//param.TemperatureParamName;
+                            temperatureData.value = temperature[n].ToString();
+                            temperatureData.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.TemperatureParamType)]);//  param.TemperatureParamType);
+                            sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", temperatureData.name, temperatureData.value, temperatureData.dataType.ToString());
+
+                            lstgetMachineDatas.Add(temperatureData);// getMachineDatas[dataIndex] = temperatureData;
+                            // dataIndex++;
+                        }
+
+                        machineIntegrationParametricData ChannelData = new machineIntegrationParametricData();
+                        ChannelData.name = param[getVarName(p => cfparam.ChannelParamName)];//param.ChannelParamName;
+                        ChannelData.value = (n + 1).ToString();
+                        ChannelData.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.ChannelParamType)]);//param.ChannelParamType);
+                        sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", ChannelData.name, ChannelData.value, ChannelData.dataType.ToString());
+
+                        lstgetMachineDatas.Add(ChannelData);// getMachineDatas[dataIndex] = ChannelData;
+                        //   dataIndex++;
+
+
+                        if (oa != null && param.Keys.Contains(getVarName(p => cfparam.shellvoltageName)))//  if (param.selOcvAParam == "True")
+                        {
+                            machineIntegrationParametricData
+                              getMachineOAData = new machineIntegrationParametricData();
+                            getMachineOAData.name = param[getVarName(p => cfparam.shellvoltageName)];//param.OcvAParamName;
+                            getMachineOAData.value = oa[n].ToString();
+                            getMachineOAData.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.shellvoltageType)]);// param.OcvAParamType);
+                            sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", getMachineOAData.name, getMachineOAData.value, getMachineOAData.dataType.ToString());
+
+                            lstgetMachineDatas.Add(getMachineOAData);// getMachineDatas[dataIndex] = getMachineOAData;
+                            // dataIndex++;
+                        }
+
+                        #endregion
+                    }
+                    getData.dcGroup = param[getVarName(p => cfparam.dcGroup)];//"*";
+                    getData.dcGroupRevision = param[getVarName(p => cfparam.dcGroupRevision)];// "#";
+                    sSaveMsg.AppendFormat("dcGroup:{0};dcGroupRevision:{1}>", getData.dcGroup, getData.dcGroupRevision);
+                    getData.parametricDataArray = lstgetMachineDatas.ToArray();// getMachineDatas;
+                    dcp[n] = getData;
+                }
+
+               MiDataCollectForProcessLotForEachServiceService wsProxy = new MiDataCollectForProcessLotForEachServiceService();
+                try
+                {
+                    NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;// 50000;//超时时间，单位是毫秒。
+                    wsProxy.Credentials = verifiedLogon;      //验证信息
+                    wsProxy.PreAuthenticate = true; 
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+                    miDataCollectForProcessLotForEach cmiDataCollectForProcessLotForEach = new miDataCollectForProcessLotForEach();
+                    dataCollectForProcessLotForEachRequest Request = new dataCollectForProcessLotForEachRequest();
+
+
+                    Request.site = param[getVarName(p => cfparam.site)];// "2001";
+                    Request.processLot = tray_code;
+                    Request.operation = param[getVarName(p => cfparam.operation)];
+                    Request.operationRevision = param[getVarName(p => cfparam.operationRevision)];//"#";
+                    Request.resource = param[getVarName(p => cfparam.resource)];
+                    Request.user = param[getVarName(p => cfparam.user)];
+                    Request.activityID = param[getVarName(p => cfparam.activityID)];// "EAP_WS";
+
+                    //Request.isDispositionRequired = param.isDispositionRequired == "True";
+                    //Request.isDispositionRequiredSpecified = param.isDispositionRequiredSpecified == "True";
+                    ModeProcessSfc mode = new ModeProcessSfc();
+                    mode = (ModeProcessSfc)Enum.Parse(typeof(ModeProcessSfc), param[getVarName(p => cfparam.modeProcessSfc)]);
+                    Request.modeProcessSfc = mode;
+                    Request.sfcArray = dcp;
+                    stopWatch.Start();
+                    cmiDataCollectForProcessLotForEach.DataCollectForProcessLotForEachRequest = Request;
+                    miDataCollectForProcessLotForEachResponse Response = wsProxy.miDataCollectForProcessLotForEach(cmiDataCollectForProcessLotForEach);
+                    iRtn = Response.@return.code;
+                    mescode = iRtn;
+                    sErrMsg = Response.@return.message;
+                    results = Response.@return.resultArray;
+                    ts = stopWatch.ElapsedMilliseconds;
+                    stopWatch.Stop();
+                    sSaveMsg.AppendFormat("<site:{0};operation:{1};operationRevision:{2};activityID:EAP_WS;modeProcessSfc:{3};resource:{4}>",
+                                            Request.site, Request.operation, Request.operationRevision, Request.modeProcessSfc, Request.resource);
+                    if (results != null && results.Length > 0)
+                    {
+                        int iCount = 0;
+                        StringBuilder sb = new StringBuilder(string.Format("ReturnMsg:{0};NC电芯列表:", sErrMsg));
+                        CellResults = new string[results.Length];
+                        int iSubCount = 0;
+                        foreach (dataCollectResultArrayData result in results)
+                        {
+                            if (result.resultCode != 0)
+                            {
+                                CellResults[iSubCount] = result.sfc + "_" + result.resultCode;
+                                sb.AppendFormat("<sfc:{0};code：{1};errorMessage:{2}>", result.sfc, result.resultCode, result.errorMessage);
+                                iCount++;
+                                iSubCount++;
+                            }
+                            else
+                            {
+                                iRtn = result.resultCode;
+                                iSubCount++;
+                            }
+                        }
+                        if (iCount == cellLists.Length)
+                        {
+                            sb.AppendFormat("全部为NC电芯！");
+                        }
+                        sErrMsg = sb.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    iRtn = 102;
+                    sErrMsg = ex.Message;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+
+            saveLog.saveMesLog("miDataCollectForProcessLotForEach", tray_code, ts, sSaveMsg.ToString(), iRtn.ToString(), sErrMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                             iRtn == 99 ? ResultOption.参数设置异常 :
+                             iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+
+        }
+        /// <summary>
+        /// OCV段调用中位数接口
+        /// </summary>
+        /// <param name="sProcessLot">托盘或电芯条码</param>
+        /// <param name="asName">接口名称</param>
+        /// <param name="sMsg">错误信息</param>
+        /// <returns></returns>
+        public ResultOption MiKmedianServiceCG(string sProcessLot, string sCellFlag, out int mescode, out string sMsg)
+        {
+            mescode = -1;
+            string sParamMsg = "";
+            int iRtn = 0;
+            KmedianServiceService wsProxy = new KmedianServiceService();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            try
+            {
+                var values = GetMesConfigs();
+                string user = values.Where(a => a.mes_ParamName == "user").FirstOrDefault().mes_ParamValue;
+                string psw = values.Where(a => a.mes_ParamName == "psw").FirstOrDefault().mes_ParamValue;
+                NetworkCredential verifiedLogon = new NetworkCredential(user, psw);
+                stopWatch.Start();
+                kmedianCollectRequest Request = new kmedianCollectRequest();
+                Request.processLot = sProcessLot;
+                Request.operationRevision = values.Where(a => a.mes_ParamName == "operationRevision").FirstOrDefault().mes_ParamValue;
+                Request.site = values.Where(a => a.mes_ParamName == "site").FirstOrDefault().mes_ParamValue;// "2001";// "2001";
+                Request.modeProcessSfc = values.Where(a => a.mes_ParamName == "modeProcessSfc").FirstOrDefault().mes_ParamValue;
+                Request.operation = values.Where(a => a.mes_ParamName == "operation").FirstOrDefault().mes_ParamValue;
+                Request.resource = values.Where(a => a.mes_ParamName == "resource").FirstOrDefault().mes_ParamValue;
+                Request.dcGroupSequence = values.Where(a => a.mes_ParamName == "DcGroupSequence").FirstOrDefault().mes_ParamValue;
+                // Request.dcGroup = values.Where(a => a.mes_ParamName == "dcGroup").FirstOrDefault().mes_ParamValue;//按需注释与否
+                string mode = values.Where(a => a.mes_ParamName == "mode").FirstOrDefault().mes_ParamValue;
+                sParamMsg = string.Format("<processLot:{0}><site:{1}><operation:{2}><operationRevision:{3}><resource:{4}><modeProcessSfc:{5}><dcGroupSequence:{6}><mode:{7}><user:{8}><psw:{9}>",
+                sProcessLot, Request.site, Request.operation, Request.operationRevision, Request.resource, Request.modeProcessSfc, Request.dcGroupSequence, mode, user, psw, values.Where(a => a.mes_ParamName == "url").FirstOrDefault().mes_ParamValue);
+                wsProxy.Url = values.Where(a => a.mes_ParamName == "url").FirstOrDefault().mes_ParamValue;
+                wsProxy.Timeout = 50000;//超时时间，单位是毫秒。
+                wsProxy.Credentials = verifiedLogon;      //验证信息
+                wsProxy.PreAuthenticate = true;
+                kmeCollect cmikmeCollect = new kmeCollect();
+                cmikmeCollect.KmedianCollectRequest = Request;
+                kmedianCollectResponse Response = wsProxy.kmeCollect(cmikmeCollect).@return;
+                iRtn = Response.code;
+                sMsg = Response.message;
+                mescode = iRtn;
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+                iRtn = 102;
+            }
+            finally
+            {
+                wsProxy.Dispose();
+            }
+            long ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                          iRtn == 99 ? ResultOption.参数设置异常 :
+                          iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            saveLog.saveMesLog("miKmedianService", sProcessLot, ts, sParamMsg, iRtn.ToString(), sMsg);
+            return rtnResult;
+        }
+        /// <summary>
+        /// 获取电芯条码
+        /// </summary>
+        /// <param name="trayID">托盘条码</param>
+        /// <param name="cellNames">调用成功输出该托盘电芯条码数组</param>
+        /// <param name="sMsg"></param>
+        /// <returns></returns>
+        public ResultOption getCellListByTrayId(string trayID, out string[] cellLists, out int iBatteryCount, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = -1;
+            cellLists = null;
+            iBatteryCount = 0;
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            {
+             
+                if (trayID == null || trayID.Length == 0)
+                {
+                    sMsg = "调用获取托盘电芯条码接口时传入托盘条码异常";
+                }
+                else
+                {
+                 
+                    if (string.IsNullOrEmpty(sMsg))
+                    {
+                        string interfaceName = "getCellListByTrayId";
+                        param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                        if (param.Keys.Count == 0)
+                        {
+                            sMsg = "托盘" + trayID + "对应的电芯标志位" + sCellFlag + "调用获取电芯条码时接口参数未设置！";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+            }
+            string sParamMsg = "";
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                CellTestIntegrationServiceService wsProxy = new CellTestIntegrationServiceService();
+                try
+                {
+                    NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null); ;
+                    stopWatch.Start();
+                    wsProxy.Credentials = verifiedLogon;
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                    getCellListByTrayId getid = new getCellListByTrayId();
+
+                    getid.CellListRequest = new cellListRequest();
+                    getid.CellListRequest.site = param[getVarName(p => cfparam.site)];// "2001";
+                    getid.CellListRequest.mode = (CellTestIntegrationService.ModeTrayMatrix.COLUMNFIRST);
+                    getid.CellListRequest.processLot = trayID;
+                    sParamMsg = string.Format("<processLot:{0}><site:{1}>", trayID, param[getVarName(p => cfparam.site)]);
+                    cellListResponse response = wsProxy.getCellListByTrayId(getid).@return;
+                    cellLists = response.sfcList;
+                    sMsg = response.message;
+                    iRtn = response.code;
+                    mescode = iRtn;
+                }
+                catch (WebException we)
+                {
+                    cellLists = null;
+                    sMsg = we.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+                if (cellLists != null)
+                {
+                    StringBuilder sb = new StringBuilder(string.Format("<Message:{0}>", sMsg));
+                    for (int k = 0; k < cellLists.Length; k++)
+                    {
+                        sb.AppendFormat("<{0}#:{1}>", k, cellLists[k]);
+                    }
+                    sMsg = sb.ToString();
+                }
+            }
+            ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+
+            saveLog.saveMesLog("getCellListByTrayId", trayID, ts, sParamMsg, iRtn.ToString(), sMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                                  iRtn == 99 ? ResultOption.参数设置异常 :
+                                  iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+        /// <summary>
+        /// 获取最终电芯结果与条码
+        /// </summary>
+        /// <param name="sTrayNo">托盘条码</param>
+        /// <param name="nextOperation">下工序operation</param>
+        /// <param name="soperation"></param>
+        /// <param name="sfcs"></param>
+        /// <param name="results"></param>
+        /// <param name="mescode"></param>
+        /// <param name="sErrMsg"></param>
+        /// <returns></returns>
+        public ResultOption getCurrentProcessLotResult(string sTrayNo,string interfaceName, string nextOperation, out string[] soperation, out string[] sfcs, out string[] results, out int mescode, out string sErrMsg, string sCellFlag = "001CB6H000000") //获取最终电芯结果与条码
+        {
+            int iRtn = 99;
+            long ts = -1;
+            sfcs = null;
+            results = null;
+            sErrMsg = "";
+            soperation = null;
+            mescode = -1;
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            { 
+                if (sTrayNo == null || sTrayNo.Length == 0)
+                {
+                    sErrMsg = "输入托盘条码不能为空";
+                }
+                else
+                {
+                    
+
+                    if (string.IsNullOrEmpty(sErrMsg))
+                    { 
+                        param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                        if (param.Keys.Count == 0)
+                        {
+                            sErrMsg = "接口参数未设置！";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sErrMsg = ex.Message;
+            }
+            string sParamMsg = "";
+            if (string.IsNullOrEmpty(sErrMsg))
+            {
+
+                //20210429
+                string[] sCellList2 = null;
+                int iCellCount2 = 0;
+                int mescode2 = -1;
+                string sMsg2 = "";
+                try
+                {
+                    ResultOption RtnResult2 = getCellListByTrayId(sTrayNo, out sCellList2, out iCellCount2, out mescode2, out sMsg2);
+                }
+                catch (Exception ex)
+                {
+                    sMsg2 = ex.Message;
+                }
+
+                CtiGetCurrentProcessLotResultServiceService wsProxy = new CtiGetCurrentProcessLotResultServiceService();
+                try
+                {
+                    NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;//超时时间，单位是毫秒。
+                    wsProxy.Credentials = verifiedLogon;      //验证信息
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                    getCurrentProcessLotResultRequest request = new getCurrentProcessLotResultRequest();
+                    request.operation = nextOperation; //param[getVarName(p => cfparam.operation)];//"ASSEM6"; //ASSEM6下个工序（包膜）FINSP5
+                    request.operationRevision = param[getVarName(p => cfparam.operationRevision)];//"#";
+                    request.processLot = sTrayNo;
+                    request.site = param[getVarName(p => cfparam.site)];////"2001";
+                    request.user = param[getVarName(p => cfparam.user)];// "44420";
+                    sParamMsg = string.Format("<processLot:{0}><site:{1}><operation:{2}><operationRevision:{3}>",
+                                                sTrayNo, param[getVarName(p => cfparam.site)], param[getVarName(p => cfparam.operation)],
+                                                param[getVarName(p => cfparam.operationRevision)]);
+                    stopWatch.Start();
+                    ctiGetCurrentProcessLotResult getResult = new ctiGetCurrentProcessLotResult();
+                    getResult.GetCurrentProcessLotResultRequest = request;
+                    ctiGetCurrentProcessLotResultResponse response = wsProxy.ctiGetCurrentProcessLotResult(getResult);
+                    customSfcArrayData[] resultArray = response.@return.sfcArray;
+                    ts = stopWatch.ElapsedMilliseconds;
+                    stopWatch.Stop();
+                    iRtn = response.@return.code;
+                    mescode = iRtn;
+                    sErrMsg = response.@return.message;
+                    if (resultArray != null && sCellList2 != null)
+                    {
+                        StringBuilder sb = new StringBuilder(string.Format("<Msg:{0}>", sErrMsg));
+                        sfcs = new string[sCellList2.Length];
+                        results = new string[sCellList2.Length];
+                        soperation = new string[sCellList2.Length];
+
+                        Dictionary<string, customSfcArrayData> sfcDic = new Dictionary<string, customSfcArrayData>();
+                        for (int i = 0; i < resultArray.Length; i++)//???
+                        {
+                            if (!sfcDic.ContainsKey(resultArray[i].sfc))
+                            {
+                                sfcDic.Add(resultArray[i].sfc, resultArray[i]);
+                            }
+                        }
+
+                        for (int i = 0; i < sCellList2.Length; i++)
+                        {
+                            string sfc = sCellList2[i];
+                            if (!string.IsNullOrEmpty(sfc) && sfcDic.ContainsKey(sfc))
+                            {
+                                sfcs[i] = sfcDic[sfc].sfc;
+                                results[i] = sfcDic[sfc].code;
+                                soperation[i] = sfcDic[sfc].operation;
+                            }
+                            else
+                            {
+                                sfcs[i] = "";
+                                results[i] = "";
+                                soperation[i] = "";
+                            }
+
+                            sb.AppendFormat("<sfc:{0};code:{1};operation:{2}>", sfcs[i], results[i], soperation[i]);
+
+                        }
+
+                        sErrMsg = sb.ToString();
+                    }
+                }
+                catch (Exception e)
+                {
+                    iRtn = 102;
+                    sfcs = null;
+                    results = null;
+                    sErrMsg = e.Message;
+                    soperation = null;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+            saveLog.saveMesLog("ctiGetCurrentProcessLotResult", sTrayNo, ts, sParamMsg, iRtn.ToString(), sErrMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                            iRtn == 99 ? ResultOption.参数设置异常 :
+                            iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+        private Dictionary<string,string> GetInterFaceConfigByMySql(string cellFlag,string interfaceName)
+        {
+            Dictionary<string, string> dicOutRtn = new Dictionary<string, string>(); 
+            List<sys_mes_config_table> temp = GetMesConfigs?.Invoke();
+            if (temp != null && temp.Count() > 0)
+            {
+                foreach (var item in temp.Where(a=> a.mes_interfacename == interfaceName && a.CellFlag == cellFlag))
+                {
+                    string sName = item.mes_ParamName;
+                    string sValue = item.mes_ParamValue;
+                    if (!string.IsNullOrEmpty(sName))
+                    {
+                        if (!dicOutRtn.ContainsKey(sName))
+                        {
+                            dicOutRtn.Add(sName, sValue);
+                        }
+                        else
+                        {
+                            dicOutRtn[sName] = sValue;
+                        }
+                    }
+                }
+            }
+            return dicOutRtn;
+        }
+        /// <summary>
+        /// 解绑整个托盘的电芯
+        /// </summary>
+        /// <param name="trayid">托盘条码</param>
+        /// <param name="msg">0成功 返回空字符串，>0失败,返回错误信息字符串</param>
+        /// <returns></returns>
+        public ResultOption ReleaseTrayId(string trayid,string interfaceName, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = -1;
+            string sParamMsg = "";
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            { 
+                if (trayid == null || trayid.Length == 0)
+                {
+                    sMsg = "输入托盘条码不能为空";
+                }
+                else
+                { 
+                    if (string.IsNullOrEmpty(sMsg))
+                    {
+                        if (!string.IsNullOrEmpty(sCellFlag))
+                        { 
+                            param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                            if (param.Keys.Count == 0)
+                            {
+                                sMsg = "接口参数未设置！";
+                            }
+                        }
+                        else
+                        {
+                            sMsg = "输入托盘" + trayid + "未找到任何绑定的电芯条码,请确定该托盘是否经由设备帮盘或手动录入托盘与电信的关系到数据库中" + sCellFlag;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+            }
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                CellTestIntegrationServiceService wsProxy = new CellTestIntegrationServiceService();
+                try
+                {
+                    NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
+
+                    wsProxy.Credentials = verifiedLogon;
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                    stopWatch.Start();
+                    releaseTrayId releasetray = new releaseTrayId();
+                    releasetray.ProcessLotReleaseRequest = new processLotReleaseRequest();
+                    releasetray.ProcessLotReleaseRequest.site = param[getVarName(p => cfparam.site)];// "2001";
+                    releasetray.ProcessLotReleaseRequest.processLot = trayid;
+
+                    processLotReleaseResponse releaseResponse = wsProxy.releaseTrayId(releasetray).@return;
+                    sMsg = releaseResponse.message;
+                    iRtn = releaseResponse.code;
+                    mescode = iRtn;
+                    sParamMsg = string.Format("<processLot:{0}><site:{1}>", trayid, param[getVarName(p => cfparam.site)]);
+                    string sErrMsg = ""; 
+                }
+                catch (Exception ex)
+                {
+                    sMsg = ex.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+            ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+
+            saveLog.saveMesLog("releaseTrayId", trayid, ts, sParamMsg, iRtn.ToString(), sMsg);
+
+
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                              iRtn == 99 ? ResultOption.参数设置异常 :
+                              iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
         public string UploadOCVMES(UploadOCVData data)
         {
             Stopwatch stopwatch = new Stopwatch();
@@ -259,7 +949,7 @@ namespace ApiHandle
                 return ParameterDataType.NUMBER;
             }
         }
-        private static string GetVarName(System.Linq.Expressions.Expression<Func<string, string>> exp)
+        private static string getVarName(System.Linq.Expressions.Expression<Func<string, string>> exp)
         {
             return ((System.Linq.Expressions.MemberExpression)exp.Body).Member.Name;
         }
@@ -346,7 +1036,13 @@ namespace ApiHandle
         #endregion
     }
 
-
+    public enum ResultOption
+    {
+        参数设置异常 = 99,
+        接口返回成功 = 100,
+        接口返回失败 = 101,
+        接口返回异常 = 102
+    }
     public struct ConfigParam
     {
         public string site;
@@ -410,5 +1106,55 @@ namespace ApiHandle
         public string selTemperatureParam;
         public string selOcvAParam;
         public string selChannelParam;
+    }
+
+    public class SaveMesLog
+    {
+        private string _sPath = @"D:\MESLOG\";
+        public string sPath
+        {
+            get { return _sPath; }
+        }
+        public string _sMsg = "";
+
+        public SaveMesLog()
+        {
+            if (!System.IO.Directory.Exists(_sPath))
+                System.IO.Directory.CreateDirectory(_sPath);
+        }
+
+        public void saveMesLog(string sInterfaceMsg, string SFC, long iRunTime, string sParams, string sRtnStatus, string sRtnMsg)
+        {
+            //时间，调用接口，耗时，接口参数，外部参数， 返回状态，返回信息
+            bool blExist = true;
+
+            if (!System.IO.Directory.Exists(_sPath + sInterfaceMsg + "\\"))
+                System.IO.Directory.CreateDirectory(_sPath + sInterfaceMsg + "\\");
+
+            if (!System.IO.File.Exists(_sPath + sInterfaceMsg + "\\" + DateTime.Now.ToString("yyyyMMdd") + ".csv"))
+            {
+                blExist = false;
+            }
+            string sFileName = _sPath + sInterfaceMsg + "\\" + DateTime.Now.ToString("yyyyMMdd") + ".csv";
+            System.IO.FileStream fs = new System.IO.FileStream(sFileName, System.IO.FileMode.Append, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite);
+            System.IO.StreamWriter sw = new System.IO.StreamWriter(fs, Encoding.Default);
+            sw.AutoFlush = true;
+            try
+            {
+                if (!blExist)
+                    sw.WriteLine("SFC,调用时间,耗时,接口调用传参,返回代码,返回信息");
+                string sWrMsg = SFC + "," + DateTime.Now.ToString() + "," + iRunTime + "," + sParams + "," + sRtnStatus + "," + sRtnMsg;
+                sw.WriteLine(sWrMsg);
+                sw.Close();
+            }
+            catch (Exception ex)
+            {
+                _sMsg = ex.Message;
+            }
+            finally
+            {
+                sw.Dispose();
+            }
+        }
     }
 }
