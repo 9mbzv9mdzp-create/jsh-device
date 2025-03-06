@@ -11,16 +11,13 @@ using System.ComponentModel;
 
 namespace ApiHandle.Models
 {
+    /*
+     
+    宁德MES参数
+     
+     */
     public class UploadOCVData
-    {
-        private string site;
-        private string operation;
-        private string tray_code;
-        private string operationRevision;
-        private string resource;
-        private string activityID;
-        private string user;
-        private string pwd;
+    { 
         private List<CollectData> datas;
 
        public  MessPara Para { get; set; }

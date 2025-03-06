@@ -320,8 +320,11 @@ namespace JSH.Device.Controls
                 Alarms = dics;
             }
             if(dics == null || dics.Count == 0) { return; }
-            var groupDB = Alarms.GroupBy(a => a.SignalDB.Split('.')[0])
-                            .ToDictionary(g => g.Key, g => g.ToList());
+            var groupDB = Alarms.GroupBy(a =>
+            {
+                var parts = a.SignalDB.Split('.');
+                return parts.Length > 2 ? $"{parts[0]}.{parts[1]}" : parts[0];
+            }).ToDictionary(g => g.Key, g => g.ToList());
 
             foreach (var db in groupDB)
             {

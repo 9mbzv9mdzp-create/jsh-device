@@ -55,7 +55,7 @@ namespace JSH.Device.View
     {
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_BreakRobot.json";
         #region 字段
-        public static CMES mes = new CMES();
+     
         private BreakRobotConfig config;
 
         /// <summary>

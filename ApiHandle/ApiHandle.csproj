@@ -601,5 +601,11 @@
       <CachedSettingsPropName>ApiHandle_MiStepToOtherOperationServiceService_MiStepToOtherOperationServiceService</CachedSettingsPropName>
     </WebReferenceUrl>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataBase\DataBase.csproj">
+      <Project>{a06eb5ea-3ad7-41d5-80cd-308768b20cd8}</Project>
+      <Name>DataBase</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

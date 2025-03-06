@@ -43,6 +43,7 @@ namespace JSH.Device
 
                 //数据库单例注入
                 _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig)); 
+                _ = services.AddSingleton(_ => new CATLMesDataAccess(localDBConfig)); 
 
                 // App Host
                 _ = services.AddHostedService<ApplicationHostService>(); 

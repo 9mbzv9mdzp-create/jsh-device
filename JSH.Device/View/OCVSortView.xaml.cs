@@ -38,7 +38,7 @@ namespace JSH.Device.View
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_OCVSortRobot.json";
 
         #region 字段 
-        public static CMES mes = new CMES();
+         
         private SortRobotConfig config;
 
         /// <summary>

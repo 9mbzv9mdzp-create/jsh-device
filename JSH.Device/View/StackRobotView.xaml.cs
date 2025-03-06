@@ -39,7 +39,6 @@ using System.Net.Sockets;
 using Communication.Configs;
 using Sygole.RfidReader;
 using Helper;
-using Model.VO;
 using Newtonsoft.Json;
 using System.Security.Claims;
 using JSH.Device.Tools.Helper.Models;
@@ -54,7 +53,7 @@ namespace JSH.Device.View
     {
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_StackRobot.json";
         #region 字段 
-        public static CMES mes = new CMES();
+       
         private StackRobotConfig config;
 
         /// <summary>
