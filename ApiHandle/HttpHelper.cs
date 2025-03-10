@@ -61,7 +61,11 @@ namespace Helper
         public static async Task<Result> Post <Result,Body>(string urlAll,Body body,string header=null) where Body : class, new() where Result : class,new()
         { 
             return await CallApi<Result>(urlAll, Method.Post, body, header);
-        } 
+        }
 
+        public static object Get<T>(object value)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

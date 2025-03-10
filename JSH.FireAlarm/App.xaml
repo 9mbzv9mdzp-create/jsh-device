@@ -1,0 +1,17 @@
+﻿<Application x:Class="JSH.FireAlarm.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:JSH.FireAlarm" 
+             xmlns:propertygird="clr-namespace:JSH.FireAlarm.Tools.PropertyGird"
+            xmlns:hc="https://handyorg.github.io/handycontrol"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary> 
+            <ResourceDictionary.MergedDictionaries>
+                <hc:ThemeResources/>
+                <hc:Theme/>
+            </ResourceDictionary.MergedDictionaries>
+             <propertygird:ClassPropertyGirdFactory x:Key="ClassFactory"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
