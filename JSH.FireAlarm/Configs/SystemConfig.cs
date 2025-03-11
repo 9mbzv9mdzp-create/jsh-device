@@ -15,7 +15,7 @@ namespace JSH.FireAlarm.Configs
         [DisplayName("开机自启")]
         public bool EnableStratUp { get; set; }
         [Category("系统配置|基础设置")]
-        [DisplayName("人工介入，恢复时间(分钟)")]
+        [DisplayName("人工介入，自动注销(分钟)")]
         public int MansualInvoResetTime { get; set; } = 60;
         #region WMS通讯配置
 
@@ -39,6 +39,14 @@ namespace JSH.FireAlarm.Configs
         [DisplayName("WCS接口地址")]
         public WCSUrlConfig WCSUrlConfig { get; set; }
         #endregion
+
+        /// <summary>
+        /// 登录方式
+        /// 1 账号密码
+        /// 2 刷卡
+        /// </summary>
+        [Browsable(false)]
+        public int LoginType { get; set; }
 
     }
 }

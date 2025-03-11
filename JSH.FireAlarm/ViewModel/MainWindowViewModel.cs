@@ -35,28 +35,7 @@ namespace JSH.FireAlarm.ViewModel
                             new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
                             new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
                         }
-                },
-                new EquipmentStatusModel()
-                {
-                        EquipmentId = 2,
-                        EquipmentName = "RGV1",
-                        EquipmentStatus =new ObservableCollection<Tools.FireAlarmData>()
-                        {
-                            new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
-                            new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
-                            new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
-                            new Tools.FireAlarmData(){ SLCode = "123", STCode="2222"},
-                        }
-                },
-                new EquipmentStatusModel()
-                {
-                        EquipmentId = 3,
-                        EquipmentName = "RGV2",
-                        EquipmentStatus =new ObservableCollection<Tools.FireAlarmData>()
-                        {
-
-                        }
-                }
+                }, 
             }; 
             }
         }

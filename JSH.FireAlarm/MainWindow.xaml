@@ -10,7 +10,8 @@
         xmlns:chrome="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         WindowStartupLocation="CenterScreen"
    
-        Title="MainWindow" Height="600" Width="980" >
+        Title="MainWindow" Height="600" Width="980" 
+        d:Height="1080" d:Width="1920">
     <chrome:WindowChrome.WindowChrome>
         <chrome:WindowChrome  
             CaptionHeight="0"         
@@ -34,7 +35,7 @@
             <hc:NotifyIcon.ContextMenu>
                 <ContextMenu>
                     <MenuItem  Name="MenuItemShow" Click="MenuItemShow_Click" Header="显示程序"/>
-                    <MenuItem  Header="退出程序" Click="MenuItem_Click"/>
+                    <MenuItem Visibility="Collapsed"  Header="退出程序" Click="MenuItem_Click"/>
                 </ContextMenu>
             </hc:NotifyIcon.ContextMenu>
         </hc:NotifyIcon>
@@ -49,21 +50,22 @@
                 <Image Source="/Resources/精实反白的logo.png" Height="25" HorizontalAlignment="Left" Margin="3" />
                 <TextBlock x:Name="TbSystemName" Text="火警监控报警系统" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontSize="32"></TextBlock>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <CheckBox HorizontalAlignment="Right" Content="保持前端显示" Margin=" 0 0 10 0" Foreground="White" Name="CBShowTOp" Unchecked="CBShowTOp_Unchecked" Checked="CBShowTOp_Checked"></CheckBox>
-
-                    <CheckBox HorizontalAlignment="Right" Content="人工介入" Margin=" 0 0 10 0"   Name="CBMansualInvo"  Foreground="White" Unchecked="CBMansualInvo_Unchecked" Checked="CBMansualInvo_Checked" ></CheckBox>
+                 
+                     
                 </StackPanel>
 
              
             </Grid>
 
             <Grid Grid.Row="1" Name="GirdContent"   >
+                <Image Source="/Resources/fire.png"  Name="ImageFire" />
                 <ScrollViewer   > 
                     <ItemsControl ItemsSource="{Binding EquipmentStatuses}" >
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
 
-                                <Grid Margin="15" Visibility="{Binding InAlarm,Converter={StaticResource BoolToVis}}">
+                                <Grid Margin="15" Visibility="{Binding InAlarm,Converter={StaticResource BoolToVis}}"
+                                      VerticalAlignment="Top">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition></ColumnDefinition>
                                         <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -72,7 +74,7 @@
                                         <Grid.Resources>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="White"></Setter>
-                                                <Setter Property="FontSize" Value="18"></Setter>
+                                                <Setter Property="FontSize" Value="41"></Setter>
                                             </Style>
                                         </Grid.Resources>
                                         <Border Background="{Binding AlarmColor}" CornerRadius="5" BorderThickness="1" BorderBrush="#FF7E9FDD">
@@ -82,17 +84,17 @@
                                         </Border>
                                         <StackPanel Margin="5"   >
                                             <StackPanel Orientation="Horizontal"  HorizontalAlignment="Center"  > 
-                                                <TextBlock Margin="3" Text="{Binding EquipmentId,StringFormat='编号：[{0}]'}" ></TextBlock>
-                                                <TextBlock Margin="3" Text="{Binding EquipmentName,StringFormat='名称：[{0}]'}" ></TextBlock>
+                                                <TextBlock Margin="3"   Text="{Binding EquipmentId,StringFormat='编号：[{0}]'}" ></TextBlock>
+                                                <TextBlock Margin="3"   Text="{Binding EquipmentName,StringFormat='名称：[{0}]'}" ></TextBlock>
                                             </StackPanel>
-                                            <TextBlock Margin="3"  Text="报警信息：" HorizontalAlignment="Center" FontSize="14" ></TextBlock>
+                                            <TextBlock Margin="3"    Text="报警信息：" HorizontalAlignment="Center" FontSize="14" ></TextBlock>
                                             <ScrollViewer VerticalScrollBarVisibility="Visible"  >
                                                 <Border CornerRadius="5" Background="#C6FFFFFF">
                                                     <ItemsControl ItemsSource="{Binding EquipmentStatus}" Margin="5" >
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Grid  Margin="5">
-                                                                    <Border CornerRadius="5" BorderBrush="Red" BorderThickness="2">
+                                                                    <Border CornerRadius="5" BorderBrush="Red" BorderThickness="1">
                                                                         <StackPanel Orientation="Vertical" Margin="3" >
                                                                             <StackPanel.Resources>
                                                                                 <Style TargetType="TextBlock">
@@ -100,8 +102,8 @@
                                                                                     <Setter Property="FontSize" Value="14"></Setter>
                                                                                 </Style>
                                                                             </StackPanel.Resources>
-                                                                            <TextBlock Text="{Binding SLCode,StringFormat='报警库位:{0}'}"></TextBlock>
-                                                                            <TextBlock Text="{Binding STCode,StringFormat='托盘条码:{0}'}"></TextBlock>
+                                                                            <TextBlock FontSize="32" Text="{Binding SLCode,StringFormat='报警库位:{0}'}"></TextBlock>
+                                                                            <TextBlock FontSize="32" Text="{Binding STCode,StringFormat='托盘条码:{0}'}"></TextBlock>
                                                                         </StackPanel>
                                                                     </Border>
                                                                 </Grid>
@@ -161,9 +163,29 @@
             </Grid>
        
             <Border Grid.Row="4" Background="#3FFFFFFF"  >
-                <Grid Grid.Row="2">
+           
+
+                <Grid>
+                    
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                         <Button x:Name="BtnTest" Visibility="Hidden"  Content="test" Click="BtnTest_Click"></Button>
+                        <CheckBox  
+                                   HorizontalAlignment="Right" 
+                                   IsEnabled="False" 
+                                   Content="保持顶端显示" 
+                                   Margin=" 0 0 10 0" 
+                                   Foreground="White" 
+                                   Name="CBShowTOp" Unchecked="CBShowTOp_Unchecked" Checked="CBShowTOp_Checked"/>    
+                        <Button x:Name="BtnLogin"
+                                   Click="BtnLogin_Click"
+                                   HorizontalAlignment="Right"  
+                                   VerticalAlignment="Center" 
+                                   Background="Transparent"  
+                                   hc:BorderElement.CornerRadius="0" 
+                               
+                                   Content="登录" 
+                                   Foreground="White"
+                                   BorderThickness="2"   /> 
                         <TextBlock x:Name="txtInfo"   Text="" Margin="0,0,15,0" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                         <Button x:Name="btnFullScreen" Click="BtnFullScreen_Click" 
                                 HorizontalAlignment="Right"  

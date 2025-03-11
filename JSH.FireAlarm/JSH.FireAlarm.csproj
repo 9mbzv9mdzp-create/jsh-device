@@ -77,6 +77,9 @@
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="LoginWindow.xaml.cs">
+      <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Models\EquipmentStatusModel.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\ButtonAttribute.cs" />
@@ -92,6 +95,10 @@
     <Page Include="ExcpetionWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="LoginWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -147,6 +154,10 @@
       <Project>{2ecd71ec-e14c-4ce9-9fcc-76b65c71cde6}</Project>
       <Name>Communication</Name>
     </ProjectReference>
+    <ProjectReference Include="..\ProgramLock\ProgramLock.csproj">
+      <Project>{bedc62d0-8592-4e3f-8398-e789b3230b05}</Project>
+      <Name>ProgramLock</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Utility\Utility.csproj">
       <Project>{ee6e232a-163f-4104-bd13-8b14a5b13477}</Project>
       <Name>Utility</Name>
@@ -163,6 +174,7 @@
     <Content Include="Lib\PropertyTools.pdb" />
     <Content Include="Lib\PropertyTools.Wpf.dll" />
     <Content Include="Lib\PropertyTools.Wpf.pdb" />
+    <Resource Include="Resources\fire.png" />
     <Resource Include="Resources\png.ico" />
     <Resource Include="Resources\精实反白的logo.png" />
   </ItemGroup>

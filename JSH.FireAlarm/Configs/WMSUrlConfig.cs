@@ -11,8 +11,11 @@ namespace JSH.FireAlarm.Configs
     { 
         [DisplayName("获取烟雾报警的库位")]
         public string GetSmokeAlarmSL { get; set; }
+
+        [DisplayName("登录接口")]
+        public string LoginURL { get; set; }
         [DisplayName("检查设备心跳接口地址")] 
-        public string CheckEquipmentHeartURL { get; set; }
+        public string GetWmsSysTime { get; set; }
     }
     public class WCSUrlConfig
     {

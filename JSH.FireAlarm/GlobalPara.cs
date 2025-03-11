@@ -85,7 +85,7 @@ namespace JSH.FireAlarm
 
         public static bool WMSTestConnection()
         {
-            return true;
+            return WMSApi.GetWmsSysTime().Success;
         }
 
         public static bool WCSTestConnection()

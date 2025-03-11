@@ -32,21 +32,21 @@ namespace JSH.FireAlarm.Tools
         /// </summary>
         /// <param name="data"></param>
         /// <returns></returns>
-        public ApiResponse CheckEquipmentHeart(RequestBase data)
+        public ApiResponse GetWmsSysTime( )
         {
             try
             {
                 //Stopwatch stopWatch = new Stopwatch();
                 //stopWatch.Start();
                 //data.CmdId =101;
-                var result = HttpHelper.Get<ApiResponse>(WmsAddres + URL.CheckEquipmentHeartURL + $"?EID={data.EID}").Result;
+                var result = HttpHelper.Get<ApiResponse>(WmsAddres + URL.GetWmsSysTime ).Result;
                 //stopWatch.Stop();
                 //SaveWMSLog(url.CheckHeartURL,"101",JsonConvert.SerializeObject(data),stopWatch.ElapsedMilliseconds,JsonConvert.SerializeObject(result));
                 return result;
             }
             catch (Exception ex)
             {
-                return GetException(URL.CheckEquipmentHeartURL + JsonConvert.SerializeObject(data, Formatting.Indented), ex);
+                return GetException(WmsAddres + URL.GetWmsSysTime, ex);
             }
         }
         /// <summary>
@@ -67,9 +67,31 @@ namespace JSH.FireAlarm.Tools
             }
             catch (Exception ex)
             {
-                return GetException<List<FireAlarmData>>(URL.GetSmokeAlarmSL + JsonConvert.SerializeObject(data, Formatting.Indented), ex);
+                return GetException<List<FireAlarmData>>(WmsAddres + URL.GetSmokeAlarmSL + JsonConvert.SerializeObject(data, Formatting.Indented), ex);
             }
         }
+        /// <summary>
+        /// 登录系统
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public ApiResponse<LoginResult> Login(LoginData data)
+        {
+            try
+            {
+                Stopwatch stopWatch = new Stopwatch();
+                stopWatch.Start();
+                var result = Task.Run(() => HttpHelper.Post<ApiResponse<LoginResult>, LoginData> (WmsAddres + URL.LoginURL, data)).Result;
+                stopWatch.Stop();
+                SaveWMSLog(URL.LoginURL, "1000", JsonConvert.SerializeObject(data), stopWatch.ElapsedMilliseconds, JsonConvert.SerializeObject(result));
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return GetException<LoginResult>(WmsAddres + URL.LoginURL + JsonConvert.SerializeObject(data, Formatting.Indented), ex);
+            }
+        }
+
         private void SaveWMSLog(string sInterfaceMsg, string Cmdid, dynamic data, long stime, dynamic sRtnMsg)
         {
             //调用接口，接口ID，提交数据，耗时，返回信息
@@ -186,6 +208,13 @@ namespace JSH.FireAlarm.Tools
         }
     }
     #region Entity
+    public class LoginResult
+    {
+        public bool inSuccession { get; set; }
+        public string token { get; set; }
+
+    }
+ 
     public class RequestBase
     {
         public int EID { get; set; }
@@ -205,6 +234,13 @@ namespace JSH.FireAlarm.Tools
         /// 托盘编码
         /// </summary>
         public string STCode { get; set; }
+    }
+
+    public class LoginData
+    {
+        public string UserName { get; set; }
+        public string PassWord { get; set; }
+        public string CardNum { get; set; }
     }
     public class ApiResponse
     {
