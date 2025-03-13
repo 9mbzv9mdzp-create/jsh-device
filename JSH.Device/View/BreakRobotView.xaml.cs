@@ -456,27 +456,31 @@ namespace JSH.Device.View
         {
             PCtoPLC = new ObservableCollection<SignalItem>()
             {
-                new SignalItem {Id = 1, Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 1,SignalType =1 },
+                new SignalItem {Id = 1, Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
                 new SignalItem {Id = 2,Title = "托盘扫码完成", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
                 new SignalItem {Id = 3,Title = "电芯扫码完成", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
                 new SignalItem {Id = 4,Title = "允许上爪", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
                 new SignalItem {Id = 5,Title = "允许下爪", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
             };
             PLCtoPC = new ObservableCollection<SignalItem>()
-            {
-                new SignalItem {Id = 1,  Title = "自动", Symbol = SymbolRegular.Connected16, Status = 1 ,SignalType =2},
-                new SignalItem {Id = 2,  Title = "报警", Symbol = SymbolRegular.Warning12, Status = 1,SignalType =2 },
-                new SignalItem {Id = 3, Title = "初始化", Symbol = SymbolRegular.ArrowStepOver16, Status = 1,SignalType =2 },
-                new SignalItem {Id = 4, Title = "初始化完成", Symbol = SymbolRegular.ArrowStepOver16, Status = 1,SignalType =2 },
-                new SignalItem {Id = 5, Title="托盘请求扫码",Symbol=SymbolRegular.BarcodeScanner24,Status=1,SignalType=2},
-                new SignalItem {Id = 6, Title="托盘拆盘完成",Symbol=SymbolRegular.CheckmarkCircle16,Status=1,SignalType=2},
-                new SignalItem {Id = 7,  Title="电芯请求扫码",Symbol=SymbolRegular.BarcodeScanner24,Status=1,SignalType=2},
-                new SignalItem {Id = 8,  Title="上爪",Symbol=SymbolRegular.ArrowUp16,Status=1,SignalType=2},
-                new SignalItem {Id = 9,  Title="下爪",Symbol=SymbolRegular.ArrowDown16,Status=1,SignalType=2}
+            { 
+                new SignalItem {Id = 1,  Title = "自动", Symbol = SymbolRegular.Connected16, Status = 0 ,SignalType =2},
+                new SignalItem {Id = 2,  Title = "报警", Symbol = SymbolRegular.Warning12, Status = 0,SignalType =2 },
+                new SignalItem {Id = 3,  Title="上爪1",Symbol=SymbolRegular.ArrowUp16,Status = 0,SignalType=2},
+                new SignalItem {Id = 4,  Title="下爪1",Symbol=SymbolRegular.ArrowDown16,Status = 0,SignalType=2},
+                new SignalItem {Id = 5,  Title="上爪2",Symbol=SymbolRegular.ArrowUp16,Status = 0,SignalType=2},
+                new SignalItem {Id = 6,  Title="下爪2",Symbol=SymbolRegular.ArrowDown16,Status = 0,SignalType=2},
+
+                new SignalItem {Id = 16, Title="托盘1请求扫码",Symbol=SymbolRegular.BarcodeScanner24,Status = 0,SignalType=2},
+                new SignalItem {Id = 17, Title="托盘1拆盘完成",Symbol=SymbolRegular.CheckmarkCircle16,Status = 0,SignalType=2},
+                new SignalItem {Id = 18, Title="托盘2请求扫码",Symbol=SymbolRegular.BarcodeScanner24,Status = 0,SignalType=2},
+                new SignalItem {Id = 19, Title="托盘2拆盘完成",Symbol=SymbolRegular.CheckmarkCircle16,Status = 0,SignalType=2},
+                new SignalItem {Id = 20, Title="复测盘请求扫码",Symbol=SymbolRegular.BarcodeScanner24,Status = 0,SignalType=2},
+                new SignalItem {Id = 21, Title="复测盘组盘完成",Symbol=SymbolRegular.CheckmarkCircle16,Status = 0,SignalType=2},
             };
             SystemToPC = new ObservableCollection<SignalItem>()
             {
-                 new SignalItem { Id =1,Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 1 ,SignalType =2},
+                 new SignalItem { Id =1,Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =2, Title = "PLC", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
             };
 
@@ -709,10 +713,8 @@ namespace JSH.Device.View
 
             for (int i = 1; i <= plcValues.Length; i++)
             {
-                if (i == 10) continue;
-                int id = i > 10 ? i - 1 : i;
-
-                PLCtoPC.SetSignalStatus(id, plcValues[i - 1]);
+                if (i > 6 && i < 15) continue;
+                PLCtoPC.SetSignalStatus(i, plcValues[i - 1] > 2 ? plcValues[i - 1] > 0 ? 1 : 0 : plcValues[i - 1]);
             }
             var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "DB501.0", Length = 7, TypeCode = AddressType.Int16 });
             if (!readPcToPlcResult.IsSuccess)
@@ -729,14 +731,7 @@ namespace JSH.Device.View
             }
             return true;
 
-        } 
-
-        private bool ReadUPS(object sender, SerialDataReceivedEventArgs e)
-        {
-            SerialPort sp = (SerialPort)sender;
-            string indata = sp.ReadExisting();
-            return true;
-        }
+        }  
         void Main()
         { 
             #region 拆盘扫码请求
