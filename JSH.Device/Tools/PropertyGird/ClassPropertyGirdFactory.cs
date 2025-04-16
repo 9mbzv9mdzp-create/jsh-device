@@ -39,6 +39,13 @@ namespace JSH.Device.Tools.PropertyGird
         }
         public override FrameworkElement CreateControl(PropertyItem pi, PropertyControlFactoryOptions options)
         {
+            var fe = InternalCreateControl(pi,options);
+           
+            return fe;// base.CreateControl(pi, options);
+        }
+        private FrameworkElement InternalCreateControl(PropertyItem pi, PropertyControlFactoryOptions options)
+        {
+            #region Code
             var serial = pi.PropertyInfo.GetCustomAttribute<SerialAttribute>();
             var combBinds = pi.PropertyInfo.GetCustomAttribute<CombBindsAttribute>();
             var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
@@ -118,14 +125,14 @@ namespace JSH.Device.Tools.PropertyGird
                 return sp;
             }
             else if (pi.Is(typeof(DateTime)) || pi.Is(typeof(TimeSpan)))
-            { 
-                TimePickerBase dp =null;
+            {
+                TimePickerBase dp = null;
                 if (pi.Is(typeof(DateTime)))
                 {
                     dp = new DateTimePicker()
                     {
                         PickerVisibility = TimePartVisibility.All
-                    }; 
+                    };
                     dp.SetValue(TextBoxHelper.WatermarkProperty, "日期");
                     dp.SetBinding(DateTimePicker.SelectedDateTimeProperty, new Binding(pi.PropertyInfo.Name));
                 }
@@ -136,7 +143,7 @@ namespace JSH.Device.Tools.PropertyGird
                         PickerVisibility = TimePartVisibility.HourMinute,
                         SelectedTimeFormat = TimePickerFormat.Short
                     };
-                    
+
                     dp.SetValue(TextBoxHelper.WatermarkProperty, "时间");
 
                     dp.SelectedDateTime = DateTime.Parse(pi.GetValue().ToString());
@@ -148,26 +155,26 @@ namespace JSH.Device.Tools.PropertyGird
                         }
                         catch (Exception)
                         {
-                            pi.SetValue(TimeSpan.Parse( DateTime.Parse("1991-01-12 00:00:00").ToString("HH:mm")));
+                            pi.SetValue(TimeSpan.Parse(DateTime.Parse("1991-01-12 00:00:00").ToString("HH:mm")));
                             MessageBox.Show("请勿手动输入，点击右边钟表按钮进行选择时间");
                         }
 
-                    }; 
+                    };
                 }
-                dp.Culture = CultureInfo.CurrentCulture; 
+                dp.Culture = CultureInfo.CurrentCulture;
                 dp.IsReadOnly = pi.IsReadOnly;
-      
+
                 dp.SetValue(TextBoxHelper.UseFloatingWatermarkProperty, true);
-             
+
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") });
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") });
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") });
-                
+
                 return dp;
-            } 
-            else if(combBinds != null)
+            }
+            else if (combBinds != null)
             {
-               var method = pi.BaseValue.GetType().GetMethod(combBinds.FuncName);
+                var method = pi.BaseValue.GetType().GetMethod(combBinds.FuncName);
                 string[] items;
                 try
                 {
@@ -185,7 +192,7 @@ namespace JSH.Device.Tools.PropertyGird
             }
             else if (pi.Is(typeof(RangedFloat)))
             {
-                var grid = new Grid(); 
+                var grid = new Grid();
                 grid.ColumnDefinitions.Add(new ColumnDefinition());
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -211,9 +218,9 @@ namespace JSH.Device.Tools.PropertyGird
                 {
                     float.TryParse(t1.Text, out float v1);
                     float.TryParse(t2.Text, out float v2);
-                    if(v1 >= v2)
+                    if (v1 >= v2)
                     {
-                        v1= v2-0.1f;
+                        v1 = v2 - 0.1f;
                     }
                     rf.minValue = v1;
                     t1.Text = v1.ToString();
@@ -226,7 +233,7 @@ namespace JSH.Device.Tools.PropertyGird
                     if (v2 <= v1)
                     {
                         v2 = v1 + 0.1f;
-                    } 
+                    }
                     rf.maxValue = v2;
                     t2.Text = v2.ToString();
                     pi.PropertyInfo.SetValue(pi.BaseValue, rf);
@@ -238,7 +245,7 @@ namespace JSH.Device.Tools.PropertyGird
                 return grid;
             }
             else if (serial != null)
-            { 
+            {
                 return CreateComboBox(pi, SerialPort.GetPortNames());
             }
             else if (pi.ActualPropertyType.IsClass && IsCustomClass(pi.PropertyInfo.PropertyType))
@@ -289,7 +296,7 @@ namespace JSH.Device.Tools.PropertyGird
 
                 Expander expander = new Expander()
                 {
-                    Header = pi.DisplayName, 
+                    Header = pi.DisplayName,
                 };
 
                 var value = pi.GetValueInstance();
@@ -306,8 +313,8 @@ namespace JSH.Device.Tools.PropertyGird
                 expander.Content = propertyGrid;
 
                 return expander;
-            }  
-            else if(bindId != null)
+            }
+            else if (bindId != null)
             {
                 var wcsUrl = GlobalPara.Config.WCSURL;
                 if (string.IsNullOrWhiteSpace(wcsUrl))
@@ -326,8 +333,8 @@ namespace JSH.Device.Tools.PropertyGird
                     IsReadOnly = true,
 
                 };
-                 
-                combo.ItemsSource = deviceDetails.Result.Select(de => de.Id+"_"+de.Description+"_"+de.ConfigType);
+
+                combo.ItemsSource = deviceDetails.Result.Select(de => de.Id + "_" + de.Description + "_" + de.ConfigType);
 
                 var value = pi.PropertyInfo.GetValue(pi.BaseValue)?.ToString();
 
@@ -355,13 +362,13 @@ namespace JSH.Device.Tools.PropertyGird
                 }
                 combo.SelectionChanged += (s, e) =>
                 {
-                    pi.PropertyInfo.SetValue(pi.BaseValue,Convert.ChangeType( combo.SelectedItem.ToString().Split('_')[0],pi.ActualPropertyType));
+                    pi.PropertyInfo.SetValue(pi.BaseValue, Convert.ChangeType(combo.SelectedItem.ToString().Split('_')[0], pi.ActualPropertyType));
                 };
                 return combo;
             }
             return base.CreateControl(pi, options);
+            #endregion
         }
-
 
         private FrameworkElement CreateComboBox(PropertyItem pi , object[] items)
         {

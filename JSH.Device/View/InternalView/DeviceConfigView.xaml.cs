@@ -1,4 +1,5 @@
 ﻿using JSH.Device.Configs;
+using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Properties;
 using Newtonsoft.Json;
@@ -26,7 +27,10 @@ namespace JSH.Device.View.InternalView
 {
     public class DeviceConfigData
     {
-        public ConfigBase Config { get; set; }
+        public ConfigBase Config { get; set; } = new HandleOCVConfig()
+        {
+             BatteryCodeLength = 10,
+        };
         public string FilePath { get; set; }
     }
     /// <summary>
@@ -34,7 +38,7 @@ namespace JSH.Device.View.InternalView
     /// </summary>
     public partial class DeviceConfigView : VMControl,IAutoInjectTransient
     {
-        private DeviceConfigData data; 
+        private DeviceConfigData data =new DeviceConfigData(); 
         public DeviceConfigData Data { get => data; set => SetProperty(ref data,value); }
         public DeviceConfigView() : base()
         {

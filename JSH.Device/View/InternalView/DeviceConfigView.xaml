@@ -28,8 +28,12 @@
             <TabControl Grid.Row="1">
                 <TabItem Header="参数设置">
                     <ScrollViewer     >
-                      
-                            <pt:PropertyGrid  SelectedObject="{Binding Data.Config}"  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
+
+                        <pt:PropertyGrid  SelectedObject="{Binding Data.Config}"
+                                          GroupContentControlWidth ="600" 
+                                          GroupContentControlHorizontalAlignment="Left" 
+                                           
+                                          ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
                         
                     </ScrollViewer>
                 </TabItem> 
