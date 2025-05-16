@@ -70,8 +70,16 @@
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Foreground="{StaticResource TitileColor}" Text="WCS地址: "  VerticalAlignment="Center"  />
-                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.WCSURL}"  /> 
-                                </Grid>                                
+                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.WCSURL}"  />
+                                </Grid>
+                                <Grid Margin="10"  >
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"></ColumnDefinition>
+                                        <ColumnDefinition></ColumnDefinition>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="FMS地址: "  VerticalAlignment="Center"  />
+                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.FMSURL}"  />
+                                </Grid>
                                 <Grid Margin="10"  >
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*"></ColumnDefinition>

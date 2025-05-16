@@ -65,7 +65,7 @@ namespace JSH.Device.View
         {
             if (!IsVisible)
             {
-                GlobalPara.ShowSnackbar("提示", "保存成功！", false);
+                GlobalPara.ShowSnackbar("提示", "保存成功，重启生效！", false);
                 changed = false;
             }
         }
