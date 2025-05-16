@@ -627,18 +627,7 @@ namespace JSH.Device.View
             }
             ShowMsg($"{config}{msg} ");
             return true;
-        }
-        bool ConnectScan(ref Scanner scanner, TCPClientConfig config)
-        {
-            scanner = new Scanner(config);
-            if (!scanner.Connection(out string msg))
-            {
-                ShowMsg($"{config}{msg} ");
-                return false;
-            }
-            ShowMsg($"{config}{msg} ");
-            return true;
-        }
+        } 
         #endregion
 
         #region 重新扫码
@@ -778,7 +767,7 @@ namespace JSH.Device.View
         }
         void Main()
         {
-            #region 拆盘扫码请求
+            #region 扫码请求
             if (PLCReqTrayScan)
             {
                 TrayScan(1, ref TrayScanStep[0], ref commTrayScan, ref TrayOneBatteryCodes);
@@ -789,112 +778,15 @@ namespace JSH.Device.View
             {
                 TrayScan(2, ref TrayScanStep[1], ref commTrayScanTwo, ref TrayTwoBatteryCodes);
             }
-            else { TrayScanStep[1] = 0; }
-            #endregion 
-            #region 复测盘请求扫码
+            else { TrayScanStep[1] = 0; } 
+
             if (PLCReqRetestTrayScan)
             {
-                if (TrayScanStep[2] == 0)
-                {
-                    if (Config.OfflineMode && commRetestTrayScan == null)
-                    {
-                        var code = "TestCode3";
-                        TrayBreakRetest.SetTrayCode(code);
-                        Config.TrayBatteryCodeRetest = code;
-                        WriteConfig(Config);
-                        TrayScanStep[2] = 2;
-                    }
-                    else
-                    {
-                        if (commRetestTrayScan.Connection(out string msg))
-                        {
-                            commRetestTrayScan.Init();
-                            TrayScanStep[2] = 1;
-                            ShowMsg("复测盘扫码枪开始扫码");
-                            commRetestTrayScan.Run();
-                        }
-                    }
-                }
-                if (TrayScanStep[2] == 1)
-                {
-                    if (commRetestTrayScan.ReadEnd)
-                    {
-                        var code = commRetestTrayScan.Barcode;
-                        if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
-                        {
-                            ShowMsg($"复测盘获取条码成功[{code}]");
-                            TrayBreakRetest.SetTrayCode(code);
-                            Config.TrayBatteryCodeRetest = code;
-                            WriteConfig(Config);
-                            TrayScanStep[2] = 2;
-                        }
-                        else
-                        {
-                            ShowError($"复测盘获取条码失败[{code}]");
-                            TrayScanStep[2] = 5;
-                        }
-                    }
-                }
-                if (TrayScanStep[2] == 2)
-                {
-                    if (Config.OfflineMode)
-                    {
-                        TrayScanStep[2] = 3;
-                    }
-                    else
-                    {
-                        //托盘校验
-                        var result = CheckTray(TrayBreakRetest.GetTrayCode());
-                        if (result.code == 200)
-                        {
-                            TrayRetestBatteryCodes = GlobalPara.BaseDA.AddBraekTrayCode(3, TrayBreakRetest.GetTrayCode(), Config.ChannelCount);
-                            ShowMsg($"复测盘校验成功,msg:{result.msg}");
-                            TrayScanStep[2] = 3;
-                        }
-                        else
-                        {
-                            ShowError($"复测盘{TrayBreakRetest.GetTrayCode()}校验失败,msg:{result.msg}，修改异常盘");
-                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(TrayBreakRetest.GetTrayCode(), 1);
-                            TrayScanStep[2] = 10;
-                        }
-                    }
-                }
-
-                if (TrayScanStep[2] == 3)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB504.192", Length = 1, Values = StringsToBytes(new string[] { TrayBreakRetest.GetTrayCode() }), TypeCode = AddressType.Byte }).IsSuccess)
-                    {
-                        TrayScanStep[2] = 4;
-                        ShowMsg($"复测盘发送托盘条码至PLC成功");
-                    }
-                    else
-                        ShowError($"复测盘发送托盘条码至PLC失败");
-                }
-                if (TrayScanStep[2] == 4)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.38", Value = 1 }).IsSuccess)
-                        ShowMsg($"复测盘扫码结束，发送PLC指令成功");
-                    else
-                        ShowError($"复测盘扫码结束，发送PLC指令失败");
-                }
-                if (TrayScanStep[2] == 5)
-                {
-                    TrayBreakRetest.SetReadOnly(false);
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.38", Value = 2 }).IsSuccess)
-                        ShowMsg($"复测盘扫码NG，发送PLC指令成功");
-                    else
-                        ShowError($"复测盘扫码NG，发送PLC指令失败");
-                }
-                if (TrayScanStep[2] == 10)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.38", Value = 3 }).IsSuccess)
-                        ShowMsg($"复测盘扫码结束，异常排出");
-                    else
-                        ShowError($"复测盘扫码结束，异常排出");
-                }
+                TrayScan(3, ref TrayScanStep[2], ref commRetestTrayScan, ref TrayRetestBatteryCodes);
             }
+            else { TrayScanStep[2] = 0; }
             #endregion
-            #region 拆盘完成请求
+            #region 出盘请求
             if (PLCReqTrayOK || PLCReqTrayError)
             {
                 TrayEnd(1, ref EndTrayStep[0], ref TrayOneBatteryCodes);
@@ -904,82 +796,11 @@ namespace JSH.Device.View
             {
                 TrayEnd(2, ref EndTrayStep[1], ref TrayTwoBatteryCodes);
             }
-            else { EndTrayStep[1] = 0; }
-            #endregion
-            #region 复测盘组盘完成
+            else { EndTrayStep[1] = 0; } 
             if (PLCReqRetestTrayOK || PLCReqTrayRetestError)
             {
-                if (PLCReqTrayRetestError)
-                {
-                    EndTrayStep[2] = 98;
-                }
-                if (EndTrayStep[2] == 0)
-                {
-                    if (string.IsNullOrWhiteSpace(TrayBreakRetest.GetTrayCode()))
-                        ShowError($"复测盘组盘完成,当前托盘条码为空！");
-                    if (Config.OfflineMode)
-                    {
-                        EndTrayStep[2] = 100;
-                    }
-                    else
-                    {
-
-                        var result = GlobalPara.FMSApi.GetTrayInfo(TrayBreakRetest.GetTrayCode());
-                        if (result.code == 200)
-                        {
-                            var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
-                            if (cells.Count == 36)
-                            {
-                                EndTrayStep[2] = 100;
-                                ShowMsg($"复测盘[{TrayBreakRetest.GetTrayCode()}]MES为满盘，msg:{result.msg}");
-                            }
-                            else
-                            {
-
-                                EndTrayStep[2] = 99;
-                                var result1 = GlobalPara.FMSApi.UpdataTrayInfo(TrayBreakRetest.GetTrayCode(), 1);
-                                ShowError($"复测盘[{TrayBreakRetest.GetTrayCode()}]MES不为满盘，msg:{result.msg}");
-                            }
-                        }
-                        else
-                        {
-                            EndTrayStep[2] = 99;
-                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(TrayBreakRetest.GetTrayCode(), 1);
-                            ShowError($"复测盘[{TrayBreakRetest.GetTrayCode()}]获取MES异常，msg:{result.msg}");
-                        }
-                    }
-                }
-                if (EndTrayStep[2] == 98)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.40", Value = 2 }).IsSuccess)
-                        ShowMsg($"复测盘组盘失败，PLC异常排出指令回复成功");
-                    else
-                        ShowError($"复测盘组盘失败，PLC异常排出指令回复失败");
-                }
-                if (EndTrayStep[2] == 99)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.40", Value = 2 }).IsSuccess)
-                        ShowMsg($"复测盘[{TrayBreakRetest.GetTrayCode()}]，异常排出发送PLC指令成功");
-                    else
-                        ShowError($"复测盘[{TrayBreakRetest.GetTrayCode()}]，异常排出发送PLC指令失败");
-                }
-                if (EndTrayStep[2] == 100)
-                {
-                    if (commPLC.Write(new WriteFormat { Address = "DB501.40", Value = 1 }).IsSuccess)
-                    {
-                        Config.TrayBatteryCodeRetest = "";
-                        TrayBreakRetest.SetTrayCode(Config.TrayBatteryCodeRetest);
-                        foreach (var item in TrayRetestBatteryCodes)
-                            GlobalPara.BaseDA.AddBreakH(item);
-                        TrayRetestBatteryCodes = GlobalPara.BaseDA.ClearBreakTest(3, Config.ChannelCount);
-                        UIDataDisplay(TrayBreakRetest, TrayRetestBatteryCodes);
-                        WriteConfig(Config);
-                        ShowMsg($"复测盘组盘完成，允许出盘发送PLC指令成功");
-                    }
-                    else
-                        ShowError($"复测盘组盘完成，允许出盘发送PLC指令失败");
-                }
-            }
+                TrayEnd(3, ref EndTrayStep[2], ref TrayRetestBatteryCodes);
+            }else { EndTrayStep[2] = 0; }
             #endregion
             #region 移位机械手 
 
@@ -1398,17 +1219,16 @@ namespace JSH.Device.View
 
         #endregion 
         /// <summary>
-        /// 拆盘完成
+        /// 出盘
         /// </summary>
         /// <param name="trayNo">几号盘</param>
         /// <param name="endTrayStatus">流程步</param>
         /// <param name="datas">电芯条码</param>
         private void TrayEnd(int trayNo, ref int endTrayStatus, ref List<wcs_break_test> datas)
         {
-            string name = trayNo == 1 ? "拆盘1" : "拆盘2";
-            string trayEndBlock = trayNo == 1 ? "DB501.32" : "DB501.36";
-            Tray tray = trayNo == 1 ? TrayBreak1 : TrayBreak2;
-            string trayCode = trayNo == 1 ? Config.TrayBatteryCodeOne : Config.TrayBatteryCodeTwo;
+            string name = trayNo == 1 ? "拆盘1" : trayNo == 2 ? "拆盘2" : "复测盘";
+            string trayEndBlock = trayNo == 1 ? "DB501.32" : trayNo == 2 ? "DB501.36" : "DB501.40";
+            Tray tray = trayNo == 1 ? TrayBreak1 : trayNo == 2 ? TrayBreak2 : TrayBreakRetest; 
             if (trayNo == 1 && PLCReqTrayError)
             {
                 endTrayStatus = 98;
@@ -1417,69 +1237,102 @@ namespace JSH.Device.View
             {
                 endTrayStatus = 98;
             }
+            if (trayNo == 3 && PLCReqTrayRetestError)
+            {
+                endTrayStatus = 98;
+            }
             if (endTrayStatus == 0)
             {
                 if (Config.OfflineMode)
                 {
                     endTrayStatus = 100;
-                    ShowMsg($"{name}[{trayCode}]拆盘完成,本地模式");
+                    ShowMsg($"{name}[{tray.GetTrayCode()}]PLC请求出盘,本地模式");
                 }
                 else
                 {
-                    var result = GlobalPara.FMSApi.GetTrayInfo(trayCode);
-                    if (result.code == 200)
+                    if (trayNo == 1 || trayNo == 2)
                     {
-                        var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
-                        if (cells.Count > 0)
+                        var result = GlobalPara.FMSApi.GetTrayInfo(tray.GetTrayCode());
+                        if (result.code == 200)
                         {
-                            endTrayStatus = 99;
-                            ShowMsg($"{name}[{trayCode}]MES不为空盘，msg:{result.msg}");
-                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(trayCode, 1);
+                            var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
+                            if (cells.Count > 0)
+                            {
+                                endTrayStatus = 99;
+                                ShowMsg($"{name}[{tray.GetTrayCode()}]MES不为空盘，msg:{result.msg}");
+                                var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                            }
+                            else
+                            {
+                                endTrayStatus = 100;
+                            }
                         }
                         else
                         {
-                            endTrayStatus = 100;
+                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                            endTrayStatus = 99;
+                            ShowError($"{name}[{tray.GetTrayCode()}]获取MES异常，msg:{result.msg}");
                         }
                     }
                     else
                     {
-                        var result1 = GlobalPara.FMSApi.UpdataTrayInfo(trayCode, 1);
-                        endTrayStatus = 99;
-                        ShowError($"{name}[{trayCode}]获取MES异常，msg:{result.msg}");
+                        var result = GlobalPara.FMSApi.GetTrayInfo(tray.GetTrayCode());
+                        if (result.code == 200)
+                        {
+                            var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
+                            if (cells.Count == 36)
+                            {
+                                endTrayStatus = 100;
+                                ShowMsg($"{name}[{tray.GetTrayCode()}]MES为满盘，msg:{result.msg}");
+                            }
+                            else
+                            {
+
+                                endTrayStatus = 99;
+                                var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                                ShowError($"{name}[{tray.GetTrayCode()}]MES不为满盘，修改异常盘，msg:{result.msg}");
+                            }
+                        }
+                        else
+                        {
+                            endTrayStatus = 99;
+                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                            ShowError($"{name}[{tray.GetTrayCode()}]获取MES异常，修改异常盘，msg:{result.msg}");
+                        }
                     }
                 }
             }
             if (endTrayStatus == 98)
             {
                 if (commPLC.Write(new WriteFormat { Address = trayEndBlock, Value = 2 }).IsSuccess)
-                    ShowMsg($"{name}[{trayCode}]拆盘失败，PLC异常排出指令回复成功");
+                    ShowMsg($"{name}[{tray.GetTrayCode()}]PLC异常排出指令回复成功");
                 else
-                    ShowError($"{name}[{trayCode}]拆盘失败，PLC异常排出指令回复失败");
+                    ShowError($"{name}[{tray.GetTrayCode()}]PLC异常排出指令回复失败");
             }
             if (endTrayStatus == 99)
             {
                 if (commPLC.Write(new WriteFormat { Address = trayEndBlock, Value = 2 }).IsSuccess)
-                    ShowMsg($"{name}[{trayCode}]异常排出，发送PLC指令成功");
+                    ShowMsg($"{name}[{tray.GetTrayCode()}]请求异常排出，发送PLC指令成功");
                 else
-                    ShowError($"{name}[{trayCode}异常排出，发送PLC指令失败");
+                    ShowError($"{name}[{tray.GetTrayCode()}请求异常排出，发送PLC指令失败");
             }
             if (endTrayStatus == 100)
             {
                 if (commPLC.Write(new WriteFormat { Address = trayEndBlock, Value = 1 }).IsSuccess)
                 {
-                    var str = trayNo == 1 ? Config.TrayBatteryCodeOne = "" : Config.TrayBatteryCodeTwo = "";
+                    var str = trayNo == 1 ? Config.TrayBatteryCodeOne = "" : trayNo == 2 ? Config.TrayBatteryCodeTwo = "" : Config.TrayBatteryCodeRetest = "";
                     tray.SetTrayCode(str);
                     WriteConfig(Config);
-                    ShowMsg($"{name}[{trayCode}]允许出盘，发送PLC指令成功");
+                    ShowMsg($"{name}[{tray.GetTrayCode()}]允许出盘，发送PLC指令成功");
                 }
                 else
-                    ShowError($"{name}[{trayCode}]允许出盘，发送PLC指令失败");
+                    ShowError($"{name}[{tray.GetTrayCode()}]允许出盘，发送PLC指令失败");
             }
 
 
         }
         /// <summary>
-        /// 拆盘扫码
+        /// 托盘扫码
         /// </summary>
         /// <param name="trayNo">几号盘</param>
         /// <param name="scanStatus">扫码流程步</param>
@@ -1487,18 +1340,18 @@ namespace JSH.Device.View
         /// <param name="datas">电芯条码</param>
         private void TrayScan(int trayNo, ref int scanStatus, ref RFIDModebusReader commScan, ref List<wcs_break_test> datas)
         {
-            string name = trayNo == 1 ? "拆盘1" : "拆盘2";
-            string traycodeBlock = trayNo == 1 ? "DB504.128" : "DB504.160";
+            string name = trayNo == 1 ? "拆盘1" : trayNo == 2 ? "拆盘2" : "复测盘";
+            string traycodeBlock = trayNo == 1 ? "DB504.128" : trayNo == 2 ? "DB504.160" : "DB504.192";
             string batttypeBlock = trayNo == 1 ? "DB501.64" : "DB501.192";
             string battcodeBlock = trayNo == 1 ? "DB504.256" : "DB504.2304";
-            string scanEndBlock = trayNo == 1 ? "DB501.30" : "DB501.34";
+            string scanEndBlock = trayNo == 1 ? "DB501.30" : trayNo == 2 ? "DB501.34" : "DB501.38";
             string trayCode = string.Empty;
-            Tray tray = trayNo == 1 ? TrayBreak1 : TrayBreak2;
+            Tray tray = trayNo == 1 ? TrayBreak1 : trayNo == 2 ? TrayBreak2 : TrayBreakRetest;
             if (scanStatus == 0)
             {
                 if (Config.OfflineMode && commScan == null)
                 {
-                    trayCode = trayNo == 1 ? Config.TrayBatteryCodeOne = "TestCode1" : Config.TrayBatteryCodeTwo = "TestCode2";
+                    trayCode = trayNo == 1 ? Config.TrayBatteryCodeOne = "TestCode1" : trayNo == 2 ? Config.TrayBatteryCodeTwo = "TestCode2" : Config.TrayBatteryCodeRetest = "TestCode3";
                     tray.SetTrayCode(trayCode);
                     scanStatus = 2;
                 }
@@ -1523,7 +1376,7 @@ namespace JSH.Device.View
                     if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
                     {
                         ShowMsg($"{name}获取条码成功[{code}]");
-                        var str = trayNo == 1 ? Config.TrayBatteryCodeOne = code : Config.TrayBatteryCodeTwo = code;
+                        var str = trayNo == 1 ? Config.TrayBatteryCodeOne = code : trayNo == 2 ? Config.TrayBatteryCodeTwo = code : Config.TrayBatteryCodeRetest = code;
                         tray.SetTrayCode(code);
                         WriteConfig(Config);
                         scanStatus = 2;
@@ -1539,88 +1392,120 @@ namespace JSH.Device.View
             {
                 if (Config.OfflineMode)
                 {
-                    for (int i = 0; i < Config.ChannelCount; i++)
+                    if (trayNo == 1 || trayNo == 2)
                     {
-                        var testbatt = new wcs_break_test
+                        for (int i = 0; i < Config.ChannelCount; i++)
                         {
-                            ID = i + 1,
-                            BatteryCode = "testcode" + DateTime.Now.ToString("yyyyMMddHHmm") + (i + 1),
-                            ChannelNo = i + 1,
-                            TestTime = DateTime.Now,
-                            TrayCode = tray.GetTrayCode(),
-                            TrayType = trayNo
-                        };
-                        if (testbatt.ChannelNo <= 12)
-                        {
-                            if (i % 2 == 0)
-                                testbatt.Result = "1";
-                            else
-                                testbatt.Result = "2";
-                        }
-                        else if (testbatt.ChannelNo > 12 && testbatt.ChannelNo <= 24)
-                        {
-                            if (i % 2 == 0)
-                                testbatt.Result = "5";
-                            else
-                                testbatt.Result = "6";
-                        }
-                        else if (testbatt.ChannelNo > 24 && testbatt.ChannelNo <= 36)
-                        {
-                            if (i % 2 == 0)
-                                testbatt.Result = "1";
-                            else
-                                testbatt.Result = "2";
-                        }
-                        datas[i] = testbatt;
-                    }
-                    foreach (var item in datas)
-                    {
-                        GlobalPara.BaseDA.AddBreakTest(item);
-                    }
-                    UIDataDisplay(tray, datas);
-                    scanStatus = 3;
-                }
-                else
-                {
-                    var result = GlobalPara.FMSApi.GetCellTestResultByTrayld_MES(new fmsCellTestResult { Tray_code = tray.GetTrayCode(), Operation = Config.Operation });
-                    if (result.code == 200)
-                    {
-                        var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
-                        for (int i = 0; i < cells.Count; i++)
-                        {
-                            var testcell = new wcs_break_test
+                            var testbatt = new wcs_break_test
                             {
                                 ID = i + 1,
-                                BatteryCode = cells[i].SFC,
-                                ChannelNo = cells[i].Channel,
+                                BatteryCode = "testcode" + DateTime.Now.ToString("yyyyMMddHHmm") + (i + 1),
+                                ChannelNo = i + 1,
+                                TestTime = DateTime.Now,
                                 TrayCode = tray.GetTrayCode(),
-                                TrayType = trayNo,
-                                Result = cells[i].Results == "0" ? "1" : "6",
-                                TestTime = DateTime.Now
+                                TrayType = trayNo
                             };
-                            datas[testcell.ChannelNo - 1] = testcell;
+                            if (testbatt.ChannelNo <= 12)
+                            {
+                                if (i % 2 == 0)
+                                    testbatt.Result = "1";
+                                else
+                                    testbatt.Result = "2";
+                            }
+                            else if (testbatt.ChannelNo > 12 && testbatt.ChannelNo <= 24)
+                            {
+                                if (i % 2 == 0)
+                                    testbatt.Result = "5";
+                                else
+                                    testbatt.Result = "6";
+                            }
+                            else if (testbatt.ChannelNo > 24 && testbatt.ChannelNo <= 36)
+                            {
+                                if (i % 2 == 0)
+                                    testbatt.Result = "1";
+                                else
+                                    testbatt.Result = "2";
+                            }
+                            datas[i] = testbatt;
                         }
                         foreach (var item in datas)
                         {
                             GlobalPara.BaseDA.AddBreakTest(item);
                         }
                         UIDataDisplay(tray, datas);
-                        if (datas.Where(x => x.Result == "1").Count() == 0)
-                        {
-                            ShowMsg($"托盘[{tray.GetTrayCode()}]中无OK电芯，修改异常盘");
-                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
-                            scanStatus = 10;
-                        }
-                        else
-                        {
-                            scanStatus = 3;
-                        }
+                        scanStatus = 3;
                     }
                     else
                     {
-                        ShowError($"{tray.GetTrayCode()}获取托盘信息失败，msg:{result.msg}，修改异常盘");
-                        var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
-                        scanStatus = 10;
+                        commPLC.Write(new WriteFormat { Address = "DB504.192", Length = 1, Values = StringsToBytes(new string[] { tray.GetTrayCode() }), TypeCode = AddressType.Byte });
+                        datas = GlobalPara.BaseDA.ClearBreakTest(3, Config.ChannelCount);
+                        UIDataDisplay(tray, datas);
+                        scanStatus = 4;
+                    } 
+                }
+                else
+                {
+                    if (trayNo == 1 || trayNo == 2)
+                    {
+                        var result = GlobalPara.FMSApi.GetCellTestResultByTrayld_MES(new fmsCellTestResult { Tray_code = tray.GetTrayCode(), Operation = Config.Operation });
+                        if (result.code == 200)
+                        {
+                            var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
+                            for (int i = 0; i < cells.Count; i++)
+                            {
+                                var testcell = new wcs_break_test
+                                {
+                                    ID = i + 1,
+                                    BatteryCode = cells[i].SFC,
+                                    ChannelNo = cells[i].Channel,
+                                    TrayCode = tray.GetTrayCode(),
+                                    TrayType = trayNo,
+                                    Result = cells[i].Results == "0" ? "1" : "6",
+                                    TestTime = DateTime.Now
+                                };
+                                datas[testcell.ChannelNo - 1] = testcell;
+                            }
+                            foreach (var item in datas)
+                            {
+                                GlobalPara.BaseDA.AddBreakTest(item);
+                            }
+                            UIDataDisplay(tray, datas);
+                            if (datas.Where(x => x.Result == "1").Count() == 0)
+                            {
+                                ShowMsg($"托盘[{tray.GetTrayCode()}]中无OK电芯，修改异常盘");
+                                var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                                scanStatus = 10;
+                            }
+                            else
+                            {
+                                scanStatus = 3;
+                            }
+                        }
+                        else
+                        {
+                            ShowError($"{tray.GetTrayCode()}获取托盘信息失败，msg:{result.msg}，修改异常盘");
+                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                            scanStatus = 10;
+                        }
+                    }
+                    else
+                    { 
+                        var result = CheckTray(tray.GetTrayCode());
+                        if (result.code == 200)
+                        {
+                            datas = GlobalPara.BaseDA.ClearBreakTest(3, Config.ChannelCount);
+                            datas = GlobalPara.BaseDA.AddBraekTrayCode(3, tray.GetTrayCode(), Config.ChannelCount);
+                            UIDataDisplay(tray, datas);
+                            ShowMsg($"{name}校验成功,msg:{result.msg}"); 
+                            commPLC.Write(new WriteFormat { Address = "DB504.192", Length = 1, Values = StringsToBytes(new string[] { TrayBreakRetest.GetTrayCode() }), TypeCode = AddressType.Byte });
+                            scanStatus = 4;
+                        }
+                        else
+                        {
+                            ShowError($"{name}{tray.GetTrayCode()}校验失败,msg:{result.msg}，修改异常盘");
+                            var result1 = GlobalPara.FMSApi.UpdataTrayInfo(tray.GetTrayCode(), 1);
+                            scanStatus = 10;
+                        }
                     }
                 }
             }
