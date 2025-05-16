@@ -52,6 +52,7 @@
     <Reference Include="MySql.Data, Version=9.1.0.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
       <HintPath>..\packages\MySql.Data.9.1.0\lib\net48\MySql.Data.dll</HintPath>
     </Reference>
+    <Reference Include="PresentationCore" />
     <Reference Include="SqlSugar, Version=5.1.4.170, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\SqlSugar.5.1.4.170\lib\SqlSugar.dll</HintPath>
     </Reference>
@@ -110,6 +111,7 @@
     <Compile Include="Entity\wcs_capacitystacking_test.cs" />
     <Compile Include="Entity\wcs_device_config_detail.cs" />
     <Compile Include="Entity\wcs_device_production_log.cs" />
+    <Compile Include="Entity\wcs_fullscan_data.cs" />
     <Compile Include="Entity\wcs_key_value_config.cs" />
     <Compile Include="Entity\wcs_ocvsort_test.cs" />
     <Compile Include="Entity\wcs_ocv_master.cs" />

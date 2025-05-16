@@ -68,7 +68,7 @@ namespace Helper
         /// <returns></returns>
         public Response<List<wcsDeviceConfigDetail>> GetDeviceDetailConfigs()
         {
-            return Task.Run(() => Get<Response<List<wcsDeviceConfigDetail>>>(URL + "api/EquipmentConfig/GetDeviceDetailConfigs")).Result;
+            return Task.Run(() => Get<Response<List<wcsDeviceConfigDetail>>>(URL + "api/DeviceState/GetSingleDeviceDetailConfigs")).Result;
         }
 
         /// <summary>

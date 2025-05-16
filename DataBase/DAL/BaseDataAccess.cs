@@ -44,7 +44,7 @@ namespace DataBase.DAL
         }
         public List<wcs_alarm_dic> GetAlarms(int DeviceID)
         {
-            return Db.Queryable<wcs_alarm_dic>().Where(x=>x.DeviceID==DeviceID).ToList();
+            return Db.Queryable<wcs_alarm_dic>().ToList();
         }
         /// <summary>
         /// 根据设备编号更新对应的键值对配置 
@@ -499,6 +499,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -507,6 +508,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型"; 
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -525,6 +527,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
+                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -532,7 +535,8 @@ namespace DataBase.DAL
                 Result = x.Result,
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
-            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected"; 
+            dt.Columns["TrayType"].ColumnName = "类型"; 
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -567,6 +571,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -575,6 +580,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型"; 
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -593,6 +599,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
+                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -601,6 +608,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型"; 
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -636,6 +644,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "拆盘1" : x.TrayType == 2 ? "拆盘2" : "复测盘",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -644,6 +653,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型"; 
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -662,6 +672,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
+                TrayType = x.TrayType == 1 ? "拆盘1" : x.TrayType == 2 ? "拆盘2" : "复测盘",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -670,6 +681,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型"; 
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -704,6 +716,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "拆盘1" : x.TrayType == 2 ? "拆盘2" : "复测盘",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -738,6 +751,8 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型";
+
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -773,6 +788,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -781,6 +797,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型";
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -799,6 +816,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
+                TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -807,6 +825,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型";
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -841,6 +860,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -849,6 +869,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型";
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -867,6 +888,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
+                TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -875,6 +897,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型";
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -898,7 +921,7 @@ namespace DataBase.DAL
             var endTime = DateTime.Now;
             var startTime = endTime.AddHours(-1);
             var data = Db.Queryable<wcs_device_production_log>()
-              .Where(log => log.DeviceID == deviceId && (result == 0 || log.Result == result) && log.OperationTime >= startTime && log.OperationTime < endTime)
+              .Where(log => log.DeviceID == deviceId && (result == 0 || log.Result == result || log.Result == 4) && log.OperationTime >= startTime && log.OperationTime < endTime)
               .ToList();
             if (!data.Any())
             {
@@ -938,6 +961,14 @@ namespace DataBase.DAL
 
             return totalCycles;// Math.Round(ppm,2);  
 
+        }
+        /// <summary>
+        /// 清除历史记录(报警记录，生产记录)
+        /// </summary>
+        public void ClearProductionAndTestAndAlarmH()
+        {
+            Db.Deleteable<wcs_device_production_log>().Where(x => x.OperationTime < DateTime.Now.AddDays(-10)).ExecuteCommand();
+            Db.Deleteable<wcs_alarm_h>().Where(x => x.StartTime < DateTime.Now.AddMonths(-1)).ExecuteCommand();
         }
         /// <summary>
         /// 登录
@@ -1136,9 +1167,18 @@ namespace DataBase.DAL
                 ChannelNo=StackingTest.ChannelNo,
                 Result=StackingTest.Result,
                 TestTime=StackingTest.TestTime,
-                TrayCode=StackingTest.TrayCode, 
+                TrayCode=StackingTest.TrayCode,
+                TrayType = StackingTest.TrayType
             }).ExecuteCommand() > 0;
-        } 
+        }
+        /// <summary>
+        /// 清除历史组盘记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearStackH()
+        {
+            return Db.Deleteable<wcs_stacking_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
+        }
         /// <summary>
         /// 清除条码
         /// </summary>
@@ -1251,7 +1291,16 @@ namespace DataBase.DAL
                 Result = StackingTest.Result,
                 TestTime = StackingTest.TestTime,
                 TrayCode = StackingTest.TrayCode,
+                TrayType = StackingTest.TrayType
             }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除历史组盘记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearCapaStackH()
+        {
+            return Db.Deleteable<wcs_capacitystacking_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 清除条码
@@ -1346,7 +1395,16 @@ namespace DataBase.DAL
                 Result = BreakTest.Result,
                 TestTime = BreakTest.TestTime,
                 TrayCode = BreakTest.TrayCode,
+                TrayType = BreakTest.TrayType
             }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除历史拆盘记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearBreakH()
+        {
+            return Db.Deleteable<wcs_break_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 清除托盘数据
@@ -1437,7 +1495,16 @@ namespace DataBase.DAL
                 Result = BreakTest.Result,
                 TestTime = BreakTest.TestTime,
                 TrayCode = BreakTest.TrayCode,
+                TrayType = BreakTest.TrayType
             }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除历史拆盘记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearCapaBreakH()
+        {
+            return Db.Deleteable<wcs_capacitybreak_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 清除托盘数据
@@ -1531,7 +1598,16 @@ namespace DataBase.DAL
                 Result = BreakTest.Result,
                 TestTime = BreakTest.TestTime,
                 TrayCode = BreakTest.TrayCode,
+                TrayType = BreakTest.TrayType
             }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除历史记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearSortH()
+        {
+            return Db.Deleteable<wcs_sort_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 清除托盘数据
@@ -1624,7 +1700,16 @@ namespace DataBase.DAL
                 Result = BreakTest.Result,
                 TestTime = BreakTest.TestTime,
                 TrayCode = BreakTest.TrayCode,
+                TrayType = BreakTest.TrayType
             }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除历史记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearOCVSortH()
+        {
+            return Db.Deleteable<wcs_ocvsort_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
         }
         /// <summary>
         /// 清除托盘数据
@@ -1673,6 +1758,101 @@ namespace DataBase.DAL
                 TestTime = DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
             return Db.Queryable<wcs_ocvsort_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
+        }
+        #endregion
+        #region 面扫
+        public List<wcs_fullscan_data> GetFullscanData()
+        {
+            return Db.Queryable<wcs_fullscan_data>().ToList();
+        }
+        public DataTable GetFullscanDataH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_fullscan_data_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.UpdateTime > s & x.UpdateTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.Id,
+                        IsSelected = false,
+                        x.TrayCode,
+                        x.ChannelNo,
+                        x.BatteryCode,
+                        x.FullsacnBtCode,
+                        x.UpdateTime,
+                        x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "Mes获取电芯编码";
+                    dt.Columns["FullsacnBtCode"].ColumnName = "面扫电芯编码";
+                    dt.Columns["UpdateTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.UpdateTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.UpdateTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.Id,
+                IsSelected = false,
+                x.TrayCode,
+                x.ChannelNo,
+                x.BatteryCode,
+                x.FullsacnBtCode,
+                x.UpdateTime,
+                x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "Mes获取电芯编码";
+            dt.Columns["FullsacnBtCode"].ColumnName = "面扫电芯编码";
+            dt.Columns["UpdateTime"].ColumnName = "时间";
+            dt.Columns["Result"].ColumnName = "结果";
+            return dt;
+        }
+        public bool UpdateFullscanData(List<wcs_fullscan_data> data)
+        {
+            var add = Db.Storageable(data)
+                .WhereColumns(a => new { a.ChannelNo })
+                .ExecuteCommand() > 0;
+
+            return add;
+        }
+        public bool AddFullscanData_H(List<wcs_fullscan_data> data)
+        {
+            //插入到历史表
+            return Db.Insertable(
+               data.Select(a => new wcs_fullscan_data_h()
+               {
+                   BatteryCode = a.BatteryCode,
+                   ChannelNo = a.ChannelNo,
+                   FullsacnBtCode = a.FullsacnBtCode,
+                   Result = a.Result,
+                   TrayCode = a.TrayCode,
+                   UpdateTime = a.UpdateTime
+               }).ToList()).ExecuteCommand() > 0;
         }
         #endregion
     }

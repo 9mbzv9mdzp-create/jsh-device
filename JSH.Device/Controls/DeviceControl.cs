@@ -5,6 +5,7 @@ using DataBase.Entity;
 using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
 using JSH.Device.Tools.Helper.Models;
+using JSH.Device.Tools.ScannerBase;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -117,6 +118,7 @@ namespace JSH.Device.Controls
         protected CancellationTokenSource CTS { get; set; } = new CancellationTokenSource();
 
         public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift, value); }
+        public int DeviceId { get => deviceId; set => SetProperty(ref deviceId, value); }
         protected void BtnStop_Click(object sender, RoutedEventArgs e)
         {
 
@@ -139,6 +141,7 @@ namespace JSH.Device.Controls
             }
             if (!SelfCheck())
             {
+                Stop();
                 return;
             }
             recordTime = DateTime.Now;
@@ -150,15 +153,19 @@ namespace JSH.Device.Controls
                 {
                     try
                     {
-                        Run();
-                        UpdateProductionInfo();
-                        await Task.Delay(800,token);
+                        if (FMSHeart())
+                        {
+                            Run();
+                            UpdateProductionInfo();
+                            ClearProductionH();
+                            await Task.Delay(800, token);
+                        }
                     }
                     catch (SqlSugar.SqlSugarException) { }
                     catch (OperationCanceledException) { }
                     catch (Exception ex)
                     {
-                        ShowError($"运行时错误！停止运行\r\n{ex.Message}");
+                        ShowError($"运行时错误！停止运行\r\n{ex.GetExceptionString()}");
                         Stop();
                         IsRunning = false;
                         break;
@@ -171,7 +178,7 @@ namespace JSH.Device.Controls
 
 
         #endregion
-
+        private int deviceId;
         /*信号点*/
         private ObservableCollection<SignalItem> pCtoPLC;
         private ObservableCollection<SignalItem> pLCtoPC;
@@ -213,21 +220,95 @@ namespace JSH.Device.Controls
         /// 只管实现主要逻辑，线程已经开好了
         /// </summary>
         protected abstract void Run();
-
+        #region 设备连接
+        protected Result<T> ConnectTarget<T>(Communication.Configs.ConfigBase configBase) where T : CommunicationBase, new()
+        {
+            Result<T> result = new Result<T>();
+            try
+            {
+                var value = Activator.CreateInstance(typeof(T), configBase) as T;
+                if (!configBase.Enanble)
+                {
+                    result.Content = value;
+                    result.Message = $"[{configBase.DeviceName}]未启用，连接失败！";
+                    result.IsSuccess = true;
+                    return result;
+                }
+                var cntResult = value.Connect();
+                result.IsSuccess = value.IsConnected;
+                result.Message = $"[{configBase.DeviceName}]连接{value.IsConnected.GetBoolString()},{cntResult.Message}";
+                result.Content = value;
+                return result;
+            }
+            catch (Exception ex)
+            {
+                result.IsSuccess = false;
+                result.Message = $"与{configBase.DeviceName}通信出现未知错误,'{ex.Message}'";
+                return result;
+            }
+        }
+        protected bool ConnectDevice<T>(ref CommunicationBase comm, Communication.Configs.ConfigBase configBase) where T : CommunicationBase, new()
+        {
+            var connect = ConnectTarget<T>(configBase);
+            if (!connect.IsSuccess)
+            {
+                ShowMsg($"{connect.Message} ");
+                return false;
+            }
+            ShowMsg($"{connect.Message} ");
+            comm = connect.Content;
+            return true;
+        }
+        protected bool ConnectScan<T>(ref BarcodeReader reader, TCPConfig config) where T : BarcodeReader
+        {
+            reader = Activator.CreateInstance(typeof(T), config) as T;
+            if (!reader.Connection(out string msg))
+            {
+                ShowMsg($"{config}{msg} ");
+                return false;
+            }
+            ShowMsg($"{config}{msg} ");
+            return true;
+        }
+        #endregion
         protected void UpdateProductionInfo()
         {
 
             {
                 var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
-                var good = GlobalPara.BaseDA.GetProductionCount(1, 1);
-                var bad = GlobalPara.BaseDA.GetProductionCount(1, 2);
-                var ppm = GlobalPara.BaseDA.GetLastMinDevicePPMById(1);
+                var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
+                var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 3);
+                var ppm = GlobalPara.BaseDA.GetLastMinDevicePPMById(DeviceId, 1);
                 PPM = ppm;
                 GoodCount = good;
                 BadCount = bad;
                 RunDuration = time < 0.1 ? 0.1 : time;
             }
 
+        }
+        protected void ClearProductionH()
+        {
+            GlobalPara.BaseDA.ClearProductionAndTestAndAlarmH();
+        }
+        protected bool FMSHeart()
+        {
+            try
+            {
+                var s = GlobalPara.FMSApi.GetHeart();
+                if (s.code == 200)
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                ShowError($"FMS心跳断开");
+                return false;
+            }
         }
         /// <summary>
         /// 上传设备信息
@@ -315,65 +396,147 @@ namespace JSH.Device.Controls
         /// <param name="commPLC"></param>
         protected void ReadAlarm(List<wcs_alarm_dic> dics, CommunicationBase commPLC)
         {
-            if(Alarms == null || Alarms.Count == 0)
+            if (Alarms == null || Alarms.Count == 0)
             {
                 Alarms = dics;
             }
-            if(dics == null || dics.Count == 0) { return; }
-            var groupDB = Alarms.GroupBy(a =>
-            {
-                var parts = a.SignalDB.Split('.');
-                return parts.Length > 2 ? $"{parts[0]}.{parts[1]}" : parts[0];
-            }).ToDictionary(g => g.Key, g => g.ToList());
 
-            foreach (var db in groupDB)
+            if (dics == null || dics.Count == 0) { return; }
+            ushort bytelength = (1440 + 7) / 8;
+            var reader1 = commPLC.Read(new ReadFormat() { Address = "DB21.0", Length = bytelength, TypeCode = AddressType.Byte });
+            if (reader1.IsSuccess)
             {
-                
-                var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Byte });
-                if (!reader.IsSuccess)
+                byte[] data = (byte[])reader1.Results;
+                bool[] boolArray = new bool[1440];
+                for (int i = 0; i < 1440; i++)
                 {
-                    ShowError(reader.Message);
-                    continue;
-                }
-                byte byteValue = reader.Result.CastTo<byte>(0); 
-
-                for (int j = 0; j < db.Value.Count; j++)
-                {
-                    var alarmInfo = db.Value[j];
-                    bool isAlarm = ((byteValue >> j) & 0x01) == 1;
-                    if (isAlarm)
+                    boolArray[i] = (data[i / 8] & (1 << (i % 8))) != 0;
+                    if (boolArray[i])
                     {
-                        if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() == 0)
+                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() == 0)
                         {
                             App.Current?.Dispatcher.Invoke(() =>
                             {
                                 AlarmStr.Add(new AlarmData()
                                 {
-                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{alarmInfo.AlarmInfo}",
-                                    ID = alarmInfo.ID,
+                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{dics[i].AlarmInfo}",
+                                    ID = dics[i].ID,
                                     AlarmTime = DateTime.Now,
                                 });
                                 //存入数据库
-                                GlobalPara.BaseDA.AlarmStart(alarmInfo);
+                                GlobalPara.BaseDA.AlarmStart(dics[i]);
                             });
                         }
                     }
                     else
                     {
-                        if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() > 0)
+                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() > 0)
                         {
                             App.Current?.Dispatcher.Invoke(() =>
                             {
-                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == alarmInfo.ID).First());
+                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == dics[i].ID).First());
                             });
                             //存入数据库
-                            GlobalPara.BaseDA.AlarmEnd(alarmInfo);
+                            GlobalPara.BaseDA.AlarmEnd(dics[i]);
                         }
                     }
                 }
-                 
                 PlcInAlarm = AlarmStr.Count > 0;
             }
+            //foreach (var item in dics)
+            //{
+            //    var reader = commPLC.Read(new ReadFormat() { Address = item.SignalDB, Length = 1, TypeCode = AddressType.Boolean });
+            //    if (!reader.IsSuccess)
+            //    {
+            //        ShowError(reader.Message);
+            //        continue;
+            //    }
+            //    if ((bool)reader.Result)
+            //    {
+            //        if (AlarmStr.Where(a => a.ID == item.ID).Count() == 0)
+            //        {
+            //            App.Current?.Dispatcher.Invoke(() =>
+            //            {
+            //                AlarmStr.Add(new AlarmData()
+            //                {
+            //                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{item.AlarmInfo}",
+            //                    ID = item.ID,
+            //                    AlarmTime = DateTime.Now,
+            //                });
+            //                //存入数据库
+            //                GlobalPara.BaseDA.AlarmStart(item);
+            //            });
+            //        }
+            //    }
+            //    else
+            //    {
+            //        if (AlarmStr.Where(a => a.ID == item.ID).Count() > 0)
+            //        {
+            //            App.Current?.Dispatcher.Invoke(() =>
+            //            {
+            //                AlarmStr.Remove(AlarmStr.Where(a => a.ID == item.ID).First());
+            //            });
+            //            //存入数据库
+            //            GlobalPara.BaseDA.AlarmEnd(item);
+            //        }
+            //    }
+            //    PlcInAlarm = AlarmStr.Count > 0;
+            //}
+
+            //var groupDB = Alarms.GroupBy(a =>
+            //{
+            //    var parts = a.SignalDB.Split('.');
+            //    return parts.Length > 2 ? $"{parts[0]}.{parts[1]}" : parts[0];
+            //}).ToDictionary(g => g.Key, g => g.ToList());
+
+            //foreach (var db in groupDB)
+            //{
+
+            //    var reader = commPLC.Read(new ReadFormat() { Address = db.Key, TypeCode = AddressType.Byte });
+            //    if (!reader.IsSuccess)
+            //    {
+            //        ShowError(reader.Message);
+            //        continue;
+            //    }
+            //    byte byteValue = reader.Result.CastTo<byte>(0); 
+
+            //    for (int j = 0; j < db.Value.Count; j++)
+            //    {
+            //        var alarmInfo = db.Value[j];
+            //        bool isAlarm = ((byteValue >> j) & 0x01) == 1;
+            //        if (isAlarm)
+            //        {
+            //            if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() == 0)
+            //            {
+            //                App.Current?.Dispatcher.Invoke(() =>
+            //                {
+            //                    AlarmStr.Add(new AlarmData()
+            //                    {
+            //                        AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{alarmInfo.AlarmInfo}",
+            //                        ID = alarmInfo.ID,
+            //                        AlarmTime = DateTime.Now,
+            //                    });
+            //                    //存入数据库
+            //                    GlobalPara.BaseDA.AlarmStart(alarmInfo);
+            //                });
+            //            }
+            //        }
+            //        else
+            //        {
+            //            if (AlarmStr.Where(a => a.ID == alarmInfo.ID).Count() > 0)
+            //            {
+            //                App.Current?.Dispatcher.Invoke(() =>
+            //                {
+            //                    AlarmStr.Remove(AlarmStr.Where(a => a.ID == alarmInfo.ID).First());
+            //                });
+            //                //存入数据库
+            //                GlobalPara.BaseDA.AlarmEnd(alarmInfo);
+            //            }
+            //        }
+            //    }
+
+            //    PlcInAlarm = AlarmStr.Count > 0;
+            //}
         }
         #endregion
 

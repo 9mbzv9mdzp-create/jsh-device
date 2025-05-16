@@ -48,7 +48,7 @@ namespace JSH.Device.Tools.ScannerBase
             for (int i = 0; i < 5; i++)
             {
                 var result = reader.ReadBytes(Config.Station, 0, 0, 15, ref datas_r);//这里同理，起始地址为0-35
-                code = Encoding.UTF8.GetString(datas_r);
+                code = Encoding.UTF8.GetString(datas_r).Replace("\n", "").Replace("\t", "").Replace("\r", "").Replace("\0", "").Trim();
                 ShowMsg($"第[{i + 1}]次获取条码[{code}]");
                 if (result == Status_enum.SUCCESS)
                 {

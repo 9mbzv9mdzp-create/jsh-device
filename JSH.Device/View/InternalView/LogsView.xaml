@@ -48,7 +48,7 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <ScrollViewer Cursor="">
+                        <ScrollViewer Name="SvText" Cursor="">
                             <TextBox x:Name="ContentTextBox" Grid.Column="1"  Margin="15" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"  AcceptsReturn="True" FontSize="16"  Background="{StaticResource BackColor}" Cursor="IBeam" IsReadOnly="True"/>
                         </ScrollViewer>
                     </Grid>

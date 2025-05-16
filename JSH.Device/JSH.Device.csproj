@@ -271,11 +271,13 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Configs\ConfigBase.cs" />
+    <Compile Include="Configs\FullscanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\OCVSortRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\SortRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
@@ -293,9 +295,13 @@
     <Compile Include="Tools\Helper\FMSApiHelper.cs" />
     <Compile Include="Tools\Helper\Models\DeviceInfo.cs" />
     <Compile Include="Tools\Helper\Models\DeviceState.cs" />
+    <Compile Include="Tools\Helper\Models\fmsCellResult.cs" />
+    <Compile Include="Tools\Helper\Models\fmsCheckBattery.cs" />
+    <Compile Include="Tools\Helper\Models\fmsCheckTray.cs" />
     <Compile Include="Tools\Helper\Models\fmsMultiCellWithTray.cs" />
     <Compile Include="Tools\Helper\Models\fmsSelectDataResultList.cs" />
     <Compile Include="Tools\Helper\Models\Response.cs" />
+    <Compile Include="Tools\Helper\Models\SysTrayStatusTable.cs" />
     <Compile Include="Tools\Helper\Models\wcsDeviceConfigDetail.cs" />
     <Compile Include="Tools\Helper\Models\wcsScannerH.cs" />
     <Compile Include="Tools\Helper\WCSApiHelper.cs" />

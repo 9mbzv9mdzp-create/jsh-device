@@ -17,7 +17,7 @@ namespace Communication.Configs
         public int ReceiveTimeOut { get; set; } = 1000;
         public override string ToString()
         {
-            return $"{DeviceName}.{IP}.{Port}";
+            return $"{DeviceName}.{IP}:{Port}";
         }
     }
 }

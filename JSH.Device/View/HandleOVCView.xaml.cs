@@ -987,6 +987,7 @@ namespace JSH.Device.View
         protected override void BackWork()
         {
             if (config == null) return;
+            if (!IsRunning) return; 
             AutoSwitchShifts(config);
             foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
             {

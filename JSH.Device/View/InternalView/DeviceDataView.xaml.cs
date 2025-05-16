@@ -33,7 +33,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace JSH.Device.View.InternalView
 {
-    public class DeviceData: ViewModelBase
+    public class DeviceData : ViewModelBase
     {
         //todo:构建显示数据
         private DataTable dt;
@@ -41,20 +41,21 @@ namespace JSH.Device.View.InternalView
         private DataTable dt3;
         public int DeviceId;
         public DataTable Dt { get => dt; set => SetProperty(ref dt, value); }
-        public DataTable Dt2 { get =>dt2; set => SetProperty(ref dt2, value); }
+        public DataTable Dt2 { get => dt2; set => SetProperty(ref dt2, value); }
         public DataTable Dt3 { get => dt3; set => SetProperty(ref dt3, value); }
 
-      
+
     }
     /// <summary>
     /// DeviceDataView.xaml 的交互逻辑
     /// </summary>
-    public partial class DeviceDataView : VMControl,IAutoInjectTransient
+    public partial class DeviceDataView : VMControl, IAutoInjectTransient
     {
         private DeviceData data;
-
-        public DeviceData Data { get => data; private set => SetProperty(ref data,value); }
-        public DeviceDataView():base()
+        private int isallselect = 0;
+        private int isallAlarmselect = 0;
+        public DeviceData Data { get => data; private set => SetProperty(ref data, value); }
+        public DeviceDataView() : base()
         {
             InitializeComponent();
             Loaded += (s, e) =>
@@ -63,9 +64,11 @@ namespace JSH.Device.View.InternalView
                 {
                     ShowError("加载失败,传入的DataContext不是 `DeviceData`");
                     return;
-                } 
+                }
                 Data = data;
                 TabItemDisplay();
+                isallselect = 0;
+                isallAlarmselect = 0;
             };
         }
         #region UI事件 
@@ -85,6 +88,8 @@ namespace JSH.Device.View.InternalView
                 s = GlobalPara.BaseDA.GetDTOCVSortH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             else if (Data.DeviceId == 121)//容量拆盘
                 s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 122)//面扫校验
+                s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
@@ -94,16 +99,16 @@ namespace JSH.Device.View.InternalView
                 GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
                 return;
             }
-            if (Data.Dt.Select("IsSelected = 1").Count() > 20)
+            if (Data.Dt.Select("IsSelected = 1").Count() > 36)
             {
-                GlobalPara.ShowSnackbar("提示", "一次最多上传20条数据", false);
+                GlobalPara.ShowSnackbar("提示", "一次最多上传36条数据", false);
             }
             else if (Data.Dt.Select("IsSelected = 1").Count() == 0)
             {
                 GlobalPara.ShowSnackbar("提示", "勾选复选框上传数据", false);
             }
             else
-            { 
+            {
                 ReUpLoad(Data.Dt.Select("IsSelected=1").ToList());
             }
         }
@@ -148,6 +153,24 @@ namespace JSH.Device.View.InternalView
             {
                 ExportToExcel(Data.Dt, Data.Dt.Select("IsSelected = 1").ToList());
             }
+        }
+        private void AllSelect_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (DataRow item in Data.Dt.Rows)
+            {
+                if (isallselect == 0)
+                {
+                    item["IsSelected"] = 1;
+                }
+                else
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
+            if (isallselect == 1)
+                isallselect = 0;
+            else
+                isallselect = 1;
         }
 
         #endregion
@@ -204,8 +227,8 @@ namespace JSH.Device.View.InternalView
         #region AlarmData
         private void SearchAlarmData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId,AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text); 
-            Data.Dt3 = s; 
+            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId, AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
+            Data.Dt3 = s;
         }
         private void AlarmCheckBox_Checked(object sender, RoutedEventArgs e)
         {
@@ -246,6 +269,24 @@ namespace JSH.Device.View.InternalView
             {
                 ExportToExcel(Data.Dt3, Data.Dt3.Select("IsSelected = 1").ToList());
             }
+        }
+        private void AllAlarmSelect_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (DataRow item in Data.Dt.Rows)
+            {
+                if (isallAlarmselect == 0)
+                {
+                    item["IsSelected"] = 1;
+                }
+                else
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
+            if (isallAlarmselect == 1)
+                isallAlarmselect = 0;
+            else
+                isallAlarmselect = 1;
         }
 
         #endregion
@@ -303,7 +344,7 @@ namespace JSH.Device.View.InternalView
         }
         void ReUpLoad(List<DataRow> dataRows)
         {
-            List<CollectData> datas=new List<CollectData>();
+            List<CollectData> datas = new List<CollectData>();
             foreach (DataRow row in dataRows)
             {
                 if (Data.DeviceId == 0)
@@ -335,7 +376,7 @@ namespace JSH.Device.View.InternalView
                         Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView.HandleConfigPath).MessPara,
                     });
                 }
-                else if(Data.DeviceId == 2)
+                else if (Data.DeviceId == 2)
                 {
 
                 }
@@ -355,4 +396,3 @@ namespace JSH.Device.View.InternalView
         #endregion
     }
 }
-    

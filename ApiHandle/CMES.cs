@@ -17,6 +17,9 @@ using ParameterDataType = ApiHandle.MiDataCollectForProcessLotForEachService.Par
 using machineIntegrationParametricData = ApiHandle.MiDataCollectForProcessLotForEachService.machineIntegrationParametricData;
 using ApiHandle.CtiGetCurrentProcessLotResultService;
 using ApiHandle.KmedianService;
+using ApiHandle.MiBindSFCintoTrayService;
+using ApiHandle.MiCheckProcessLotService;
+using ApiHandle.MiCheckSFCStatusExService;
 
 namespace ApiHandle
 {
@@ -703,6 +706,383 @@ namespace ApiHandle
             ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
                             iRtn == 99 ? ResultOption.参数设置异常 :
                             iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+
+        /// <summary>
+        /// 检验托盘合法性
+        /// </summary>
+        /// <param name="sTrayID">托盘条码</param>
+        /// <param name="sMsg">返回调用信息</param>
+        /// <returns></returns>
+        public ResultOption miCheckProcessLot(string sTrayID, out string mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = "";
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+
+            StringBuilder sParamMsg = new StringBuilder();
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                string[] tempCellFlag = sCellFlag.Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries);
+                string[] tempMescode = new string[tempCellFlag.Length];
+                for (int i = 0; i < tempCellFlag.Length; i++)
+                {
+
+                    string tempMsg = "";
+                    stopWatch.Restart();
+                    Dictionary<string, string> param = new Dictionary<string, string>();
+                    string interfaceName = "miCheckProcessLot";
+                    param = GetInterFaceConfigByMySql(tempCellFlag[i], interfaceName);
+                    if (param.Keys.Count == 0)
+                    {
+                        tempMsg = "托盘" + sTrayID + "对应的绑定电芯前13位" + tempCellFlag[i] + " 接口参数未设置！";
+                        sMsg += tempMsg;
+                        iRtn = 99;
+                    }
+
+                    if (string.IsNullOrEmpty(tempMsg))
+                    {
+                        MiCheckProcessLotServiceService wsProxy = new MiCheckProcessLotServiceService();
+                        try
+                        {
+                            wsProxy.Credentials = new System.Net.NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);      //验证信息
+                            wsProxy.PreAuthenticate = true;
+                            wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;//超时时间，单位是毫秒。
+                            wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                            checkProcessLotRequest Request = new checkProcessLotRequest();
+                            Request.site = param[getVarName(p => cfparam.site)];// "2001";
+                            Request.processLot = sTrayID;//"G3800005";
+                            sParamMsg.AppendFormat("<processLot:{0}><site:{1}>", sTrayID, Request.site);
+                            miCheckProcessLot chkProcessLot = new miCheckProcessLot();
+                            chkProcessLot.Request = Request;
+
+                            miCheckProcessLotResponse Response = new miCheckProcessLotResponse();
+                            Response = wsProxy.miCheckProcessLot(chkProcessLot);
+                            tempMsg = Response.@return.message;
+                            string sRtn = Response.@return.code;
+                            //mescode = sRtn;
+                            tempMescode[i] = sRtn;
+                            int iTempRtn = -1;
+                            if (!int.TryParse(sRtn, out iTempRtn))
+                            {
+                                tempMsg = string.Format("<Rtncode:{0}><RtnMessage:{1}>\r\n", sRtn, tempMsg);
+                            }
+                            iRtn = iTempRtn;
+                            if (iRtn != 0)
+                            {
+                                sMsg += tempMsg;
+                                //break;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            tempMsg = ex.Message;
+                            sMsg += tempMsg;
+                            iRtn = 102;
+                            //break;
+                        }
+                        finally
+                        {
+                            wsProxy.Dispose();
+
+                        }
+                    }
+
+                    foreach (var item in tempMescode)
+                    {
+                        mescode += item + "-";
+                    }
+                    mescode = mescode.TrimEnd(new char[] { '-' });
+                    ts = stopWatch.ElapsedMilliseconds;
+                    stopWatch.Stop();
+                    saveLog.saveMesLog("miCheckProcessLot", sTrayID, ts, sParamMsg.ToString(), iRtn.ToString(), tempMsg);
+                    System.Threading.Thread.Sleep(200);
+                }
+
+
+            }
+            else
+            {
+                ts = stopWatch.ElapsedMilliseconds;
+                stopWatch.Stop();
+                saveLog.saveMesLog("miCheckProcessLot", sTrayID, ts, sParamMsg.ToString(), iRtn.ToString(), sMsg);
+            }
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                                   iRtn == 99 ? ResultOption.参数设置异常 :
+                                   iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+        /// <summary>
+        /// 校验电芯合法性
+        /// </summary>
+        /// <param name="sBattCode">电芯条码</param>
+        /// <param name="sMsg">返回调用信息</param>
+        /// <returns></returns>
+        public ResultOption miCheckSFCStatus(string sBattCode, string interfaceName, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = -1;
+            StringBuilder sParamMsg = new StringBuilder();
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            {
+                if (sBattCode == null || sBattCode.Length == 0)
+                {
+                    sMsg = "输入电芯条码不能为空";
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(sMsg))
+                    {
+                        if (!string.IsNullOrEmpty(sCellFlag))
+                        {
+                            param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                            if (param.Keys.Count == 0)
+                            {
+                                sMsg = "接口参数未设置！";
+                            }
+                        }
+                        else
+                        {
+                            sMsg = "输入电芯" + sBattCode + "未设置mes标志位或与托盘绑定的标志位 " + sCellFlag;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+            }
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                MiCheckSFCStatusExServiceService wsProxy = new MiCheckSFCStatusExServiceService();
+                try
+                {
+                    stopWatch.Start();
+                    wsProxy.Credentials = new System.Net.NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);      //验证信息
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]); //50000;//超时时间，单位是毫秒。
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// + GetUrlLast(wsProxy.Url);
+
+                    changeSFCStatusExRequest Request = new changeSFCStatusExRequest();
+                    Request.site = param[getVarName(p => cfparam.site)];// "2001";
+                    Request.operation = param[getVarName(p => cfparam.operation)];// "STADB1";
+                    Request.operationRevision = param[getVarName(p => cfparam.operationRevision)];// "#";
+                    Request.sfc = sBattCode;// "15F7062A2681";
+                    sParamMsg.AppendFormat("<sfc:{0}><site:{1}><operation:{2}><operationrevision:{3}>", sBattCode, Request.site, Request.operation, Request.operationRevision);
+                    miCheckSFCStatusEx miChkSFCStatusEx = new miCheckSFCStatusEx();
+                    miChkSFCStatusEx.ChangeSFCStatusExRequest = Request;
+
+                    miCheckSFCStatusExResponse Response = wsProxy.miCheckSFCStatusEx(miChkSFCStatusEx);
+                    sMsg = Response.@return.message;
+                    iRtn = Response.@return.code;
+                    mescode = iRtn;
+                }
+                catch (Exception ex)
+                {
+                    sMsg = ex.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+            ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+            saveLog.saveMesLog("miCheckSFCStatusEx", sBattCode, ts, sParamMsg.ToString(), iRtn.ToString(), sMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                                   iRtn == 99 ? ResultOption.参数设置异常 :
+                                   iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+        /// <summary>
+        /// 电芯绑定托盘 0=ok
+        /// </summary>
+        /// <param name="sTrayID">被绑定的托盘条码</param>
+        /// <param name="sBatt">要绑定的电芯条码</param>
+        /// <param name="iPosition">绑定通道</param>
+        /// <param name="sMsg"></param>
+        /// <returns></returns>
+        public ResultOption MiBindSFCintoTray(string sTrayID, string interfaceName, string sBatt, int iPosition, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = -1;
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            {
+                if (sTrayID == null || sTrayID.Length == 0)
+                {
+                    sMsg = "输入托盘条码不能为空";
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(sMsg))
+                    {
+                        if (!string.IsNullOrEmpty(sCellFlag))
+                        {
+                            param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                            if (param.Keys.Count == 0)
+                            {
+                                sMsg = "接口参数未设置！";
+                            }
+                        }
+                        else
+                        {
+                            sMsg = "输入托盘" + sTrayID + "未找到任何绑定的电芯条码,请确定该托盘是否经由设备绑盘或手动录入托盘与电芯的关系到数据库中" + sCellFlag;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+            }
+            string sParamMsg = "";
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                MiBindSFCintoTrayServiceService wsProxy = new MiBindSFCintoTrayServiceService();
+                try
+                {
+                    wsProxy.Credentials = new System.Net.NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);      //验证信息
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;//超时时间，单位是毫秒。
+
+                    bindSFCintoTrayRequest Request = new bindSFCintoTrayRequest();
+                    Request.mode = MiBindSFCintoTrayService.ModeTrayMatrix.COLUMNFIRST;
+                    Request.position = iPosition;
+                    Request.sfc = sBatt;// "15F7062A2694";
+                    Request.site = param[getVarName(p => cfparam.site)]; //"2001";
+                    Request.trayId = sTrayID;//"G3800005";
+
+                    miBindSFCintoTray miBdSFCintoTray = new miBindSFCintoTray();
+                    miBdSFCintoTray.BindSFCintoTrayRequest = Request;
+                    sParamMsg = string.Format("<site:{0}><traycode:{1}><sfc:{2}><position:{3}><mode:{4}>", param[getVarName(p => cfparam.site)], sTrayID, sBatt, iPosition, Request.mode.ToString());
+                    miBindSFCintoTrayResponse Response = wsProxy.miBindSFCintoTray(miBdSFCintoTray);
+                    sMsg = Response.@return.message;
+                    iRtn = Response.@return.code;
+                    mescode = iRtn;
+                }
+                catch (Exception ex)
+                {
+                    sMsg = ex.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+            ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+
+            saveLog.saveMesLog("miBindSFCintoTray", sTrayID, ts, sParamMsg, iRtn.ToString(), sMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                                iRtn == 99 ? ResultOption.参数设置异常 :
+                                iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+        }
+        /// <summary>
+        /// MES移除托盘中指定的电芯条码即解绑，0成功，>0失败
+        /// </summary>
+        /// <param name="trayID">托盘条码</param>
+        /// <param name="cellName">电芯条码</param>
+        /// <param name="sMsg">移除成功为空，否则返回错误信息</param>
+        /// <returns></returns>
+        public ResultOption RemoveCellFromTray(string trayID, string interfaceName, string cellName, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = 0;
+            sMsg = "";
+            mescode = -1;
+            string sParamMsg = "";
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            try
+            {
+                if (trayID == null || trayID.Length == 0)
+                {
+                    sMsg = "输入托盘条码不能为空";
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(sMsg))
+                    {
+                        if (!string.IsNullOrEmpty(sCellFlag))
+                        {
+                            param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                            if (param.Keys.Count == 0)
+                            {
+                                sMsg = "接口参数未设置！";
+                            }
+                        }
+                        else
+                        {
+                            sMsg = "输入托盘" + trayID + "未找到任何绑定的电芯条码,请确定该托盘是否经由设备绑盘或手动录入托盘与电芯的关系到数据库中" + sCellFlag;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sMsg = ex.Message;
+            }
+            if (string.IsNullOrEmpty(sMsg))
+            {
+                CellTestIntegrationServiceService wsProxy = new CellTestIntegrationServiceService();
+                try
+                {
+                    NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
+                    stopWatch.Start();
+                    wsProxy.Credentials = verifiedLogon;
+                    wsProxy.PreAuthenticate = true;
+                    wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                    removeCellFromTrayId removebattcell = new removeCellFromTrayId();
+                    removebattcell.SfcRemovalRequest = new sfcRemovalRequest();
+                    removebattcell.SfcRemovalRequest.site = param[getVarName(p => cfparam.site)];// "2001";
+                    removebattcell.SfcRemovalRequest.processLot = trayID;
+                    removebattcell.SfcRemovalRequest.sfc = cellName;
+                    sParamMsg = string.Format("<site:{0}><traycode:{1}><sfc:{2}>", param[getVarName(p => cfparam.site)], trayID, cellName);
+                    sfcRemovalResponse response = wsProxy.removeCellFromTrayId(removebattcell).@return;
+                    sMsg = response.message;
+                    iRtn = response.code;
+                    mescode = iRtn;
+                }
+                catch (Exception ex)
+                {
+                    sMsg = ex.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+            }
+            ts = stopWatch.ElapsedMilliseconds;
+            stopWatch.Stop();
+
+
+            saveLog.saveMesLog("removeCellFromTrayId", trayID, ts, sParamMsg, iRtn.ToString(), sMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                               iRtn == 99 ? ResultOption.参数设置异常 :
+                               iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
             return rtnResult;
         }
         private Dictionary<string,string> GetInterFaceConfigByMySql(string cellFlag,string interfaceName)
