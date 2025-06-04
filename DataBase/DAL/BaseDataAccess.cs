@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using SqlSugar;
 using System.Data;
+using System.Collections.ObjectModel;
 
 namespace DataBase.DAL
 { 
@@ -1855,6 +1856,451 @@ namespace DataBase.DAL
                }).ToList()).ExecuteCommand() > 0;
         }
         #endregion
+        #region 自动OCV
+        /// <summary>
+        /// 获取OCV测试数据
+        /// </summary>
+        /// <param name="ChannelCount"></param>
+        /// <returns></returns>
+        public ObservableCollection<fast_ocv_test> GetOcvTest(int ChannelCount)
+        {
+            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
+        }
+        /// <summary>
+        /// 添加托盘，电芯条码
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        /// <returns></returns>
+        public ObservableCollection<fast_ocv_test> AddOCVBattCodes(ObservableCollection<fast_ocv_test> ocvdata)
+        {
+            foreach (var item in ocvdata)
+            {
+                Db.Updateable<fast_ocv_test>().SetColumns(it => new fast_ocv_test
+                {
+                    BatteryCode = item.BatteryCode,
+                    TrayCode = item.TrayCode,
+                    Result = item.Result,
+                }).Where(x => x.ChannelNo == item.ChannelNo).ExecuteCommand();
+            }
+            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ocvdata.Count).ToList());
+        }
+        /// <summary>
+        /// 添加历史测试记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVTestH(ObservableCollection<fast_ocv_test> ocvdata)
+        {
+            foreach (var item in ocvdata)
+            {
+                Db.Insertable<fast_ocv_test_h>(new fast_ocv_test_h
+                {
+                    TrayCode = item.TrayCode,
+                    BatteryCode = item.BatteryCode,
+                    Result = item.Result,
+                    ChannelNo = item.ChannelNo,
+                    Voltage = item.Voltage,
+                    Resistance = item.Resistance,
+                    CellTemperature = item.CellTemperature,
+                    EnvTemperature = item.EnvTemperature,
+                    NegativePoleV = item.NegativePoleV,
+                    PositivePoleV = item.PositivePoleV,
+                    TestTime = item.TestTime,
+                }).ExecuteCommand();
+            }
+        }
+        #region DeviceData
+        /// <summary>
+        /// 获取OCV历史测试数据
+        /// </summary>
+        /// <param name="traycode"></param>
+        /// <param name="batterycode"></param>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public DataTable GetDTFastOcvTestH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<fast_ocv_test_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        BatteryCode = x.BatteryCode,
+                        ChannelNo = x.ChannelNo,
+                        Voltage = x.Voltage,
+                        Resistance = x.Resistance,
+                        NegativePoleV = x.NegativePoleV,
+                        PositivePoleV = x.PositivePoleV,
+                        CellTemperature = x.CellTemperature,
+                        EnvTemperature = x.EnvTemperature,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["Voltage"].ColumnName = "极柱电压";
+                    dt.Columns["Resistance"].ColumnName = "电阻";
+                    dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+                    dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+                    dt.Columns["CellTemperature"].ColumnName = "电池温度";
+                    dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["Result"].ColumnName = "测试结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                BatteryCode = x.BatteryCode,
+                ChannelNo = x.ChannelNo,
+                Voltage = x.Voltage,
+                Resistance = x.Resistance,
+                NegativePoleV = x.NegativePoleV,
+                PositivePoleV = x.PositivePoleV,
+                CellTemperature = x.CellTemperature,
+                EnvTemperature = x.EnvTemperature,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["Voltage"].ColumnName = "极柱电压";
+            dt.Columns["Resistance"].ColumnName = "电阻";
+            dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+            dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+            dt.Columns["CellTemperature"].ColumnName = "电池温度";
+            dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Result"].ColumnName = "测试结果";
+            return dt;
+        }
+
+        /// <summary>
+        /// 获取历史校准数据
+        /// </summary>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public DataTable GetDTFastOcvMasterH(string startTime, string endTime)
+        {
+            var list = Db.Queryable<fast_ocv_master_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        ChannelNo = x.ChannelNo,
+                        NormValue = x.NormValue,
+                        TestValue = x.TestValue,
+                        ErrorSet = x.ErrorSet,
+                        AllowErrorSet = x.AllowErrorSet,
+                        Result = x.Result,
+                        TestTime = x.TestTime,
+                        OffSet = x.OffSet
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["NormValue"].ColumnName = "标准值";
+                    dt.Columns["TestValue"].ColumnName = "测量值";
+                    dt.Columns["ErrorSet"].ColumnName = "实际误差";
+                    dt.Columns["AllowErrorSet"].ColumnName = "允许误差";
+                    dt.Columns["Result"].ColumnName = "测量结果";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["OffSet"].ColumnName = "补偿值";
+
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                ChannelNo = x.ChannelNo,
+                NormValue = x.NormValue,
+                TestValue = x.TestValue,
+                ErrorSet = x.ErrorSet,
+                AllowErrorSet = x.AllowErrorSet,
+                Result = x.Result,
+                TestTime = x.TestTime,
+                OffSet = x.OffSet
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["NormValue"].ColumnName = "标准值";
+            dt.Columns["TestValue"].ColumnName = "测量值";
+            dt.Columns["ErrorSet"].ColumnName = "实际误差";
+            dt.Columns["AllowErrorSet"].ColumnName = "允许误差";
+            dt.Columns["Result"].ColumnName = "测量结果";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["OffSet"].ColumnName = "补偿值";
+            return dt;
+        }
+
+        /// <summary>
+        /// 获取历史清零数据
+        /// </summary>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public DataTable GetDTFastOcvClearH(string startTime, string endTime)
+        {
+            var list = Db.Queryable<fast_ocv_clear_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        ChannelNo = x.ChannelNo,
+                        NormValue = x.NormValue,
+                        TestValue = x.TestValue,
+                        Result = x.Result,
+                        MeanValue = x.MeanValue,
+                        TestTime = x.TestTime
+
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["NormValue"].ColumnName = "标准值";
+                    dt.Columns["TestValue"].ColumnName = "测量值";
+                    dt.Columns["Result"].ColumnName = "测量结果";
+                    dt.Columns["MeanValue"].ColumnName = "均值";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                ChannelNo = x.ChannelNo,
+                NormValue = x.NormValue,
+                TestValue = x.TestValue,
+                Result = x.Result,
+                MeanValue = x.MeanValue,
+                TestTime = x.TestTime,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["NormValue"].ColumnName = "标准值";
+            dt.Columns["TestValue"].ColumnName = "测量值";
+            dt.Columns["Result"].ColumnName = "测量结果";
+            dt.Columns["MeanValue"].ColumnName = "均值";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            return dt;
+        }
+        #endregion
+        /// <summary>
+        /// 清空测试数据
+        /// </summary>
+        /// <param name="ChannelCount"></param>
+        /// <returns></returns>
+        public ObservableCollection<fast_ocv_test> ClearOcvTest(int ChannelCount)
+        {
+            Db.Updateable<fast_ocv_test>().SetColumns(it => new fast_ocv_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "",
+                TestTime = DateTime.Now,
+                CellTemperature = 0,
+                EnvTemperature = 0,
+                NegativePoleV = 0,
+                PositivePoleV = 0,
+                Resistance = 0,
+                Voltage = 0
+            }).Where(x => x.ChannelNo <= ChannelCount).ExecuteCommand();
+            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
+        }
+        /// <summary>
+        /// 保存单个电芯数据到本地数据库
+        /// </summary>
+        /// <param name="batt"></param>
+        /// <returns></returns>
+        public bool UpdateBatt(fast_ocv_test batt)
+        {
+            return Db.Updateable<fast_ocv_test>(batt).Where(x => x.ID == batt.ID).ExecuteCommand() > 0;
+        }
+        #region 校准
+        /// <summary>
+        /// 获取OCV校准数据
+        /// </summary> 
+        /// <returns></returns>
+        public ObservableCollection<fast_ocv_master> GetOcvMaster()
+        {
+            return new ObservableCollection<fast_ocv_master>(Db.Queryable<fast_ocv_master>().ToList());
+        }
+        /// <summary>
+        /// 保存校准数据
+        /// </summary>
+        /// <param name="cleardata"></param>
+        public void UpdateMasterData(ObservableCollection<fast_ocv_master> masterdata)
+        {
+            foreach (var item in masterdata)
+            {
+                Db.Updateable<fast_ocv_master>().SetColumns(it => new fast_ocv_master
+                {
+                    TestValue = item.TestValue,
+                    ErrorSet = item.ErrorSet,
+                    OffSet = item.OffSet,
+                    Result = item.Result,
+                    TestTime = item.TestTime,
+                }).Where(x => x.ID == item.ID).ExecuteCommand();
+            }
+        }
+        /// <summary>
+        /// 添加历史校准记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVMasterH(ObservableCollection<fast_ocv_master> masterdata)
+        {
+            foreach (var item in masterdata)
+            {
+                Db.Insertable<fast_ocv_master_h>(new fast_ocv_master_h
+                {
+                    ChannelNo = item.ChannelNo,
+                    NormValue = item.NormValue,
+                    TestValue = item.TestValue,
+                    ErrorSet = item.ErrorSet,
+                    AllowErrorSet = item.AllowErrorSet,
+                    Result = item.Result,
+                    TestTime = item.TestTime,
+                    OffSet = item.OffSet
+                }).ExecuteCommand();
+            }
+        }
+        /// <summary>
+        /// 写入校准允许差值
+        /// </summary>
+        /// <param name="allowError"></param>
+        public void AddMasterAllowErrorSet(float allowError)
+        {
+            Db.Updateable<fast_ocv_master>().SetColumns(it => new fast_ocv_master
+            {
+                AllowErrorSet = allowError
+            }).Where(x => x.ChannelNo > 0).ExecuteCommand();
+        }
+        #endregion
+        #region 清零
+        /// <summary>
+        /// 获取OCV清零数据
+        /// </summary> 
+        /// <returns></returns>
+        public ObservableCollection<fast_ocv_clear> GetOcvClear()
+        {
+            return new ObservableCollection<fast_ocv_clear>(Db.Queryable<fast_ocv_clear>().ToList());
+        }
+        /// <summary>
+        /// 保存清零数据
+        /// </summary>
+        /// <param name="cleardata"></param>
+        public void UpdateClearData(ObservableCollection<fast_ocv_clear> cleardata)
+        {
+            foreach (var item in cleardata)
+            {
+                Db.Updateable<fast_ocv_clear>().SetColumns(it => new fast_ocv_clear
+                {
+                    TestValue = item.TestValue,
+                    MeanValue = item.MeanValue,
+                    Result = item.Result,
+                    TestTime = item.TestTime,
+                }).Where(x => x.ID == item.ID).ExecuteCommand();
+            }
+        }
+        /// <summary>
+        /// 添加历史清零记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVClearH(ObservableCollection<fast_ocv_clear> masterdata)
+        {
+            foreach (var item in masterdata)
+            {
+                Db.Insertable<fast_ocv_clear_h>(new fast_ocv_clear_h
+                {
+                    ChannelNo = item.ChannelNo,
+                    NormValue = item.NormValue,
+                    TestValue = item.TestValue,
+                    Result = item.Result,
+                    MeanValue = item.MeanValue,
+                    TestTime = item.TestTime,
+                }).ExecuteCommand();
+            }
+        }
+        /// <summary>
+        /// 写入清零标准值
+        /// </summary>
+        /// <param name="allowError"></param>
+        public void AddClearNormValue(float normValue)
+        {
+            Db.Updateable<fast_ocv_clear>().SetColumns(it => new fast_ocv_clear
+            {
+                NormValue = normValue
+            }).Where(x => x.ChannelNo > 0).ExecuteCommand();
+        }
+
+        #endregion
+
+        #endregion
+
     }
 }
     

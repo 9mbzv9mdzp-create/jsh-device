@@ -91,6 +91,9 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("参数设置|校准参数")]
         [DisplayName("竖向手动补偿值")]
         public float HandOffsetOd { get; set; }
+        [Category("参数设置|设备参数")]
+        [DisplayName("设备类型")]
+        public string DeviceType { get; set; }
         #endregion
     }
 }

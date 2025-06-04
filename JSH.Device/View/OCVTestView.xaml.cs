@@ -252,7 +252,7 @@ namespace JSH.Device.View
         #endregion
 
         #endregion
-        public FastOCVView()
+        public OCVTestView()
         {
             InitializeComponent();
             if (InDesignMode)
@@ -425,45 +425,7 @@ namespace JSH.Device.View
             SetPage(TrayType);
             mes = new CMES(() => GlobalPara.CATLDA.GetMesConfigDataList());
         }
-        #region 设备连接
-        private Result<T> ConnectTarget<T>(Communication.Configs.ConfigBase configBase) where T : CommunicationBase, new()
-        {
-            Result<T> result = new Result<T>();
-            try
-            {
-                var value = Activator.CreateInstance(typeof(T), configBase) as T;
-                if (!configBase.Enanble)
-                {
-                    result.Content = value;
-                    result.Message = $"[{configBase.DeviceName}]未启用，连接失败！";
-                    result.IsSuccess = true;
-                    return result;
-                }
-                var cntResult = value.Connect();
-                result.IsSuccess = value.IsConnected;
-                result.Message = $"[{configBase.DeviceName}]连接{value.IsConnected.GetBoolString()},{cntResult.Message}";
-                result.Content = value;
-                return result;
-            }
-            catch (Exception ex)
-            {
-                result.IsSuccess = false;
-                result.Message = $"与{configBase.DeviceName}通信出现未知错误,'{ex.Message}'";
-                return result;
-            }
-        }
-        bool ConnectDevice<T>(ref CommunicationBase comm, Communication.Configs.ConfigBase configBase) where T : CommunicationBase, new()
-        {
-            var connect = ConnectTarget<T>(configBase);
-            if (!connect.IsSuccess)
-            {
-                ShowMsg($"{connect.Message} ");
-                return false;
-            }
-            ShowMsg($"{connect.Message} ");
-            comm = connect.Content;
-            return true;
-        }
+        #region 设备连接 
         private bool ConnectMeter(CommunicationBase comm, int signalId, string cmd)
         {
             try

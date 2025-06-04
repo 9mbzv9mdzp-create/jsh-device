@@ -273,6 +273,7 @@
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\FullscanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
+    <Compile Include="Configs\OCVConfig\FastOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
