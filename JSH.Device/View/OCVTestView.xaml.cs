@@ -769,7 +769,10 @@ namespace JSH.Device.View
             #endregion
 
             #region 请求测温
+            if (PLCReqCellTemp)
+            {
 
+            }
             #endregion
 
             #region 请求测试
@@ -795,22 +798,7 @@ namespace JSH.Device.View
                     ShowMsg("开始测试");
                     for (int i = 0; i < Config.ChannelCount; i++)
                     {
-                        int channel = i + 1;
-                        bool istest = true;
-                        if (Config.EnableChangeModel)
-                        {
-                            var rows = Config.ShieldChannel.Split(',');
-                            if (rows.Length > 0)
-                            {
-                                foreach (var row in rows)
-                                {
-                                    int num = int.Parse(row);
-                                    if (num == channel || num + (Config.ChannelCount / 3) == channel || num + (Config.ChannelCount / 3) * 2 == channel)
-                                        istest = false;
-                                }
-                            }
-                        }
-                        if (!istest) continue;
+                        int channel = i + 1; 
                         if (channel == SetChannelDPJ(commSwitchboard, channel))
                         {
                             if (Config.VoltaMeterConfig.Enanble)
@@ -1253,22 +1241,7 @@ namespace JSH.Device.View
                 ShowMsg($"开始第{i + 1}次MSA测试");
                 for (int j = 0; j < Config.ChannelCount; j++)
                 {
-                    int channel = i + 1;
-                    bool istest = true;
-                    if (Config.EnableChangeModel)
-                    {
-                        var rows = Config.ShieldChannel.Split(',');
-                        if (rows.Length > 0)
-                        {
-                            foreach (var row in rows)
-                            {
-                                int num = int.Parse(row);
-                                if (num == channel || num + (Config.ChannelCount / 3) == channel || num + (Config.ChannelCount / 3) * 2 == channel)
-                                    istest = false;
-                            }
-                        }
-                    }
-                    if (!istest) continue;
+                    int channel = i + 1; 
                     if (channel == SetChannelDPJ(commSwitchboard, channel))
                     {
                         if (Config.VoltaMeterConfig.Enanble)

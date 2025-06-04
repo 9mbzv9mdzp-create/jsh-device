@@ -93,7 +93,7 @@ namespace JSH.Device.View.InternalView
             else if (Data.DeviceId == 122)//面扫校验
                 s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             else if (Data.DeviceId == 233)//自动OCV
-                GlobalPara.BaseDA.GetDTFastOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                GlobalPara.BaseDA.GetDTAutoOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
@@ -184,7 +184,7 @@ namespace JSH.Device.View.InternalView
         {
             var s = GlobalPara.BaseDA.GetDTOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
             if (Data.DeviceId == 233)//自动OCV
-                GlobalPara.BaseDA.GetDTFastOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
+                GlobalPara.BaseDA.GetDTAutoOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
             Data.Dt2 = s;
         }
         private void MasterCheckBox_Checked(object sender, RoutedEventArgs e)
@@ -300,7 +300,7 @@ namespace JSH.Device.View.InternalView
         #region ClearData
         private void SearchClearData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTFastOcvClearH(StartClearTimeDP.Text, EndClearTimeDP.Text);
+            var s = GlobalPara.BaseDA.GetDTAutoOcvClearH(StartClearTimeDP.Text, EndClearTimeDP.Text);
             Data.Dt4 = s;
         }
         private void ClearCheckBox_Checked(object sender, RoutedEventArgs e)

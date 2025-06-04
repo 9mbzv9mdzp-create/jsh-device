@@ -50,13 +50,7 @@ namespace JSH.Device.Configs.OCVConfig
         public bool EnableMSA { get; set; }
         [Category("MSA|MSA设置")]
         [DisplayName("MSA测试次数")]
-        public int MSACount { get; set; }
-        [Category("基础设置|换型配置")]
-        [DisplayName("屏蔽通道(排)")]
-        public string ShieldChannel { get; set; }
-        [Category("基础设置|换型配置")]
-        [DisplayName("开启换型")]
-        public bool EnableChangeModel { get; set; }
+        public int MSACount { get; set; } 
 
 
         [Category("基础设置|换型配置")]
