@@ -39,10 +39,12 @@ namespace JSH.Device.View.InternalView
         private DataTable dt;
         private DataTable dt2;
         private DataTable dt3;
+        private DataTable dt4;
         public int DeviceId;
         public DataTable Dt { get => dt; set => SetProperty(ref dt, value); }
         public DataTable Dt2 { get => dt2; set => SetProperty(ref dt2, value); }
         public DataTable Dt3 { get => dt3; set => SetProperty(ref dt3, value); }
+        public DataTable Dt4 { get => dt4; set => SetProperty(ref dt4, value); }
 
 
     }
@@ -90,6 +92,8 @@ namespace JSH.Device.View.InternalView
                 s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             else if (Data.DeviceId == 122)//面扫校验
                 s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 233)//自动OCV
+                GlobalPara.BaseDA.GetDTFastOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
@@ -179,6 +183,8 @@ namespace JSH.Device.View.InternalView
         private void SearchMasterData(object sender, RoutedEventArgs e)
         {
             var s = GlobalPara.BaseDA.GetDTOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
+            if (Data.DeviceId == 233)//自动OCV
+                GlobalPara.BaseDA.GetDTFastOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
             Data.Dt2 = s;
         }
         private void MasterCheckBox_Checked(object sender, RoutedEventArgs e)
@@ -287,6 +293,55 @@ namespace JSH.Device.View.InternalView
                 isallAlarmselect = 0;
             else
                 isallAlarmselect = 1;
+        }
+
+        #endregion
+
+        #region ClearData
+        private void SearchClearData(object sender, RoutedEventArgs e)
+        {
+            var s = GlobalPara.BaseDA.GetDTFastOcvClearH(StartClearTimeDP.Text, EndClearTimeDP.Text);
+            Data.Dt4 = s;
+        }
+        private void ClearCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            var s = sender as CheckBox;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt4.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 1;
+                }
+            }
+        }
+        private void ClearCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            var s = sender as CheckBox;
+            DataRowView dr = s.DataContext as DataRowView;
+            foreach (DataRow item in data.Dt4.Rows)
+            {
+                if (item.ItemArray[0].ToString() == dr.Row.ItemArray[0].ToString())
+                {
+                    item["IsSelected"] = 0;
+                }
+            }
+        }
+        private void ExportClearDataClick(object sender, RoutedEventArgs e)
+        {
+            if (Data.Dt4 == null)
+            {
+                GlobalPara.ShowSnackbar("提示", "请先查询数据", false);
+                return;
+            }
+            if (Data.Dt4.Select("IsSelected = 1").Count() == 0)
+            {
+                GlobalPara.ShowSnackbar("提示", "勾选复选框导出数据", false);
+            }
+            else
+            {
+                ExportToExcel(Data.Dt4, Data.Dt4.Select("IsSelected = 1").ToList());
+            }
         }
 
         #endregion

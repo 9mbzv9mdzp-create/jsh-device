@@ -21,7 +21,7 @@
             <sys:Double x:Key="FontsizeOperate" >18</sys:Double>
             <sys:Double x:Key="EffectOpacity" >0.7</sys:Double>
             <sys:Double x:Key="EffectRadius" >15</sys:Double>
-            <!--<conveter:ResultToBackgroundConverter x:Key="ResultToBackground"/>-->
+            <conveter:ResultToBackgroundConverter x:Key="ResultToBackground"/>
         </ResourceDictionary>
 
     </UserControl.Resources>

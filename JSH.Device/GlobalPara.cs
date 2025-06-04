@@ -106,6 +106,7 @@ namespace JSH.Device
         #region 数据库相关
 
         public static BaseDataAccess BaseDA { get; set; }
+        public static CATLMesDataAccess CATLDA { get; set; }
 
 
         #endregion
