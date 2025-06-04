@@ -7,6 +7,7 @@ using Communication.Base;
 using Communication.Configs;
 using Communication.PLC;
 using Communication.SerialPortm;
+using Communication.TCP;
 using DataBase.Entity;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -48,7 +49,7 @@ namespace JSH.Device.View
     /// </summary>
     public partial class OCVTestView : DeviceControl
     {
-        public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_FastOCV.json";
+        public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_AutoOCV.json";
         #region 字段
 
         public static CMES mes;
@@ -89,7 +90,7 @@ namespace JSH.Device.View
         /// </summary>
         CommunicationBase commSwitchboard;
 
-        private FastOCVConfig config;
+        private AutoOCVConfig config;
         private float envTemperature;
         private int needleCount;
         private int switchboardCount;
@@ -108,9 +109,9 @@ namespace JSH.Device.View
         /// <summary>
         /// 电芯条码
         /// </summary>
-        private ObservableCollection<fast_ocv_test> ocvdata;
-        private ObservableCollection<fast_ocv_master> masterData;
-        private ObservableCollection<fast_ocv_clear> clearData;
+        private ObservableCollection<wcs_autoocv_test> ocvdata;
+        private ObservableCollection<wcs_autoocv_master> masterData;
+        private ObservableCollection<wcs_autoocv_clear> clearData;
         /// <summary>
         /// 扫码流程步 1:扫码 2：类型判断（电池、校准、清零） 3：校验
         /// </summary>
@@ -157,7 +158,7 @@ namespace JSH.Device.View
         /// 是否PLC手动
         /// </summary>
         public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
-        public FastOCVConfig Config
+        public AutoOCVConfig Config
         {
             get => config;
             set => SetProperty(ref config, value);
@@ -173,15 +174,15 @@ namespace JSH.Device.View
         /// <summary>
         /// 测试数据
         /// </summary>
-        public ObservableCollection<fast_ocv_test> OCVData { get => ocvdata; set => SetProperty(ref ocvdata, value); }
+        public ObservableCollection<wcs_autoocv_test> OCVData { get => ocvdata; set => SetProperty(ref ocvdata, value); }
         /// <summary>
         /// 校准数据
         /// </summary>
-        public ObservableCollection<fast_ocv_master> MasterData { get => masterData; set => SetProperty(ref masterData, value); }
+        public ObservableCollection<wcs_autoocv_master> MasterData { get => masterData; set => SetProperty(ref masterData, value); }
         /// <summary>
         /// 清零数据
         /// </summary>
-        public ObservableCollection<fast_ocv_clear> ClearData { get => clearData; set => SetProperty(ref clearData, value); }
+        public ObservableCollection<wcs_autoocv_clear> ClearData { get => clearData; set => SetProperty(ref clearData, value); }
         /// <summary>
         /// 测试类型 1:电池测试 2:校准测试 3:清零测试
         /// </summary>
@@ -257,12 +258,12 @@ namespace JSH.Device.View
             InitializeComponent();
             if (InDesignMode)
             {
-                Config = new FastOCVConfig();
+                Config = new AutoOCVConfig();
             }
 
             Loaded += (s, e) =>
             {
-                Config = JsonHelper.ReadJson<FastOCVConfig>(ConfigPath, true);
+                Config = JsonHelper.ReadJson<AutoOCVConfig>(ConfigPath, true);
                 Config.CurrentShift = CurrentShift;
             };
 
@@ -279,52 +280,52 @@ namespace JSH.Device.View
         #region 重写
         protected override void Run()
         {
-            //if (!ReadPLC())
-            //{
-            //    return;
-            //}
-            //ReadAlarm(Alarms, commPLC);
-            //if (!PLCAuto)
-            //{
-            //    ShowMsg("PLC不在自动状态！");
-            //    return;
-            //}
-            //if (PLCAlarm)
-            //{
-            //    ShowError("PLC报警中");
-            //    return;
-            //} 
-            //if (!ReadEnvTemperature())
-            //{
-            //    return;
-            //}
-            //if (Config.EnableMSA)
-            //{
-            //    ShowMsg($"进入MSA测试模式，测试次数[{config.MSACount}]");
-            //    TestMode = "MSA测试模式";
-            //    MSALocalTest();
-            //} 
+            if (!ReadPLC())
+            {
+                return;
+            }
+            ReadAlarm(Alarms, commPLC);
+            if (!PLCAuto)
+            {
+                ShowMsg("PLC不在自动状态！");
+                return;
+            }
+            if (PLCAlarm)
+            {
+                ShowError("PLC报警中");
+                return;
+            }
+            if (!ReadEnvTemperature())
+            {
+                return;
+            }
+            if (Config.EnableMSA)
+            {
+                ShowMsg($"进入MSA测试模式，测试次数[{config.MSACount}]");
+                TestMode = "MSA测试模式";
+                MSALocalTest();
+            }
             Main();
         }
 
         protected override bool SelfCheck()
         {
-            //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            //if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
-            //if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
-            //if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
-            //if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
-            //if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
-            //if (!ConnectDevice<SerialPortComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false;
-            //if (!ConnectDevice<SerialPortComm>(ref commEnvTMeter, Config.EnvTemperatureCOM)) return false;
-            //if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, Config.SwitchboardCOM)) return false;
+            if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
+            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
+            if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commEnvTMeter, Config.EnvTemperatureCOM)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, Config.SwitchboardCOM)) return false;
 
-            //if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
-            //if (!ConnectMeter(commVMeter, 3, $":READ?")) return false;
-            //if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
-            //if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
-            //if (!ConnectMeter(commCellTMeter, 7, $"?T\r\n")) return false;
-            //commPLC.Write(new WriteFormat() { Address = " ", Value = 1 }); 
+            if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
+            if (!ConnectMeter(commVMeter, 3, $":READ?")) return false;
+            if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
+            if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
+            if (!ConnectMeter(commCellTMeter, 7, $"?T\r\n")) return false;
+            commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
             TestMode = Config.EnableMes ? "联机模式" : "本地模式";
             SystemToPC.SetSignalStatus(6, 1);
             SetPage(TrayType);
@@ -409,7 +410,7 @@ namespace JSH.Device.View
             BtnRescan.Click += TrayReScan;
             TbTrayCode.KeyDown += TrayReScanKeyDown;
             if (InDesignMode) return;
-            Config = JsonHelper.ReadJson<FastOCVConfig>(ConfigPath, true);
+            Config = JsonHelper.ReadJson<AutoOCVConfig>(ConfigPath, true);
             Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
             GlobalPara.BaseDA.AlarmEndFromStart();
             LogName = "OCV日志";
@@ -634,7 +635,7 @@ namespace JSH.Device.View
                         SetPage(TrayType);
                         foreach (var item in MasterData)
                         {
-                            SetMasterData(new fast_ocv_master
+                            SetMasterData(new wcs_autoocv_master
                             {
                                 ID = item.ID,
                                 AllowErrorSet = item.AllowErrorSet,
@@ -661,7 +662,7 @@ namespace JSH.Device.View
                         SetPage(TrayType);
                         foreach (var item in ClearData)
                         {
-                            SetClearData(new fast_ocv_clear
+                            SetClearData(new wcs_autoocv_clear
                             {
                                 ID = item.ID,
                                 ChannelNo = item.ChannelNo,
@@ -708,7 +709,7 @@ namespace JSH.Device.View
                         {
                             for (int i = 0; i < Config.ChannelCount; i++)
                             {
-                                SetOCVData(new fast_ocv_test
+                                SetOCVData(new wcs_autoocv_test
                                 {
                                     ID = i + 1,
                                     TrayCode = TrayCode,
@@ -728,7 +729,7 @@ namespace JSH.Device.View
                     {
                         for (int i = 0; i < OCVData.Count; i++)
                         {
-                            SetOCVData(new fast_ocv_test
+                            SetOCVData(new wcs_autoocv_test
                             {
                                 ID = i + 1,
                                 TrayCode = TrayCode,
@@ -1455,7 +1456,7 @@ namespace JSH.Device.View
         /// 保存校准Excel文件
         /// </summary>
         /// <param name="data"></param>
-        private void SaveMasterExcelFile(ObservableCollection<fast_ocv_master> data)
+        private void SaveMasterExcelFile(ObservableCollection<wcs_autoocv_master> data)
         {
             string filePath = $"d:/data/OCV/校准测试/{DateTime.Now.ToString("yyyy")}年/{DateTime.Now.ToString("MM")}月/{DateTime.Now.ToString("dd")}日/{DateTime.Now.ToString("yyyy年MM月dd日 HH时mm分ss秒")}.xlsx";
             using (var workbook = new XLWorkbook())
@@ -1489,7 +1490,7 @@ namespace JSH.Device.View
         /// 保存清零Excel文件
         /// </summary>
         /// <param name="data"></param>
-        private void SaveClearExcelFile(ObservableCollection<fast_ocv_clear> data)
+        private void SaveClearExcelFile(ObservableCollection<wcs_autoocv_clear> data)
         {
             string filePath = $"d:/data/OCV/清零测试/{DateTime.Now.ToString("yyyy")}年/{DateTime.Now.ToString("MM")}月/{DateTime.Now.ToString("dd")}日/{DateTime.Now.ToString("yyyy年MM月dd日 HH时mm分ss秒")}.xlsx";
             using (var workbook = new XLWorkbook())
@@ -1519,7 +1520,7 @@ namespace JSH.Device.View
         /// 保存电池Excel文件
         /// </summary>
         /// <param name="data"></param>
-        private void SaveTestExcelFile(ObservableCollection<fast_ocv_test> data)
+        private void SaveTestExcelFile(ObservableCollection<wcs_autoocv_test> data)
         {
             string filePath = $"d:/data/OCV/电池测试/{DateTime.Now.ToString("yyyy")}年/{DateTime.Now.ToString("MM")}月/{DateTime.Now.ToString("dd")}日/{TrayCode}_{DateTime.Now.ToString("yyyy年MM月dd日 HH时mm分ss秒")}.xlsx";
             using (var workbook = new XLWorkbook())
@@ -1557,21 +1558,21 @@ namespace JSH.Device.View
         }
         #endregion
         #region 更改数据
-        private void SetOCVData(fast_ocv_test data)
+        private void SetOCVData(wcs_autoocv_test data)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
                 OCVData[data.ID - 1] = data;
             });
         }
-        private void SetMasterData(fast_ocv_master data)
+        private void SetMasterData(wcs_autoocv_master data)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
                 MasterData[data.ID] = data;
             });
         }
-        private void SetClearData(fast_ocv_clear data)
+        private void SetClearData(wcs_autoocv_clear data)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
@@ -1597,10 +1598,10 @@ namespace JSH.Device.View
         {
             GlobalPara.NavigateViewPara("11", new View.InternalView.DeviceData()
             {
-                Dt = GlobalPara.BaseDA.GetDTFastOcvTestH("", "", "", ""),
-                Dt2 = GlobalPara.BaseDA.GetDTFastOcvMasterH("", ""),
+                Dt = GlobalPara.BaseDA.GetDTAutoOcvTestH("", "", "", ""),
+                Dt2 = GlobalPara.BaseDA.GetDTAutoOcvMasterH("", ""),
                 Dt3 = GlobalPara.BaseDA.GetDTAlarmH(Config.DeviceId, "", "", ""),
-                Dt4 = GlobalPara.BaseDA.GetDTFastOcvClearH("", ""),
+                Dt4 = GlobalPara.BaseDA.GetDTAutoOcvClearH("", ""),
                 DeviceId = Config.DeviceId
             });
         }

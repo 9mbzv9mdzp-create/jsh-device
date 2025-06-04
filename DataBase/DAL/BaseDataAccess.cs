@@ -1862,37 +1862,37 @@ namespace DataBase.DAL
         /// </summary>
         /// <param name="ChannelCount"></param>
         /// <returns></returns>
-        public ObservableCollection<fast_ocv_test> GetOcvTest(int ChannelCount)
+        public ObservableCollection<wcs_autoocv_test> GetOcvTest(int ChannelCount)
         {
-            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
+            return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
         }
         /// <summary>
         /// 添加托盘，电芯条码
         /// </summary>
         /// <param name="ocvdata"></param>
         /// <returns></returns>
-        public ObservableCollection<fast_ocv_test> AddOCVBattCodes(ObservableCollection<fast_ocv_test> ocvdata)
+        public ObservableCollection<wcs_autoocv_test> AddOCVBattCodes(ObservableCollection<wcs_autoocv_test> ocvdata)
         {
             foreach (var item in ocvdata)
             {
-                Db.Updateable<fast_ocv_test>().SetColumns(it => new fast_ocv_test
+                Db.Updateable<wcs_autoocv_test>().SetColumns(it => new wcs_autoocv_test
                 {
                     BatteryCode = item.BatteryCode,
                     TrayCode = item.TrayCode,
                     Result = item.Result,
                 }).Where(x => x.ChannelNo == item.ChannelNo).ExecuteCommand();
             }
-            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ocvdata.Count).ToList());
+            return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ocvdata.Count).ToList());
         }
         /// <summary>
         /// 添加历史测试记录
         /// </summary>
         /// <param name="ocvdata"></param>
-        public void AddOCVTestH(ObservableCollection<fast_ocv_test> ocvdata)
+        public void AddOCVTestH(ObservableCollection<wcs_autoocv_test> ocvdata)
         {
             foreach (var item in ocvdata)
             {
-                Db.Insertable<fast_ocv_test_h>(new fast_ocv_test_h
+                Db.Insertable<wcs_autoocv_test_h>(new wcs_autoocv_test_h
                 {
                     TrayCode = item.TrayCode,
                     BatteryCode = item.BatteryCode,
@@ -1917,9 +1917,9 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTFastOcvTestH(string traycode, string batterycode, string startTime, string endTime)
+        public DataTable GetDTAutoOcvTestH(string traycode, string batterycode, string startTime, string endTime)
         {
-            var list = Db.Queryable<fast_ocv_test_h>();
+            var list = Db.Queryable<wcs_autoocv_test_h>();
             DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(traycode))
             {
@@ -2012,9 +2012,9 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTFastOcvMasterH(string startTime, string endTime)
+        public DataTable GetDTAutoOcvMasterH(string startTime, string endTime)
         {
-            var list = Db.Queryable<fast_ocv_master_h>();
+            var list = Db.Queryable<wcs_autoocv_master_h>();
             DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(startTime))
             {
@@ -2087,9 +2087,9 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTFastOcvClearH(string startTime, string endTime)
+        public DataTable GetDTAutoOcvClearH(string startTime, string endTime)
         {
-            var list = Db.Queryable<fast_ocv_clear_h>();
+            var list = Db.Queryable<wcs_autoocv_clear_h>();
             DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(startTime))
             {
@@ -2154,9 +2154,9 @@ namespace DataBase.DAL
         /// </summary>
         /// <param name="ChannelCount"></param>
         /// <returns></returns>
-        public ObservableCollection<fast_ocv_test> ClearOcvTest(int ChannelCount)
+        public ObservableCollection<wcs_autoocv_test> ClearOcvTest(int ChannelCount)
         {
-            Db.Updateable<fast_ocv_test>().SetColumns(it => new fast_ocv_test
+            Db.Updateable<wcs_autoocv_test>().SetColumns(it => new wcs_autoocv_test
             {
                 BatteryCode = "",
                 TrayCode = "",
@@ -2169,35 +2169,35 @@ namespace DataBase.DAL
                 Resistance = 0,
                 Voltage = 0
             }).Where(x => x.ChannelNo <= ChannelCount).ExecuteCommand();
-            return new ObservableCollection<fast_ocv_test>(Db.Queryable<fast_ocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
+            return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
         }
         /// <summary>
         /// 保存单个电芯数据到本地数据库
         /// </summary>
         /// <param name="batt"></param>
         /// <returns></returns>
-        public bool UpdateBatt(fast_ocv_test batt)
+        public bool UpdateBatt(wcs_autoocv_test batt)
         {
-            return Db.Updateable<fast_ocv_test>(batt).Where(x => x.ID == batt.ID).ExecuteCommand() > 0;
+            return Db.Updateable<wcs_autoocv_test>(batt).Where(x => x.ID == batt.ID).ExecuteCommand() > 0;
         }
         #region 校准
         /// <summary>
         /// 获取OCV校准数据
         /// </summary> 
         /// <returns></returns>
-        public ObservableCollection<fast_ocv_master> GetOcvMaster()
+        public ObservableCollection<wcs_autoocv_master> GetOcvMaster()
         {
-            return new ObservableCollection<fast_ocv_master>(Db.Queryable<fast_ocv_master>().ToList());
+            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().ToList());
         }
         /// <summary>
         /// 保存校准数据
         /// </summary>
         /// <param name="cleardata"></param>
-        public void UpdateMasterData(ObservableCollection<fast_ocv_master> masterdata)
+        public void UpdateMasterData(ObservableCollection<wcs_autoocv_master> masterdata)
         {
             foreach (var item in masterdata)
             {
-                Db.Updateable<fast_ocv_master>().SetColumns(it => new fast_ocv_master
+                Db.Updateable<wcs_autoocv_master>().SetColumns(it => new wcs_autoocv_master
                 {
                     TestValue = item.TestValue,
                     ErrorSet = item.ErrorSet,
@@ -2211,11 +2211,11 @@ namespace DataBase.DAL
         /// 添加历史校准记录
         /// </summary>
         /// <param name="ocvdata"></param>
-        public void AddOCVMasterH(ObservableCollection<fast_ocv_master> masterdata)
+        public void AddOCVMasterH(ObservableCollection<wcs_autoocv_master> masterdata)
         {
             foreach (var item in masterdata)
             {
-                Db.Insertable<fast_ocv_master_h>(new fast_ocv_master_h
+                Db.Insertable<wcs_autoocv_master_h>(new wcs_autoocv_master_h
                 {
                     ChannelNo = item.ChannelNo,
                     NormValue = item.NormValue,
@@ -2234,7 +2234,7 @@ namespace DataBase.DAL
         /// <param name="allowError"></param>
         public void AddMasterAllowErrorSet(float allowError)
         {
-            Db.Updateable<fast_ocv_master>().SetColumns(it => new fast_ocv_master
+            Db.Updateable<wcs_autoocv_master>().SetColumns(it => new wcs_autoocv_master
             {
                 AllowErrorSet = allowError
             }).Where(x => x.ChannelNo > 0).ExecuteCommand();
@@ -2245,19 +2245,19 @@ namespace DataBase.DAL
         /// 获取OCV清零数据
         /// </summary> 
         /// <returns></returns>
-        public ObservableCollection<fast_ocv_clear> GetOcvClear()
+        public ObservableCollection<wcs_autoocv_clear> GetOcvClear()
         {
-            return new ObservableCollection<fast_ocv_clear>(Db.Queryable<fast_ocv_clear>().ToList());
+            return new ObservableCollection<wcs_autoocv_clear>(Db.Queryable<wcs_autoocv_clear>().ToList());
         }
         /// <summary>
         /// 保存清零数据
         /// </summary>
         /// <param name="cleardata"></param>
-        public void UpdateClearData(ObservableCollection<fast_ocv_clear> cleardata)
+        public void UpdateClearData(ObservableCollection<wcs_autoocv_clear> cleardata)
         {
             foreach (var item in cleardata)
             {
-                Db.Updateable<fast_ocv_clear>().SetColumns(it => new fast_ocv_clear
+                Db.Updateable<wcs_autoocv_clear>().SetColumns(it => new wcs_autoocv_clear
                 {
                     TestValue = item.TestValue,
                     MeanValue = item.MeanValue,
@@ -2270,11 +2270,11 @@ namespace DataBase.DAL
         /// 添加历史清零记录
         /// </summary>
         /// <param name="ocvdata"></param>
-        public void AddOCVClearH(ObservableCollection<fast_ocv_clear> masterdata)
+        public void AddOCVClearH(ObservableCollection<wcs_autoocv_clear> masterdata)
         {
             foreach (var item in masterdata)
             {
-                Db.Insertable<fast_ocv_clear_h>(new fast_ocv_clear_h
+                Db.Insertable<wcs_autoocv_clear_h>(new wcs_autoocv_clear_h
                 {
                     ChannelNo = item.ChannelNo,
                     NormValue = item.NormValue,
@@ -2291,7 +2291,7 @@ namespace DataBase.DAL
         /// <param name="allowError"></param>
         public void AddClearNormValue(float normValue)
         {
-            Db.Updateable<fast_ocv_clear>().SetColumns(it => new fast_ocv_clear
+            Db.Updateable<wcs_autoocv_clear>().SetColumns(it => new wcs_autoocv_clear
             {
                 NormValue = normValue
             }).Where(x => x.ChannelNo > 0).ExecuteCommand();

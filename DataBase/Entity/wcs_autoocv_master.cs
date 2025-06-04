@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace DataBase.Entity
 {
-    public class fast_ocv_master
+    public class wcs_autoocv_master
     {
         public int ID { get; set; }
         public int ChannelNo { get; set; }
@@ -18,7 +18,7 @@ namespace DataBase.Entity
         public DateTime TestTime { get; set; }
         public float OffSet { get; set; }
     }
-    public class fast_ocv_master_h:fast_ocv_master
+    public class wcs_autoocv_master_h : wcs_autoocv_master
     {
     }
 }

@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 80036
 File Encoding         : 65001
 
-Date: 2025-05-16 08:53:31
+Date: 2025-06-04 10:28:41
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -517,7 +517,7 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int DEFAULT NULL,
   PRIMARY KEY (`ID`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=287 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=293 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
@@ -808,6 +808,12 @@ INSERT INTO `sys_uploadoutput_status` VALUES ('283', '2025-04-22 20:00:00', '202
 INSERT INTO `sys_uploadoutput_status` VALUES ('284', '2025-04-22 20:00:00', '2025-04-23 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('285', '2025-04-22 20:00:00', '2025-04-23 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('286', '2025-04-22 20:00:00', '2025-04-23 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('287', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('288', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('289', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('290', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('291', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('292', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -2548,6 +2554,247 @@ INSERT INTO `wcs_alarm_h` VALUES ('180', '3', '15', '运行中进料口异常(�
 INSERT INTO `wcs_alarm_h` VALUES ('181', '3', '15', '运行中进料口异常(光栅报警)', 'V8019.6', '22', '1', '1', '2024-12-05 15:51:32', '2024-12-05 15:51:33');
 
 -- ----------------------------
+-- Table structure for wcs_autoocv_clear
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_clear`;
+CREATE TABLE `wcs_autoocv_clear` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `NormValue` float DEFAULT NULL COMMENT '标准值',
+  `TestValue` float DEFAULT NULL COMMENT '测试值',
+  `MeanValue` float DEFAULT NULL,
+  `Result` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_clear
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_autoocv_clear_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_clear_h`;
+CREATE TABLE `wcs_autoocv_clear_h` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `NormValue` float DEFAULT NULL COMMENT '标准值',
+  `TestValue` float DEFAULT NULL COMMENT '测试值',
+  `MeanValue` float DEFAULT NULL,
+  `Result` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_clear_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_autoocv_master
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_master`;
+CREATE TABLE `wcs_autoocv_master` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `NormValue` float DEFAULT NULL COMMENT '标准值',
+  `TestValue` float DEFAULT NULL COMMENT '测试值',
+  `ErrorSet` float DEFAULT NULL COMMENT '误差',
+  `AllowErrorSet` float DEFAULT NULL COMMENT '允许差值',
+  `Result` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `OffSet` float DEFAULT NULL COMMENT '补偿值',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_master
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_autoocv_master_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_master_h`;
+CREATE TABLE `wcs_autoocv_master_h` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `NormValue` float DEFAULT NULL COMMENT '标准值',
+  `TestValue` float DEFAULT NULL COMMENT '测试值',
+  `ErrorSet` float DEFAULT NULL COMMENT '误差',
+  `AllowErrorSet` float DEFAULT NULL COMMENT '允许差值',
+  `Result` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `OffSet` float DEFAULT NULL COMMENT '补偿值',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_master_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_autoocv_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_test`;
+CREATE TABLE `wcs_autoocv_test` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '托盘条码',
+  `BatteryCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '电池条码',
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `Voltage` float DEFAULT NULL COMMENT '电压',
+  `PositivePoleV` float DEFAULT NULL COMMENT '正极壳压',
+  `NegativePoleV` float DEFAULT NULL COMMENT '负极壳压',
+  `Resistance` float DEFAULT NULL COMMENT '内阻',
+  `EnvTemperature` float DEFAULT NULL COMMENT '环境温度',
+  `CellTemperature` float DEFAULT NULL COMMENT '电池温度',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '测试结果',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_test
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_autoocv_test_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_autoocv_test_h`;
+CREATE TABLE `wcs_autoocv_test_h` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '托盘条码',
+  `BatteryCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '电池条码',
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `Voltage` float DEFAULT NULL COMMENT '电压',
+  `PositivePoleV` float DEFAULT NULL COMMENT '正极壳压',
+  `NegativePoleV` float DEFAULT NULL COMMENT '负极壳压',
+  `Resistance` float DEFAULT NULL COMMENT '内阻',
+  `EnvTemperature` float DEFAULT NULL COMMENT '环境温度',
+  `CellTemperature` float DEFAULT NULL COMMENT '电池温度',
+  `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
+  `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '测试结果',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_autoocv_test_h
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for wcs_batt
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_batt`;
+CREATE TABLE `wcs_batt` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `TrayCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '电芯条码',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=97 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_batt
+-- ----------------------------
+INSERT INTO `wcs_batt` VALUES ('1', 'TestCode2', '1', '001CEYF0000001EC80100014', '2025-03-18 21:00:46');
+INSERT INTO `wcs_batt` VALUES ('2', 'TestCode2', '2', '001CEYF0000008F2C0402385', '2025-03-18 21:00:46');
+INSERT INTO `wcs_batt` VALUES ('3', 'TestCode2', '3', '001CEYF0000008F280402616', '2025-03-18 21:00:18');
+INSERT INTO `wcs_batt` VALUES ('4', 'TestCode2', '4', ' ', '2025-03-18 21:00:18');
+INSERT INTO `wcs_batt` VALUES ('5', 'TestCode2', '5', ' ', '2025-03-18 20:59:22');
+INSERT INTO `wcs_batt` VALUES ('6', 'TestCode2', '6', ' ', '2025-03-18 20:59:22');
+INSERT INTO `wcs_batt` VALUES ('7', 'TestCode2', '7', ' ', '2025-03-18 20:54:52');
+INSERT INTO `wcs_batt` VALUES ('8', 'TestCode2', '8', ' ', '2025-03-18 20:54:52');
+INSERT INTO `wcs_batt` VALUES ('9', 'TestCode2', '9', ' ', '2025-03-18 20:53:57');
+INSERT INTO `wcs_batt` VALUES ('10', 'TestCode2', '10', ' ', '2025-03-18 20:53:57');
+INSERT INTO `wcs_batt` VALUES ('11', 'TestCode2', '11', '001CEYF0000008F2C0406708', '2025-03-18 20:48:47');
+INSERT INTO `wcs_batt` VALUES ('12', 'TestCode2', '12', '001CEYF0000008F280400247', '2025-03-18 20:48:47');
+INSERT INTO `wcs_batt` VALUES ('13', 'TestCode2', '13', '001CEYF0000008F2F0404914', '2025-03-18 21:23:32');
+INSERT INTO `wcs_batt` VALUES ('14', 'TestCode2', '14', '001CEYF0000008F260403642', '2025-03-18 21:23:32');
+INSERT INTO `wcs_batt` VALUES ('15', 'TestCode2', '15', '001CEYF0000008F270404210', '2025-03-18 21:21:32');
+INSERT INTO `wcs_batt` VALUES ('16', 'TestCode2', '16', '001CEYF0000008F290406857', '2025-03-18 21:21:32');
+INSERT INTO `wcs_batt` VALUES ('17', 'TestCode2', '17', '001CEYF0000008F2G0404050', '2025-03-18 21:17:18');
+INSERT INTO `wcs_batt` VALUES ('18', 'TestCode2', '18', '001CEYF0000008F2H0401962', '2025-03-18 21:17:18');
+INSERT INTO `wcs_batt` VALUES ('19', 'TestCode2', '19', '001CEYF0000008F2D0404488', '2025-03-18 21:08:25');
+INSERT INTO `wcs_batt` VALUES ('20', 'TestCode2', '20', '001CEYF0000008F2E0401836', '2025-03-18 21:08:25');
+INSERT INTO `wcs_batt` VALUES ('21', 'TestCode2', '21', '001CEYF0000008F110400154', '2025-03-18 21:07:58');
+INSERT INTO `wcs_batt` VALUES ('22', 'TestCode2', '22', '001CEYF0000001EC80100034', '2025-03-18 21:07:58');
+INSERT INTO `wcs_batt` VALUES ('23', 'TestCode2', '23', '001CEYF0000001EC80100012', '2025-03-18 21:07:05');
+INSERT INTO `wcs_batt` VALUES ('24', 'TestCode2', '24', '001CEYF0000008EC00400025', '2025-03-18 21:07:05');
+INSERT INTO `wcs_batt` VALUES ('25', 'GQ01L006AB31107', '1', '001CEYF0000008F2F0405224', '2025-03-24 19:05:06');
+INSERT INTO `wcs_batt` VALUES ('26', 'GQ01L006AB31107', '2', '001CEYF0000008F2H0401046', '2025-03-24 19:05:06');
+INSERT INTO `wcs_batt` VALUES ('27', 'GQ01L006AB31107', '3', '001CEYF0000008F280401320', '2025-03-24 19:03:50');
+INSERT INTO `wcs_batt` VALUES ('28', 'GQ01L006AB31107', '4', '001CEYF0000008F2G0403435', '2025-03-24 19:03:50');
+INSERT INTO `wcs_batt` VALUES ('29', 'GQ01L006AB31107', '5', '001CEYF0000008F2K0400108', '2025-03-24 19:02:34');
+INSERT INTO `wcs_batt` VALUES ('30', 'GQ01L006AB31107', '6', '001CEYF0000008F2A0407108', '2025-03-24 19:02:35');
+INSERT INTO `wcs_batt` VALUES ('31', 'GQ01L006AB31107', '7', '001CEYF0000008F3N0500024', '2025-03-24 19:01:17');
+INSERT INTO `wcs_batt` VALUES ('32', 'GQ01L006AB31107', '8', '001CEYF0000008F3N0500063', '2025-03-24 19:01:18');
+INSERT INTO `wcs_batt` VALUES ('33', 'GQ01L006AB31107', '9', '001CEYF0000008F260403642', '2025-03-24 18:59:58');
+INSERT INTO `wcs_batt` VALUES ('34', 'GQ01L006AB31107', '10', '001CEYF0000008F2G0403424', '2025-03-24 18:59:58');
+INSERT INTO `wcs_batt` VALUES ('35', 'GQ01L006AB31107', '11', '001CEYF0000008F2F0407009', '2025-03-24 18:57:28');
+INSERT INTO `wcs_batt` VALUES ('36', 'GQ01L006AB31107', '12', '001CEYF0000008F110400154', '2025-03-24 18:57:28');
+INSERT INTO `wcs_batt` VALUES ('37', 'GQ01L006AB31107', '13', '001CEYF0000008F1C0405638', '2025-03-24 19:30:08');
+INSERT INTO `wcs_batt` VALUES ('38', 'GQ01L006AB31107', '14', '001CEYF0000008F2C0400874', '2025-03-24 19:30:09');
+INSERT INTO `wcs_batt` VALUES ('39', 'GQ01L006AB31107', '15', '001CEYF0000008F270406738', '2025-03-24 19:27:13');
+INSERT INTO `wcs_batt` VALUES ('40', 'GQ01L006AB31107', '16', '001CEYF0000008F1R0407239', '2025-03-24 19:16:10');
+INSERT INTO `wcs_batt` VALUES ('41', 'GQ01L006AB31107', '17', '001CEYF0000008F1C0407598', '2025-03-24 19:14:56');
+INSERT INTO `wcs_batt` VALUES ('42', 'GQ01L006AB31107', '18', '001CEYF0000008F2J0404742', '2025-03-24 19:14:56');
+INSERT INTO `wcs_batt` VALUES ('43', 'GQ01L006AB31107', '19', '001CEYF0000008F2F0404014', '2025-03-24 19:13:41');
+INSERT INTO `wcs_batt` VALUES ('44', 'GQ01L006AB31107', '20', '001CEYF0000008F1B0405388', '2025-03-24 19:13:41');
+INSERT INTO `wcs_batt` VALUES ('45', 'GQ01L006AB31107', '21', '001CEYF0000008F290402639', '2025-03-24 19:12:26');
+INSERT INTO `wcs_batt` VALUES ('46', 'GQ01L006AB31107', '22', '001CEYF0000008ECW0400029', '2025-03-24 19:12:26');
+INSERT INTO `wcs_batt` VALUES ('47', 'GQ01L006AB31107', '23', '001CEYF0000008F260402698', '2025-03-24 19:06:21');
+INSERT INTO `wcs_batt` VALUES ('48', 'GQ01L006AB31107', '24', '001CEYF0000008F250405445', '2025-03-24 19:06:21');
+INSERT INTO `wcs_batt` VALUES ('49', '123', '1', '', '2025-05-24 13:43:21');
+INSERT INTO `wcs_batt` VALUES ('50', '123', '2', '', '2025-05-24 11:45:25');
+INSERT INTO `wcs_batt` VALUES ('51', '123', '3', '', '2025-05-24 11:15:36');
+INSERT INTO `wcs_batt` VALUES ('52', '123', '4', '', '2025-05-24 11:45:25');
+INSERT INTO `wcs_batt` VALUES ('53', '123', '5', '', '2025-05-24 11:15:43');
+INSERT INTO `wcs_batt` VALUES ('54', '123', '6', '', '2025-05-24 11:45:25');
+INSERT INTO `wcs_batt` VALUES ('55', '123', '7', '', '2025-05-24 11:15:49');
+INSERT INTO `wcs_batt` VALUES ('56', '123', '8', '', '2025-05-24 11:45:25');
+INSERT INTO `wcs_batt` VALUES ('57', '123', '9', '', '2025-05-24 11:45:25');
+INSERT INTO `wcs_batt` VALUES ('58', '123', '10', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('59', '123', '11', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('60', '123', '12', '', '2025-05-24 11:00:28');
+INSERT INTO `wcs_batt` VALUES ('61', '123', '13', '', '2025-05-24 11:00:28');
+INSERT INTO `wcs_batt` VALUES ('62', '123', '14', '', '2025-05-24 10:58:19');
+INSERT INTO `wcs_batt` VALUES ('63', '123', '15', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('64', '123', '16', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('65', '123', '17', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('66', '123', '18', '', '2025-05-24 11:00:28');
+INSERT INTO `wcs_batt` VALUES ('67', '123', '19', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('68', '123', '20', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('69', '123', '21', '', '2025-05-24 10:58:19');
+INSERT INTO `wcs_batt` VALUES ('70', '123', '22', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('71', '123', '23', '', '2025-05-24 10:27:24');
+INSERT INTO `wcs_batt` VALUES ('72', '123', '24', '', '2025-05-24 11:00:28');
+INSERT INTO `wcs_batt` VALUES ('73', 'jshtest', '1', '', '2025-05-24 11:45:34');
+INSERT INTO `wcs_batt` VALUES ('74', 'jshtest', '2', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('75', 'jshtest', '3', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('76', 'jshtest', '4', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('77', 'jshtest', '5', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('78', 'jshtest', '6', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('79', 'jshtest', '7', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('80', 'jshtest', '8', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('81', 'jshtest', '9', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('82', 'jshtest', '10', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('83', 'jshtest', '11', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('84', 'jshtest', '12', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('85', 'jshtest', '13', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('86', 'jshtest', '14', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('87', 'jshtest', '15', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('88', 'jshtest', '16', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('89', 'jshtest', '17', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('90', 'jshtest', '18', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('91', 'jshtest', '19', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('92', 'jshtest', '20', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('93', 'jshtest', '21', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('94', 'jshtest', '22', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('95', 'jshtest', '23', '', '2025-05-24 11:22:18');
+INSERT INTO `wcs_batt` VALUES ('96', 'jshtest', '24', '', '2025-05-24 11:22:18');
+
+-- ----------------------------
 -- Table structure for wcs_break_h
 -- ----------------------------
 DROP TABLE IF EXISTS `wcs_break_h`;
@@ -2565,31 +2812,6 @@ CREATE TABLE `wcs_break_h` (
 -- ----------------------------
 -- Records of wcs_break_h
 -- ----------------------------
-INSERT INTO `wcs_break_h` VALUES ('1', '2', 'AGE1211', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-11 14:11:01');
-INSERT INTO `wcs_break_h` VALUES ('2', '1', 'Test20241211', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-10 09:00:01');
-INSERT INTO `wcs_break_h` VALUES ('3', '1', 'Test20241211', '2', '0ALCESJ23KD00DC9Y0040235', '1', '2024-12-10 09:00:03');
-INSERT INTO `wcs_break_h` VALUES ('4', '1', 'Test20241211', '3', '0ALCESJ23KD00DCBPM000155', '1', '2024-12-10 09:00:05');
-INSERT INTO `wcs_break_h` VALUES ('5', '1', 'Test20241211', '4', '0ALCESJ23KD00DCBPM000161', '1', '2024-12-10 09:00:07');
-INSERT INTO `wcs_break_h` VALUES ('6', '1', 'Test20241211', '5', '0ALCESJ23KD00DCBPM000015', '1', '2024-12-10 09:00:09');
-INSERT INTO `wcs_break_h` VALUES ('7', '1', 'Test20241211', '6', '0ALCESJ23KD00DCBPM000164', '1', '2024-12-10 09:00:11');
-INSERT INTO `wcs_break_h` VALUES ('8', '1', 'Test20241211', '7', '0ALCESJ23KD00DCBNM040166', '1', '2024-12-10 09:00:13');
-INSERT INTO `wcs_break_h` VALUES ('9', '1', 'Test20241211', '8', '0ALCESJ23KD00DCBPM000152', '1', '2024-12-10 09:00:15');
-INSERT INTO `wcs_break_h` VALUES ('10', '1', 'Test20241211', '9', '0ALCESJ23KD00DCBNM040093', '1', '2024-12-10 09:00:17');
-INSERT INTO `wcs_break_h` VALUES ('11', '1', 'Test20241211', '10', '0ALCESJ23KD00DCBNM040076', '1', '2024-12-10 09:00:19');
-INSERT INTO `wcs_break_h` VALUES ('12', '1', 'Test20241211', '11', '0ALCESJ23KD00DCB1M040232', '1', '2024-12-10 09:00:21');
-INSERT INTO `wcs_break_h` VALUES ('13', '1', 'Test20241211', '12', '0ALCESJ23KD00DD1C0040215', '1', '2024-12-10 09:00:23');
-INSERT INTO `wcs_break_h` VALUES ('14', '1', 'Test20241211', '13', '0ALCESJ23KD00DCBPM000158', '1', '2024-12-10 09:00:25');
-INSERT INTO `wcs_break_h` VALUES ('15', '1', 'Test20241211', '14', '0ALCESJ23KD00DCBPM000061', '1', '2024-12-10 09:00:27');
-INSERT INTO `wcs_break_h` VALUES ('16', '1', 'Test20241211', '15', '0ALCESJ23KD00DCCBL040207', '1', '2024-12-10 09:00:29');
-INSERT INTO `wcs_break_h` VALUES ('17', '1', 'Test20241211', '16', '0ALCESJ23KD00DCBPM000163', '1', '2024-12-10 09:00:31');
-INSERT INTO `wcs_break_h` VALUES ('18', '1', 'Test20241211', '17', '0ALCESJ23KD00DCBPM000141', '1', '2024-12-10 09:00:33');
-INSERT INTO `wcs_break_h` VALUES ('19', '1', 'Test20241211', '18', '0ALCESJ23KD00DCAEM040187', '1', '2024-12-10 09:00:35');
-INSERT INTO `wcs_break_h` VALUES ('20', '1', 'Test20241211', '19', '0ALCESJ23KD00DCBPM000056', '1', '2024-12-10 09:00:37');
-INSERT INTO `wcs_break_h` VALUES ('21', '1', 'Test20241211', '20', '0ALCESJ23KD00DCBPM000148', '1', '2024-12-10 09:00:39');
-INSERT INTO `wcs_break_h` VALUES ('22', '1', 'Test20241211', '21', '0ALCESJ23KD00DCBPM000162', '1', '2024-12-10 09:00:41');
-INSERT INTO `wcs_break_h` VALUES ('23', '1', 'Test20241211', '22', '0ALCESJ23KD00DCBNM040204', '1', '2024-12-10 09:00:43');
-INSERT INTO `wcs_break_h` VALUES ('24', '1', 'Test20241211', '23', '0ALCESJ23KD00DCC3ML40476', '1', '2024-12-10 09:00:45');
-INSERT INTO `wcs_break_h` VALUES ('25', '1', 'Test20241211', '24', '0ALCESJ23KD00DD1D0040116', '1', '2024-12-10 09:00:47');
 
 -- ----------------------------
 -- Table structure for wcs_break_test
@@ -4656,31 +4878,6 @@ CREATE TABLE `wcs_stacking_h` (
 -- ----------------------------
 -- Records of wcs_stacking_h
 -- ----------------------------
-INSERT INTO `wcs_stacking_h` VALUES ('1', '1', 'AGE1211', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-11 14:11:01');
-INSERT INTO `wcs_stacking_h` VALUES ('2', '2', 'Test20241211', '1', '0ALCESJ23KD00DCBPM000131', '1', '2024-12-10 09:00:01');
-INSERT INTO `wcs_stacking_h` VALUES ('3', '2', 'Test20241211', '2', '0ALCESJ23KD00DC9Y0040235', '1', '2024-12-10 09:00:03');
-INSERT INTO `wcs_stacking_h` VALUES ('4', '2', 'Test20241211', '3', '0ALCESJ23KD00DCBPM000155', '1', '2024-12-10 09:00:05');
-INSERT INTO `wcs_stacking_h` VALUES ('5', '2', 'Test20241211', '4', '0ALCESJ23KD00DCBPM000161', '1', '2024-12-10 09:00:07');
-INSERT INTO `wcs_stacking_h` VALUES ('6', '2', 'Test20241211', '5', '0ALCESJ23KD00DCBPM000015', '1', '2024-12-10 09:00:09');
-INSERT INTO `wcs_stacking_h` VALUES ('7', '2', 'Test20241211', '6', '0ALCESJ23KD00DCBPM000164', '1', '2024-12-10 09:00:11');
-INSERT INTO `wcs_stacking_h` VALUES ('8', '2', 'Test20241211', '7', '0ALCESJ23KD00DCBNM040166', '1', '2024-12-10 09:00:13');
-INSERT INTO `wcs_stacking_h` VALUES ('9', '2', 'Test20241211', '8', '0ALCESJ23KD00DCBPM000152', '1', '2024-12-10 09:00:15');
-INSERT INTO `wcs_stacking_h` VALUES ('10', '2', 'Test20241211', '9', '0ALCESJ23KD00DCBNM040093', '1', '2024-12-10 09:00:17');
-INSERT INTO `wcs_stacking_h` VALUES ('11', '2', 'Test20241211', '10', '0ALCESJ23KD00DCBNM040076', '1', '2024-12-10 09:00:19');
-INSERT INTO `wcs_stacking_h` VALUES ('12', '2', 'Test20241211', '11', '0ALCESJ23KD00DCB1M040232', '1', '2024-12-10 09:00:21');
-INSERT INTO `wcs_stacking_h` VALUES ('13', '2', 'Test20241211', '12', '0ALCESJ23KD00DD1C0040215', '1', '2024-12-10 09:00:23');
-INSERT INTO `wcs_stacking_h` VALUES ('14', '2', 'Test20241211', '13', '0ALCESJ23KD00DCBPM000158', '1', '2024-12-10 09:00:25');
-INSERT INTO `wcs_stacking_h` VALUES ('15', '2', 'Test20241211', '14', '0ALCESJ23KD00DCBPM000061', '1', '2024-12-10 09:00:27');
-INSERT INTO `wcs_stacking_h` VALUES ('16', '2', 'Test20241211', '15', '0ALCESJ23KD00DCCBL040207', '1', '2024-12-10 09:00:29');
-INSERT INTO `wcs_stacking_h` VALUES ('17', '2', 'Test20241211', '16', '0ALCESJ23KD00DCBPM000163', '1', '2024-12-10 09:00:31');
-INSERT INTO `wcs_stacking_h` VALUES ('18', '2', 'Test20241211', '17', '0ALCESJ23KD00DCBPM000141', '1', '2024-12-10 09:00:33');
-INSERT INTO `wcs_stacking_h` VALUES ('19', '2', 'Test20241211', '18', '0ALCESJ23KD00DCAEM040187', '1', '2024-12-10 09:00:35');
-INSERT INTO `wcs_stacking_h` VALUES ('20', '2', 'Test20241211', '19', '0ALCESJ23KD00DCBPM000056', '1', '2024-12-10 09:00:37');
-INSERT INTO `wcs_stacking_h` VALUES ('21', '2', 'Test20241211', '20', '0ALCESJ23KD00DCBPM000148', '1', '2024-12-10 09:00:39');
-INSERT INTO `wcs_stacking_h` VALUES ('22', '2', 'Test20241211', '21', '0ALCESJ23KD00DCBPM000162', '1', '2024-12-10 09:00:41');
-INSERT INTO `wcs_stacking_h` VALUES ('23', '2', 'Test20241211', '22', '0ALCESJ23KD00DCBNM040204', '1', '2024-12-10 09:00:43');
-INSERT INTO `wcs_stacking_h` VALUES ('24', '2', 'Test20241211', '23', '0ALCESJ23KD00DCC3ML40476', '1', '2024-12-10 09:00:45');
-INSERT INTO `wcs_stacking_h` VALUES ('25', '2', 'Test20241211', '24', '0ALCESJ23KD00DD1D0040116', '1', '2024-12-10 09:00:47');
 INSERT INTO `wcs_stacking_h` VALUES ('70', '1', 'TestCode2', '1', '001CEYF0000001EC80100014', '1', '2025-03-18 21:00:46');
 INSERT INTO `wcs_stacking_h` VALUES ('71', '1', 'TestCode2', '2', '001CEYF0000008F2C0402385', '1', '2025-03-18 21:00:46');
 INSERT INTO `wcs_stacking_h` VALUES ('72', '1', 'TestCode2', '3', '001CEYF0000008F280402616', '1', '2025-03-18 21:00:18');

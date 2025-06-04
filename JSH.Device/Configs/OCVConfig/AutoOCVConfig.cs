@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace JSH.Device.Configs.OCVConfig
 {
-    public class FastOCVConfig : OCVConfigBase
+    public class AutoOCVConfig : OCVConfigBase
     {
         #region 通讯设置
 
@@ -26,18 +26,22 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("环境温度表-COM")]
         public SerialConfig EnvTemperatureCOM { get; set; }
 
-        [Category("通信设置|LAN口表")]
+        [Category("通信设置|LAN口")]
         [DisplayName("电压表通讯")]
         public TCPClientConfig VoltaMeterConfig { get; set; }
-        [Category("通信设置|LAN口表")]
+        [Category("通信设置|LAN口")]
         [DisplayName("电压表正极壳压通讯")]
         public TCPClientConfig VoltaPMeterConfig { get; set; }
-        [Category("通信设置|LAN口表")]
+        [Category("通信设置|LAN口")]
         [DisplayName("电压表负极壳压通讯")]
         public TCPClientConfig VoltaNMeterConfig { get; set; }
-        [Category("通信设置|LAN口表")]
+        [Category("通信设置|LAN口")]
         [DisplayName("内阻表通讯")]
         public TCPClientConfig ResistanceMeterConfig { get; set; }
+        [Category("通信设置|LAN口")]
+        [DisplayName("扫码枪通讯")]
+
+        public ModelbusConfig TraycodeReaderConfig { get; set; }
 
         #endregion
 

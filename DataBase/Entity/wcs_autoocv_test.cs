@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace DataBase.Entity
 {
-    public class fast_ocv_test
+    public class wcs_autoocv_test
     {
         public int ID { get; set; }
         public string TrayCode { get; set; }
@@ -21,7 +21,7 @@ namespace DataBase.Entity
         public DateTime TestTime { get; set; }
         public string Result { get; set; }
     }
-    public class fast_ocv_test_h: fast_ocv_test
+    public class wcs_autoocv_test_h : wcs_autoocv_test
     {
     }
 }

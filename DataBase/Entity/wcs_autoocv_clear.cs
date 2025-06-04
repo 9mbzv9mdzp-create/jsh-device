@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace DataBase.Entity
 {
-    public class fast_ocv_clear
+    public class wcs_autoocv_clear
     {
         public int ID { get; set; }
         public int ChannelNo { get; set; }
@@ -17,7 +17,7 @@ namespace DataBase.Entity
         public DateTime TestTime { get; set; }
 
     }
-    public class fast_ocv_clear_h : fast_ocv_clear
+    public class wcs_autoocv_clear_h : wcs_autoocv_clear
     {
 
     }
