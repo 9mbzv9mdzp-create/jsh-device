@@ -64,7 +64,7 @@ namespace JSH.Device
                 //对直接派生子类进行实例注入
                 services.AddTypesTransient(typeof(IAutoInjectTransient));
                 //对直接派生子类进行单例注入
-                services.AddTypesSingleton(typeof(IAutoInjectInstance));
+                services.AddTypesSingleton(typeof(IAutoInjectInstance)); 
 
 
                 //注入页面，每次打开都会实例化加载 
