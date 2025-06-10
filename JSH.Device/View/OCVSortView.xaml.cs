@@ -95,15 +95,15 @@ namespace JSH.Device.View
         /// <summary>
         /// 分选位电芯条码
         /// </summary>
-        private List<wcs_sort_test> TrayFXBatteryCodes;
+        private List<wcs_ocvsort_test> TrayFXBatteryCodes;
         /// <summary>
         /// DG复测位电芯条码
         /// </summary>
-        private List<wcs_sort_test> TrayDGBatteryCodes;
+        private List<wcs_ocvsort_test> TrayDGBatteryCodes;
         /// <summary>
         /// OB复测位电芯条码
         /// </summary>
-        private List<wcs_sort_test> TrayOBBatteryCodes;
+        private List<wcs_ocvsort_test> TrayOBBatteryCodes;
         /// <summary>
         /// 机器人夹爪电芯条码
         /// </summary>
@@ -339,7 +339,7 @@ namespace JSH.Device.View
         /// </summary>
         /// <param name="tray"></param>
         /// <param name="SortTests"></param>
-        void UIDataDisplay(Tray tray, List<wcs_sort_test> SortTests)
+        void UIDataDisplay(Tray tray, List<wcs_ocvsort_test> SortTests)
         {
             tray.SetCell(SortTests);
         }
@@ -375,13 +375,13 @@ namespace JSH.Device.View
         /// <param name="position">位置</param>
         /// <param name="tray">托盘</param>
         /// <param name="test">托盘电芯条码</param>
-        private void SetUPClawWithTrayCode(int clawsNo, int channel, int position, Tray tray, ref List<wcs_sort_test> test)
+        private void SetUPClawWithTrayCode(int clawsNo, int channel, int position, Tray tray, ref List<wcs_ocvsort_test> test)
         {
             var code = test.Where(x => x.ChannelNo == channel).First().BatteryCode;
-            GlobalPara.BaseDA.AddSortH(test.Where(x => x.ChannelNo == channel).First());
+            GlobalPara.BaseDA.AddOCVSortH(test.Where(x => x.ChannelNo == channel).First());
             ClawBatteryCodes[clawsNo - 1] = Config.ClawBatteryCode[clawsNo - 1] = code;
             Config.ClawBatteryCodeStatus[clawsNo - 1] = int.Parse(test.Where(x => x.ChannelNo == channel).First().Result);
-            test = GlobalPara.BaseDA.ClearOneSortTest(position, channel, Config.ChannelCount);
+            test = GlobalPara.BaseDA.ClearOneOCVSortTest(position, channel, Config.ChannelCount);
             UIDataDisplay(tray, test);
             UIDataDisplay(ClawTrayBreak, ClawBatteryCodes, Config.ClawBatteryCodeStatus);
             WriteConfig(Config);
@@ -394,9 +394,9 @@ namespace JSH.Device.View
         /// <param name="position">位置</param>
         /// <param name="tray">托盘</param>
         /// <param name="test">托盘电芯条码</param>
-        private void SetDownClawWithTrayCode(int clawsNo, int channel, int position, Tray tray, ref List<wcs_sort_test> test)
+        private void SetDownClawWithTrayCode(int clawsNo, int channel, int position, Tray tray, ref List<wcs_ocvsort_test> test)
         {
-            GlobalPara.BaseDA.AddSortTest(new wcs_sort_test
+            GlobalPara.BaseDA.AddOCVSortTest(new wcs_ocvsort_test
             {
                 ID = channel,
                 BatteryCode = ClawBatteryCodes[clawsNo - 1],
@@ -511,12 +511,16 @@ namespace JSH.Device.View
             Config.DeviceId = Config.PlcBindId;
             WriteConfig(Config);
             Alarms = GlobalPara.BaseDA.GetAlarms(Config.DeviceId);
-            TrayDGBatteryCodes = GlobalPara.BaseDA.GetSortTest(1, Config.ChannelCount);
-            TrayFXBatteryCodes = GlobalPara.BaseDA.GetSortTest(2, Config.ChannelCount);
-            TrayOBBatteryCodes = GlobalPara.BaseDA.GetSortTest(3, Config.ChannelCount);
+            TrayDGBatteryCodes = GlobalPara.BaseDA.GetOCVSortTest(1, Config.ChannelCount);
+            TrayFXBatteryCodes = GlobalPara.BaseDA.GetOCVSortTest(2, Config.ChannelCount);
+            TrayOBBatteryCodes = GlobalPara.BaseDA.GetOCVSortTest(3, Config.ChannelCount);
             GlobalPara.BaseDA.AlarmEndFromStart();
             GlobalPara.BaseDA.ClearOCVSortH();
             LogName = "分选机器人日志";
+
+            TrayBreak1.CellCount = Config.ChannelCount;
+            TrayBreak2.CellCount = Config.ChannelCount;
+            TrayBreak3.CellCount = Config.ChannelCount;
 
             TrayBreak1.SetTrayCode(Config.TrayBatteryCodeDG);
             TrayBreak2.SetTrayCode(Config.TrayBatteryCodeFX);
@@ -787,7 +791,7 @@ namespace JSH.Device.View
         /// <param name="tests"></param>
         /// <param name="tray"></param>
         /// <returns></returns>
-        public ApiResult UnBindTaryToFMS(List<wcs_sort_test> tests, string TrayCode)
+        public ApiResult UnBindTaryToFMS(List<wcs_ocvsort_test> tests, string TrayCode)
         {
             List<CellAndChannel> data = new List<CellAndChannel>();
             foreach (var item in tests)
@@ -812,7 +816,7 @@ namespace JSH.Device.View
         /// <param name="test"></param>
         /// <param name="tray"></param>
         /// <returns></returns>
-        public ApiResult UnBindOneTaryToFMS(wcs_sort_test test, string TrayCode)
+        public ApiResult UnBindOneTaryToFMS(wcs_ocvsort_test test, string TrayCode)
         {
             List<CellAndChannel> data = new List<CellAndChannel>();
             data.Add(new CellAndChannel
@@ -834,7 +838,7 @@ namespace JSH.Device.View
         /// <param name="test"></param>
         /// <param name="tray"></param>
         /// <returns></returns>
-        public ApiResult BindOneCellToTray(wcs_sort_test test, Tray tray)
+        public ApiResult BindOneCellToTray(wcs_ocvsort_test test, Tray tray)
         {
             List<CellAndChannel> data = new List<CellAndChannel>();
             data.Add(new CellAndChannel
@@ -879,7 +883,7 @@ namespace JSH.Device.View
                 {
                     if (!Config.OfflineMode && !string.IsNullOrWhiteSpace(TrayFXBatteryCodes[channel - 1].BatteryCode))
                     {
-                        var fmsresult = UnBindOneTaryToFMS(new wcs_sort_test { BatteryCode = TrayFXBatteryCodes[channel - 1].BatteryCode, ChannelNo = channel }, TrayBreak2.GetTrayCode());
+                        var fmsresult = UnBindOneTaryToFMS(new wcs_ocvsort_test { BatteryCode = TrayFXBatteryCodes[channel - 1].BatteryCode, ChannelNo = channel }, TrayBreak2.GetTrayCode());
                         if (fmsresult.code == 200)
                         {
                             mesresult = true;
@@ -954,7 +958,7 @@ namespace JSH.Device.View
                 {
                     if (!Config.OfflineMode)
                     {
-                        var fmsresult = BindOneCellToTray(new wcs_sort_test { BatteryCode = ClawBatteryCodes[clawsNo - 1], ChannelNo = channel }, TrayBreak1);
+                        var fmsresult = BindOneCellToTray(new wcs_ocvsort_test { BatteryCode = ClawBatteryCodes[clawsNo - 1], ChannelNo = channel }, TrayBreak1);
                         if (fmsresult.code == 200)
                         {
                             if (TrayDGBatteryCodes.Select(x => !string.IsNullOrWhiteSpace(x.BatteryCode) & x.Result != "0").Count() == 1)
@@ -997,7 +1001,7 @@ namespace JSH.Device.View
                 {
                     if (!Config.OfflineMode)
                     {
-                        var fmsresult = BindOneCellToTray(new wcs_sort_test { BatteryCode = ClawBatteryCodes[clawsNo - 1], ChannelNo = channel }, TrayBreak3);
+                        var fmsresult = BindOneCellToTray(new wcs_ocvsort_test { BatteryCode = ClawBatteryCodes[clawsNo - 1], ChannelNo = channel }, TrayBreak3);
                         if (fmsresult.code == 200)
                         {
                             if (TrayOBBatteryCodes.Select(x => !string.IsNullOrWhiteSpace(x.BatteryCode) & x.Result != "0").Count() == 1)
@@ -1071,7 +1075,7 @@ namespace JSH.Device.View
         /// <param name="scanStatus">扫码流程步</param>
         /// <param name="commScan">扫码枪</param>
         /// <param name="datas">电芯条码</param>
-        private void TrayScan(int trayNo, ref int scanStatus, ref RFIDModebusReader commScan, ref List<wcs_sort_test> datas)
+        private void TrayScan(int trayNo, ref int scanStatus, ref RFIDModebusReader commScan, ref List<wcs_ocvsort_test> datas)
         {
             string name = trayNo == 1 ? "DG复测位" : trayNo == 2 ? "分选位" : "OB复测位";
             string traycodeBlock = trayNo == 1 ? "DB504.128" : trayNo == 2 ? "DB504.160" : "DB504.192";
@@ -1129,7 +1133,7 @@ namespace JSH.Device.View
                     {
                         for (int i = 0; i < Config.ChannelCount; i++)
                         {
-                            var testbatt = new wcs_sort_test
+                            var testbatt = new wcs_ocvsort_test
                             {
                                 ID = i + 1,
                                 BatteryCode = "testcode" + DateTime.Now.ToString("yyyyMMddHHmm") + (i + 1),
@@ -1163,16 +1167,16 @@ namespace JSH.Device.View
                         }
                         foreach (var item in datas)
                         {
-                            GlobalPara.BaseDA.AddSortTest(item);
+                            GlobalPara.BaseDA.AddOCVSortTest(item);
                         }
                     }
                     else if (trayNo == 1)
                     {
-                        datas = GlobalPara.BaseDA.AddSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
+                        datas = GlobalPara.BaseDA.AddOCVSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
                     }
                     else
                     {
-                        datas = GlobalPara.BaseDA.AddSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
+                        datas = GlobalPara.BaseDA.AddOCVSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
                     }
                     UIDataDisplay(tray, datas);
                     scanStatus = 3;
@@ -1193,7 +1197,7 @@ namespace JSH.Device.View
                                     var cells = JsonConvert.DeserializeObject<List<SysTrayBattTable>>(result.data?.ToString());
                                     for (int i = 0; i < cells.Count; i++)
                                     {
-                                        var testcell = new wcs_sort_test
+                                        var testcell = new wcs_ocvsort_test
                                         {
                                             ID = i + 1,
                                             BatteryCode = cells[i].SFC,
@@ -1207,7 +1211,7 @@ namespace JSH.Device.View
                                     }
                                     foreach (var item in datas)
                                     {
-                                        GlobalPara.BaseDA.AddSortTest(item);
+                                        GlobalPara.BaseDA.AddOCVSortTest(item);
                                     }
                                     UIDataDisplay(tray, datas);
                                     scanStatus = 3;
@@ -1238,7 +1242,7 @@ namespace JSH.Device.View
                         var result = CheckTray(tray.GetTrayCode());
                         if (result.code == 200)
                         {
-                            datas = GlobalPara.BaseDA.AddSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
+                            datas = GlobalPara.BaseDA.AddOCVSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
                             ShowMsg($"{name}校验成功,msg:{result.msg}");
                             scanStatus = 3;
                         }
@@ -1254,7 +1258,7 @@ namespace JSH.Device.View
                         var result = CheckTray(tray.GetTrayCode());
                         if (result.code == 200)
                         {
-                            datas = GlobalPara.BaseDA.AddSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
+                            datas = GlobalPara.BaseDA.AddOCVSortTrayCode(trayNo, tray.GetTrayCode(), Config.ChannelCount);
                             ShowMsg($"{name}校验成功,msg:{result.msg}");
                             scanStatus = 3;
                         }
@@ -1318,7 +1322,7 @@ namespace JSH.Device.View
         /// <param name="typeNo">类型</param>
         /// <param name="endTrayStatus">流程步</param>
         /// <param name="datas">电芯条码</param>
-        private void TrayEnd(int typeNo, ref int endTrayStatus, ref List<wcs_sort_test> datas)
+        private void TrayEnd(int typeNo, ref int endTrayStatus, ref List<wcs_ocvsort_test> datas)
         {
             string name = typeNo == 1 ? "DG复测" : typeNo == 2 ? "分选位" : "OB复测位";
             string action = typeNo == 1 ? "组盘" : typeNo == 2 ? "拆盘" : "组盘";
@@ -1352,8 +1356,8 @@ namespace JSH.Device.View
                     else
                     {
                         foreach (var item in datas)
-                            GlobalPara.BaseDA.AddSortH(item);
-                        datas = GlobalPara.BaseDA.ClearSortTest(typeNo, Config.ChannelCount);
+                            GlobalPara.BaseDA.AddOCVSortH(item);
+                        datas = GlobalPara.BaseDA.ClearOCVSortTest(typeNo, Config.ChannelCount);
                         UIDataDisplay(tray, datas);
                         endTrayStatus = 100;
                     }
@@ -1399,7 +1403,7 @@ namespace JSH.Device.View
         #endregion
 
         #region 转换 
-        public static byte[] StringsToBytes(List<wcs_sort_test> data)
+        public static byte[] StringsToBytes(List<wcs_ocvsort_test> data)
         {
             var strings = data.Select(x => x.BatteryCode.ToString()).ToArray();
             // 每个字符串占32字节

@@ -861,7 +861,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
-                        TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
+                        TrayType = x.TrayType == 1 ? "DG复测" : x.TrayType == 2 ? "分选盘" : "OB复测",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -889,7 +889,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
-                TrayType = x.TrayType == 1 ? "分选盘" : "复测盘",
+                TrayType = x.TrayType == 1 ? "DG复测" : x.TrayType == 2 ? "分选盘" : "OB复测",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -2300,7 +2300,138 @@ namespace DataBase.DAL
         #endregion
 
         #endregion
-
+        #region 插拔钉加解拘 
+        /// <summary>
+        /// 获取数据
+        /// </summary>
+        /// <param name="TrayType"></param>
+        /// <returns></returns>
+        public List<wcs_pnnailalrestrict_test> GetPNNailALRestrictTest(int TrayType, int ChannelNo)
+        {
+            return Db.Queryable<wcs_pnnailalrestrict_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 添加单条数据
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public bool AddPNNailALRestrictTest(wcs_pnnailalrestrict_test data)
+        {
+            return Db.Updateable<wcs_pnnailalrestrict_test>()
+                .SetColumns(it => new wcs_pnnailalrestrict_test
+                {
+                    BatteryCode = data.BatteryCode,
+                    TestTime = data.TestTime,
+                    Result = data.Result,
+                    TrayCode = data.TrayCode
+                }).Where(x => x.ChannelNo == data.ChannelNo & x.TrayType == data.TrayType).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 添加历史记录
+        /// </summary>
+        /// <param name="BreakTest"></param>
+        /// <returns></returns>
+        public bool AddPNNailALRestrictH(wcs_pnnailalrestrict_test data)
+        {
+            return Db.Insertable<wcs_pnnailalrestrict_test_h>(new wcs_pnnailalrestrict_test_h
+            {
+                BatteryCode = data.BatteryCode,
+                ChannelNo = data.ChannelNo,
+                Result = data.Result,
+                TestTime = data.TestTime,
+                TrayCode = data.TrayCode,
+                TrayType = data.TrayType
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
+        /// 清除托盘数据
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="ChannelNo">通道总数</param>
+        /// <returns></returns>
+        public List<wcs_pnnailalrestrict_test> ClearPNNailALRestrictTest(int type, int ChannelNo)
+        {
+            Db.Updateable<wcs_pnnailalrestrict_test>().SetColumns(it => new wcs_pnnailalrestrict_test
+            {
+                BatteryCode = "",
+                TrayCode = "",
+                Result = "0",
+                TestTime = DateTime.Now
+            }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
+            return Db.Queryable<wcs_pnnailalrestrict_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
+        }
+        /// <summary>
+        /// 获取历史插拔钉加解拘数据
+        /// </summary>
+        /// <returns></returns>
+        public DataTable GetDTPNNailALRestrictH(string traycode, string batterycode, string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_pnnailalrestrict_test_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(traycode))
+            {
+                list = list.Where(x => x.TrayCode.Contains(traycode));
+            }
+            if (!string.IsNullOrEmpty(batterycode))
+            {
+                list = list.Where(x => x.BatteryCode.Contains(batterycode));
+            }
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayType = x.TrayType == 1 ? "插钉" : x.TrayType == 2 ? "拔钉": x.TrayType == 3 ?"加拘" : "解拘",
+                        TrayCode = x.TrayCode,
+                        ChannelNo = x.ChannelNo,
+                        BatteryCode = x.BatteryCode,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayType"].ColumnName = "类型";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["TestTime"].ColumnName = "时间";
+                    dt.Columns["Result"].ColumnName = "结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayType = x.TrayType == 1 ? "插钉" : x.TrayType == 2 ? "拔钉" : x.TrayType == 3 ? "加拘" : "解拘",
+                TrayCode = x.TrayCode,
+                ChannelNo = x.ChannelNo,
+                BatteryCode = x.BatteryCode,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Result"].ColumnName = "结果";
+            return dt;
+        }
+        #endregion
     }
 }
     

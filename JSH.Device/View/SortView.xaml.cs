@@ -474,6 +474,9 @@ namespace JSH.Device.View
             GlobalPara.BaseDA.ClearSortH();
             LogName = "分选机器人日志";
 
+            TrayBreak1.CellCount = Config.ChannelCount;
+            TrayBreak2.CellCount = Config.ChannelCount;
+
             TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
             TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
 

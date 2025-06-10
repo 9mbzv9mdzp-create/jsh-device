@@ -94,6 +94,8 @@ namespace JSH.Device.View.InternalView
                 s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             else if (Data.DeviceId == 233)//自动OCV
                 GlobalPara.BaseDA.GetDTAutoOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            else if (Data.DeviceId == 33)
+                GlobalPara.BaseDA.GetDTPNNailALRestrictH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
@@ -392,7 +394,8 @@ namespace JSH.Device.View.InternalView
         }
         void TabItemDisplay()
         {
-            var s = Data.Dt3 == null ? tabItem3.Visibility = Visibility.Collapsed : tabItem3.Visibility = Visibility.Visible;
+            var s = Data.Dt4 == null ? tabItem4.Visibility = Visibility.Collapsed : tabItem4.Visibility = Visibility.Visible;
+            s = Data.Dt3 == null ? tabItem3.Visibility = Visibility.Collapsed : tabItem3.Visibility = Visibility.Visible;
             s = Data.Dt2 == null ? tabItem2.Visibility = Visibility.Collapsed : tabItem2.Visibility = Visibility.Visible;
             s = Data.Dt == null ? tabItem1.Visibility = Visibility.Collapsed : tabItem1.Visibility = Visibility.Visible;
             if (Data.Dt2 == null) Reload.Visibility = Visibility.Collapsed;

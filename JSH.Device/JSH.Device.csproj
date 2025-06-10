@@ -276,6 +276,7 @@
     <Compile Include="Configs\OCVConfig\AutoOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
+    <Compile Include="Configs\PNNailALRestrictConfig\PNNailALRestrictConfig.cs" />
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\OCVSortRobotConfig.cs" />
@@ -373,6 +374,9 @@
     </Compile>
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml.cs">
+      <DependentUpon>PlugUnplugNailAndAddLiftRestrictView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
@@ -509,6 +513,10 @@
     <Page Include="View\OCVTestView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\SettingsView.xaml">
       <Generator>MSBuild:Compile</Generator>

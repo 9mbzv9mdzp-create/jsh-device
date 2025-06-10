@@ -45,7 +45,7 @@ using static System.Runtime.CompilerServices.RuntimeHelpers;
 namespace JSH.Device.View
 {
     /// <summary>
-    /// FastOCVView.xaml 的交互逻辑
+    /// OCVTestView.xaml 的交互逻辑 
     /// </summary>
     public partial class OCVTestView : DeviceControl
     {
@@ -400,6 +400,7 @@ namespace JSH.Device.View
                  new SignalItem { Id =6, Title = "PLC", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =7, Title = "环境温度仪", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =8, Title = "电池温度仪", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
+                 new SignalItem { Id =9, Title = "切换板", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
             };
             BtnStop.Click += BtnStop_Click;
             BtnPlay.Click += BtnStart_Click;
@@ -768,13 +769,6 @@ namespace JSH.Device.View
             else { ScanStep = 0; }
             #endregion
 
-            #region 请求测温
-            if (PLCReqCellTemp)
-            {
-
-            }
-            #endregion
-
             #region 请求测试
             if (PLCReqTest)
             {
@@ -1080,7 +1074,7 @@ namespace JSH.Device.View
                             if (Config.ClearChannel == SetChannelDPJ(commSwitchboard, Config.ClearChannel))
                             {
                                 commRMeter.Write(":ADJ?");
-                                Thread.Sleep(10000);
+                                Thread.Sleep(5000);
                                 string result = commRMeter.Read();
                                 if (result == "0")
                                 {

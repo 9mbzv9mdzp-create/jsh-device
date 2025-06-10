@@ -561,6 +561,10 @@ namespace JSH.Device.View
             GlobalPara.BaseDA.ClearBreakH();
             LogName = "拆盘机器人日志";
 
+            TrayBreak1.CellCount = Config.ChannelCount;
+            TrayBreak2.CellCount = Config.ChannelCount;
+            TrayBreakRetest.CellCount = Config.ChannelCount;
+
             TrayBreak1.SetTrayCode(Config.TrayBatteryCodeOne);
             TrayBreak2.SetTrayCode(Config.TrayBatteryCodeTwo);
             TrayBreakRetest.SetTrayCode(Config.TrayBatteryCodeRetest);

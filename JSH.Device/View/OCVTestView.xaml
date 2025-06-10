@@ -102,7 +102,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
             <Grid x:Name="GirdContent" Margin="5" >
                 <Grid.RowDefinitions>
                     <RowDefinition  Height="65" ></RowDefinition>
-                    <RowDefinition ></RowDefinition>
+                    <RowDefinition ></RowDefinition> 
                 </Grid.RowDefinitions>
 
                 <Grid HorizontalAlignment="Center"  VerticalAlignment="Center" Margin="5">
@@ -913,81 +913,24 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
             </StackPanel>
 
 
+
             <Grid Grid.Column="1" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center" >
                 <Image Source="/Resources/Component/50.png"    Stretch="Fill" />
                 <Grid HorizontalAlignment="Center">
-                    <Border Background="#00F5F5DC">
-                        <Border.Effect>
-                            <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                            </DropShadowEffect>
-                        </Border.Effect>
-                    </Border>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="10">
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">MES</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">调度</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">内阻表</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">电压表</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" >
-                                </DropShadowEffect>
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">PLC</TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="Lime" CornerRadius="15" VerticalAlignment="Center" Margin="5 0 0 0">
-                            <Border.Effect>
-                                <DropShadowEffect  ShadowDepth="4"   Opacity="1" BlurRadius="5" />
-
-                            </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="28"  ></ui:SymbolIcon>
-                                <TextBlock VerticalAlignment="Center" Margin=" 0 0 10 0">温度仪</TextBlock>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
+                    <ItemsControl ItemsSource="{Binding SystemToPC}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <myc:Tag Margin="5" Title="{Binding Title}"   Symbol="{Binding Symbol}" Status="{Binding Status}"></myc:Tag>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="10"></StackPanel>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
                 </Grid>
             </Grid>
-
 
             <StackPanel  Grid.Column="0" HorizontalAlignment="Left" Orientation="Horizontal" >
                 <Button Margin="0 0 -28 0"  x:Name="BtnData" >
