@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 80036
 File Encoding         : 65001
 
-Date: 2025-06-04 10:28:41
+Date: 2025-06-12 08:55:32
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -517,7 +517,7 @@ CREATE TABLE `sys_uploadoutput_status` (
   `UploadTime` datetime DEFAULT NULL,
   `UploadStatus` int DEFAULT NULL,
   PRIMARY KEY (`ID`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=293 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=307 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_uploadoutput_status
@@ -814,6 +814,20 @@ INSERT INTO `sys_uploadoutput_status` VALUES ('289', '2025-05-15 20:00:00', '202
 INSERT INTO `sys_uploadoutput_status` VALUES ('290', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('291', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
 INSERT INTO `sys_uploadoutput_status` VALUES ('292', '2025-05-15 20:00:00', '2025-05-16 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('293', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('294', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('295', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('296', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('297', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('298', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('299', '2025-06-09 20:00:00', '2025-06-10 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('300', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('301', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('302', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('303', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('304', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('305', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
+INSERT INTO `sys_uploadoutput_status` VALUES ('306', '2025-06-10 20:00:00', '2025-06-11 08:00:00', null, '0');
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -2651,11 +2665,59 @@ CREATE TABLE `wcs_autoocv_test` (
   `TestTime` datetime DEFAULT NULL COMMENT '测试时间',
   `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '测试结果',
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ----------------------------
 -- Records of wcs_autoocv_test
 -- ----------------------------
+INSERT INTO `wcs_autoocv_test` VALUES ('1', '', '', '1', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('2', '', '', '2', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('3', '', '', '3', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('4', '', '', '4', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('5', '', '', '5', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('6', '', '', '6', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('7', '', '', '7', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('8', '', '', '8', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('9', '', '', '9', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('10', '', '', '10', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('11', '', '', '11', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('12', '', '', '12', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '');
+INSERT INTO `wcs_autoocv_test` VALUES ('13', '', '', '13', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('14', '', '', '14', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('15', '', '', '15', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('16', '', '', '16', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('17', '', '', '17', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('18', '', '', '18', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('19', '', '', '19', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('20', '', '', '20', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('21', '', '', '21', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('22', '', '', '22', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('23', '', '', '23', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('24', '', '', '24', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('25', '', '', '25', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', '电压NG，内阻NG');
+INSERT INTO `wcs_autoocv_test` VALUES ('26', '', '', '26', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('27', '', '', '27', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('28', '', '', '28', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('29', '', '', '29', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('30', '', '', '30', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('31', '', '', '31', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('32', '', '', '32', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('33', '', '', '33', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('34', '', '', '34', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('35', '', '', '35', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('36', '', '', '36', '0', '0', '0', '0', '0', '0', '2025-03-04 11:15:39', 'OK');
+INSERT INTO `wcs_autoocv_test` VALUES ('37', ' ', ' ', '37', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('38', ' ', ' ', '38', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('39', ' ', ' ', '39', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('40', ' ', ' ', '40', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('41', ' ', ' ', '41', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('42', ' ', ' ', '42', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('43', ' ', ' ', '43', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('44', ' ', ' ', '44', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('45', ' ', ' ', '45', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('46', ' ', ' ', '46', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('47', ' ', ' ', '47', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
+INSERT INTO `wcs_autoocv_test` VALUES ('48', ' ', ' ', '48', '0', '0', '0', '0', '0', '0', '2025-01-07 08:54:21', '0');
 
 -- ----------------------------
 -- Table structure for wcs_autoocv_test_h
@@ -4417,7 +4479,7 @@ CREATE TABLE `wcs_ocvsort_test` (
   `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '结果',
   `TestTime` datetime DEFAULT NULL COMMENT '时间',
   PRIMARY KEY (`ID`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=109 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
 
 -- ----------------------------
 -- Records of wcs_ocvsort_test
@@ -4458,42 +4520,78 @@ INSERT INTO `wcs_ocvsort_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22
 INSERT INTO `wcs_ocvsort_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
 INSERT INTO `wcs_ocvsort_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
 INSERT INTO `wcs_ocvsort_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
-INSERT INTO `wcs_ocvsort_test` VALUES ('37', '2', 'TestCode2', '1', 'testcode2025012208211', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('38', '2', 'TestCode2', '2', 'testcode2025012208212', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('39', '2', 'TestCode2', '3', 'testcode2025012208213', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('40', '2', 'TestCode2', '4', 'testcode2025012208214', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('41', '2', 'TestCode2', '5', 'testcode2025012208215', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('42', '2', 'TestCode2', '6', 'testcode2025012208216', '1', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('43', '2', 'TestCode2', '7', 'testcode2025012208217', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('44', '2', 'TestCode2', '8', 'testcode2025012208218', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('45', '2', 'TestCode2', '9', 'testcode2025012208219', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('46', '2', 'TestCode2', '10', 'testcode20250122082110', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('47', '2', 'TestCode2', '11', 'testcode20250122082111', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('48', '2', 'TestCode2', '12', 'testcode20250122082112', '2', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('49', '2', 'TestCode2', '13', 'testcode20250122082113', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('50', '2', 'TestCode2', '14', 'testcode20250122082114', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('51', '2', 'TestCode2', '15', 'testcode20250122082115', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('52', '2', 'TestCode2', '16', 'testcode20250122082116', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('53', '2', 'TestCode2', '17', 'testcode20250122082117', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('54', '2', 'TestCode2', '18', 'testcode20250122082118', '3', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('55', '2', 'TestCode2', '19', 'testcode20250122082119', '4', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('56', '2', 'TestCode2', '20', 'testcode20250122082120', '4', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('57', '2', 'TestCode2', '21', 'testcode20250122082121', '4', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('58', '2', 'TestCode2', '22', 'testcode20250122082122', '4', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('37', '2', '', '1', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('38', '2', '', '2', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('39', '2', '', '3', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('40', '2', '', '4', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('41', '2', '', '5', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('42', '2', '', '6', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('43', '2', '', '7', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('44', '2', '', '8', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('45', '2', '', '9', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('46', '2', '', '10', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('47', '2', '', '11', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('48', '2', '', '12', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('49', '2', '', '13', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('50', '2', '', '14', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('51', '2', '', '15', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('52', '2', '', '16', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('53', '2', '', '17', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('54', '2', '', '18', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('55', '2', '', '19', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('56', '2', '', '20', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('57', '2', '', '21', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('58', '2', '', '22', '', '0', '2025-01-22 08:21:45');
 INSERT INTO `wcs_ocvsort_test` VALUES ('59', '2', '', '23', '', '0', '2025-01-22 08:36:29');
 INSERT INTO `wcs_ocvsort_test` VALUES ('60', '2', '', '24', '', '0', '2025-01-22 08:36:45');
 INSERT INTO `wcs_ocvsort_test` VALUES ('61', '2', '', '25', '', '0', '2025-01-22 08:32:13');
 INSERT INTO `wcs_ocvsort_test` VALUES ('62', '2', '', '26', '', '0', '2025-01-22 08:32:25');
-INSERT INTO `wcs_ocvsort_test` VALUES ('63', '2', 'TestCode2', '27', 'testcode20250122082127', '5', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('64', '2', 'TestCode2', '28', 'testcode20250122082128', '5', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('65', '2', 'TestCode2', '29', 'testcode20250122082129', '5', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('63', '2', '', '27', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('64', '2', '', '28', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('65', '2', '', '29', '', '0', '2025-01-22 08:21:45');
 INSERT INTO `wcs_ocvsort_test` VALUES ('66', '2', '', '30', '', '0', '2025-01-22 08:33:29');
 INSERT INTO `wcs_ocvsort_test` VALUES ('67', '2', '', '31', '', '0', '2025-01-22 08:33:52');
-INSERT INTO `wcs_ocvsort_test` VALUES ('68', '2', 'TestCode2', '32', 'testcode20250122082132', '6', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('69', '2', 'TestCode2', '33', 'testcode20250122082133', '6', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('70', '2', 'TestCode2', '34', 'testcode20250122082134', '6', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('71', '2', 'TestCode2', '35', 'testcode20250122082135', '6', '2025-01-22 08:21:45');
-INSERT INTO `wcs_ocvsort_test` VALUES ('72', '2', 'TestCode2', '36', 'testcode20250122082136', '6', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('68', '2', '', '32', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('69', '2', '', '33', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('70', '2', '', '34', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('71', '2', '', '35', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('72', '2', '', '36', '', '0', '2025-01-22 08:21:45');
+INSERT INTO `wcs_ocvsort_test` VALUES ('73', '3', '', '37', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('74', '3', '', '38', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('75', '3', '', '39', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('76', '3', '', '40', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('77', '3', '', '41', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('78', '3', '', '42', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('79', '3', '', '43', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('80', '3', '', '44', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('81', '3', '', '45', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('82', '3', '', '46', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('83', '3', '', '47', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('84', '3', '', '48', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('85', '3', '', '49', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('86', '3', '', '50', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('87', '3', '', '51', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('88', '3', '', '52', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('89', '3', '', '53', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('90', '3', '', '54', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('91', '3', '', '55', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('92', '3', '', '56', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('93', '3', '', '57', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('94', '3', '', '58', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('95', '3', '', '59', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('96', '3', '', '60', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('97', '3', '', '61', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('98', '3', '', '62', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('99', '3', '', '63', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('100', '3', '', '64', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('101', '3', '', '65', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('102', '3', '', '66', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('103', '3', '', '67', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('104', '3', '', '68', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('105', '3', '', '69', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('106', '3', '', '70', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('107', '3', '', '71', '', '0', '2025-01-22 08:21:00');
+INSERT INTO `wcs_ocvsort_test` VALUES ('108', '3', '', '72', '', '0', '2025-01-22 08:21:00');
 
 -- ----------------------------
 -- Table structure for wcs_ocv_master
@@ -4669,6 +4767,236 @@ INSERT INTO `wcs_ocv_test_h` VALUES ('38', '2', null, 'Test20241205134100000003'
 INSERT INTO `wcs_ocv_test_h` VALUES ('39', '2', null, 'Test20241205134100000003', '0', '3291.45', '0.81', '-3290.61', '0', '0.1875', '0', '15', '2024-12-05 15:30:00', '2,5,', '2024-12-05 15:30:00');
 INSERT INTO `wcs_ocv_test_h` VALUES ('40', '2', null, 'Test20241205134100000003', '0', '3291.45', '0.83', '-3290.59', '0', '0.1878', '0', '14.9', '2024-12-05 15:30:04', '2,5,', '2024-12-05 15:30:04');
 INSERT INTO `wcs_ocv_test_h` VALUES ('41', '2', null, 'Test20241205134100000003', '0', '3291.45', '0.82', '-3290.6', '0', '0.1877', '0', '15', '2024-12-05 15:30:07', '2,5,', '2024-12-05 15:30:07');
+
+-- ----------------------------
+-- Table structure for wcs_pnnailalrestrict_test
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_pnnailalrestrict_test`;
+CREATE TABLE `wcs_pnnailalrestrict_test` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `TrayType` int DEFAULT NULL COMMENT '托盘类型',
+  `TrayCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=193 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_pnnailalrestrict_test
+-- ----------------------------
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('1', '1', '', '1', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('2', '1', '', '2', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('3', '1', '', '3', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('4', '1', '', '4', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('5', '1', '', '5', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('6', '1', '', '6', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('7', '1', '', '7', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('8', '1', '', '8', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('9', '1', '', '9', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('10', '1', '', '10', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('11', '1', '', '11', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('12', '1', '', '12', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('13', '1', '', '13', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('14', '1', '', '14', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('15', '1', '', '15', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('16', '1', '', '16', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('17', '1', '', '17', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('18', '1', '', '18', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('19', '1', '', '19', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('20', '1', '', '20', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('21', '1', '', '21', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('22', '1', '', '22', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('23', '1', '', '23', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('24', '1', '', '24', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('25', '1', '', '25', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('26', '1', '', '26', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('27', '1', '', '27', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('28', '1', '', '28', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('29', '1', '', '29', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('30', '1', '', '30', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('31', '1', '', '31', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('32', '1', '', '32', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('33', '1', '', '33', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('34', '1', '', '34', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('35', '1', '', '35', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('36', '1', '', '36', '', '0', '2025-01-22 08:39:47');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('37', '1', '', '37', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('38', '1', '', '38', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('39', '1', '', '39', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('40', '1', '', '40', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('41', '1', '', '41', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('42', '1', '', '42', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('43', '1', '', '43', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('44', '1', '', '44', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('45', '1', '', '45', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('46', '1', '', '46', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('47', '1', '', '47', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('48', '1', '', '48', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('49', '2', '', '1', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('50', '2', '', '2', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('51', '2', '', '3', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('52', '2', '', '4', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('53', '2', '', '5', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('54', '2', '', '6', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('55', '2', '', '7', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('56', '2', '', '8', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('57', '2', '', '9', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('58', '2', '', '10', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('59', '2', '', '11', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('60', '2', '', '12', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('61', '2', '', '13', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('62', '2', '', '14', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('63', '2', '', '15', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('64', '2', '', '16', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('65', '2', '', '17', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('66', '2', '', '18', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('67', '2', '', '19', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('68', '2', '', '20', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('69', '2', '', '21', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('70', '2', '', '22', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('71', '2', '', '23', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('72', '2', '', '24', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('73', '2', '', '25', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('74', '2', '', '26', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('75', '2', '', '27', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('76', '2', '', '28', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('77', '2', '', '29', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('78', '2', '', '30', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('79', '2', '', '31', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('80', '2', '', '32', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('81', '2', '', '33', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('82', '2', '', '34', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('83', '2', '', '35', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('84', '2', '', '36', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('85', '2', '', '37', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('86', '2', '', '38', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('87', '2', '', '39', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('88', '2', '', '40', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('89', '2', '', '41', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('90', '2', '', '42', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('91', '2', '', '43', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('92', '2', '', '44', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('93', '2', '', '45', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('94', '2', '', '46', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('95', '2', '', '47', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('96', '2', '', '48', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('97', '3', '', '1', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('98', '3', '', '2', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('99', '3', '', '3', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('100', '3', '', '4', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('101', '3', '', '5', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('102', '3', '', '6', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('103', '3', '', '7', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('104', '3', '', '8', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('105', '3', '', '9', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('106', '3', '', '10', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('107', '3', '', '11', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('108', '3', '', '12', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('109', '3', '', '13', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('110', '3', '', '14', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('111', '3', '', '15', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('112', '3', '', '16', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('113', '3', '', '17', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('114', '3', '', '18', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('115', '3', '', '19', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('116', '3', '', '20', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('117', '3', '', '21', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('118', '3', '', '22', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('119', '3', '', '23', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('120', '3', '', '24', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('121', '3', '', '25', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('122', '3', '', '26', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('123', '3', '', '27', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('124', '3', '', '28', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('125', '3', '', '29', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('126', '3', '', '30', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('127', '3', '', '31', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('128', '3', '', '32', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('129', '3', '', '33', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('130', '3', '', '34', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('131', '3', '', '35', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('132', '3', '', '36', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('133', '3', '', '37', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('134', '3', '', '38', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('135', '3', '', '39', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('136', '3', '', '40', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('137', '3', '', '41', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('138', '3', '', '42', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('139', '3', '', '43', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('140', '3', '', '44', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('141', '3', '', '45', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('142', '3', '', '46', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('143', '3', '', '47', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('144', '3', '', '48', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('145', '4', '', '1', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('146', '4', '', '2', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('147', '4', '', '3', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('148', '4', '', '4', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('149', '4', '', '5', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('150', '4', '', '6', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('151', '4', '', '7', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('152', '4', '', '8', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('153', '4', '', '9', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('154', '4', '', '10', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('155', '4', '', '11', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('156', '4', '', '12', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('157', '4', '', '13', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('158', '4', '', '14', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('159', '4', '', '15', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('160', '4', '', '16', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('161', '4', '', '17', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('162', '4', '', '18', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('163', '4', '', '19', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('164', '4', '', '20', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('165', '4', '', '21', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('166', '4', '', '22', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('167', '4', '', '23', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('168', '4', '', '24', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('169', '4', '', '25', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('170', '4', '', '26', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('171', '4', '', '27', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('172', '4', '', '28', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('173', '4', '', '29', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('174', '4', '', '30', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('175', '4', '', '31', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('176', '4', '', '32', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('177', '4', '', '33', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('178', '4', '', '34', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('179', '4', '', '35', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('180', '4', '', '36', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('181', '4', '', '37', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('182', '4', '', '38', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('183', '4', '', '39', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('184', '4', '', '40', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('185', '4', '', '41', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('186', '4', '', '42', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('187', '4', '', '43', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('188', '4', '', '44', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('189', '4', '', '45', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('190', '4', '', '46', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('191', '4', '', '47', '', '0', '2025-01-22 08:39:00');
+INSERT INTO `wcs_pnnailalrestrict_test` VALUES ('192', '4', '', '48', '', '0', '2025-01-22 08:39:00');
+
+-- ----------------------------
+-- Table structure for wcs_pnnailalrestrict_test_h
+-- ----------------------------
+DROP TABLE IF EXISTS `wcs_pnnailalrestrict_test_h`;
+CREATE TABLE `wcs_pnnailalrestrict_test_h` (
+  `ID` int NOT NULL AUTO_INCREMENT,
+  `TrayType` int DEFAULT NULL COMMENT '托盘类型',
+  `TrayCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '托盘条码',
+  `ChannelNo` int DEFAULT NULL COMMENT '通道号',
+  `BatteryCode` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '电芯条码',
+  `Result` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '结果',
+  `TestTime` datetime DEFAULT NULL COMMENT '绑定时间',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Records of wcs_pnnailalrestrict_test_h
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for wcs_screen_config
