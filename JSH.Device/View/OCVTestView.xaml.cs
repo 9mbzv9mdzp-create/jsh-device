@@ -86,9 +86,13 @@ namespace JSH.Device.View
         /// </summary>
         RFIDTCPReader commTrayScan;
         /// <summary>
-        /// 切换板
+        /// 切换板1
         /// </summary>
-        CommunicationBase commSwitchboard;
+        CommunicationBase commSwitchboardOne;
+        /// <summary>
+        /// 切换板2
+        /// </summary>
+        CommunicationBase commSwitchboardTwo;
 
         private AutoOCVConfig config;
         private float envTemperature;
@@ -246,9 +250,21 @@ namespace JSH.Device.View
         /// </summary>
         public bool PLCReqOutTray { get; set; }
         /// <summary>
+        /// 异常出盘
+        /// </summary>
+        public bool PLCReqErrorOutTray { get; set; }
+        /// <summary>
         /// 初始化完成
         /// </summary>
         public bool PLCIniStart { get; set; }
+        /// <summary>
+        /// 请求清零
+        /// </summary>
+        public bool PLCReqClear { get; set; }
+        /// <summary>
+        /// 请求校准
+        /// </summary>
+        public bool PLCReqMaster { get; set; }
 
         #endregion
 
@@ -311,21 +327,20 @@ namespace JSH.Device.View
         protected override bool SelfCheck()
         {
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commVMeter, Config.VoltaMeterConfig)) return false;
+            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false; 
             if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
             if (!ConnectDevice<SerialPortComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false;
             if (!ConnectDevice<SerialPortComm>(ref commEnvTMeter, Config.EnvTemperatureCOM)) return false;
-            if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, Config.SwitchboardCOM)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commSwitchboardOne, Config.SwitchboardOneCOM)) return false;
+            if (!ConnectDevice<SerialPortComm>(ref commSwitchboardTwo, Config.SwitchboardTwoCOM)) return false;
 
-            if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
-            if (!ConnectMeter(commVMeter, 3, $":READ?")) return false;
+            if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false; 
             if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
             if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
             if (!ConnectMeter(commCellTMeter, 7, $"?T\r\n")) return false;
-            commPLC.Write(new WriteFormat() { Address = " ", Value = 1 });
+            commPLC.Write(new WriteFormat() { Address = "DB151.12", Value = 1 });
             TestMode = Config.EnableMes ? "联机模式" : "本地模式";
             SystemToPC.SetSignalStatus(6, 1);
             SetPage(TrayType);
@@ -335,7 +350,7 @@ namespace JSH.Device.View
 
         protected override bool Stop()
         {
-            commPLC?.Write(new WriteFormat() { Address = " ", Value = 0 });
+            commPLC?.Write(new WriteFormat() { Address = "DB151.12", Value = 0 });
             commPLC?.Disconnect();
             commTrayScan?.Disconnection();
             commVMeter?.Disconnect();
@@ -375,20 +390,23 @@ namespace JSH.Device.View
         {
             PCtoPLC = new ObservableCollection<SignalItem>()
             {
-                new SignalItem {Id = 1,Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
-                new SignalItem {Id = 2,Title = "扫码完成", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
-                new SignalItem {Id = 3,Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
+                new SignalItem {Id = 7,Title = "上位机启动", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
+                new SignalItem {Id = 1,Title = "扫码完成", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =1 },
+                new SignalItem {Id = 2,Title = "允许出盘", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
+                new SignalItem {Id = 3,Title = "测温完成", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
+                new SignalItem {Id = 5,Title = "测试完成", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0,SignalType =1 },
             };
             PLCtoPC = new ObservableCollection<SignalItem>()
             {
-                new SignalItem {Id = 1,  Title = "自动", Symbol = SymbolRegular.Connected16, Status = 0 ,SignalType =2},
-                new SignalItem {Id = 2,  Title = "报警", Symbol = SymbolRegular.Warning12, Status = 0,SignalType =2 },
-                new SignalItem {Id = 3, Title = "初始化完成", Symbol = SymbolRegular.ArrowStepOver16, Status = 0,SignalType =2 },
+                new SignalItem {Id = 5,  Title = "自动", Symbol = SymbolRegular.Connected16, Status = 0 ,SignalType =2},
+                new SignalItem {Id = 7,  Title = "报警", Symbol = SymbolRegular.Warning12, Status = 0,SignalType =2 },
+                new SignalItem {Id = 6, Title = "初始化完成", Symbol = SymbolRegular.ArrowStepOver16, Status = 0,SignalType =2 },
                 new SignalItem {Id =4, Title = "测试触发", Symbol = SymbolRegular.SoundWaveCircle24, Status = 0 ,SignalType =2},
-                new SignalItem {Id =5, Title = "扫码请求", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =2 },
-                new SignalItem {Id =6, Title = "请求校准", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
-                new SignalItem {Id =7, Title = "请求清零", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
-                new SignalItem {Id =8, Title = "请求测温", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
+                new SignalItem {Id =1, Title = "扫码请求", Symbol = SymbolRegular.BarcodeScanner24, Status = 0,SignalType =2 },
+                new SignalItem {Id =10, Title = "请求校准", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
+                new SignalItem {Id =9, Title = "请求清零", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
+                new SignalItem {Id =2, Title = "请求测温", Symbol = SymbolRegular.Check24, Status = 0 ,SignalType =2},
+                new SignalItem {Id = 3, Title="请求出盘",Symbol=SymbolRegular.CheckmarkCircle16,Status = 0,SignalType=2},
             };
             SystemToPC = new ObservableCollection<SignalItem>()
             {
@@ -526,7 +544,7 @@ namespace JSH.Device.View
         /// <returns></returns>
         private bool ReadPLC()
         {
-            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "", Length = 10, TypeCode = AddressType.Int16 });
+            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "DB150.0", Length = 24, TypeCode = AddressType.Int16 });
             if (!readPlcToPcResult.IsSuccess)
             {
                 ShowError($"读取PLC->PC失败，{readPlcToPcResult.Message}");
@@ -536,20 +554,20 @@ namespace JSH.Device.View
             PLCReqScan = plcValues[0] == 1;
             PLCReqCellTemp = plcValues[1] == 1;
             PLCReqOutTray = plcValues[2] == 1;
+            PLCReqErrorOutTray = plcValues[2] == 2;
             PLCReqTest = plcValues[3] == 1;
             PLCAuto = plcValues[4] == 1;
             PLCIniStart = plcValues[5] == 1;
             PLCAlarm = plcValues[6] == 1;
+            PLCReqClear = plcValues[9] == 1;
+            PLCReqMaster = plcValues[10] == 1;
             IsManual = !PLCAuto;
             for (int i = 1; i <= plcValues.Length; i++)
-            {
-                if (i == 15) continue;
-                int id = i > 15 ? i - 1 : i;
-
-                PLCtoPC.SetSignalStatus(id, plcValues[i - 1]);
+            { 
+                PLCtoPC.SetSignalStatus(i, plcValues[i - 1]);
             }
 
-            var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "", Length = 7, TypeCode = AddressType.Int16 });
+            var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "DB151.0", Length = 11, TypeCode = AddressType.Int16 });
             if (!readPcToPlcResult.IsSuccess)
             {
                 ShowError($"读取PC-> PLC失败，{readPlcToPcResult.Message}");
@@ -557,10 +575,8 @@ namespace JSH.Device.View
             }
             var pcValues = readPcToPlcResult.Results.OfType<short>().ToArray();
             for (int i = 1; i <= pcValues.Length; i++)
-            {
-                if (i == 2) continue;
-                int id = i > 2 ? i - 1 : i;
-                PCtoPLC.SetSignalStatus(id, pcValues[i - 1]);
+            { 
+                PCtoPLC.SetSignalStatus(i, pcValues[i - 1]);
             }
 
             return true;
@@ -649,13 +665,8 @@ namespace JSH.Device.View
                                 TestValue = 0
                             });
                         }
-                        if (commPLC.Write(new WriteFormat() { Address = "", Value = 2 }).IsSuccess)
-                        {
-                            ShowMsg($"校准盘写入盘状态至PLC成功");
-                            ScanStep = 10;
-                        }
-                        else
-                            ShowError($"校准盘写入盘状态至PLC失败");
+                        ScanStep = 4;
+                        ShowMsg("扫码获取盘类型为校准盘");
                     }
                     else if (TrayCode == Config.ClearTrayCode)
                     {
@@ -674,13 +685,8 @@ namespace JSH.Device.View
                                 TestValue = 0
                             });
                         }
-                        if (commPLC.Write(new WriteFormat() { Address = "", Value = 3 }).IsSuccess)
-                        {
-                            ShowMsg($"清零盘写入盘状态至PLC成功");
-                            ScanStep = 10;
-                        }
-                        else
-                            ShowError($"清零盘写入盘状态至PLC失败");
+                        ScanStep = 4;
+                        ShowMsg("扫码获取盘类型为清零盘");
                     }
                     else
                     {
@@ -692,13 +698,8 @@ namespace JSH.Device.View
                         TrayType = 1;
                         SetPage(TrayType);
                         OneTest = true;
-                        if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
-                        {
-                            ShowMsg($"测试盘写入盘状态至PLC成功");
-                            ScanStep = 3;
-                        }
-                        else
-                            ShowError($"测试盘写入盘状态至PLC失败");
+                        ScanStep = 3;
+                        ShowMsg("扫码获取盘类型为正常盘");
                     }
                 }
                 if (ScanStep == 3)
@@ -743,9 +744,28 @@ namespace JSH.Device.View
                         ScanStep = 10;
                     }
                 }
+                if (ScanStep == 4)
+                {
+                    switch (TrayType)
+                    {
+                        case 2:
+                            if (commPLC.Write(new WriteFormat() { Address = "DB151.0", Value = 4 }).IsSuccess)
+                                ShowMsg($"校准盘写入盘类型至PLC成功");
+                            else
+                                ShowError($"校准盘写入盘类型至PLC失败");
+                            break;
+                        case 3:
+                            if (commPLC.Write(new WriteFormat() { Address = "DB151.0", Value = 3 }).IsSuccess)
+                                ShowMsg($"清零盘写入盘类型至PLC成功");
+                            else
+                                ShowError($"清零盘写入盘类型至PLC失败");
+                            break;
+                    }
+                    ScanStep= 10;
+                }
                 if (ScanStep == 5)
                 {
-                    if (commPLC.Write(new WriteFormat() { Address = "", Value = 2 }).IsSuccess)
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.0", Value = 2 }).IsSuccess)
                         ShowMsg($"托盘扫码失败，写入PLC成功");
                     else
                         ShowError($"托盘扫码失败，写入PLC失败");
@@ -753,14 +773,14 @@ namespace JSH.Device.View
                 }
                 if (ScanStep == 6)
                 {
-                    if (commPLC.Write(new WriteFormat() { Address = "", Value = 2 }).IsSuccess)
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.0", Value = 5 }).IsSuccess)
                         ShowMsg($"托盘扫码成功，MES校验失败，写入PLC成功");
                     else
                         ShowError($"托盘扫码成功，MES校验失败，写入PLC失败");
                 }
                 if (ScanStep == 10)
                 {
-                    if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.0", Value = 1 }).IsSuccess)
                         ShowMsg($"托盘扫码成功，写入PLC成功");
                     else
                         ShowError($"托盘扫码成功，写入PLC失败");
@@ -793,33 +813,8 @@ namespace JSH.Device.View
                     for (int i = 0; i < Config.ChannelCount; i++)
                     {
                         int channel = i + 1; 
-                        if (channel == SetChannelDPJ(commSwitchboard, channel))
-                        {
-                            if (Config.VoltaMeterConfig.Enanble)
-                            {
-                                float v = ReadV(commVMeter);
-                                OCVData[i].Voltage = v;
-                                if (v < 0)
-                                {
-                                    commPLC.Write(new WriteFormat() { Address = "", Value = 2 });
-                                    ShowError($"电池放反报警");
-                                }
-                                if (!Config.VMinMax.IsInRange(v))
-                                {
-                                    OCVData[i].Result += "电压NG,";
-                                    ShowError($"极柱电压NG[{v}]");
-                                }
-                                else
-                                {
-                                    OCVData[i].Result = "OK";
-                                    ShowMsg($"极柱电压[{v}]");
-                                }
-                                if (OCVData.Where(x => x.Voltage == v).Count() >= 3)
-                                {
-                                    commPLC.Write(new WriteFormat() { Address = "", Value = 2 });
-                                    ShowError($"相同电压报警[{v}]");
-                                }
-                            }
+                        if (SetChannelDPJ(channel))
+                        { 
                             if (Config.VoltaPMeterConfig.Enanble)
                             {
                                 float nv = ReadV(commPVMeter);
@@ -852,7 +847,8 @@ namespace JSH.Device.View
                             }
                             if (Config.ResistanceMeterConfig.Enanble)
                             {
-                                float r = ReadR(commRMeter);
+                                var data = ReadR(commRMeter);
+                                float r = data[0]; 
                                 if (Config.EnableOffset && r > 0)
                                 {
                                     ShowMsg($"启用校准补偿值[{r + MasterData[i].OffSet}]=[{r}]+[{MasterData[i].OffSet}]");
@@ -868,6 +864,29 @@ namespace JSH.Device.View
                                 {
                                     OCVData[i].Result = "OK";
                                     ShowMsg($"内阻[{r}]");
+                                }
+
+                                float v = data[0];
+                                OCVData[i].Voltage = v;
+                                if (v < 0)
+                                {
+                                    commPLC.Write(new WriteFormat() { Address = "DB151.16", Value = 1 });
+                                    ShowError($"电池放反报警");
+                                }
+                                if (!Config.VMinMax.IsInRange(v))
+                                {
+                                    OCVData[i].Result += "电压NG,";
+                                    ShowError($"极柱电压NG[{v}]");
+                                }
+                                else
+                                {
+                                    OCVData[i].Result = "OK";
+                                    ShowMsg($"极柱电压[{v}]");
+                                }
+                                if (OCVData.Where(x => x.Voltage == v).Count() >= 3)
+                                {
+                                    commPLC.Write(new WriteFormat() { Address = "DB151.16", Value = 1 });
+                                    ShowError($"相同电压报警[{v}]");
                                 }
                             }
                             if (Config.CellTemperatureCOM.Enanble)
@@ -890,6 +909,7 @@ namespace JSH.Device.View
                             {
                                 NGCellReTest = 0;
                                 ShowMsg($"通道[{channel}]测试OK");
+                                commPLC.Write(new WriteFormat { Address = "DB151.6", Value = 1 });
                             }
                             else
                             {
@@ -903,7 +923,9 @@ namespace JSH.Device.View
                                 {
                                     NGCellCount++;
                                     NGCellReTest = 0;
+                                    ShowError($"通道重复测试{Config.CellNGRepCount}后NG，请人工处理！"); 
                                 }
+                                commPLC.Write(new WriteFormat { Address = "DB151.6", Value = 2 });
                             }
                             OCVData[i].TestTime = DateTime.Now;
                             OCVData[i].EnvTemperature = EnvTemperature;
@@ -921,8 +943,7 @@ namespace JSH.Device.View
                     }
                     if (NGCellCount >= Config.CellNGMax && OneTest)
                     {
-                        ShowMsg($"电池NG数达到最大值[{NGCellCount}]，整盘重测");
-                        commPLC.Write(new WriteFormat { Address = "", Value = 1 });
+                        ShowMsg($"电池NG数达到最大值[{NGCellCount}]，整盘重测"); 
                         TrayReTest = true;
                         StartTestStep = 100;
                     }
@@ -942,9 +963,9 @@ namespace JSH.Device.View
                     for (int i = 0; i < 36; i++)
                     {
                         int channel = i + 1;
-                        if (channel == SetChannelDPJ(commSwitchboard, channel))
+                        if (SetChannelDPJ(channel))
                         {
-                            float testValue = ReadR(commRMeter);
+                            float testValue = ReadR(commRMeter)[0];
                             float normValue = MasterData[i].NormValue;
                             float allowErrorSet = MasterData[i].AllowErrorSet;
                             float offSet = normValue - testValue;
@@ -961,7 +982,7 @@ namespace JSH.Device.View
                                 {
                                     NGMasterReTest = 0;
                                     MasterNGCount++;
-                                }
+                                } 
                             }
                         }
                         else { ShowError($"通道切换失败[{channel}]"); }
@@ -969,7 +990,7 @@ namespace JSH.Device.View
                     if (MasterNGCount > 0)
                     {
                         ShowError($"设备校准失败，请人工检修");
-                        commPLC.Write(new WriteFormat { Address = "", Value = 2 });
+                        commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                         StartTestStep = 100;
                     }
                     else
@@ -977,9 +998,9 @@ namespace JSH.Device.View
                         for (int i = 0; i < 36; i++)
                         {
                             int channel = i + 1;
-                            if (channel == SetChannelDPJ(commSwitchboard, channel))
+                            if (SetChannelDPJ(channel))
                             {
-                                float testValue = ReadR(commRMeter);
+                                float testValue = ReadR(commRMeter)[0];
                                 float normValue = MasterData[i].NormValue;
                                 float allowErrorSet = MasterData[i].AllowErrorSet;
                                 float errorSet = normValue - testValue - MasterData[i].OffSet;
@@ -999,14 +1020,14 @@ namespace JSH.Device.View
                             GlobalPara.BaseDA.UpdateMasterData(MasterData);
                             NeedMaster = false;
                             UploadMasterData();
-                            commPLC.Write(new WriteFormat { Address = "", Value = 1 });
+                            commPLC.Write(new WriteFormat { Address = "DB151.8", Value = 1 });
                             Config.LastMasterTime = DateTime.Now;
                             SaveMasterExcelFile(MasterData);
                         }
                         else
                         {
                             ShowError("设备校准失败，请人工检修");
-                            commPLC.Write(new WriteFormat { Address = "", Value = 2 });
+                            commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                         }
 
                         StartTestStep = 100;
@@ -1020,9 +1041,9 @@ namespace JSH.Device.View
                     for (int i = 0; i < 36; i++)
                     {
                         int channel = i + 1;
-                        if (channel == SetChannelDPJ(commSwitchboard, channel))
+                        if (SetChannelDPJ(channel))
                         {
-                            float testValue = ReadR(commRMeter);
+                            float testValue = ReadR(commRMeter)[0];
                             float normValue = ClearData[i].NormValue;
                             if (testValue > normValue)
                             {
@@ -1041,7 +1062,7 @@ namespace JSH.Device.View
                     if (ClearNGCount > 0)
                     {
                         ShowError($"设备清零失败，请人工检修");
-                        commPLC.Write(new WriteFormat { Address = "", Value = 2 });
+                        commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                         StartTestStep = 100;
                     }
                     else
@@ -1071,7 +1092,7 @@ namespace JSH.Device.View
                         if (ClearOKCount == 36)
                         {
                             ShowMsg("设备开始清零");
-                            if (Config.ClearChannel == SetChannelDPJ(commSwitchboard, Config.ClearChannel))
+                            if (SetChannelDPJ(Config.ClearChannel))
                             {
                                 commRMeter.Write(":ADJ?");
                                 Thread.Sleep(5000);
@@ -1081,12 +1102,12 @@ namespace JSH.Device.View
                                     ShowMsg("设备清零成功");
                                     SaveClearExcelFile(ClearData);
                                     GlobalPara.BaseDA.UpdateClearData(ClearData);
-                                    commPLC.Write(new WriteFormat { Address = "", Value = 1 });
+                                    commPLC.Write(new WriteFormat { Address = "DB151.8", Value = 1 });
                                 }
                                 else
                                 {
                                     ShowError("设备清零失败");
-                                    commPLC.Write(new WriteFormat { Address = "", Value = 2 });
+                                    commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                                 }
                                 StartTestStep = 100;
                             }
@@ -1095,7 +1116,7 @@ namespace JSH.Device.View
                         else
                         {
                             ShowError($"设备清零失败，请人工检修");
-                            commPLC.Write(new WriteFormat { Address = "", Value = 2 });
+                            commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                         }
                     }
                 }
@@ -1116,7 +1137,7 @@ namespace JSH.Device.View
                 {
                     if (TrayReTest && OneTest)
                     {
-                        if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
+                        if (commPLC.Write(new WriteFormat() { Address = "DB151.8", Value = 3 }).IsSuccess)
                         {
                             ShowMsg($"托盘重测写入PLC成功");
                             OneTest = false;
@@ -1127,7 +1148,7 @@ namespace JSH.Device.View
                     }
                     else
                     {
-                        if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
+                        if (commPLC.Write(new WriteFormat() { Address = "DB151.8", Value = 1 }).IsSuccess)
                         {
                             ShowMsg($"总测试结束写入PLC成功");
                         }
@@ -1139,7 +1160,7 @@ namespace JSH.Device.View
                 }
                 if (StartTestStep == 101)
                 {
-                    if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.8", Value = 2 }).IsSuccess)
                     {
                         ShowMsg($"总测试结束，MES上传失败写入PLC成功");
                     }
@@ -1153,15 +1174,33 @@ namespace JSH.Device.View
             #endregion
 
             #region 请求出盘
-            if (PLCReqOutTray)
+            if (PLCReqOutTray||PLCReqErrorOutTray)
             {
                 if (EndTestStep == 0)
                 {
-                    EndTestStep = 100;
+                    if (PLCReqErrorOutTray)
+                    {
+                        EndTestStep = 99;
+                    }
+                    else
+                    {
+                        EndTestStep = 100;
+                    }
+                }
+                if (EndTestStep == 99)
+                {
+                    TrayCode = Config.Traycode = "";
+                    WriteConfig(Config);
+                    OCVData = GlobalPara.BaseDA.ClearOcvTest(Config.ChannelCount);
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.2", Value = 1 }).IsSuccess)
+                        ShowError($"PLC异常出盘回复成功");
+                    else
+                        ShowError($"PLC异常出盘回复失败");
+
                 }
                 if (EndTestStep == 100)
                 {
-                    if (commPLC.Write(new WriteFormat() { Address = "", Value = 1 }).IsSuccess)
+                    if (commPLC.Write(new WriteFormat() { Address = "DB151.2", Value = 1 }).IsSuccess)
                     {
                         TrayCode = Config.Traycode = "";
                         WriteConfig(Config);
@@ -1193,7 +1232,7 @@ namespace JSH.Device.View
                 return 0f;
             }
         }
-        private float ReadR(CommunicationBase comm)
+        private float[] ReadR(CommunicationBase comm)
         {
             try
             {
@@ -1202,15 +1241,14 @@ namespace JSH.Device.View
                 comm.Write(":FETCH?");
                 string results = comm.Read();
                 var result = results.Split('\r');
-                float.TryParse(result[0], out float value);
-
-                float I = value * 1000;
-                return (float)Math.Round(I, 4);
+                float.TryParse(result[0], out float valueOne);
+                float.TryParse(result[1], out float valueTwo);
+                return new float[] { (float)Math.Round(valueOne * 1000, 4), (float)Math.Round(valueTwo * 1000, 4) };
             }
             catch (Exception)
             {
 
-                return 0f;
+                return new float[] { };
             }
         }
         private float ReadCellT(CommunicationBase comm)
@@ -1236,27 +1274,8 @@ namespace JSH.Device.View
                 for (int j = 0; j < Config.ChannelCount; j++)
                 {
                     int channel = i + 1; 
-                    if (channel == SetChannelDPJ(commSwitchboard, channel))
-                    {
-                        if (Config.VoltaMeterConfig.Enanble)
-                        {
-                            float v = ReadV(commVMeter);
-                            OCVData[i].Voltage = v;
-                            if (v < 0)
-                            {
-                                ShowError($"电池放反报警");
-                            }
-                            if (!Config.VMinMax.IsInRange(v))
-                            {
-                                OCVData[i].Result += "电压NG,";
-                                ShowError($"极柱电压NG[{v}]");
-                            }
-                            else
-                            {
-                                OCVData[i].Result = "OK";
-                                ShowMsg($"极柱电压[{v}]");
-                            }
-                        }
+                    if (SetChannelDPJ(channel))
+                    { 
                         if (Config.VoltaPMeterConfig.Enanble)
                         {
                             float nv = ReadV(commPVMeter);
@@ -1289,7 +1308,8 @@ namespace JSH.Device.View
                         }
                         if (Config.ResistanceMeterConfig.Enanble)
                         {
-                            float r = ReadR(commRMeter);
+                            var data = ReadR(commRMeter);
+                            float r = data[0];
                             if (Config.EnableOffset && r > 0)
                             {
                                 ShowMsg($"启用校准补偿值[{r + MasterData[i].OffSet}]=[{r}]+[{MasterData[i].OffSet}]");
@@ -1305,6 +1325,23 @@ namespace JSH.Device.View
                             {
                                 OCVData[i].Result = "OK";
                                 ShowMsg($"内阻[{r}]");
+                            }
+
+                            float v = data[1];
+                            OCVData[i].Voltage = v;
+                            if (v < 0)
+                            {
+                                ShowError($"电池放反报警");
+                            }
+                            if (!Config.VMinMax.IsInRange(v))
+                            {
+                                OCVData[i].Result += "电压NG,";
+                                ShowError($"极柱电压NG[{v}]");
+                            }
+                            else
+                            {
+                                OCVData[i].Result = "OK";
+                                ShowMsg($"极柱电压[{v}]");
                             }
                         }
                         if (Config.CellTemperatureCOM.Enanble)
@@ -1337,70 +1374,49 @@ namespace JSH.Device.View
             WriteConfig(Config);
         }
         #region 切换板
-        private int SetChannelDPJ(CommunicationBase comm, int channel)
+        private bool SetChannelDPJ(int channel)
         {
-            if (!comm.IsConnected)
-                comm.Connect();
-            byte[] data = InsTructions(channel);
-            comm.Write(new WriteFormat() { Value = data, TypeCode = AddressType.Byte });
-            Thread.Sleep(300);
-            string result = comm.Read();
-            if (result == "0")
+            if (!commSwitchboardOne.IsConnected) commSwitchboardOne.Connect();
+            if (!commSwitchboardTwo.IsConnected) commSwitchboardOne.Connect();
+            int finalchannel = 0;
+            try
             {
-                SetSwitchboardCount();
-                return channel;
-            }
-            else
-                return -1;
-        }
-        public static byte[] InsTructions(int channel)
-        {
-            string strSendData = string.Format("01 01 03 00 00 {0}", channel.ToString("x8")); ;
-
-            String[] strData = strSendData.Split(Convert.ToChar(0x20));
-            int index, intCount = strData.Length;
-            byte[] LoginData = new byte[intCount];
-            for (index = 0; index < intCount; index++)
-            {
-
-                LoginData[index] = Convert.ToByte(strData[index], 16);
-            }
-            byte[] CRC16 = CRC_16(LoginData);
-            string a = CRC16[0].ToString("x8");
-            string b = CRC16[1].ToString("x8");
-
-            strSendData = string.Format("01 01 03 00 00 {0} {1} {2}", channel.ToString("x8"), a, b);
-            strData = strSendData.Split(Convert.ToChar(0x20));
-            index = strData.Length;
-            intCount = strData.Length;
-            LoginData = new byte[intCount];
-            for (index = 0; index < intCount; index++)
-            {
-                LoginData[index] = Convert.ToByte(strData[index], 16);
-            }
-            return LoginData;
-        }
-        public static byte[] CRC_16(byte[] data)
-        {
-            byte[] temdata = new byte[data.Length + 2];
-            int xda, xdapoly;
-            byte i, j, xdabit;
-            xda = 0xFFFF;
-            xdapoly = 0xA001;
-            for (i = 0; i < data.Length; i++)
-            {
-                xda ^= data[i];
-                for (j = 0; j < 8; j++)
+                if (channel <= 44)
                 {
-                    xdabit = (byte)(xda & 0x01);
-                    xda >>= 1;
-                    if (xdabit == 1)
-                        xda ^= xdapoly;
+                    finalchannel = 100 + channel;
+                    commSwitchboardOne.Write(":SYST:MOD:WIRE:MODE 1,WIRE4");
+                    commSwitchboardTwo.Write(":SYST:MOD:WIRE:MODE 1,WIRE4");
+                }
+                else
+                {
+                    finalchannel = 200 + (channel - 44);
+                    commSwitchboardOne.Write(":SYST:MOD:WIRE:MODE 2,WIRE4");
+                    commSwitchboardTwo.Write(":SYST:MOD:WIRE:MODE 2,WIRE4");
+                }
+                commSwitchboardOne.Write($":CLOSE {finalchannel}\r\n");
+                commSwitchboardOne.Write($"*OPC\r\n");
+                commSwitchboardTwo.Write($":CLOSE {finalchannel}\r\n");
+                commSwitchboardTwo.Write($"*OPC\r\n");
+                Thread.Sleep(1);
+                var resultOne = commSwitchboardOne.Read();
+                var resultTwo = commSwitchboardTwo.Read();
+                if (resultOne.Trim().Replace("\0", "").Replace("\r\n", "") == "1" && resultTwo.Trim().Replace("\0", "").Replace("\r\n", "") == "1")
+                {
+                    SetSwitchboardCount();
+                    return true;
+                }
+                else
+                {
+                    ShowError("通道切换失败！");
+                    return false;
                 }
             }
-            temdata = new byte[2] { (byte)(xda & 0xFF), (byte)(xda >> 8) };
-            return temdata;
-        }
+            catch (Exception)
+            {
+                ShowError("通道切换异常！");
+                return false;
+            } 
+        } 
         /// <summary>
         /// 切换板计数
         /// </summary>
@@ -1409,7 +1425,7 @@ namespace JSH.Device.View
             SwitchboardCount++;
             if (SwitchboardCount >= Config.SwitchboardLife)
             {
-                commPLC.Write(new WriteFormat() { Address = "", Value = 1 });
+                commPLC.Write(new WriteFormat() { Address = "DB151.16", Value = 1 });
                 Stop();
                 IsRunning = false;
                 ShowError($"切换板使用次数[{switchboardCount}]到达寿命上限[{Config.SwitchboardLife}]");

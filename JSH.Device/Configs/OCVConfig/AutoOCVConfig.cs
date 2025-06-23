@@ -15,9 +15,12 @@ namespace JSH.Device.Configs.OCVConfig
         #region 通讯设置
 
 
-        [Category("通信设置|COM口")]
-        [DisplayName("切换板-COM")]
-        public SerialConfig SwitchboardCOM { get; set; }
+        [Category("通信设置|LAN口")]
+        [DisplayName("切换板1-COM")]
+        public TCPClientConfig SwitchboardOneCOM { get; set; }
+        [Category("通信设置|LAN口")]
+        [DisplayName("切换板2-COM")]
+        public TCPClientConfig SwitchboardTwoCOM { get; set; }
 
         [Category("通信设置|COM口")]
         [DisplayName("电池温度表-COM")]
@@ -26,9 +29,7 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("环境温度表-COM")]
         public SerialConfig EnvTemperatureCOM { get; set; }
 
-        [Category("通信设置|LAN口")]
-        [DisplayName("电压表通讯")]
-        public TCPClientConfig VoltaMeterConfig { get; set; }
+ 
         [Category("通信设置|LAN口")]
         [DisplayName("电压表正极壳压通讯")]
         public TCPClientConfig VoltaPMeterConfig { get; set; }
