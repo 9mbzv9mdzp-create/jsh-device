@@ -35,7 +35,7 @@ namespace ApiHandle
             GetMesConfigs = getMesConfigs;
         }
         private Func<List<sys_mes_config_table>> GetMesConfigs;
-        ConfigParam cfparam = new ConfigParam();
+        public ConfigParam cfparam = new ConfigParam();
 
         /// <summary>
         /// mes首件上传

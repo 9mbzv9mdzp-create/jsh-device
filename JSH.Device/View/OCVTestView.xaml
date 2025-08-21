@@ -89,6 +89,11 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="{StaticResource HeadFontSize}" Text="{Binding TestMode}"   FontWeight="Bold"/>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
             </StackPanel>
+            <StackPanel Grid.Column="0"  Orientation="Vertical"  HorizontalAlignment="Center"   Margin="-100 0 0 0" VerticalAlignment="Bottom"  >
+
+                <TextBlock   Grid.Column="0" Foreground="#FFF4F03F"    FontSize="{StaticResource HeadFontSize}"  Text="{Binding NeedleCount, StringFormat='探针使用次数：{0}'}"   FontWeight="Bold"/>
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
+            </StackPanel>
         </Grid>
 
         <!--内容画面-->
@@ -108,6 +113,36 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 <Grid HorizontalAlignment="Center"  VerticalAlignment="Center" Margin="5">
                     <Image Source="/Resources/Component/21.png"  Stretch="Fill" />
 
+                    <Button x:Name="ManualUpload" Padding="1" Margin="200 0 0 0" Click="BtnUpload_Click" Visibility="Collapsed">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button" >
+                                <Border CornerRadius="10" Background="Lime" Name="Poly">
+                                    <Border.Effect>
+                                        <DropShadowEffect  ShadowDepth="4"  Opacity="1" BlurRadius="5" >
+                                        </DropShadowEffect>
+                                    </Border.Effect>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Accessibility16" FontSize="19"></ui:SymbolIcon>
+                                        <TextBlock  Text="MSA上传" FontSize="19" VerticalAlignment="Center"></TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <!-- 鼠标悬停效果 -->
+                                    <Trigger Property="IsMouseOver"  Value="True">
+                                        <Setter TargetName="Poly" Property="Background" Value="#FF0A860A"/>
+                                    </Trigger>
+                                    <!-- 按钮按下效果 -->
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Poly" Property="Background"  Value="#FF21EE21"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="Poly" Property="Background" Value="#FFB0B0B0"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"  VerticalAlignment="Center"    Margin="3">
                         <TextBlock Grid.Column="0" Foreground="White"  VerticalAlignment="Center"    Margin="3" FontSize="{StaticResource HeadFontSize}" Text="托盘条码:"></TextBlock>
                         <TextBox x:Name="TbTrayCode" Grid.Column="1" Text="{Binding TrayCode}" Cursor="IBeam" Width="200"></TextBox>
@@ -124,7 +159,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"  VerticalAlignment="Center" Margin="40 0 0 0">
-                        <TextBlock   Grid.Column="0" Foreground="White"    FontSize="{StaticResource HeadFontSize}" Text="{Binding DeviceType}"   FontWeight="Bold"/>
+                        <TextBlock   Grid.Column="0" Foreground="White"    FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.DeviceType}"   FontWeight="Bold"/>
                     </StackPanel>
                 </Grid>
 
@@ -172,13 +207,13 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                             <StackPanel Grid.Column="1" Margin="1 0 0 0">
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding ChannelNo, StringFormat='{}{0}'}"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding BatteryCode}" Width="210"></TextBlock>
-                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Voltage, StringFormat='{}{0} mV'}"></TextBlock>
+                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Voltage, StringFormat='{}{0} V'}"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding PositivePoleV, StringFormat='{}{0} mV'}"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding NegativePoleV, StringFormat='{}{0} mV'}"></TextBlock>
-                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Resistance, StringFormat='{}{0}Ω'}"></TextBlock>
+                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Resistance, StringFormat='{}{0}mΩ'}"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding CellTemperature, StringFormat='{}{0}℃'}"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}"></TextBlock>
-                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Result}"></TextBlock>
+                                                <TextBlock HorizontalAlignment="Left" Text="{Binding Result}" Width="210"></TextBlock>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -218,9 +253,9 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="通道" Binding="{Binding ChannelNo}" Width="50"/>
                             <DataGridTextColumn Header="条码" Binding="{Binding BatteryCode}" Width="400"/>
-                            <DataGridTextColumn Header="电压(mV)" Binding="{Binding Voltage}" Width="80"/>
+                            <DataGridTextColumn Header="电压(V)" Binding="{Binding Voltage}" Width="80"/>
                             <DataGridTextColumn Header="正极壳压(mV)" Binding="{Binding PositivePoleV}" Width="80"     />
-                            <DataGridTextColumn Header="负极壳压(mV)" Binding="{Binding NegativePoleV}" Width="80"     />
+                            <DataGridTextColumn Header="负极壳压(V)" Binding="{Binding NegativePoleV}" Width="80"     />
                             <DataGridTextColumn Header="内阻(Ω)" Binding="{Binding Resistance}" Width="80"/>
                             <DataGridTextColumn Header="温度(℃)" Binding="{Binding CellTemperature}" Width="100"/>
                             <DataGridTextColumn Header="时间(t)" Binding="{Binding TestTime}" Width="190"/>
@@ -514,10 +549,10 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         </DataGrid.Style>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="通道" Binding="{Binding ChannelNo}" Width="50"/>
-                            <DataGridTextColumn Header="标准值(mΩ)" Binding="{Binding TestValue}" Width="100"/>
+                            <DataGridTextColumn Header="标准值(mΩ)" Binding="{Binding NormValue}" Width="100"/>
                             <DataGridTextColumn Header="测量值(mΩ)" Binding="{Binding TestValue}" Width="100"/>
                             <DataGridTextColumn Header="结果" Binding="{Binding Result}" Width="100"/>
-                            <DataGridTextColumn Header="平均值(mΩ)" Binding="{Binding TestValue}" Width="100"/>
+                            <DataGridTextColumn Header="平均值(mΩ)" Binding="{Binding MeanValue}" Width="100"/>
                             <DataGridTextColumn Header="时间(t)" Binding="{Binding TestTime}" Width="210"/>
                         </DataGrid.Columns>
 
@@ -553,10 +588,10 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
             <!--数据监控-->
             <Grid Grid.Column="2" >
                 <Grid.RowDefinitions>
-                    <RowDefinition></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                    <RowDefinition></RowDefinition>
-                    <RowDefinition></RowDefinition>
+                    <RowDefinition Height="2*"></RowDefinition>
+                    <RowDefinition Height="2*"></RowDefinition>
+                    <RowDefinition Height="2.5*"></RowDefinition>
+                    <RowDefinition Height="2*"></RowDefinition>
                 </Grid.RowDefinitions>
 
                 <Image Grid.Row="0" Margin="5" Source="/Resources/Component/1-frame-[37].png" Stretch="Fill" />
@@ -781,9 +816,10 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
             <Grid.ColumnDefinitions>
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition  Width="Auto"></ColumnDefinition>
+                <ColumnDefinition  Width="200"></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" >
+            <StackPanel Grid.Column="3" HorizontalAlignment="Right" Orientation="Horizontal" >
                 <Button Name="BtnConfig" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}"   >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -1017,52 +1053,13 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                             <ui:SymbolIcon Symbol="Notepad24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
                         </StackPanel>
                     </Button.Content>
-                </Button>
-                <Button Margin="-28 0 0 0" Name="BtnHandlePLC" IsEnabled="{Binding IsManual}">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button" >
-                            <Border>
-                                <Border.Effect>
-                                    <DropShadowEffect  ShadowDepth="4"  Opacity="1" BlurRadius="5" >
-                                    </DropShadowEffect>
-                                </Border.Effect>
-                                <Grid>
-                                    <Polygon x:Name="Poly" Points="30,60 140,60 110,0 00,0" Fill="#FF0EBACF">
-                                        <Polygon.Stroke>
-                                            <SolidColorBrush Color="#FF51A9D2" />
-                                        </Polygon.Stroke>
-                                        <Polygon.StrokeThickness>2</Polygon.StrokeThickness>
-                                    </Polygon>
-
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-
-                                </Grid>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <!-- 鼠标悬停效果 -->
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Poly" Property="Fill" Value="#FF0E8F9E"/>
-                                </Trigger>
-                                <!-- 按钮按下效果 -->
-                                <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Poly" Property="Fill"  Value="#FF81CFD9"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="Poly" Property="Fill" Value="#FFB0B0B0"/>
-                                    <Setter TargetName="Poly" Property="Stroke" Value="#FF8F8F8F"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                    <Button.Content>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="操作" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  ></TextBlock>
-                            <ui:SymbolIcon Symbol="Open24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
+                </Button> 
             </StackPanel>
 
+            <StackPanel  Grid.Column="2"  Orientation="Horizontal" HorizontalAlignment="Right"  VerticalAlignment="Center">
+                <TextBox x:Name="TbChan" Grid.Column="1" Text="{Binding Handlechannel}" Cursor="IBeam" Width="50" ></TextBox>
+                <Button x:Name="BtnSetChan"   Grid.Column="1" FontSize="{StaticResource HeadFontSize}" HorizontalAlignment="Left" Content="切换通道"  Margin="5 0 0 0" ></Button>
+            </StackPanel>
 
         </Grid>
     </Grid>

@@ -101,6 +101,7 @@
     <Compile Include="DAL\CATLMesDataAccess.cs" />
     <Compile Include="Entity\wcs_autoocv_clear.cs" />
     <Compile Include="Entity\wcs_autoocv_master.cs" />
+    <Compile Include="Entity\wcs_autoocv_msatest_h.cs" />
     <Compile Include="Entity\wcs_autoocv_test.cs" />
     <Compile Include="Entity\sys_mes_config_table.cs" />
     <Compile Include="Entity\sys_role.cs" />

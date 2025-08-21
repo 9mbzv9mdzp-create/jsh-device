@@ -216,7 +216,7 @@
                                 <DatePicker Grid.Column="1" Name="StartClearTimeDP"   VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="2"  Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center"  HorizontalAlignment="Center"/>
                                 <DatePicker Grid.Column="3" Name="EndClearTimeDP"  VerticalAlignment="Center" />
-                                <Button Grid.Column="4" Content="查询" Click="SearchClearData"  VerticalAlignment="Center" Margin="100 0 0 0"/>
+                                <Button Grid.Column="4" Content="查询" Click="SearchClearData"  Width="100"  VerticalAlignment="Center" Margin="100 0 0 0"/>
                                 <Button  Grid.Column="4" Content="导出" Click="ExportClearDataClick" Width="100" VerticalAlignment="Center" HorizontalAlignment="Center"  Margin="-200 0 0 0"/>
                             </Grid>
 
@@ -227,6 +227,47 @@
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="ClearCheckBox_Checked" Unchecked="ClearCheckBox_Unchecked"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="MSA数据" Foreground="White" Cursor=""   x:Name="tabItem5" >
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Margin="10" Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="300"/>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="300"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"  Foreground="{StaticResource TitileColor}" Text="测试时间: " VerticalAlignment="Center" />
+                                <DatePicker Grid.Column="1" Name="StartMSATimeDP"   VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2"  Foreground="{StaticResource TitileColor}" Text="到 " VerticalAlignment="Center"  HorizontalAlignment="Center"/>
+                                <DatePicker Grid.Column="3" Name="EndMSATimeDP"  VerticalAlignment="Center" />
+                                <Button Grid.Column="4" Content="查询" Click="SearchMSAData"  Width="100"  VerticalAlignment="Center" Margin="50 0 0 0"/>
+                                <Button  Grid.Column="4" Content="导出" Click="ExportMSADataClick" Width="100" VerticalAlignment="Center" Margin="200 0 0 0"/>
+                                <Button Name="ReloadMSA"  Grid.Column="4" Content="数据补传" Click="ReUpLoadMSA" Width="100" VerticalAlignment="Center" Margin="350 0 0 0"/>
+                                <Button  Grid.Column="4" Content="全选" Click="AllMSASelect_Click" Width="100" VerticalAlignment="Center" Margin="500 0 0 0"/>
+
+                            </Grid>
+
+                            <Grid Margin="10" Grid.Row="1">
+                                <DataGrid x:Name="MSADataListDataGrid"  ItemsSource="{Binding Data.Dt5}"  CanUserAddRows="False" IsReadOnly="True" AutoGeneratingColumn="DataGrid_AutoGeneratingColumn" >
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="选择">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="MSACheckBox_Checked" Unchecked="MSACheckBox_Unchecked"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>

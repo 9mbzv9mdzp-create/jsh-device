@@ -109,6 +109,8 @@ namespace JSH.Device
             this.DispatcherUnhandledException += App_DispatcherUnhandledException;
 
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
+            GlobalPara.CATLDA = _host.Services.GetRequiredService<CATLMesDataAccess>();
+
             _host.Start();
 
             webSocket = new WebSocketServer(GlobalPara.Config.WebSocketLog);

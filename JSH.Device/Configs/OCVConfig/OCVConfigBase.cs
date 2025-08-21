@@ -28,7 +28,7 @@ namespace JSH.Device.Configs.OCVConfig
 
 
         [Category("参数设置|NG参数")]
-        [DisplayName("通道NG重复测试次数")]
+        [DisplayName("探针NG重复测试次数")]
         public int CellNGRepCount { get; set; } = 3;
 
         [Category("参数设置|NG参数")]
@@ -36,9 +36,14 @@ namespace JSH.Device.Configs.OCVConfig
         [Browsable(false)]
         public int TrayNGRepCount { get; set; } = 3;
         [Category("参数设置|NG参数")]
-        [DisplayName("通道NG上限")]
-        [Browsable(false)]
+        [DisplayName("通道NG上限")] 
         public int CellNGMax { get; set; } = 16;
+        [Category("参数设置|NG参数")]
+        [DisplayName("同值NG上限")]
+        public int EqualValueNGMax { get; set; } = 5;
+        [Category("参数设置|NG参数")]
+        [DisplayName("温度极差上限")]
+        public float TemperaturesNGMax { get; set; } = 3;
         #endregion
         #region 校准设置
 
@@ -67,6 +72,12 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("校准NG重复测试次数")]
         [Category("参数设置|校准参数")]
         public int MasterNGCount { get; set; } = 3;
+        [DisplayName("校准自检重测次数")]
+        [Category("参数设置|校准参数")]
+        public int MasterRetestCount { get; set; } = 3;
+        [DisplayName("校准自检数据允许误差")]
+        [Category("参数设置|校准参数")]
+        public float MasterCheckSet { get; set; } = 0.0015f;
         [Category("参数设置|校准参数")]
         [DisplayName("校准盘编码")]
         public string MasterTrayCode { get; set; }
@@ -78,7 +89,7 @@ namespace JSH.Device.Configs.OCVConfig
         public int ClearChannel { get; set; }
         [Category("参数设置|清零参数")]
         [DisplayName("清零标准值")]
-        public int ClearNormValue { get; set; }
+        public float ClearNormValue { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("启用补偿值")]
         [Description("使用校准过之后计算的差值，标准值- 测量值 =补偿值；勾选之后读取内阻值时并加上补偿值。")]

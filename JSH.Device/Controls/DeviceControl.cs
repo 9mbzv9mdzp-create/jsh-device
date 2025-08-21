@@ -1,8 +1,7 @@
 ﻿using Communication;
 using Communication.Base;
 using Communication.Configs;
-using DataBase.Entity;
-using DocumentFormat.OpenXml;
+using DataBase.Entity; 
 using JSH.Device.Configs;
 using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.ScannerBase;
@@ -86,6 +85,25 @@ namespace JSH.Device.Controls
 
                 }
             });
+            Task.Run(async () =>
+            {
+
+                while (true)
+                {
+                    try
+                    {
+                        BackWorkT();
+                        await Task.Delay(1000);
+                    }
+                    catch (SqlSugar.SqlSugarException) { }
+                    catch (Exception ex)
+                    {
+                        ShowError($"温度读取错误:{ex.GetExceptionString()}");
+                        await Task.Delay(5000);
+                    }
+
+                }
+            });
 
             Task.Run(async () =>
             {
@@ -152,14 +170,11 @@ namespace JSH.Device.Controls
                 while (!token.IsCancellationRequested)
                 {
                     try
-                    {
-                        if (FMSHeart())
-                        {
+                    { 
                             Run();
                             UpdateProductionInfo();
                             ClearProductionH();
-                            await Task.Delay(800, token);
-                        }
+                            await Task.Delay(800, token); 
                     }
                     catch (SqlSugar.SqlSugarException) { }
                     catch (OperationCanceledException) { }
@@ -188,6 +203,7 @@ namespace JSH.Device.Controls
         private double goodCount;
         private double badCount;
         private double pPM;
+        private int lastDayCount;
         private Shifts currentShift;
         private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
         private bool plcInAlarm;
@@ -212,6 +228,8 @@ namespace JSH.Device.Controls
         public double PPM { get => pPM; set => SetProperty(ref pPM, value); }
         public double GoodCount { get => goodCount; set => SetProperty(ref goodCount, value); }
         public double BadCount { get => badCount; set => SetProperty(ref badCount, value); }
+        public int LastDayCount { get => lastDayCount; set => SetProperty(ref lastDayCount, value); }
+
         public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
         protected abstract bool SelfCheck();
         protected abstract bool Stop();
@@ -387,6 +405,12 @@ namespace JSH.Device.Controls
         /// </summary>
         protected virtual void BackWork() { }
 
+        /// <summary>
+        /// 后台线程读取温度
+        /// 间隔1秒执行一次
+        /// </summary>
+        protected virtual void BackWorkT() { }
+
         #region 读取报警
         private List<wcs_alarm_dic> Alarms;
         /// <summary>
@@ -548,7 +572,8 @@ namespace JSH.Device.Controls
             var item = items.Where(a => a.Id == id).FirstOrDefault();
             if (item != null)
             {
-                item.Status = status;
+                item.Status = status == 1 ? 1 : 0;
+
             }
         }
 

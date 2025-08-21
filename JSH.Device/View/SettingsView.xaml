@@ -20,16 +20,17 @@
 
             <TabItem Header="系统设置"   > 
                 <ScrollViewer>
-                    <Grid> 
-                     
+                    <Grid>
+
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition Width="5*"></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="111*"></ColumnDefinition>
+                                <ColumnDefinition Width="99*"></ColumnDefinition>
+                                <ColumnDefinition Width="458*"/>
+                                <ColumnDefinition Width="111*"></ColumnDefinition>
                             </Grid.ColumnDefinitions>
-                            <Image  Grid.Column="1" Margin="5" Source="/Resources/Component/21.png" Stretch="Fill" />
-                            <StackPanel Grid.Column="1" Orientation="Vertical" Margin="5"  >
+                            <Image  Grid.Column="1" Margin="5,5,5,5" Source="/Resources/Component/21.png" Stretch="Fill" Grid.ColumnSpan="2" />
+                            <StackPanel Grid.Column="1" Orientation="Vertical" Margin="5,5,5,5" Grid.ColumnSpan="2"  >
                                 <Grid Margin="10" >
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
@@ -151,8 +152,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" Margin="5">
-                                    <Button Content="添加用户" Click="AddUserButton_Click" Margin="5" Width="100"/> 
+                                <StackPanel Orientation="Vertical" Margin="5">
+                                    <Button Content="添加用户" Click="AddUserButton_Click" Margin="15" Width="100"/>
+                                    <Button Content="导出用户" Click="btnExport_Click" Margin="15" Width="100"/>
+                                    <Button Content="导入用户" Click="btnImport_Click" Margin="15" Width="100"/>
                                 </StackPanel>
 
                             </Grid>

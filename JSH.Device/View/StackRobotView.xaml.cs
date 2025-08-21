@@ -22,8 +22,7 @@ using Helper;
 using Newtonsoft.Json;
 using JSH.Device.Tools.Helper.Models;
 using Communication.SerialPortm;
-using System.IO.Ports;
-using DocumentFormat.OpenXml.Drawing;
+using System.IO.Ports; 
 using System.Text.Json.Nodes;
 using Newtonsoft.Json.Linq;
 namespace JSH.Device.View

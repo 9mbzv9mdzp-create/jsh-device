@@ -1012,6 +1012,14 @@ namespace DataBase.DAL
             return users;
         }
         /// <summary>
+        /// 获取所有用户
+        /// </summary>
+        /// <returns></returns>
+        public DataTable getUsers()
+        {
+            return Db.Queryable<sys_user>().ToDataTable();
+        }
+        /// <summary>
         /// 根据账号获取用户信息
         /// </summary>
         /// <param name="accountNum"></param>
@@ -1023,7 +1031,15 @@ namespace DataBase.DAL
         public sys_user GetUser_suCardNum(string suCardNum)
         {
             return Db.Queryable<sys_user>().First(x => x.suCardNum == suCardNum);
-        } 
+        }
+        public List<string> GetUser_suCardNum(List<string> suCardNum)
+        {
+            return Db.Queryable<sys_user>().Where(x => suCardNum.Contains(x.suCardNum)).Select(x => x.suCardNum).ToList();
+        }
+        public int InsertUser(List<sys_user> user)
+        {
+            return Db.Insertable(user).ExecuteCommand();
+        }
         /// <summary>
         /// 添加用户
         /// </summary>
@@ -1908,6 +1924,40 @@ namespace DataBase.DAL
                 }).ExecuteCommand();
             }
         }
+        /// <summary>
+        /// 查询今日OCV测试数据
+        /// </summary>
+        /// <returns></returns>
+        public List<wcs_autoocv_test_h> GetOCVTestH()
+        {
+            DateTime now = DateTime.Now;
+            DateTime oneSecondAgo = now.Date;
+
+            return Db.Queryable<wcs_autoocv_test_h>()
+                     .Where(x => x.TestTime >= oneSecondAgo && x.TestTime <= now)
+                     .ToList();
+        }
+        /// <summary>
+        /// 获取昨日OCV测试数据
+        /// </summary>
+        /// <returns></returns>
+        public int GetOCVTestHLastDay()
+        {
+            DateTime now = DateTime.Now;
+            DateTime oneSecondAgo = now.AddDays(-1);
+            oneSecondAgo = now.Date;
+            return Db.Queryable<wcs_autoocv_test_h>()
+                     .Where(x => x.TestTime >= oneSecondAgo && x.TestTime <= now)
+                     .ToList().Count;
+        }
+        /// <summary>
+        /// 清除历史测试记录
+        /// </summary>
+        /// <returns></returns>
+        public bool ClearOCVH()
+        {
+            return Db.Deleteable<wcs_autoocv_test_h>().Where(x => x.TestTime < DateTime.Now.AddMonths(-3)).ExecuteCommand() > 0;
+        }
         #region DeviceData
         /// <summary>
         /// 获取OCV历史测试数据
@@ -1949,6 +1999,7 @@ namespace DataBase.DAL
                         CellTemperature = x.CellTemperature,
                         EnvTemperature = x.EnvTemperature,
                         TestTime = x.TestTime,
+                        x.Operation,
                         Result = x.Result,
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
@@ -1963,6 +2014,7 @@ namespace DataBase.DAL
                     dt.Columns["CellTemperature"].ColumnName = "电池温度";
                     dt.Columns["EnvTemperature"].ColumnName = "环境温度";
                     dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["Operation"].ColumnName = "工序";
                     dt.Columns["Result"].ColumnName = "测试结果";
                     return dt;
                 }
@@ -1987,6 +2039,7 @@ namespace DataBase.DAL
                 CellTemperature = x.CellTemperature,
                 EnvTemperature = x.EnvTemperature,
                 TestTime = x.TestTime,
+                x.Operation,
                 Result = x.Result,
             }).ToDataTable();
 
@@ -2002,6 +2055,7 @@ namespace DataBase.DAL
             dt.Columns["CellTemperature"].ColumnName = "电池温度";
             dt.Columns["EnvTemperature"].ColumnName = "环境温度";
             dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Operation"].ColumnName = "工序";
             dt.Columns["Result"].ColumnName = "测试结果";
             return dt;
         }
@@ -2148,6 +2202,94 @@ namespace DataBase.DAL
             dt.Columns["TestTime"].ColumnName = "测试时间";
             return dt;
         }
+        /// <summary>
+        /// 获取OCV历史MSA测试数据
+        /// </summary>
+        /// <param name="traycode"></param>
+        /// <param name="batterycode"></param>
+        /// <param name="startTime"></param>
+        /// <param name="endTime"></param>
+        /// <returns></returns>
+        public DataTable GetDTAutoOcvTestMSAH(string startTime, string endTime)
+        {
+            var list = Db.Queryable<wcs_autoocv_msatest_h>();
+            DataTable dt = new DataTable();
+            if (!string.IsNullOrEmpty(startTime))
+            {
+                var s = DateTime.Parse(startTime);
+                if (startTime == endTime)
+                {
+                    list = list.Where(x => x.TestTime > s & x.TestTime < s.AddDays(1));
+                    dt = list.Select(x => new
+                    {
+                        ID = x.ID,
+                        IsSelected = false,
+                        TrayCode = x.TrayCode,
+                        BatteryCode = x.BatteryCode,
+                        ChannelNo = x.ChannelNo,
+                        Voltage = x.Voltage,
+                        Resistance = x.Resistance,
+                        NegativePoleV = x.NegativePoleV,
+                        PositivePoleV = x.PositivePoleV,
+                        CellTemperature = x.CellTemperature,
+                        EnvTemperature = x.EnvTemperature,
+                        TestTime = x.TestTime,
+                        Result = x.Result,
+                    }).ToDataTable();
+                    dt.Columns["ID"].ColumnName = "ID";
+                    dt.Columns["IsSelected"].ColumnName = "IsSelected";
+                    dt.Columns["TrayCode"].ColumnName = "托盘条码";
+                    dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+                    dt.Columns["ChannelNo"].ColumnName = "通道号";
+                    dt.Columns["Voltage"].ColumnName = "极柱电压";
+                    dt.Columns["Resistance"].ColumnName = "电阻";
+                    dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+                    dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+                    dt.Columns["CellTemperature"].ColumnName = "电池温度";
+                    dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["Result"].ColumnName = "测试结果";
+                    return dt;
+                }
+                list = list.Where(x => x.TestTime >= s);
+            }
+            if (!string.IsNullOrEmpty(endTime))
+            {
+                var s = DateTime.Parse(endTime);
+                list = list.Where(x => x.TestTime <= s);
+            }
+            dt = list.Select(x => new
+            {
+                ID = x.ID,
+                IsSelected = false,
+                TrayCode = x.TrayCode,
+                BatteryCode = x.BatteryCode,
+                ChannelNo = x.ChannelNo,
+                Voltage = x.Voltage,
+                Resistance = x.Resistance,
+                NegativePoleV = x.NegativePoleV,
+                PositivePoleV = x.PositivePoleV,
+                CellTemperature = x.CellTemperature,
+                EnvTemperature = x.EnvTemperature,
+                TestTime = x.TestTime,
+                Result = x.Result,
+            }).ToDataTable();
+
+            dt.Columns["ID"].ColumnName = "ID";
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayCode"].ColumnName = "托盘条码";
+            dt.Columns["BatteryCode"].ColumnName = "电芯编码";
+            dt.Columns["ChannelNo"].ColumnName = "通道号";
+            dt.Columns["Voltage"].ColumnName = "极柱电压";
+            dt.Columns["Resistance"].ColumnName = "电阻";
+            dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
+            dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
+            dt.Columns["CellTemperature"].ColumnName = "电池温度";
+            dt.Columns["EnvTemperature"].ColumnName = "环境温度";
+            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["Result"].ColumnName = "测试结果";
+            return dt;
+        }
         #endregion
         /// <summary>
         /// 清空测试数据
@@ -2180,14 +2322,38 @@ namespace DataBase.DAL
         {
             return Db.Updateable<wcs_autoocv_test>(batt).Where(x => x.ID == batt.ID).ExecuteCommand() > 0;
         }
+        /// <summary>
+        /// 添加MSA历史测试记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVMSATestH(ObservableCollection<wcs_autoocv_test> ocvdata)
+        {
+            foreach (var item in ocvdata)
+            {
+                Db.Insertable<wcs_autoocv_msatest_h>(new wcs_autoocv_msatest_h
+                {
+                    TrayCode = item.TrayCode,
+                    BatteryCode = item.BatteryCode,
+                    Result = item.Result,
+                    ChannelNo = item.ChannelNo,
+                    Voltage = item.Voltage,
+                    Resistance = item.Resistance,
+                    CellTemperature = item.CellTemperature,
+                    EnvTemperature = item.EnvTemperature,
+                    NegativePoleV = item.NegativePoleV,
+                    PositivePoleV = item.PositivePoleV,
+                    TestTime = item.TestTime,
+                }).ExecuteCommand();
+            }
+        }
         #region 校准
         /// <summary>
         /// 获取OCV校准数据
         /// </summary> 
         /// <returns></returns>
-        public ObservableCollection<wcs_autoocv_master> GetOcvMaster()
+        public ObservableCollection<wcs_autoocv_master> GetOcvMaster(int channel)
         {
-            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().ToList());
+            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x => x.ChannelNo <= channel).ToList());
         }
         /// <summary>
         /// 保存校准数据
@@ -2245,9 +2411,9 @@ namespace DataBase.DAL
         /// 获取OCV清零数据
         /// </summary> 
         /// <returns></returns>
-        public ObservableCollection<wcs_autoocv_clear> GetOcvClear()
+        public ObservableCollection<wcs_autoocv_clear> GetOcvClear(int channel)
         {
-            return new ObservableCollection<wcs_autoocv_clear>(Db.Queryable<wcs_autoocv_clear>().ToList());
+            return new ObservableCollection<wcs_autoocv_clear>(Db.Queryable<wcs_autoocv_clear>().Where(x => x.ChannelNo <= channel).ToList());
         }
         /// <summary>
         /// 保存清零数据

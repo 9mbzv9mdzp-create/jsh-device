@@ -23,5 +23,6 @@ namespace DataBase.Entity
     }
     public class wcs_autoocv_test_h : wcs_autoocv_test
     {
+        public string Operation { get; set; }
     }
 }
