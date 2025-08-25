@@ -17,6 +17,7 @@ using System.Windows.Media;
 using Communication;
 using Communication.DataAnnotations;
 using JSH.Device.Controls;
+using JSH.Device.View.InternalView;
 using MahApps.Metro.Controls;
 using PropertyTools.Wpf;
 using static Utility.Utility;
@@ -365,6 +366,12 @@ namespace JSH.Device.Tools.PropertyGird
                     pi.PropertyInfo.SetValue(pi.BaseValue, Convert.ChangeType(combo.SelectedItem.ToString().Split('_')[0], pi.ActualPropertyType));
                 };
                 return combo;
+            }
+            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
+            {
+                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName);
+
+                return collections;
             }
             return base.CreateControl(pi, options);
             #endregion

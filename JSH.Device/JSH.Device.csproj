@@ -271,6 +271,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Configs\ConfigBase.cs" />
+    <Compile Include="Configs\FullScanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
@@ -278,15 +279,18 @@
     <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\SortRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\SwapTrayConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>
     <Compile Include="GlobalPara.cs" />
-    <Compile Include="InfoWindow\PLCAlarmInfoWindow.xaml.cs">
-      <DependentUpon>PLCAlarmInfoWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="LocalDbSetWindow.xaml.cs">
       <DependentUpon>LocalDbSetWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Language\Lang.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
@@ -340,6 +344,9 @@
     <Compile Include="View\InternalView\AddUserView.xaml.cs">
       <DependentUpon>AddUserView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Tools\PropertyGird\Collections.xaml.cs">
+      <DependentUpon>Collections.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\InternalView\DeviceConfigView.xaml.cs">
       <DependentUpon>DeviceConfigView.xaml</DependentUpon>
     </Compile>
@@ -367,6 +374,9 @@
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\PickRobotView.xaml.cs">
+      <DependentUpon>PickRobotView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
     </Compile>
@@ -379,6 +389,9 @@
     <Compile Include="View\StackRobotView.xaml.cs">
       <DependentUpon>StackRobotView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\SwapTrayView.xaml.cs">
+      <DependentUpon>SwapTrayView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\Temp2View.xaml.cs">
       <DependentUpon>Temp2View.xaml</DependentUpon>
     </Compile>
@@ -389,10 +402,6 @@
     <Page Include="Controls\Tray.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
-    </Page>
-    <Page Include="InfoWindow\PLCAlarmInfoWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="LocalDbSetWindow.xaml">
       <SubType>Designer</SubType>
@@ -467,6 +476,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Tools\PropertyGird\Collections.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\InternalView\DeviceConfigView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -503,6 +516,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="View\PickRobotView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\SettingsView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -518,6 +535,10 @@
     <Page Include="View\StackRobotView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\SwapTrayView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\Temp2View.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -542,6 +563,13 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Language\Lang.de.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.en.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Lang.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Language\Lang.zh.resx" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

@@ -13,6 +13,14 @@
                 xmlns:sys="clr-namespace:System;assembly=mscorlib"  
                 xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
                    d:DesignHeight="1080" d:DesignWidth="1620">
+
+    <myc:VMControl.Resources>
+        <Style TargetType="{x:Type pt:PropertyGrid}">
+            <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+            <Setter Property="Focusable" Value="True"/>
+        </Style>
+    </myc:VMControl.Resources>  
+    
     <Grid>
         <Grid  >
             <Grid.RowDefinitions>
@@ -27,15 +35,15 @@
             </Button>
             <TabControl Grid.Row="1">
                 <TabItem Header="参数设置">
-                    <ScrollViewer     >
+                    <!--<ScrollViewer     >-->
 
                         <pt:PropertyGrid  SelectedObject="{Binding Data.Config}"
-                                          GroupContentControlWidth ="600" 
+                                          GroupContentControlWidth ="800" 
                                           GroupContentControlHorizontalAlignment="Left" 
                                            
                                           ControlFactory="{Binding Source={StaticResource ClassFactory}}" ></pt:PropertyGrid>
                         
-                    </ScrollViewer>
+                    <!--</ScrollViewer>-->
                 </TabItem> 
             </TabControl>
         </Grid>

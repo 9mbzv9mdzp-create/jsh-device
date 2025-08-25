@@ -61,8 +61,7 @@ namespace Communication.SerialPortm
 
         public override Result Disconnect()
         {
-            sp?.Close();
-            sp?.Close();
+            sp?.Close(); 
             sp?.Dispose();
             return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},关闭端口！" };
         }

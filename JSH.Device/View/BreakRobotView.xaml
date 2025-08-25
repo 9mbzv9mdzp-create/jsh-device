@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.View"
+             xmlns:local2="clr-namespace:JSH.Device"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
              xmlns:myc="clr-namespace:JSH.Device.Controls" 
              xmlns:sys="clr-namespace:System;assembly=mscorlib" 
@@ -449,7 +450,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <Button.Content>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Settings24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
-                            <TextBlock  Text="配置" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
+                            <TextBlock  Text="{Binding [btn_config],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
                         </StackPanel>
                     </Button.Content>
                 </Button>
@@ -490,7 +491,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <Button.Content>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="RecordStop24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
-                            <TextBlock  Text="停机" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
+                            <TextBlock  Text="{Binding [btn_stop],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
                         </StackPanel>
                     </Button.Content>
                 </Button>
@@ -534,7 +535,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <Button.Content>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="PlayCircle24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
-                            <TextBlock Text="运行" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  ></TextBlock>
+                            <TextBlock Text="{Binding [btn_running],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  ></TextBlock>
                         </StackPanel>
                     </Button.Content>
                 </Button>

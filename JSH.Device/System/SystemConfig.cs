@@ -46,5 +46,6 @@ namespace JSH.Device
         /// </summary>
         public double InfoFontSize { get; set; }
 
+        public string LangSelected { get; set; }
     }
 }
