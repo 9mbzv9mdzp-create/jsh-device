@@ -22,7 +22,7 @@
             <sys:Double x:Key="EffectOpacity" >0.7</sys:Double>
             <sys:Double x:Key="EffectRadius" >15</sys:Double>
 
-
+           
         </ResourceDictionary>
 
     </UserControl.Resources>
@@ -99,7 +99,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
 
-
+            
 
                 <!-- 面扫获取实物电芯条码-->
                 <Grid Grid.Column="0">
@@ -152,7 +152,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                         <DataGrid.ColumnHeaderStyle>
                             <Style TargetType="DataGridColumnHeader">
                                 <Setter Property="Background" Value="Black" />
-                                <Setter Property="Width" Value="Auto "/>
+                                <Setter Property="Width" Value="Auto "/>  
                                 <Setter Property="Foreground" Value="White"/>
                             </Style>
                         </DataGrid.ColumnHeaderStyle>
@@ -174,14 +174,14 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
 
                 </Grid>
                 <Grid Grid.Column="1">
-
+                    
                 </Grid>
             </Grid>
             <!--数据监控-->
             <Grid Grid.Column="2" >
                 <Grid.RowDefinitions>
                     <RowDefinition></RowDefinition>
-                    <RowDefinition></RowDefinition>
+                    <RowDefinition></RowDefinition> 
                     <RowDefinition></RowDefinition>
                 </Grid.RowDefinitions>
 
@@ -234,7 +234,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                     </Border>
                 </Grid>
 
-
+             
 
                 <Image Grid.Row="3" Margin="5" Source="/Resources/Component/51.png" Stretch="Fill" />
                 <Grid Grid.Row="3" Margin="5">
@@ -349,7 +349,7 @@ FontSize="24" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" Panel.ZIndex="100">
-                <Button Content="test" Click="Button_Click" Visibility="Visible"></Button>
+                <Button Content="test" Click="Button_Click" Visibility="Collapsed"></Button>
                 <Button Name="BtnConfig" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}"   >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">

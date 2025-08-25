@@ -80,7 +80,16 @@ namespace JSH.Device.Tools.ScannerBase
             return code.Length > 9 ? code.Substring(0, 9) : code;
         }
 
-    
+        /// <summary>
+        /// 判断条码是否重复 比如 ABC123456ABC123456 这个为true 
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        static bool IsDuplicated(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            return Regex.IsMatch(code, @"^(.*?)\1+$");
+        }
         /// <summary>
         /// 读取结果
         /// </summary>
