@@ -181,6 +181,10 @@ namespace JSH.Device.Conveter
                     return Brushes.LawnGreen;
                 }
             }
+            else if (value is null)
+            {
+                return Brushes.Gray;
+            }
             if (int.Parse(value.ToString()) is int result)
             {
                 if (result == 0)

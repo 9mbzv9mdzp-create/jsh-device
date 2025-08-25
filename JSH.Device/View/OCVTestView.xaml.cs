@@ -368,7 +368,7 @@ namespace JSH.Device.View
         }
 
         protected override bool SelfCheck()
-        {
+        { 
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
             if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false; 
             if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
@@ -1735,12 +1735,12 @@ namespace JSH.Device.View
                             }
                             if (!cellFloat.VMinMax.IsInRange(v))
                             {
-                                test.Result = test.Result == "OK" ? "电压NG," : test.Result += "电压NG,";
+                                test.Result = "电压NG";
                                 ShowMsg($"极柱电压NG[{v}]");
                             }
                             else
                             {
-                                test.Result = test.Result == "OK" ? "OK" : test.Result;
+                                test.Result ="OK";
                                 ShowMsg($"极柱电压[{v}]");
                             }
                         }
@@ -2404,7 +2404,7 @@ namespace JSH.Device.View
         }
         public void GetMaster()
         {
-
+            openClass = true;
             NeedMaster = true;
         }
         #endregion
