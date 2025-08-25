@@ -39,7 +39,7 @@ namespace JSH.Device.View
     /// <summary>
     /// FullScanView.xaml 的交互逻辑
     /// </summary>
-    public partial class FullScanView :DeviceControl
+    public partial class FullScanView 
     {
         internal class FullScanBTData
         {
