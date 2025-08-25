@@ -1,8 +1,8 @@
 ﻿using JSH.Device.View;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting; 
-using System;  
+using Microsoft.Extensions.Hosting;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -22,6 +22,7 @@ using Newtonsoft.Json;
 using Utility.FileHelper;
 using Fleck;
 using Utility;
+using System.Diagnostics;
 
 namespace JSH.Device
 {
@@ -38,15 +39,15 @@ namespace JSH.Device
         .ConfigureServices(
             (_1, services) =>
             {
-                 
+
                 var localDBConfig = GlobalPara.Config.LocalDBConfig;
 
                 //数据库单例注入
-                _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig)); 
-                _ = services.AddSingleton(_ => new CATLMesDataAccess(localDBConfig)); 
+                _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig));
+                _ = services.AddSingleton(_ => new CATLMesDataAccess(localDBConfig));
 
                 // App Host
-                _ = services.AddHostedService<ApplicationHostService>(); 
+                _ = services.AddHostedService<ApplicationHostService>();
                 _ = services.AddNavigationViewPageProvider();
 
                 _ = services.AddSingleton<IWindow, MainWindow>();
@@ -55,15 +56,15 @@ namespace JSH.Device
                 _ = services.AddSingleton<IContentDialogService, ContentDialogService>();
                 _ = services.AddSingleton<WindowsProviderService>();
 
-            
+
                 //自动注入所有单机
-                services.AddTypesSingleton(typeof(DeviceControl)); 
+                services.AddTypesSingleton(typeof(DeviceControl));
 
 
                 //对直接派生子类进行实例注入
                 services.AddTypesTransient(typeof(IAutoInjectTransient));
                 //对直接派生子类进行单例注入
-                services.AddTypesSingleton(typeof(IAutoInjectInstance));
+                services.AddTypesSingleton(typeof(IAutoInjectInstance)); 
 
 
                 //注入页面，每次打开都会实例化加载 
@@ -77,31 +78,46 @@ namespace JSH.Device
             }
         )
         .Build();
-         readonly LogWriter log = new LogWriter();
+        readonly LogWriter log = new LogWriter();
         private WebSocketServer webSocket;
         private List<IWebSocketConnection> allSockets = new List<IWebSocketConnection>();
         private void OnStartup(object sender, StartupEventArgs e)
         {
             // 尝试创建一个命名互斥锁
-            bool createdNew;
-            Mutex mutex = new Mutex(true, " JSH.Device", out createdNew);
+            //bool createdNew;
+            //Mutex mutex = new Mutex(true, "JSH.Device", out createdNew);
 
-            if (!createdNew)
+            //if (!createdNew)
+            //{
+            //    // 如果互斥锁已经存在，说明程序已经在运行
+            //    MessageBox.Show("程序已经在运行。","提示");
+            //    return;
+            //}
+
+
+            //获取进程名称 如果存在与当前进程名称一样说明程序已经在运行
+            var moduleName = System.Diagnostics.Process.GetCurrentProcess().MainModule.ModuleName;
+            var processname = System.IO.Path.GetFileNameWithoutExtension(moduleName);
+            Process[] processes = Process.GetProcessesByName(processname);
+            if (processes.Length > 1)
             {
-                // 如果互斥锁已经存在，说明程序已经在运行
-                MessageBox.Show("程序已经在运行。","提示");
+                MessageBox.Show("程序已经在运行。", "提示");
+                Application.Current.Shutdown();
                 return;
             }
+
             this.DispatcherUnhandledException += App_DispatcherUnhandledException;
 
             GlobalPara.BaseDA = _host.Services.GetRequiredService<BaseDataAccess>();
+            GlobalPara.CATLDA = _host.Services.GetRequiredService<CATLMesDataAccess>();
+
             _host.Start();
 
             webSocket = new WebSocketServer(GlobalPara.Config.WebSocketLog);
             webSocket.Start(socket =>
             {
                 socket.OnOpen = () => { allSockets.Add(socket); };
-                socket.OnClose = () => { allSockets.Remove(socket); }; 
+                socket.OnClose = () => { allSockets.Remove(socket); };
             });
 
 
@@ -118,7 +134,7 @@ namespace JSH.Device
         {
             string path = $"d:/data/device/Excpetion/{DateTime.Now.Year}年/{DateTime.Now.Month}月/{DateTime.Now:yyyyMMdd}.txt";
             string info = e.Exception.GetExceptionString();
-            log.Log(path, info); 
+            log.Log(path, info);
             MainWindow.Hide();
             ExcpetionWindow ew = new ExcpetionWindow(info);
             ew.ShowDialog();
@@ -138,7 +154,7 @@ namespace JSH.Device
                 socket.Send(JsonConvert.SerializeObject(e));
             }
             string path = $"d:/data/device/{e.LogName}/{DateTime.Now.Year}年/{DateTime.Now.Month}月/{DateTime.Now:yyyyMMdd}.txt";
-            log.Log(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss:ffff}:[{e.LogName}].[{e.Level}].[{e.ErrorCode}].{e.Message}");
+            log.Log(path, $"{DateTime.Now:HH:mm:ss:ffff}:[{e.LogName}].[{e.Level}].[{e.ErrorCode}].{e.Message}");
         }
 
         private void OnExit(object sender, ExitEventArgs e)
@@ -172,29 +188,29 @@ namespace JSH.Device
         /// </summary> 
         public static void AddTypesSingleton(this IServiceCollection services, Type serviceType)
         {
-            AddToService(services, serviceType,1); 
+            AddToService(services, serviceType, 1);
         }
         /// <summary>
         /// 自动对指定类型的所有直接派生子类进行实例注入
         /// </summary> 
         public static void AddTypesTransient(this IServiceCollection services, Type serviceType)
         {
-            AddToService(services, serviceType,2);
+            AddToService(services, serviceType, 2);
         }
 
-        private static void AddToService(IServiceCollection services,Type serviceType, int addType)
+        private static void AddToService(IServiceCollection services, Type serviceType, int addType)
         {
             var types = Assembly.GetExecutingAssembly().GetTypes()
-             .Where(t => t.IsClass && !t.IsAbstract &&   IsDirectlyDerivedFrom(t, serviceType));
+             .Where(t => t.IsClass && !t.IsAbstract && IsDirectlyDerivedFrom(t, serviceType));
             foreach (var type in types)
             {
                 if (addType == 1)
                 {
-                    services.AddSingleton(type); 
+                    services.AddSingleton(type);
                 }
                 else
                 {
-                    services.AddTransient(type); 
+                    services.AddTransient(type);
                 }
             }
         }
@@ -206,7 +222,7 @@ namespace JSH.Device
             {
                 var interfaces = type.GetInterfaces();
                 return interfaces.Contains(baseType) && (type.BaseType == null || !type.BaseType.GetInterfaces().Contains(baseType));
-            } 
+            }
             else
             {
                 return type.BaseType == baseType;
@@ -255,7 +271,7 @@ namespace JSH.Device
         /// <param name="cancellationToken">Indicates that the start process has been aborted.</param>
         public Task StartAsync(CancellationToken cancellationToken)
         {
-            return HandleActivationAsync ();
+            return HandleActivationAsync();
         }
 
         /// <summary>

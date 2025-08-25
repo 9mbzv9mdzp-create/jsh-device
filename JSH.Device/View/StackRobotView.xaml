@@ -87,7 +87,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Grid>
                                     <Image Width="210" Height="130" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                    <myc:Tray x:Name="NGTrayBreak" Width="200" Height="130" Grid.Row="1" MaxRow="1" TrayTitle="NG拉带" IsClear="True"  IsTray="False" CellCount="4" ></myc:Tray>
+                                    <myc:Tray x:Name="NGTrayBreak" Width="200" Height="130" Grid.Row="1" MaxRow="1" TrayTitle="NG拉带" IsClear="True"  IsTray="False" CellCount="2" ></myc:Tray>
                                 </Grid>
                                 <Image x:Name="ImageRobot" Height="250"  Source="/Resources/robot arm.png" />
                                 <StackPanel Grid.Row="1" Orientation="Vertical">

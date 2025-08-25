@@ -25,6 +25,7 @@ namespace ApiHandle.Models
     }
     public class MessPara
     {
+        private string url;
         private string site;
         private string operation;
         private string tray_code;
@@ -33,6 +34,7 @@ namespace ApiHandle.Models
         private string activityID;
         private string user;
         private string pwd;
+        public string Url { get => url; set => url = value; }
         public string Site { get => site; set => site = value; }
         public string Operation { get => operation; set => operation = value; }
         public string Tray_code { get => tray_code; set => tray_code = value; }

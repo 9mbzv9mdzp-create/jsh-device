@@ -7,11 +7,11 @@ using System.ComponentModel.DataAnnotations;
 using System.IO.Ports;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks; 
+using System.Threading.Tasks;
 
 namespace JSH.Device.Configs.OCVConfig
-{ 
-    public abstract class OCVConfigBase: ConfigBase
+{
+    public abstract class OCVConfigBase : ConfigBase
     {
 
         [Category("通信设置|PLC")]
@@ -22,23 +22,28 @@ namespace JSH.Device.Configs.OCVConfig
         [Description("地址格式:https://192.168.11.10:7788")]
         [Browsable(false)]
         public string MESURL { get; set; }
-       
+
         #region NG设置
 
-  
+
 
         [Category("参数设置|NG参数")]
-        [DisplayName("通道NG重复测试次数")]
-        public int CellNGRepCount { get; set; } =3;
+        [DisplayName("探针NG重复测试次数")]
+        public int CellNGRepCount { get; set; } = 3;
 
         [Category("参数设置|NG参数")]
         [DisplayName("托盘NG重复测试次数")]
         [Browsable(false)]
         public int TrayNGRepCount { get; set; } = 3;
         [Category("参数设置|NG参数")]
-        [DisplayName("通道NG上限")]
-        [Browsable(false)]
+        [DisplayName("通道NG上限")] 
         public int CellNGMax { get; set; } = 16;
+        [Category("参数设置|NG参数")]
+        [DisplayName("同值NG上限")]
+        public int EqualValueNGMax { get; set; } = 5;
+        [Category("参数设置|NG参数")]
+        [DisplayName("温度极差上限")]
+        public float TemperaturesNGMax { get; set; } = 3;
         #endregion
         #region 校准设置
 
@@ -67,29 +72,47 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("校准NG重复测试次数")]
         [Category("参数设置|校准参数")]
         public int MasterNGCount { get; set; } = 3;
+        [DisplayName("校准自检重测次数")]
+        [Category("参数设置|校准参数")]
+        public int MasterRetestCount { get; set; } = 3;
+        [DisplayName("校准自检数据允许误差")]
+        [Category("参数设置|校准参数")]
+        public float MasterCheckSet { get; set; } = 0.0015f;
         [Category("参数设置|校准参数")]
         [DisplayName("校准盘编码")]
-        [Browsable(false)]
         public string MasterTrayCode { get; set; }
-        [Category("参数设置|校准参数")]
-        [DisplayName("清零盘编码")] 
-        [Browsable(false)]
+        [Category("参数设置|清零参数")]
+        [DisplayName("清零盘编码")]
         public string ClearTrayCode { get; set; }
+        [Category("参数设置|清零参数")]
+        [DisplayName("清零盘通道")]
+        public int ClearChannel { get; set; }
+        [Category("参数设置|清零参数")]
+        [DisplayName("清零标准值")]
+        public float ClearNormValue { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("启用补偿值")]
         [Description("使用校准过之后计算的差值，标准值- 测量值 =补偿值；勾选之后读取内阻值时并加上补偿值。")]
         public bool EnableOffset { get; set; }
         [Category("参数设置|校准参数")]
-        [DisplayName("左右允许差值")] 
+        [DisplayName("校准允许差值")]
+        public float HandErrorSet { get; set; }
+
+        [Category("参数设置|校准参数")]
+        [DisplayName("左右允许差值")]
+        [Browsable(false)]
         public float HandErrorSetLr { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("左右手动补偿值")]
+        [Browsable(false)]
         public float HandOffsetLr { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("竖向允许差值")]
+        [Browsable(false)]
         public float HandErrorSetOd { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("竖向手动补偿值")]
+        [Browsable(false)]
         public float HandOffsetOd { get; set; }
         #endregion
     }

@@ -367,17 +367,11 @@ namespace JSH.Device.Tools.PropertyGird
                 };
                 return combo;
             }
-            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
-            {
-                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName);
-
-                return collections;
-            }
             return base.CreateControl(pi, options);
             #endregion
         }
 
-        private FrameworkElement CreateComboBox(PropertyItem pi , object[] items)
+        private FrameworkElement CreateComboBox(PropertyItem pi, object[] items)
         {
             var combo = new ComboBox
             {

@@ -29,7 +29,7 @@ namespace Communication.SerialPortm
                         StopBits = Config.StopBits,
                         WriteTimeout = Config.WriteTimeout,
                         ReadTimeout = Config.ReadTimeout,
-                        PortName = Config.COMNmae,
+                        PortName = Config.COMName,
                     };
                 } 
                 return sp;
@@ -53,17 +53,17 @@ namespace Communication.SerialPortm
                 StopBits = Config.StopBits,
                 WriteTimeout = Config.WriteTimeout,
                 ReadTimeout = Config.ReadTimeout,
-                PortName = Config.COMNmae, 
+                PortName = Config.COMName, 
             };
             sp.Open();
-            return new Result() { IsSuccess = sp.IsOpen, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},打开端口!" };
+            return new Result() { IsSuccess = sp.IsOpen, Message = $"{Config.DeviceName}.{Config.COMName}.{Config.BaudRate},打开端口!" };
         }
 
         public override Result Disconnect()
         {
             sp?.Close(); 
             sp?.Dispose();
-            return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.PortName}.{Config.COMNmae}.{Config.BaudRate},关闭端口！" };
+            return new Result() { IsSuccess = true, Message = $"{Config.DeviceName}.{Config.COMName}.{Config.BaudRate},关闭端口！" };
         }
         public override string Read() => Read(fb: null).Result?.ToString();
         public override string Read(string cmd)

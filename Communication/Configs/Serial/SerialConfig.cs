@@ -10,17 +10,13 @@ using System.Threading.Tasks;
 namespace Communication.Configs
 {
     public class SerialConfig : ConfigBase
-    {
-        /// <summary>
-        /// 串口的名称
-        /// </summary>  
-        public string PortName { get; set; }
+    { 
         /// <summary>
         /// COM口的名称
         /// </summary>  
         [LDisplayName("COM口")]
         [Serial]
-        public string COMNmae { get; set; }
+        public string COMName { get; set; }
         /// <summary>
         /// 奇偶位校验
         /// </summary>

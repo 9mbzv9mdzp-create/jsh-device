@@ -16,7 +16,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Wpf.Ui;
-using Wpf.Ui.Controls; 
+using Wpf.Ui.Controls;
 using MessageBox = System.Windows.MessageBox;
 using static JSH.Device.GlobalPara;
 using JSH.Device.View;
@@ -26,26 +26,29 @@ using System.Reflection;
 using DataBase.DAL;
 using Utility.Event;
 using DataBase.Entity;
-using Utility.Extensions;
-using DocumentFormat.OpenXml.Spreadsheet;
+using Utility.Extensions; 
 
 namespace JSH.Device
 {
     /// <summary>
     /// MainWindow.xaml 的交互逻辑
     /// </summary>
-    public partial class MainWindow :  INotifyPropertyChanged ,IWindow
+    public partial class MainWindow : INotifyPropertyChanged, IWindow
     {
+        /// <summary>
+        /// MainWindow单例
+        /// </summary>
+        public static MainWindow Instance => instance;
         private ISnackbarService snackbarService1;
         private INavigationService navigationService1;
         private string userName = "XXX";
-        private bool _isUserClosedPane; 
+        private bool _isUserClosedPane;
         private bool _isPaneOpenedOrClosedFromCode;
         private bool internalIsLogin;
         private DiskInfo diskInfo;
         private string role;
         private string cardNum;
-        public static int Jurisdiction { get  ; set  ; }    
+        public static int Jurisdiction { get; set; }
         public string UserName
         {
             get => userName;
@@ -57,30 +60,31 @@ namespace JSH.Device
             }
         }
         public string Role { get => role; set { role = value; OnPropertyChanged(); } }
-        public string CardNum { get => cardNum; set {  cardNum = value; OnPropertyChanged(); } }
+        public string CardNum { get => cardNum; set { cardNum = value; OnPropertyChanged(); } }
         public DiskInfo DiskInfo
         {
-            get => diskInfo; set 
-            { 
-                diskInfo = value; 
-                OnPropertyChanged(); 
+            get => diskInfo; set
+            {
+                diskInfo = value;
+                OnPropertyChanged();
             }
         }
         public string GenerateTime { get; set; }
         public string VersionNo { get; set; }
-        public MainWindow() 
+        public MainWindow()
         {
             InitializeComponent();
             ProgramInfo();
+
         }
 
         public MainWindow(ISnackbarService snackbarService,
-        INavigationService navigationService  
+        INavigationService navigationService
         )
         {
             InitializeComponent();
             ProgramInfo();
-            MenuShow(); 
+            MenuShow();
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
             //var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
@@ -91,7 +95,7 @@ namespace JSH.Device
                 GlobalPara.CachePageTag = first;
             }
             navigationService1 = navigationService;
-            snackbarService1 = snackbarService; 
+            snackbarService1 = snackbarService;
 
             Loaded += (s, e) =>
             {
@@ -102,7 +106,7 @@ namespace JSH.Device
                 NavigateView += Navigate;
                 NavigateViewPara += Navigate;
                 OnLogin += OnLoginEvent;
-                ShowSnackbar += ShowSnackbarEvent; 
+                ShowSnackbar += ShowSnackbarEvent;
                 NagigateBack += () =>
                 {
                     Nv.GoBack();
@@ -126,7 +130,7 @@ namespace JSH.Device
                 {
                     MessageBox.Show("数据库连接失败，请重新配置数据库连接！");
                     LocalDbSetWindow localDb = new LocalDbSetWindow();
-                   var result =  localDb.ShowDialog() ?? false;
+                    var result = localDb.ShowDialog() ?? false;
                     if (!result)
                     {
                         MessageBox.Show("数据库连接配置错误，自动关闭程序！");
@@ -134,18 +138,18 @@ namespace JSH.Device
                     }
                 }
                 timeTick.Start();
-            }; 
+            };
             Closing += (s, e) =>
-            { 
+            {
                 var result = MessageBox.Show("请确认关闭", "确认", System.Windows.MessageBoxButton.OKCancel, MessageBoxImage.Warning);
                 if (result != System.Windows.MessageBoxResult.OK)
                 {
                     e.Cancel = true;
-                } 
+                }
             };
-
+            instance = this;
         }
-          
+
         private void ProgramInfo()
         {
             DiskInfo = new DiskInfo()
@@ -174,7 +178,7 @@ namespace JSH.Device
         }
         private void MainWindow_MouseMove(object sender, MouseEventArgs e)
         {
-            LastMotionTime = DateTime.Now; 
+            LastMotionTime = DateTime.Now;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -182,21 +186,23 @@ namespace JSH.Device
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-        private string time ="2999-12-12 21:21:59";
+        private string time = "2999-12-12 21:21:59";
+        private static MainWindow instance;
+
         public string Time
         {
             get => time;
             set
-            { 
+            {
 
                 time = value;
                 OnPropertyChanged();
             }
         }
 
-        public bool InternalIsLogin { get => internalIsLogin; set { internalIsLogin = value;OnPropertyChanged(); } }
+        public bool InternalIsLogin { get => internalIsLogin; set { internalIsLogin = value; OnPropertyChanged(); } }
 
-      
+
 
         private void MainWindow_OnSizeChanged(object sender, SizeChangedEventArgs e)
         {
@@ -206,7 +212,7 @@ namespace JSH.Device
             }
 
             _isPaneOpenedOrClosedFromCode = true;
-             Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, e.NewSize.Width > 1200);
+            Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, e.NewSize.Width > 1200);
             _isPaneOpenedOrClosedFromCode = false;
         }
 
@@ -230,7 +236,7 @@ namespace JSH.Device
             _isUserClosedPane = true;
         }
 
-        private void ShowSnackbarEvent(string title, string msg,bool save)
+        private void ShowSnackbarEvent(string title, string msg, bool save)
         {
             snackbarService1.Show(title, msg, ControlAppearance.Dark,
                    new SymbolIcon(SymbolRegular.Warning24),
@@ -242,41 +248,41 @@ namespace JSH.Device
                 {
                     userInfo = $"[{Role}]:{UserName}_[{cardNum}]-->";
                 }
-                LogOperation?.Invoke(userInfo + msg); 
+                LogOperation?.Invoke(userInfo + msg);
             }
         }
-        
+
         private void Navigate(string tag)
         {
-            Navigate(tag,null);
+            Navigate(tag, null);
         }
-        private void Navigate(string tag,object tagData)
+        private void Navigate(string tag, object tagData)
         {
             if (string.IsNullOrEmpty(tag))
             {
                 tag = "2";
-            } 
+            }
             Nv.NavigateUpdateTag(tag, tagData);
         }
         private void OnLoginEvent(bool isLogin)
         {
             InternalIsLogin = isLogin;
         }
-      
+
         private void Nv_SelectionChanged(NavigationView sender, RoutedEventArgs args)
         {
-            if (!IsLogin && sender.SelectedItem.TargetPageTag !="1")
+            if (!IsLogin && sender.SelectedItem.TargetPageTag != "1")
             {
                 CachePageTag = sender.SelectedItem.TargetPageTag;
-                ShowSnackbarEvent("提示", "请先登录",false);
+                ShowSnackbarEvent("提示", "请先登录", false);
                 Nv.Navigate("1");
             }
-            Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty,false);
+            Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, false);
         }
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
             OnLogin?.Invoke(IsLogin = false);
-        }  
+        }
     }
 }

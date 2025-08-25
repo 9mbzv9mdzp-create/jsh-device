@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace JSH.Device.Configs.RobotConfig
 {
-    public class SortRobotConfig:ConfigBase
+    public class SortRobotConfig : ConfigBase
     {
         [Category("通信设置|COM口")]
         [DisplayName("UPS-COM")]
@@ -32,6 +32,19 @@ namespace JSH.Device.Configs.RobotConfig
         [Category("基础设置|测试配置")]
         [DisplayName("托盘电池总数")]
         public int ChannelCount { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("设备工序")]
+        public string Operation { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测工序")]
+        public string ResetOperation { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测组盘超时时间")]
+        public int ResetTime { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测组盘开始时间")]
+        [Browsable(false)]
+        public DateTime ResetStartTime { get; set; }
 
 
         [Category("基础设置|托盘条码")]
@@ -47,7 +60,7 @@ namespace JSH.Device.Configs.RobotConfig
         [Browsable(false)]
         public string[] ClawBatteryCode = new string[2];
         [Browsable(false)]
-        public int[] ClawBatteryCodeStatus=new int[2];
+        public int[] ClawBatteryCodeStatus = new int[2];
 
 
         [Category("通信设置|上层通信")]

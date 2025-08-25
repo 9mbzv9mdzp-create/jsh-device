@@ -9,8 +9,7 @@ using Communication.PLC;
 using Communication.SerialPortm;
 using Communication.TCP;
 using ControlzEx.Standard;
-using DataBase.Entity;
-using DocumentFormat.OpenXml;
+using DataBase.Entity; 
 using JSH.Device.Configs;
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls; 
@@ -987,6 +986,7 @@ namespace JSH.Device.View
         protected override void BackWork()
         {
             if (config == null) return;
+            if (!IsRunning) return; 
             AutoSwitchShifts(config);
             foreach (var status in GlobalPara.BaseDA.GetSysUploadStatus())
             {

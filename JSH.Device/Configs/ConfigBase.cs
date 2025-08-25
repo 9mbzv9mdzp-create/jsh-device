@@ -26,7 +26,10 @@ namespace JSH.Device.Configs
         public string LineName { get; set; } = "X X X 生产线";
         [Category("基础设置|界面显示")]
         [DisplayName("线路编号")]
-        public string LineCode { get; set; } = "LXSSS001"; 
+        public string LineCode { get; set; } = "LXSSS001";
+        [Category("基础设置|界面显示")]
+        [DisplayName("设备类型")]
+        public string DeviceType { get; set; } = "LXSSS001";
         [Category("生产设置|班次")]
         [DisplayName("当前班次 ")]
         [ReadOnly(true)] 

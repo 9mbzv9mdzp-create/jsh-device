@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace JSH.Device.Configs.RobotConfig
 {
-    public class BreakRobotConfig:ConfigBase
+    public class BreakRobotConfig : ConfigBase
     {
         [LCategory("通信设置|PLC")]
         [LDisplayName("PLC通信配置")]
@@ -38,29 +38,42 @@ namespace JSH.Device.Configs.RobotConfig
         [Category("基础设置|测试配置")]
         [DisplayName("托盘电池总数")]
         public int ChannelCount { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("设备工序")]
+        public string Operation { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测工序")]
+        public string ResetOperation { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测组盘超时时间")]
+        public int ResetTime { get; set; }
+        [Category("基础设置|测试配置")]
+        [DisplayName("复测组盘开始时间")]
+        [Browsable(false)]
+        public DateTime ResetStartTime { get; set; }
 
 
         #region
 
         [Category("基础设置|E99拉带")]
         [Browsable(false)]
-        public string[] E99BatteryCode = new string[2];
+        public string[] E99BatteryCode = new string[1];
         [Browsable(false)]
-        public int[] E99BatteryCodeStatus  = new int[2]; 
+        public int[] E99BatteryCodeStatus = new int[1];
 
 
         [Category("基础设置|NG拉带")]
         [Browsable(false)]
-        public string[] NGBatteryCode = new string[2];
+        public string[] NGBatteryCode = new string[1];
         [Browsable(false)]
-        public int[] NGBatteryCodeStatus  = new int[2]; 
+        public int[] NGBatteryCodeStatus = new int[1];
 
 
         [Category("基础设置|OK缓存位")]
         [Browsable(false)]
-        public string[] OKCacheBatteryCode = new string[2]; 
+        public string[] OKCacheBatteryCode = new string[2];
         [Browsable(false)]
-        public int[] OKCacheBatteryCodeStatus = new int[2]; 
+        public int[] OKCacheBatteryCodeStatus = new int[2];
 
 
         [Category("基础设置|复测缓存位")]
@@ -68,23 +81,21 @@ namespace JSH.Device.Configs.RobotConfig
         public string[] ReCacheBatteryCode = new string[2];
         [Browsable(false)]
         public int[] ReCacheBatteryCodeStatus = new int[2];
-         
+
 
 
 
         [Category("基础设置|OK拉带1")]
         [Browsable(false)]
-        public string[] OKBelt1BatteryCode= new string[2];
+        public string[] OKBelt1BatteryCode = new string[2];
         [Browsable(false)]
-        public int[] OKBelt1BatteryCodeStatus = new int[2]; 
+        public int[] OKBelt1BatteryCodeStatus = new int[2];
 
 
         [Category("基础设置|OK拉带2")]
         [Browsable(false)]
         public string[] OKBelt2BatteryCode = new string[2];
-        [Browsable(false)]
-        public int[] OKBelt2BatteryCodeStatus = new int[2];
-         
+
 
 
 
@@ -93,7 +104,7 @@ namespace JSH.Device.Configs.RobotConfig
         public string[] ClawBatteryCode = new string[2];
         [Browsable(false)]
         public int[] ClawBatteryCodeStatus = new int[2];
-         
+
 
         #endregion
 

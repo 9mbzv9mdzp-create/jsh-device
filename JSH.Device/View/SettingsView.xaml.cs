@@ -1,12 +1,13 @@
-﻿using Controls;
+﻿using ClosedXML.Excel;
+using Controls;
 using DataBase.Entity;
 using JSH.Device.Controls;
 using JSH.Device.Properties;
 using JSH.Device.View.InternalView;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -83,7 +84,7 @@ namespace JSH.Device.View
         {
             if (!IsVisible)
             {
-                GlobalPara.ShowSnackbar("提示", "保存成功！", false);
+                GlobalPara.ShowSnackbar("提示", "保存成功，重启生效！", false);
                 changed = false;
             }
         }
@@ -229,6 +230,159 @@ namespace JSH.Device.View
             {
                 BindRoledata();
             }
+        }
+        /// <summary>
+        /// 导出用户权限
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnExport_Click(object sender, RoutedEventArgs e)
+        {
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法导出！", false);
+                return;
+            }
+            var dt = GetUsers();
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = "Excel文件 (*.xlsx)|*.xlsx",
+                Title = "保存Excel文件"
+            };
+
+            if (saveDialog.ShowDialog() == true)
+            {
+                ExportToExcel(dt, saveDialog.FileName);
+                GlobalPara.ShowSnackbar("提示", "导出成功！", true);
+            }
+        }
+        private DataTable GetUsers()
+        {
+            return GlobalPara.BaseDA.getUsers();
+        }
+        public void ExportToExcel(DataTable data, string filePath)
+        {
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.Worksheets.Add("Data");
+                worksheet.Cell(1, 1).InsertTable(data);
+                workbook.SaveAs(filePath);
+            }
+            GlobalPara.ShowSnackbar("提示", "导出成功", false);
+        }
+
+        private void btnImport_Click(object sender, RoutedEventArgs e)
+        {
+            // 权限检查（根据实际需求调整权限等级）
+            if (MainWindow.Jurisdiction > 2)
+            {
+                GlobalPara.ShowSnackbar("提示", "非管理员无法导入！", false);
+                return;
+            }
+
+            var openDialog = new OpenFileDialog
+            {
+                Filter = "Excel文件 (*.xlsx;*.xls)|*.xlsx;*.xls",
+                Title = "选择要导入的Excel文件"
+            };
+
+            if (openDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    var importedData = ImportFromExcel(openDialog.FileName);
+                    int successCount = SaveToDatabase(importedData);
+                    if (successCount > 0)
+                    {
+                        BindUserdata();
+                        GlobalPara.ShowSnackbar("提示", $"成功导入 {successCount} 条数据", false);
+                    }
+                    else
+                        GlobalPara.ShowSnackbar("错误", $"导入失败,导入数据为0,请检查数据来源", false);
+                }
+                catch (Exception ex)
+                {
+                    GlobalPara.ShowSnackbar("错误", $"导入失败：{ex.Message}", false);
+                }
+            }
+        }
+
+        private DataTable ImportFromExcel(string filePath)
+        {
+            using (var workbook = new XLWorkbook(filePath))
+            {
+                var worksheet = workbook.Worksheet(1);
+                var dataTable = new DataTable();
+
+                // 读取表头
+                foreach (var cell in worksheet.Row(1).Cells())
+                {
+                    dataTable.Columns.Add(cell.Value.ToString());
+                }
+
+                // 读取数据行
+                foreach (var row in worksheet.RowsUsed().Skip(1))
+                {
+                    var dataRow = dataTable.NewRow();
+                    for (int i = 0; i < dataTable.Columns.Count; i++)
+                    {
+                        dataRow[i] = row.Cell(i + 1).Value;
+                    }
+                    dataTable.Rows.Add(dataRow);
+                }
+
+                return dataTable;
+            }
+        }
+        private int SaveToDatabase(DataTable data)
+        {
+            int successCount = 0;
+            try
+            {
+                List<sys_user> UserToInsert = new List<sys_user>();
+                List<string> ExistCardNum = new List<string>();
+                List<string> CardNumsAll = new List<string>();
+
+                foreach (DataRow item in data.Rows)
+                {
+                    CardNumsAll.Add(item["suCardNum"].ToString());
+                }
+
+                ExistCardNum = GlobalPara.BaseDA.GetUser_suCardNum(CardNumsAll);
+
+                foreach (DataRow row in data.Rows)
+                {
+                    string CardNums = row["suCardNum"].ToString();
+                    if (ExistCardNum.Contains(CardNums))
+                    {
+                        continue;
+                    }
+                    var user = new sys_user
+                    {
+                        ID = Convert.ToInt32(row["ID"]),
+                        suCardNum = row["suCardNum"].ToString(),
+                        suSRID = Convert.ToInt32(row["suSRID"]),
+                        suAccountNum = row["suAccountNum"].ToString(),
+                        suName = row["suName"].ToString(),
+                        suPwd = row["suPwd"].ToString(),
+                        suBriefIntroduction = row.IsNull("suBriefIntroduction") ? string.Empty : row["suBriefIntroduction"].ToString()
+                    };
+                    UserToInsert.Add(user);
+                }
+                if (UserToInsert.Count > 0)
+                {
+                    successCount = GlobalPara.BaseDA.InsertUser(UserToInsert);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                GlobalPara.ShowSnackbar("错误", $"导入失败：{ex.Message}", false);
+                return 0;
+
+            }
+
+            return successCount;
         }
     }
 }

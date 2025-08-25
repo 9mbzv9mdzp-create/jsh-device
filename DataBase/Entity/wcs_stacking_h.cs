@@ -9,6 +9,7 @@ namespace DataBase.Entity
     public class wcs_stacking_h
     {
         public int ID { get; set; }
+        public int TrayType { get; set; }
         public string TrayCode { get; set; }
         public int ChannelNo { get; set; }
         public string BatteryCode { get; set; }

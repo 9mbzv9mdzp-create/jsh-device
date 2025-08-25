@@ -1,5 +1,6 @@
 ﻿using Communication.Configs;
 using Communication.TCP;
+using Sygole.RfidReader;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,11 +12,11 @@ using Utility;
 
 namespace JSH.Device.Tools.ScannerBase
 {
-    internal class Scanner : BarcodeReader
+    public class Scanner : BarcodeReader
     {
-        private TCPClientComm tcc;
+        protected TCPClientComm tcc;
         public new TCPClientConfig Config => base.Config as TCPClientConfig;
-        public override bool IsConnected { get =>  tcc.IsConnected; protected set => base.IsConnected = value; }
+        public override bool IsConnected { get => tcc.IsConnected; protected set => base.IsConnected = value; }
         public Scanner(TCPConfig tcpConfig) : base(tcpConfig)
         {
             if (tcpConfig is TCPClientConfig c)
@@ -33,14 +34,14 @@ namespace JSH.Device.Tools.ScannerBase
         /// </summary>
         public void SendScanOn()
         {
-            SendString("LON\n");
+            SendString("LON");
         }
         /// <summary>
         /// 关闭扫码
         /// </summary>
         public void SendScanOff()
         {
-            SendString("LOFF\n");
+            SendString("LOFF");
         }
 
         public bool SendString(string str)
@@ -66,7 +67,7 @@ namespace JSH.Device.Tools.ScannerBase
                     ShowMsg($"扫码枪重连[{i + 1}]");
                 }
                 SendScanOn();
-                Thread.Sleep(250 + i * 1000);
+                Thread.Sleep(250 + i * 100);
                 code = ReadStr().Replace("\n", "").Replace("\t", "").Replace("\r", "").Replace("\0", "");
                 ShowMsg($"第[{i + 1}]次获取条码[{code}]");
                 if (IsDuplicated(code) || code.ToLower().Contains("ng"))
@@ -76,19 +77,10 @@ namespace JSH.Device.Tools.ScannerBase
                 SendScanOff();
             }
             SendScanOff();
-            return code;
-        }
-        /// <summary>
-        /// 判断条码是否重复 比如 ABC123456ABC123456 这个为true 
-        /// </summary>
-        /// <param name="code"></param>
-        /// <returns></returns>
-        static bool IsDuplicated(string code)
-        {
-            if (string.IsNullOrEmpty(code)) return false;
-            return Regex.IsMatch(code, @"^(.*?)\1+$");
+            return code.Length > 9 ? code.Substring(0, 9) : code;
         }
 
+    
         /// <summary>
         /// 读取结果
         /// </summary>
@@ -114,15 +106,55 @@ namespace JSH.Device.Tools.ScannerBase
                 msg = $"{Config}已经连接成功！";
                 return true;
             }
-            var result = tcc.Connect();
-            msg = result.Message;
-            IsConnected = tcc.IsConnected;
-            return result.IsSuccess;
+            try
+            {
+                var result = tcc.Connect();
+                msg = result.Message;
+                IsConnected = tcc.IsConnected;
+                return result.IsSuccess;
+            }
+            catch (Exception ex)
+            {
+                msg = ex.Message;
+                return false;
+            }
         }
         public override bool Disconnection()
         {
             IsConnected = false;
             return tcc.Disconnect().IsSuccess;
+        }
+    }
+
+    public class Fullscanner : Scanner
+    {
+        public Fullscanner(TCPConfig tcpConfig) : base(tcpConfig)
+        {
+        }
+
+        public override string ReadCode()
+        {
+            string code = "";
+            //读取五次
+            for (int i = 0; i < 5; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(code))
+                {
+                    break;
+                }
+                if (!tcc.IsConnected)
+                {
+                    tcc.Connect();
+                    ShowMsg($"扫码枪重连[{i + 1}]");
+                }
+                SendScanOn();
+                Thread.Sleep(250 + i * 1000);
+                code = ReadStr().Replace("\n", "").Replace("\t", "").Replace("\r", "").Replace("\0", "");
+                ShowMsg($"第[{i + 1}]次获取条码[{code}]");
+                SendScanOff();
+            }
+            SendScanOff();
+            return code;//.Length > 9 ? code.Substring(0, 9) : code;
         }
     }
 }

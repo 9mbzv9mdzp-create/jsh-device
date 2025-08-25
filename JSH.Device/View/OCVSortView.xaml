@@ -102,9 +102,15 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                             <Grid.RowDefinitions>
                                 <RowDefinition></RowDefinition>
                                 <RowDefinition></RowDefinition>
+                                <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
-                            <myc:Tray x:Name="TrayBreak1"  Width="Auto" Height="270" Grid.Row="0" MaxRow="3" TrayTitle="分选位" CellCount="36" IsClear="False"  ></myc:Tray>
-                            <myc:Tray x:Name="TrayBreak2"  Width="Auto" Height="270"  Grid.Row="1" MaxRow="3" TrayTitle="复测位" CellCount="36" IsClear="False"  ></myc:Tray>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <myc:Tray x:Name="TrayBreak2"  Width="Auto"  Grid.Row="1" Grid.Column="0" MaxRow="3" TrayTitle="分选位" CellCount="36" IsClear="False"  ></myc:Tray>
+                            <myc:Tray x:Name="TrayBreak3"  Width="Auto"   Grid.Row="0" Grid.Column="1" MaxRow="3" TrayTitle="OCVB复测位" CellCount="36" IsClear="False"  ></myc:Tray>
+                            <myc:Tray x:Name="TrayBreak1"  Width="Auto"  Grid.Row="2" Grid.Column="1" MaxRow="3" TrayTitle="DG复测位" CellCount="36" IsClear="False"  ></myc:Tray>
                         </Grid>
                     </Grid>
                 </Grid>

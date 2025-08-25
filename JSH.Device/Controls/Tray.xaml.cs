@@ -1,5 +1,4 @@
-﻿using DataBase.Entity;
-using DocumentFormat.OpenXml.InkML;
+﻿using DataBase.Entity; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +27,7 @@ namespace JSH.Device.Controls
         }
         #region xaml属性
 
-    
+
         public static readonly DependencyProperty MaxRowProperty =
         DependencyProperty.Register(
         "MaxRow",
@@ -48,14 +47,14 @@ namespace JSH.Device.Controls
         "TrayTitle",
         typeof(string),
         typeof(Tray),
-        new PropertyMetadata("托盘", OnTrayTitleChanged)); 
+        new PropertyMetadata("托盘", OnTrayTitleChanged));
 
         public static readonly DependencyProperty TitleFontSizeProperty =
         DependencyProperty.Register(
         "TitleFontSize",
         typeof(double),
         typeof(Tray),
-        new PropertyMetadata(18d, OnTitleFontSizeChanged)); 
+        new PropertyMetadata(18d, OnTitleFontSizeChanged));
 
         public static readonly DependencyProperty IsTrayProperty =
         DependencyProperty.Register(
@@ -76,7 +75,7 @@ namespace JSH.Device.Controls
         {
             get { return (int)GetValue(MaxRowProperty); }
             set { SetValue(MaxRowProperty, value); }
-        } 
+        }
         public int CellCount
         {
             get { return (int)GetValue(CellCountProperty); }
@@ -127,12 +126,12 @@ namespace JSH.Device.Controls
         {
             ((Tray)d).TbTitle.FontSize = (double)e.NewValue;
         }
-    #endregion
+        #endregion
         private Dictionary<int, Border> dicCell = new Dictionary<int, Border>();
-       
+
         public event Action<object, RoutedEventArgs> OnRescanClick;
 
-         
+
         /// <summary>
         /// 设置格子状态(线程安全)
         /// </summary>
@@ -149,7 +148,7 @@ namespace JSH.Device.Controls
                 if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
                 {
                     textBlock.Text = status == 0 ? string.Empty : code;
-                    border.ToolTip = status == 0 ? channelNo.ToString() : channelNo +"\r\n" + code;
+                    border.ToolTip = status == 0 ? channelNo.ToString() : channelNo + "\r\n" + code;
                 }
             }));
 
@@ -162,17 +161,17 @@ namespace JSH.Device.Controls
                 if (StackingTests == null || StackingTests.Count == 0) return;
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
-                    dicCell.TryGetValue(i+1, out Border border);
-                    StackingTests[i].BatteryCode= StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode; 
+                    dicCell.TryGetValue(i + 1, out Border border);
+                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
                     int status = int.Parse(StackingTests[i].Result);
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
                     {
                         textBlock.Text = status == 0 ? string.Empty : StackingTests[i].BatteryCode;
-                        border.ToolTip = status == 0 ? (i+1).ToString() : (i+1) + "\r\n" + StackingTests[i].BatteryCode;
+                        border.ToolTip = status == 0 ? (i + 1).ToString() : (i + 1) + "\r\n" + StackingTests[i].BatteryCode;
                     }
-                } 
+                }
             }));
 
         }
@@ -205,8 +204,8 @@ namespace JSH.Device.Controls
                 for (int i = 0; i < StackingTests.Count; i++)
                 {
                     dicCell.TryGetValue(i + 1, out Border border);
-                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode; 
-                    int status =int.Parse(StackingTests[i].Result);
+                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
+                    int status = int.Parse(StackingTests[i].Result);
                     border.Background = GetColor(status);
                     border.Tag = StackingTests[i].BatteryCode + "_" + status;
                     if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
@@ -279,14 +278,33 @@ namespace JSH.Device.Controls
                         border.ToolTip = status == 0 ? (i + 1).ToString() : (i + 1) + "\r\n" + StackingTests[i].BatteryCode;
                     }
                 }
+            })); 
+        }
+        public void SetCell(List<wcs_pnnailalrestrict_test> StackingTests)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (StackingTests == null || StackingTests.Count == 0) return;
+                for (int i = 0; i < StackingTests.Count; i++)
+                {
+                    dicCell.TryGetValue(i + 1, out Border border);
+                    StackingTests[i].BatteryCode = StackingTests[i].BatteryCode == null ? "" : StackingTests[i].BatteryCode;
+                    int status = int.Parse(StackingTests[i].Result);
+                    border.Background = GetColor(status);
+                    border.Tag = StackingTests[i].BatteryCode + "_" + status;
+                    if (border.Child is StackPanel stackPanel && stackPanel.Children[1] is TextBlock textBlock)
+                    {
+                        textBlock.Text = status == 0 ? string.Empty : StackingTests[i].BatteryCode;
+                        border.ToolTip = status == 0 ? (i + 1).ToString() : (i + 1) + "\r\n" + StackingTests[i].BatteryCode;
+                    }
+                }
             }));
-
         }
         public void ResetCell()
         {
             foreach (var cell in dicCell.Keys)
             {
-                SetCell(cell,string.Empty,0);
+                SetCell(cell, string.Empty, 0);
             }
             SetTrayCode(string.Empty);
         }
@@ -312,6 +330,18 @@ namespace JSH.Device.Controls
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
                 TbTrayCode.Text = trayCode;
+            }));
+        }
+        /// <summary>
+        /// 更改条码显示(isreadonly)
+        /// </summary>
+        /// <param name="tray"></param>
+        /// <param name="isreadonly"></param>
+        public void SetReadOnly(bool isreadonly)
+        {
+            Application.Current.Dispatcher.Invoke(new Action(() =>
+            {
+                TbTrayCode.IsReadOnly = isreadonly;
             }));
         }
         public string GetTrayCode()
@@ -348,18 +378,18 @@ namespace JSH.Device.Controls
                 case 5:
                     return Brushes.Purple;
                 case 6:
-                    return Brushes.Yellow; 
+                    return Brushes.Red;
                 default:
                     return Brushes.Black;
             }
         }
 
-      
+
         private void UpdateUI()
         {
             if (MaxRow == 0 || CellCount == 0) return;
-            var grid = new Grid();  
-            
+            var grid = new Grid();
+
             // 设置行数  
             for (int i = 0; i < MaxRow; i++)
             {
@@ -432,7 +462,7 @@ namespace JSH.Device.Controls
         private void Flyout_Opened(Wpf.Ui.Controls.Flyout sender, RoutedEventArgs args)
         {
             DataGridDetail.ItemsSource = null;
-            DataGridDetail.ItemsSource = dicCell .Select(a=> new  
+            DataGridDetail.ItemsSource = dicCell.Select(a => new
             {
                 通道号 = a.Key,
                 条码 = a.Value.Tag.ToString().Split('_')[0],

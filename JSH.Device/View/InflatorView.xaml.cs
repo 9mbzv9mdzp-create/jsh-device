@@ -2,8 +2,7 @@
 using Communication.Base;
 using Communication.Configs;
 using Communication.SerialPortm;
-using DataBase.Entity;
-using DocumentFormat.OpenXml.Wordprocessing;
+using DataBase.Entity; 
 using JSH.Device.Configs.InflatorConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.ScannerBase;

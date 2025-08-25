@@ -97,6 +97,7 @@ namespace JSH.Device.View.InternalView
                 {
                     // 读取文件内容并显示在文本框中
                     ContentTextBox.Text = File.ReadAllText(filePath);
+                    SvText.ScrollToBottom(); 
                 }
                 else
                 {
