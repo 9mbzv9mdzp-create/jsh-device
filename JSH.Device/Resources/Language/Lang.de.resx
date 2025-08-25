@@ -121,12 +121,42 @@
     <value>Laufen</value>
   </data>
   <data name="btn_stop" xml:space="preserve">
-    <value>stoppen</value>
+    <value>Stoppen</value>
   </data>
   <data name="btn_config" xml:space="preserve">
     <value>Konfig</value>
   </data>
   <data name="通信设置|PLC" xml:space="preserve">
     <value>Kommunikationseinstellungen | Plc</value>
+  </data>
+  <data name="系统设置" xml:space="preserve">
+    <value>Systemeinstellungen</value>
+  </data>
+  <data name="系统名称:" xml:space="preserve">
+    <value>Systemname:</value>
+  </data>
+  <data name="菜单列表:" xml:space="preserve">
+    <value>Menüliste:</value>
+  </data>
+  <data name="自动注销(分钟):" xml:space="preserve">
+    <value>Automatisches Abmelden (Minuten):</value>
+  </data>
+  <data name="WCS地址:" xml:space="preserve">
+    <value>WCS -Adresse:</value>
+  </data>
+  <data name="FMS地址:" xml:space="preserve">
+    <value>FMS -Adresse:</value>
+  </data>
+  <data name="用户管理" xml:space="preserve">
+    <value>Benutzerverwaltung</value>
+  </data>
+  <data name="角色管理" xml:space="preserve">
+    <value>Rollenmanagement</value>
+  </data>
+  <data name="用户ID" xml:space="preserve">
+    <value>Benutzer-ID</value>
+  </data>
+  <data name="用户名" xml:space="preserve">
+    <value>Benutzername</value>
   </data>
 </root>

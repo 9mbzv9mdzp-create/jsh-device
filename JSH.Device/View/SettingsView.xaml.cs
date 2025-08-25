@@ -79,7 +79,10 @@ namespace JSH.Device.View
             if(!(sender is ComboBox cmb)) return;
             if (!(cmb.SelectedItem is ComboBoxItem cmbi)) return;
             systemConfig.LangSelected = cmbi.Tag.ToString();
-            GlobalPara.LanguageManager.ChangeLanguage(new CultureInfo(cmbi.Tag.ToString()));
+            var temp = ptDB.SelectedObject;
+            ptDB.SelectedObject = null;
+            GlobalPara.LanguageManager.ChangeLanguage(new CultureInfo(cmbi.Tag.ToString())); 
+            ptDB.SelectedObject = temp;
         }
 
         private void SettingsView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

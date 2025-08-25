@@ -129,4 +129,34 @@
   <data name="通信设置|PLC" xml:space="preserve">
     <value>通信设置|PLC</value>
   </data>
+  <data name="系统设置" xml:space="preserve">
+    <value>系统设置</value>
+  </data>
+  <data name="系统名称:" xml:space="preserve">
+    <value>系统名称:</value>
+  </data>
+  <data name="菜单列表:" xml:space="preserve">
+    <value>菜单列表:</value>
+  </data>
+  <data name="自动注销(分钟):" xml:space="preserve">
+    <value>自动注销(分钟):</value>
+  </data>
+  <data name="WCS地址:" xml:space="preserve">
+    <value>WCS地址:</value>
+  </data>
+  <data name="FMS地址:" xml:space="preserve">
+    <value>FMS地址:</value>
+  </data>
+  <data name="用户管理" xml:space="preserve">
+    <value>用户管理</value>
+  </data>
+  <data name="角色管理" xml:space="preserve">
+    <value>角色管理</value>
+  </data>
+  <data name="用户ID" xml:space="preserve">
+    <value>用户ID</value>
+  </data>
+  <data name="用户名" xml:space="preserve">
+    <value>用户名</value>
+  </data>
 </root>

@@ -88,6 +88,96 @@ namespace JSH.Device.Resources.Language {
         }
         
         /// <summary>
+        ///   查找类似 FMS地址: 的本地化字符串。
+        /// </summary>
+        internal static string FMS地址_ {
+            get {
+                return ResourceManager.GetString("FMS地址:", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 WCS地址: 的本地化字符串。
+        /// </summary>
+        internal static string WCS地址_ {
+            get {
+                return ResourceManager.GetString("WCS地址:", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 用户ID 的本地化字符串。
+        /// </summary>
+        internal static string 用户ID {
+            get {
+                return ResourceManager.GetString("用户ID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 用户名 的本地化字符串。
+        /// </summary>
+        internal static string 用户名 {
+            get {
+                return ResourceManager.GetString("用户名", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 用户管理 的本地化字符串。
+        /// </summary>
+        internal static string 用户管理 {
+            get {
+                return ResourceManager.GetString("用户管理", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 系统名称:  的本地化字符串。
+        /// </summary>
+        internal static string 系统名称_ {
+            get {
+                return ResourceManager.GetString("系统名称:", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 系统设置 的本地化字符串。
+        /// </summary>
+        internal static string 系统设置 {
+            get {
+                return ResourceManager.GetString("系统设置", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 自动注销(分钟): 的本地化字符串。
+        /// </summary>
+        internal static string 自动注销_分钟__ {
+            get {
+                return ResourceManager.GetString("自动注销(分钟):", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 菜单列表: 的本地化字符串。
+        /// </summary>
+        internal static string 菜单列表_ {
+            get {
+                return ResourceManager.GetString("菜单列表:", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 角色管理 的本地化字符串。
+        /// </summary>
+        internal static string 角色管理 {
+            get {
+                return ResourceManager.GetString("角色管理", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 通信设置|PLC 的本地化字符串。
         /// </summary>
         internal static string 通信设置_PLC {

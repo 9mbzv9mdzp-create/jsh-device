@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.View"
+             xmlns:local2="clr-namespace:JSH.Device"
              xmlns:pt="http://propertytools.org/wpf"
              xmlns:vm ="clr-namespace:JSH.Device.Controls"
               xmlns:med="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -16,9 +17,9 @@
     </UserControl.Resources>
     <Grid  >
         <TabControl    Margin="10"    >
-          
 
-            <TabItem Header="系统设置"   > 
+
+            <TabItem Header="{Binding [系统设置],Source={x:Static local2:GlobalPara.LanguageManager}}"   > 
                 <ScrollViewer>
                     <Grid>
 
@@ -36,7 +37,7 @@
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition  ></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="系统名称: "  VerticalAlignment="Center"  />
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [系统名称:],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.SystemName}"  />
                                 </Grid>
                                 <Grid Margin="10" >
@@ -44,7 +45,7 @@
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition  ></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="菜单列表: "  VerticalAlignment="Center"  />
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [菜单列表:],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.MenuList}"  />
                                 </Grid>
 
@@ -53,7 +54,7 @@
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="超时自动注销(分钟): "  VerticalAlignment="Center"  />
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [自动注销(分钟):],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.OperationTimeout}"  >
                                         <TextBox.InputScope>
                                             <InputScope>
@@ -70,7 +71,7 @@
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="WCS地址: "  VerticalAlignment="Center"  />
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [WCS地址:],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.WCSURL}"  />
                                 </Grid>
                                 <Grid Margin="10"  >
@@ -78,17 +79,17 @@
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="FMS地址: "  VerticalAlignment="Center"  />
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [FMS地址:],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.FMSURL}"  />
                                 </Grid>
-                                <Grid Margin="10"  >
+                                <!--<Grid Margin="10"  >
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Foreground="{StaticResource TitileColor}" Text="日志传出地址(重新程序生效): "  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.WebSocketLog}"  /> 
-                                </Grid>
+                                </Grid>-->
                                 <Grid Margin="10"  >
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*"></ColumnDefinition>
@@ -102,7 +103,7 @@
                                     </ComboBox>
                                 </Grid>
                                 
-                                <pt:PropertyGrid SelectedObject="{Binding SystemConfig.LocalDBConfig}"
+                                <pt:PropertyGrid Name="ptDB" SelectedObject="{Binding SystemConfig.LocalDBConfig}"
                                                  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ShowDeclaredOnly="True" Margin=" 5">
 
                                 </pt:PropertyGrid>
@@ -110,8 +111,8 @@
                         </Grid>
                     </Grid>
                 </ScrollViewer>
-            </TabItem> 
-            <TabItem Header="用户管理"  Foreground="White"  >
+            </TabItem>
+            <TabItem Header="{Binding [用户管理],Source={x:Static local2:GlobalPara.LanguageManager}}"  Foreground="White"  >
                 <ScrollViewer>
                     <Grid>
                         <Grid>
@@ -177,7 +178,7 @@
                 </ScrollViewer>
 
             </TabItem>
-            <TabItem Header="角色管理"  Foreground="White"  >
+            <TabItem Header="{Binding [角色管理],Source={x:Static local2:GlobalPara.LanguageManager}}"  Foreground="White"  >
                 <ScrollViewer>
                     <Grid>
                         <Grid>
@@ -190,8 +191,8 @@
                             <StackPanel Grid.Row="1" Grid.Column="1" Margin="20">
                                 <DataGrid Name="RoleListDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"  Height="650">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="角色ID" Binding="{Binding ID}" Width="100"/>
-                                        <DataGridTextColumn Header="角色名" Binding="{Binding srName}" Width="200"/>
+                                        <DataGridTextColumn Header="{Binding [用户ID],Source={x:Static local2:GlobalPara.LanguageManager}}" Binding="{Binding ID}" Width="100"/>
+                                        <DataGridTextColumn Header="{Binding [用户名],Source={x:Static local2:GlobalPara.LanguageManager}}" Binding="{Binding srName}" Width="200"/>
                                         <DataGridTextColumn Header="权限" Binding="{Binding srJurisdiction}" Width="100"/>
                                         <DataGridTextColumn Header="简介" Binding="{Binding srBriefIntroduction}" Width="350"/>
                                         <DataGridTemplateColumn Header="操作" Width="100">
