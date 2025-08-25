@@ -1,84 +1,68 @@
-﻿using JSH.Device.Tools.PropertyGird;
-using PropertyTools;
-using PropertyTools.DataAnnotations;
-using System;
-using System.Collections.Generic; 
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Communication.Configs;
+using JSH.Device.Tools.PropertyGird;
 
-namespace JSH.Device.Configs.FullScanConfig
+namespace JSH.Device.Configs.FullscanConfig
 {
-    public class FullscanConfig :ConfigBase, System.ComponentModel.IDataErrorInfo
+    public class FullscanConfig : ConfigBase
     {
-        [AutoUpdateText]
-        public string Name { get; set; }
-        [AutoUpdateText]    
-        public int MaxValue { get; set; }
-        [AutoUpdateText]
-        public int MinValue { get; set; }
+        [Category("通信设置|PLC")]
+        [DisplayName("PLC通信配置")]
+        public SiemensConfig PLCConfig { get; set; }
+        [Category("通信设置|设置")]
+        [DisplayName("勾选面扫，不勾选对角校验")]
+        public bool IsFullscan { get; set; } = true;
 
- 
-        public List<OCVConfig> OCVConfigs { get; } = new List<OCVConfig>(); 
+        [Category("通信设置|托盘读码器")]
+        [DisplayName("托盘读码器通信配置")]
+        public ModelbusConfig TraycodeReaderConfig { get; set; }
+
+        [Category("通信设置|面扫校验")]
+        [DisplayName("面扫校验电芯通信配置")]
+        public TCPConfig FullscanReaderConfig { get; set; }
 
 
+
+
+        [Category("通信设置|对角校验")]
+        [DisplayName("对角校验电芯扫码枪1")]
+        public TCPConfig AngleScanConfig1 { get; set; }
+
+        [Category("通信设置|对角校验")]
+        [DisplayName("对角校验电芯扫码枪2")]
+        public TCPConfig AngleScanConfig2 { get; set; }
+        [Category("通信设置|对角校验")]
+        [DisplayName("对角校验电芯扫码枪3")]
+        public TCPConfig AngleScanConfig3 { get; set; }
+        [Category("通信设置|对角校验")]
+        [DisplayName("对角校验电芯扫码枪4")]
+        public TCPConfig AngleScanConfig4 { get; set; }
+
+
+
+        [Category("参数设置|通用设置")]
+        [DisplayName("校验电池总数")]
+        public int ChannelCount { get; set; } = 36;
+
+        [Category("参数设置|面扫设置")]
+        [DisplayName("面扫允许校验失败数量（包含）")]
+        public int FSAllowCheckNGCount { get; set; } = 1;
+
+
+        [Category("参数设置|面扫设置")]
+        [DisplayName("面扫允许扫码失败数量（包含）")]
+        public int FSAllowScanNGCount { get; set; } = 3;
+
+        [Category("参数设置|系统设置")]
+        [DisplayName("离线模式")]
+        public bool OfflineMode { get; set; }
 
         [Browsable(false)]
-        public string this[string columnName]
-        {
-            get
-            {
-                switch (columnName)
-                { 
-                    case nameof(Name):
-                        if (string.IsNullOrWhiteSpace(Name))
-                            return "名称不能为空！";
-                        return null;
-                    case nameof(MaxValue):
-                        if (MaxValue > 120)
-                        {
-                            //也可以在这里做最大数量限制
-                            MaxValue = 120;
-                            return "超出上限120";
-                        }
-                          
-                        if (MaxValue < MinValue)
-                            return "最大数量不能低于最小数量";
-                        if (MaxValue < 0)
-                            return "最大数量不能低于0";
-                        return null;
-                    case nameof(MinValue):
-                            //同最大数量，在这里加自己要的判断
-                            return null;
-                    default:
-                        break;
-                }
-
-                return null;
-            }
-        } 
-        [Browsable(false)]
-        public string Error
-        {
-            get
-            {
-
-                var o = (System.ComponentModel.IDataErrorInfo)this;
-                return o[nameof(this.MaxValue)] ?? o[nameof(this.MinValue)]  ?? o[nameof(Name)];
-            }
-        }
-    }
-
-    public class OCVConfig 
-    {
-        public int Id { get; set; }
- 
-        public bool Enable { get; set; }
-
-        public string ConfigName { get; set; } = "测试配方1";
-
-        [Category("参数设置|上下限")]
-        [DisplayName("负极壳体最小最大值(Vm)")]
-        public RangedFloat NVMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+        public string TrayCode { get; set; }
     }
 }
