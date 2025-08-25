@@ -328,6 +328,9 @@
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\FullScanView.xaml.cs">
+      <DependentUpon>FullScanView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\GradeView.xaml.cs">
       <DependentUpon>GradeView.xaml</DependentUpon>
     </Compile>
@@ -376,6 +379,9 @@
     <Compile Include="View\PickRobotView.xaml.cs">
       <DependentUpon>PickRobotView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml.cs">
+      <DependentUpon>PlugUnplugNailAndAddLiftRestrictView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
     </Compile>
@@ -387,6 +393,9 @@
     </Compile>
     <Compile Include="View\StackRobotView.xaml.cs">
       <DependentUpon>StackRobotView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\SwapTrayView.xaml.cs">
+      <DependentUpon>SwapTrayView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\Temp2View.xaml.cs">
       <DependentUpon>Temp2View.xaml</DependentUpon>
@@ -447,6 +456,10 @@
     <Page Include="ExcpetionWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\FullScanView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="View\GradeView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -512,6 +525,10 @@
       <SubType>Designer</SubType>
       <Generator>XamlIntelliSenseFileGenerator</Generator>
     </Page>
+    <Page Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="View\SettingsView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -525,6 +542,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\StackRobotView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\SwapTrayView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
