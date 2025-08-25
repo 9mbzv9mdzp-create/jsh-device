@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using JSH.Device.Tools.MQTT;
 using JSH.FireAlarm.Tools.PropertyGird;
 
 namespace JSH.FireAlarm.Configs
@@ -38,6 +39,13 @@ namespace JSH.FireAlarm.Configs
         [Category("WCS配置|接口地址")]
         [DisplayName("WCS接口地址")]
         public WCSUrlConfig WCSUrlConfig { get; set; }
+        #endregion
+
+
+        #region MQTT通讯配置
+        [Category("MQTT配置|通讯设置")]
+        public MQTTConfig DTSConfig { get; set; }
+
         #endregion
 
         /// <summary>

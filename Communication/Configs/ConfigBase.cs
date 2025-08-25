@@ -4,9 +4,9 @@ namespace Communication.Configs
 {
     public abstract class ConfigBase
     {
-        [DisplayName("设备名称")] 
+        [LDisplayName("设备名称")] 
         public string DeviceName { get; set; }
-        [DisplayName("启用")]
+        [LDisplayName("启用")]
         public bool Enanble { get; set; }=true;
  
     }

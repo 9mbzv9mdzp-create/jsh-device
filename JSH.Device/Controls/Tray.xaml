@@ -18,7 +18,7 @@
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition></RowDefinition>
             </Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="Transparent" Margin="3" CornerRadius="5">
+            <Border Grid.Row="0" Margin="3" CornerRadius="5">
                 <Grid>
 
                     <TextBlock x:Name="TbTitle" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="White"  Margin="3" FontSize="18" Text="拆盘位1"></TextBlock>

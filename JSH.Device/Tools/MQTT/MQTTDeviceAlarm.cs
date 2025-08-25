@@ -178,7 +178,7 @@ namespace JSH.Device.Tools.MQTT
                     ShowMsg("已订阅所有主题：");
                     foreach (var t in topics)
                     {
-                        ShowMsg("  " + t);
+                        ShowMsg("\r\n" + t);
                     }
                     while (!cancellationToken.IsCancellationRequested)
                     {

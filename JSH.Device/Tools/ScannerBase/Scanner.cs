@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Utility;
@@ -69,17 +70,26 @@ namespace JSH.Device.Tools.ScannerBase
                 Thread.Sleep(250 + i * 100);
                 code = ReadStr().Replace("\n", "").Replace("\t", "").Replace("\r", "").Replace("\0", "");
                 ShowMsg($"第[{i + 1}]次获取条码[{code}]");
-                if (code.ToLower().Contains("ng"))
+                if (IsDuplicated(code) || code.ToLower().Contains("ng"))
                 {
                     code = string.Empty;
                 }
                 SendScanOff();
             }
             SendScanOff();
-            return code;//.Length > 9 ? code.Substring(0, 9) : code;
+            return code.Length > 9 ? code.Substring(0, 9) : code;
         }
 
-
+        /// <summary>
+        /// 判断条码是否重复 比如 ABC123456ABC123456 这个为true 
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        static bool IsDuplicated(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            return Regex.IsMatch(code, @"^(.*?)\1+$");
+        }
         /// <summary>
         /// 读取结果
         /// </summary>

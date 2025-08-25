@@ -369,7 +369,7 @@ namespace JSH.Device.Tools.PropertyGird
             }
             else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
             {
-                Collections collections = new Collections((IList)pi.GetValueInstance(), pi.DisplayName);
+                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName);
 
                 return collections;
             }
@@ -377,7 +377,7 @@ namespace JSH.Device.Tools.PropertyGird
             #endregion
         }
 
-        private FrameworkElement CreateComboBox(PropertyItem pi, object[] items)
+        private FrameworkElement CreateComboBox(PropertyItem pi , object[] items)
         {
             var combo = new ComboBox
             {

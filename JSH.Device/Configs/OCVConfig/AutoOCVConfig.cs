@@ -14,7 +14,13 @@ namespace JSH.Device.Configs.OCVConfig
     {
         [Category("配方设置")]
         [DisplayName("电池规格参数配置")]
-        public List<FormulaConfig> OCVConfigs { get; } = new List<FormulaConfig>();
+        public List<FormulaConfig> OCVConfigs { get; } = new List<FormulaConfig>()
+        {
+            new FormulaConfig()
+            {
+                 
+            }
+        };
         #region 通讯设置
 
 
@@ -173,7 +179,7 @@ namespace JSH.Device.Configs.OCVConfig
         public bool EnableMes { get; set; }
         [Category("参数设置|MES上传数据")]
         [DisplayName("MES上传参数")]
-        public MessPara MessPara { get; set; }
+        public MessPara MessPara { get; set; } = new MessPara();
         #endregion
 
         #region 校准手动补偿

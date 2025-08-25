@@ -29,13 +29,13 @@ namespace JSH.Device.Tools.PropertyGird
             InitializeComponent();
         }
 
-        public Collections(IList data, string properptName)
+        public Collections(IList data,string properptName)
         {
             InitializeComponent();
             Data = data ?? throw new ArgumentNullException("data");
-
+          
             orginType = data.GetType();
-
+           
             if (orginType.GenericTypeArguments.Length != 1)
             {
                 throw new Exception("目前只对单个泛型集合进行处理");
@@ -46,18 +46,18 @@ namespace JSH.Device.Tools.PropertyGird
             {
 
                 if (!(s is PropertyGrid) && selectedControl is PropertyGrid p)
-                {
-                    selectedItemTemp = null;
+                { 
+                    selectedItemTemp =  null;
                     p.Background = Brushes.MediumAquamarine;
                 }
             };
             CreateListData(Data);
         }
-        private List<FrameworkElement> generics = new List<FrameworkElement>();
+        private List<FrameworkElement> generics =new List<FrameworkElement>();
         private Type orginType;
         private Type genericArgument;
         private FrameworkElement selectedControl;
-        private object selectedItemTemp;
+        private object selectedItemTemp; 
         private IList Data { get; }
 
 
@@ -69,29 +69,27 @@ namespace JSH.Device.Tools.PropertyGird
                 generics.Add(propertyGrid);
                 spCollections.Children.Add(propertyGrid);
             }
-
-        }
-        private FrameworkElement CreatePG(object obj)
+           
+        } 
+        private FrameworkElement CreatePG( object obj)
         {
             var propertyGrid = new PropertyGrid
             {
-                SelectedObject = obj,
-                ControlFactory = (ClassPropertyGirdFactory)spCollections.FindResource("ClassFactory"),
-
+                SelectedObject = obj, 
             };
             var contextMenu = new ContextMenu();
             var deleteMenuItem = new MenuItem
             {
-                Header = "删除"
+                Header = "删除" 
             };
             deleteMenuItem.Click += (s, e) =>
-            {
+            { 
                 selectedControl = propertyGrid;
                 selectedItemTemp = propertyGrid.SelectedObject;
-                Btn_Sub(null, null);
+                Btn_Sub(null, null); 
             };
-            contextMenu.Items.Add(deleteMenuItem);
-            propertyGrid.ContextMenu = contextMenu;
+            contextMenu.Items.Add(deleteMenuItem); 
+            propertyGrid.ContextMenu = contextMenu; 
             return propertyGrid;
         }
         private void Btn_Add(object sender, RoutedEventArgs e)
@@ -99,7 +97,7 @@ namespace JSH.Device.Tools.PropertyGird
             var obj = Activator.CreateInstance(genericArgument);
             var propertyGrid = CreatePG(obj);
             Data.Add(obj);
-            generics.Add(propertyGrid);
+            generics.Add(propertyGrid); 
             spCollections.Children.Add(propertyGrid);
             ClaerSelectItem();
         }
@@ -119,8 +117,8 @@ namespace JSH.Device.Tools.PropertyGird
                 {
                     selectedItemTemp = (Data)[0];
                 }
-            }
-            Data.Remove(selectedItemTemp);
+            } 
+            Data.Remove(selectedItemTemp); 
             generics.Remove(selectedControl);
             spCollections.Children.Remove(selectedControl);
             ClaerSelectItem();

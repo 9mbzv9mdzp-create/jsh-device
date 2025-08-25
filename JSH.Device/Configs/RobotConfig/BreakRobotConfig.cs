@@ -1,4 +1,5 @@
-﻿using Communication.Configs;
+﻿using Communication;
+using Communication.Configs; 
 using JSH.Device.Tools.PropertyGird;
 using System;
 using System.Collections.Generic;
@@ -11,13 +12,13 @@ namespace JSH.Device.Configs.RobotConfig
 {
     public class BreakRobotConfig : ConfigBase
     {
-        [Category("通信设置|PLC")]
-        [DisplayName("PLC通信配置")]
-        [BindID]
+        [LCategory("通信设置|PLC")]
+        [LDisplayName("PLC通信配置")]
+        //[BindID]
         public SiemensConfig PLCConfig { get; set; }
         [Category("通信设置|PLC")]
         [DisplayName("PLC类型配置")]
-        [BindID]
+        //[BindID]
         public int PlcBindId { get; set; }
 
         [Category("通信设置|托盘读码器")]

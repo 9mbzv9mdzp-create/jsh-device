@@ -87,6 +87,8 @@
     <Compile Include="Formats\WriteFormat.cs" />
     <Compile Include="Interface\IConnection.cs" />
     <Compile Include="Interface\ILog.cs" />
+    <Compile Include="LanguageManager.cs" />
+    <Compile Include="Localization\Localized.cs" />
     <Compile Include="MsgBase\SimpleMsgBase.cs" />
     <Compile Include="PLC\PLCBase.cs" />
     <Compile Include="PLC\SchneiderPLC.cs" />

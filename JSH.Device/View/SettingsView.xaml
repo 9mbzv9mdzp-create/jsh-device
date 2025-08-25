@@ -89,6 +89,19 @@
                                     <TextBlock Foreground="{StaticResource TitileColor}" Text="日志传出地址(重新程序生效): "  VerticalAlignment="Center"  />
                                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.WebSocketLog}"  /> 
                                 </Grid>
+                                <Grid Margin="10"  >
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"></ColumnDefinition>
+                                        <ColumnDefinition></ColumnDefinition>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Foreground="{StaticResource TitileColor}" Text="语言(Language): "  VerticalAlignment="Center"  />
+                                    <ComboBox Name="CmbLang" Grid.Column="1" SelectedIndex="0">
+                                        <ComboBoxItem Tag="zh-CN">中文(Chinese)</ComboBoxItem>
+                                        <ComboBoxItem Tag="en">English</ComboBoxItem>
+                                        <ComboBoxItem Tag="de-DE">Deutsch</ComboBoxItem>
+                                    </ComboBox>
+                                </Grid>
+                                
                                 <pt:PropertyGrid SelectedObject="{Binding SystemConfig.LocalDBConfig}"
                                                  ControlFactory="{Binding Source={StaticResource ClassFactory}}" ShowDeclaredOnly="True" Margin=" 5">
 

@@ -11,8 +11,8 @@
             <Grid.RowDefinitions>
                 <RowDefinition  ></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
-            </Grid.RowDefinitions>
-            <StackPanel  Orientation="Vertical" Name="spCollections">
+            </Grid.RowDefinitions> 
+            <StackPanel  Orientation="Vertical" Name="spCollections">  
             </StackPanel>
             <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" CornerRadius="5">
 

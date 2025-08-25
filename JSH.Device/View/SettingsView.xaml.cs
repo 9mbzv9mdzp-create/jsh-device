@@ -2,13 +2,14 @@
 using Controls;
 using DataBase.Entity;
 using JSH.Device.Controls;
+using JSH.Device.Properties;
 using JSH.Device.View.InternalView;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -61,8 +62,24 @@ namespace JSH.Device.View
                 systemConfig = new SystemConfig();
             }
             BindUserdata();
-            BindRoledata();
+            BindRoledata(); 
+            foreach (var item in CmbLang.Items)
+            {
+                if (item is ComboBoxItem cmbi && cmbi.Tag?.ToString() == systemConfig.LangSelected)
+                {
+                    CmbLang.SelectedItem = cmbi;
+                }
+            }
+            CmbLang.SelectionChanged += CmbLang_SelectionChanged;
+          
+        }
 
+        private void CmbLang_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if(!(sender is ComboBox cmb)) return;
+            if (!(cmb.SelectedItem is ComboBoxItem cmbi)) return;
+            systemConfig.LangSelected = cmbi.Tag.ToString();
+            GlobalPara.LanguageManager.ChangeLanguage(new CultureInfo(cmbi.Tag.ToString()));
         }
 
         private void SettingsView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

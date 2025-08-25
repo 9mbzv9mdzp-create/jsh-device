@@ -265,7 +265,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Configs\ConfigBase.cs" />
-    <Compile Include="Configs\FullscanConfig\FullscanConfig.cs" />
+    <Compile Include="Configs\FullScanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
     <Compile Include="Configs\OCVConfig\AutoOCVConfig.cs" />
     <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
@@ -274,17 +274,21 @@
     <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\OCVSortRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\PickRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\SortRobotConfig.cs" />
     <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
+    <Compile Include="Configs\RobotConfig\SwapTrayConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>
     <Compile Include="GlobalPara.cs" />
-    <Compile Include="InfoWindow\PLCAlarmInfoWindow.xaml.cs">
-      <DependentUpon>PLCAlarmInfoWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="LocalDbSetWindow.xaml.cs">
       <DependentUpon>LocalDbSetWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Language\Lang.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
@@ -304,7 +308,9 @@
     <Compile Include="Tools\MQTT\MQTTDeviceAlarm.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
-    <Compile Include="Tools\PropertyGird\Collections.xaml.cs" />
+    <Compile Include="Tools\PropertyGird\Collections.xaml.cs">
+      <DependentUpon>Collections.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Tools\PropertyGird\RangedFloat.cs" />
     <Compile Include="Tools\ScannerBase\BarcodeReader.cs" />
     <Compile Include="Tools\ScannerBase\RFIDModebusReader.cs" />
@@ -321,9 +327,6 @@
     </Compile>
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\FullScanView.xaml.cs">
-      <DependentUpon>FullScanView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\GradeView.xaml.cs">
       <DependentUpon>GradeView.xaml</DependentUpon>
@@ -370,8 +373,8 @@
     <Compile Include="View\OCVTestView.xaml.cs">
       <DependentUpon>OCVTestView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml.cs">
-      <DependentUpon>PlugUnplugNailAndAddLiftRestrictView.xaml</DependentUpon>
+    <Compile Include="View\PickRobotView.xaml.cs">
+      <DependentUpon>PickRobotView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
@@ -395,10 +398,6 @@
     <Page Include="Controls\Tray.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
-    </Page>
-    <Page Include="InfoWindow\PLCAlarmInfoWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="LocalDbSetWindow.xaml">
       <SubType>Designer</SubType>
@@ -448,10 +447,6 @@
     <Page Include="ExcpetionWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="View\FullScanView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Page Include="View\GradeView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -513,9 +508,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml">
+    <Page Include="View\PickRobotView.xaml">
       <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
+      <Generator>XamlIntelliSenseFileGenerator</Generator>
     </Page>
     <Page Include="View\SettingsView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -556,6 +551,13 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Language\Lang.de.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.en.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Lang.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Language\Lang.zh.resx" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

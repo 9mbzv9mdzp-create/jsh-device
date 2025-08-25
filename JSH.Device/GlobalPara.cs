@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using Utility;
+using Communication;
 
 namespace JSH.Device
 {
@@ -21,6 +22,7 @@ namespace JSH.Device
         private static SystemConfig config;
         private static WCSApiHelper wcsApiHelper;
         private static FMSApiHelper httpHelper;
+        private static LanguageManager languageManager;
         #region 登录
 
         /// <summary>
@@ -68,6 +70,19 @@ namespace JSH.Device
         public static Action<string> LogOperation { get; set; }
         #endregion
         #region 系统设置
+        public static LanguageManager LanguageManager
+        {
+            get
+            {
+                if (languageManager == null)
+                {
+                    languageManager = new LanguageManager("JSH.Device.Resources.Language.Lang",typeof(JSH.Device.MainWindow).Assembly);
+                }
+                return languageManager; 
+            }
+            set => languageManager = value;
+
+        }
         /// <summary>
         /// 系统配置
         /// </summary>
@@ -80,6 +95,7 @@ namespace JSH.Device
                     try
                     {
                         config = JsonHelper.ReadJson<SystemConfig>(ConfigPath, true);
+                        LanguageManager.ChangeLanguage( new System.Globalization.CultureInfo( config.LangSelected));
                     }
                     catch (Exception ex)
                     {

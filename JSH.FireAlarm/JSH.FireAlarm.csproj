@@ -41,6 +41,10 @@
     <Reference Include="HandyControl, Version=3.5.2.0, Culture=neutral, PublicKeyToken=45be8712787a1e5b, processorArchitecture=MSIL">
       <HintPath>..\packages\HandyControls.3.5.3\lib\net48\HandyControl.dll</HintPath>
     </Reference>
+    <Reference Include="MQTTnet, Version=4.3.7.1207, Culture=neutral, PublicKeyToken=fdb7629f2e364a63, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Lib\MQTTnet.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -81,6 +85,8 @@
       <DependentUpon>LoginWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Models\EquipmentStatusModel.cs" />
+    <Compile Include="Tools\MQTT\DTSClinetManager.cs" />
+    <Compile Include="Tools\MQTT\MQTTDeviceAlarm.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\ButtonAttribute.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
@@ -170,6 +176,7 @@
     <Resource Include="Resources\10地图背景装饰.png" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Lib\MQTTnet.dll" />
     <Content Include="Lib\PropertyTools.dll" />
     <Content Include="Lib\PropertyTools.pdb" />
     <Content Include="Lib\PropertyTools.Wpf.dll" />
