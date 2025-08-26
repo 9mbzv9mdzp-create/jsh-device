@@ -1,13 +1,12 @@
-﻿ 
-
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Collections.Generic; 
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks; 
-
+using System.Threading.Tasks;
+using System.Windows;
+using JSH.Device.View.InternalView;
 namespace JSH.Device.Configs
 {
     public abstract class ConfigBase
@@ -46,8 +45,19 @@ namespace JSH.Device.Configs
         [Browsable(false )] 
         public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
 
-       
-        
+        public  void OpenDataTable(Type type)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Window window = new Window();
+                window.Title = $"编辑[{type.Name}]数据";
+                window.WindowState = WindowState.Maximized;
+                DataTabeView dtv = new DataTabeView(type);
+                window.Content = dtv;
+                window.ShowDialog();
+            }));
+        }
+
     }
     public enum Shifts
     {

@@ -602,16 +602,16 @@ namespace JSH.Device.View
                 data.Add(new CellAndChannel
                 {
                     batt_code = item.BatteryCode,
-                    batt_status = int.Parse(item.Result),
+                    //batt_status = int.Parse(item.Result),
                     channel = item.ChannelNo
                 });
             }
             return GlobalPara.FMSApi.BindAllCellWithTray(new fmsMultiCellWithTray
             {
                 tray_code = tray.GetTrayCode(),
-                device_code = Config.DeviceId.ToString(),
-                operation = 12,
-                Operationby = 1,
+                //device_code = Config.DeviceId.ToString(),
+                //operation = 12,
+                //Operationby = 1,
                 cellAndChannelList = data
             });
         }

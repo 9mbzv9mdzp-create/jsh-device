@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using SqlSugar;
 using System.Data;
 using System.Collections.ObjectModel;
+using System.Collections;
 
 namespace DataBase.DAL
 { 
@@ -2598,6 +2599,21 @@ namespace DataBase.DAL
             return dt;
         }
         #endregion
+
+
+       public IList GetListByType(Type type)
+        {
+            return Db.QueryableByObject(type).ToList() as IList;
+        }
+         
+        public int DeletaAndInster(Type type,IList entityes)
+        {
+            Db.BeginTran();
+            Db.Deleteable<object>().AS(type.Name).Where("1=1").ExecuteCommand();
+            int insert = entityes.Cast<object>().Sum(a=> Db.InsertableByObject(a) .ExecuteCommand());
+            Db.CommitTran();
+            return insert;
+        } 
     }
 }
     

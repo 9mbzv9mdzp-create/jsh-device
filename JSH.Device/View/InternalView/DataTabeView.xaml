@@ -1,0 +1,66 @@
+﻿<myc:VMControl x:Class="JSH.Device.View.InternalView.DataTabeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JSH.Device.View.InternalView"
+             mc:Ignorable="d" 
+             Background="{StaticResource BackColor}"
+             d:DataContext="{d:DesignInstance local:DataTabeView ,IsDesignTimeCreatable=True}" 
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
+             xmlns:myc="clr-namespace:JSH.Device.Controls" 
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"   
+             d:DesignHeight="1080" d:DesignWidth="1620">
+  
+    <Grid>
+        <Grid  >
+            <Grid.RowDefinitions>
+                <RowDefinition   Height="Auto"/>
+                <RowDefinition  />
+            </Grid.RowDefinitions> 
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Button Margin="10 2 0 2"  Click="Refresh_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="刷新" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="10 2 0 2"  Click="Save_Click">
+                        <StackPanel Orientation="Horizontal" >
+                            <ui:SymbolIcon Symbol="Save24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="保存" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="10 2 0 2" Click="Export_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ExpandUpLeft24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="导出" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="10 2 0 2" Click="Import_Click">
+                        <StackPanel Orientation="Horizontal" >
+                            <ui:SymbolIcon Symbol="PanelLeftExpand24" FontSize="28"></ui:SymbolIcon>
+                            <TextBlock  Text="导入" FontSize="28" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </Button> 
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <DataGrid Margin="10" Name="DG" SelectionMode="Single"  ItemsSource="{Binding DataGridItemSource}"    SelectedItem="{Binding SelectedItem}"     >
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="删除"  >
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="×" Height="25" Click="Delete_Click" >
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</myc:VMControl>

@@ -31,6 +31,11 @@ namespace DataBase.Entity
         /// <summary>
         /// 接口说明
         /// </summary>
-        public string description { get; set; } 
+        public string description { get; set; }
+
+        public override string ToString()
+        {
+            return  $"{CellFlag}_{mes_interfacename}_{mes_ParamName}_{mes_ParamValue}_{mes_ParamEnable}_{description}";
+        }
     } 
 }

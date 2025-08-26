@@ -50,6 +50,7 @@ namespace JSH.Device.Tools.PropertyGird
             var serial = pi.PropertyInfo.GetCustomAttribute<SerialAttribute>();
             var combBinds = pi.PropertyInfo.GetCustomAttribute<CombBindsAttribute>();
             var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
+            var btnAttr = pi.PropertyInfo.GetCustomAttribute<ButtonAttribute>();
             if (pi.ActualPropertyType.IsAbstract)
             {
                 ComboBox ci = new ComboBox();
@@ -172,6 +173,98 @@ namespace JSH.Device.Tools.PropertyGird
                 dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") });
 
                 return dp;
+            }
+            else if(btnAttr != null)
+            {
+                Button btnClick = new Button();
+               if(btnAttr   != null && btnAttr is ButtonAttribute ba)
+                {
+                    MethodInfo mif = null;
+                    var baseType = pi.BaseValue.GetType();
+                    if (string.IsNullOrWhiteSpace(ba.MethodName))
+                    {
+                        return base.CreateControl(pi, options);
+                    }
+                    foreach (MethodInfo method in baseType.GetMethods())
+                    {
+                        if (method.Name == ba.MethodName)
+                        {
+                            mif = method;
+                        }
+                    }
+                    dynamic member = null;
+                    if (!string.IsNullOrWhiteSpace(ba.MemberName))
+                    {
+                        //获取属性
+                        foreach (var prop in baseType.GetProperties())
+                        {
+                            if (prop.Name == ba.MemberName)
+                            {
+                                member = prop;
+                            }
+                        }
+                     
+                    }
+                    btnClick.Content = ba.Name;
+                    btnClick.Click += (s, e) =>
+                    {
+                        if (mif == null)
+                        {
+                            MessageBox.Show($"未能找到对应的方法调用'{baseType}'.'{ba.MethodName}'");
+                            return;
+                        }
+                        Task.Run(() =>
+                        {
+                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                btnClick.IsEnabled = false;
+                            }));
+                            var result = mif.Invoke(pi.BaseValue, btnAttr.TargetType == null ? null : new object[] { btnAttr.TargetType });
+                            if(result == null)
+                            {
+                              
+                            }
+                            else if (result.GetType() == typeof(bool))
+                            {
+                                MessageBox.Show($"调用结果:{((bool)result ? "成功" : "失败")}");
+                            }
+                            else
+                            {
+                                if (member == null)
+                                {
+                                    MessageBox.Show($"不支持的结果:'{result}'");
+                                }
+                                else
+                                {
+                                    if (result.GetType() == typeof(string))
+                                    {
+                                        if (member is PropertyInfo pi2)
+                                        {
+                                            pi2.SetValue(pi.BaseValue, result);
+                                        }
+                                        else if (member is FieldInfo fi3)
+                                        {
+                                            fi3.SetValue(pi.BaseValue, result);
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show($"目前只对字符串类型进行赋值,目标类型'{result}'");
+                                    } 
+                                }
+
+                            }
+                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                btnClick.IsEnabled = true;
+                            }));
+                        });
+                    };
+
+                    return btnClick;
+
+                }
             }
             else if (combBinds != null)
             {

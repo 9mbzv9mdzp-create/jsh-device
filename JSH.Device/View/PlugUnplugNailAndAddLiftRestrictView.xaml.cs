@@ -297,6 +297,7 @@ namespace JSH.Device.View
         /// </summary>
         void UIDataShow()
         {
+            if (Config.PLCPNConfig == null) return;
             if (Config.PLCPNConfig.Enanble)
                 TrayBreak1.SetCell(BattDataPN);
             if(Config.PLCUNConfig.Enanble)

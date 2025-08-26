@@ -1,12 +1,16 @@
 ﻿using ApiHandle.Models;
 using Communication.Configs;
+using Communication.DataAnnotations;
+using DataBase.Entity;
 using JSH.Device.Tools.PropertyGird;
+using JSH.Device.View.InternalView;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace JSH.Device.Configs.OCVConfig
 {
@@ -21,6 +25,10 @@ namespace JSH.Device.Configs.OCVConfig
                  
             }
         };
+        [Category("接口参数设置")]
+        [Button("接口参数配置",nameof(OpenDataTable),null,typeof(sys_mes_config_table))]
+        public int InterfaceConfig { get; set; }
+
         #region 通讯设置
 
 
