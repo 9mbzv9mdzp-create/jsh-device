@@ -163,6 +163,10 @@ namespace JSH.Device
 
             _host.Dispose();
         }
+
+        public static object Resolve(Type type) => _host.Services.GetService(type);
+
+        public static T Resolve<T>() => _host.Services.GetService<T>();
     }
 
     public static class ServiceCollectionExtensions

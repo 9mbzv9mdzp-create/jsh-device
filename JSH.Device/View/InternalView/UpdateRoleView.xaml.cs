@@ -1,4 +1,6 @@
 ﻿using DataBase.Entity;
+using Newtonsoft.Json;
+using PropertyTools.Wpf;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -22,8 +24,10 @@ namespace JSH.Device.View.InternalView
     /// <summary>
     /// UpdateRoleView.xaml 的交互逻辑
     /// </summary>
-    public partial class UpdateRoleView : Window 
+    public partial class UpdateRoleView : Window ,INotifyPropertyChanged
     {
+        private List<UserRole> roles;
+
         private sys_role role {  set; get; }
         public sys_role Role
         {
@@ -40,6 +44,8 @@ namespace JSH.Device.View.InternalView
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
+        public List<UserRole> Roles { get => roles; set { roles = value; OnPropertyChanged(); } }
         public UpdateRoleView()
         {
             InitializeComponent();
@@ -47,9 +53,41 @@ namespace JSH.Device.View.InternalView
         public UpdateRoleView(sys_role role)
         {
             InitializeComponent();
+            DataContext = this;
             txtsrName.Text = role.srName;
             txtsrBriefIntroduction.Text = role.srBriefIntroduction;
             ComsrJurisdiction.SelectedIndex = int.Parse(role.srJurisdiction) - 1;
+            if (!string.IsNullOrEmpty(role.srRoleDetail))
+            { 
+                var rs = JsonConvert.DeserializeObject<List<UserRole>>(role.srRoleDetail);
+                if (rs != null && rs.Any())
+                {
+                    var allRoles = AddRoleView.GetAllViewRoles();
+                    if(allRoles.Count != rs.Count)
+                    {
+                        //筛选出，已保存权限中已经废除的权限
+                        for (int i = 0; i < rs.Count; i++)
+                        {
+                            var rsItem = rs[i];
+                            if(allRoles.FirstOrDefault(a=> a.RoleCode == rsItem.RoleCode) == null )
+                            {
+                                rs.Remove(rsItem);
+                            }
+                        }
+                        //添加已经保存权限中未添加的权限
+                        foreach (var item in allRoles)
+                        {
+                            if (!rs.Any(a=> a.RoleCode == item.RoleCode))
+                            {
+                                rs.Add(item);
+                            }
+                          
+                        } 
+                    }
+                    Roles = rs;
+                }
+            }
+     
         }
         private void UpdateButton_Click(object sender, RoutedEventArgs e)
         {
@@ -68,7 +106,8 @@ namespace JSH.Device.View.InternalView
                 ID=role.ID,
                 srName = txtsrName.Text,
                 srBriefIntroduction = txtsrBriefIntroduction.Text,
-                srJurisdiction = ComsrJurisdiction.SelectionBoxItem.ToString() 
+                srJurisdiction = ComsrJurisdiction.SelectionBoxItem.ToString(),
+                srRoleDetail = JsonConvert.SerializeObject(Roles),
             }))
             {
                 GlobalPara.ShowSnackbar("提示", "修改成功", false);

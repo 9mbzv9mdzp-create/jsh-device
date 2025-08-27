@@ -4,11 +4,11 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.View"
-             xmlns:local2="clr-namespace:JSH.Device"
+             xmlns:local2="clr-namespace:JSH.Device" 
              xmlns:pt="http://propertytools.org/wpf"
              xmlns:vm ="clr-namespace:JSH.Device.Controls"
               xmlns:med="http://materialdesigninxaml.net/winfx/xaml/themes"
-             d:DataContext="{d:DesignInstance local:SettingsView ,IsDesignTimeCreatable=True}"
+             d:DataContext="{d:DesignInstance local:SettingsView ,IsDesignTimeCreatable=True}" 
              mc:Ignorable="d" 
              d:Background="{StaticResource BackColor}"
              d:DesignHeight="450" d:DesignWidth="800"  >
@@ -19,7 +19,7 @@
         <TabControl    Margin="10"    >
 
 
-            <TabItem Header="{Binding [系统设置],Source={x:Static local2:GlobalPara.LanguageManager}}"   > 
+            <TabItem Header="{Binding [系统设置],Source={x:Static local2:GlobalPara.LanguageManager}}"  pt:RoleHelper.RoleCode="系统设置"   > 
                 <ScrollViewer>
                     <Grid>
 
@@ -55,7 +55,7 @@
                                         <ColumnDefinition></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding [自动注销(分钟):],Source={x:Static local2:GlobalPara.LanguageManager}}"  VerticalAlignment="Center"  />
-                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.OperationTimeout}"  >
+                                    <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding SystemConfig.OperationTimeout}"      >
                                         <TextBox.InputScope>
                                             <InputScope>
                                                 <InputScope.Names>
@@ -112,7 +112,7 @@
                     </Grid>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="{Binding [用户管理],Source={x:Static local2:GlobalPara.LanguageManager}}"  Foreground="White"  >
+            <TabItem Header="{Binding [用户管理],Source={x:Static local2:GlobalPara.LanguageManager}}" pt:RoleHelper.RoleCode="用户管理"  Foreground="White"  >
                 <ScrollViewer>
                     <Grid>
                         <Grid>
@@ -178,9 +178,9 @@
                 </ScrollViewer>
 
             </TabItem>
-            <TabItem Header="{Binding [角色管理],Source={x:Static local2:GlobalPara.LanguageManager}}"  Foreground="White"  >
+            <TabItem Header="{Binding [角色管理],Source={x:Static local2:GlobalPara.LanguageManager}}" pt:RoleHelper.RoleCode="角色管理"   Foreground="White"  >
                 <ScrollViewer>
-                    <Grid>
+                    <Grid pt:RoleHelper.RoleCode="角色管理" >
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition></ColumnDefinition>

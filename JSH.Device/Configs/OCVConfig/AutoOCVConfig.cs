@@ -4,6 +4,7 @@ using Communication.DataAnnotations;
 using DataBase.Entity;
 using JSH.Device.Tools.PropertyGird;
 using JSH.Device.View.InternalView;
+using PropertyTools.DataAnnotations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using CategoryAttribute = PropertyTools.DataAnnotations.CategoryAttribute;
+using DisplayNameAttribute = PropertyTools.DataAnnotations.DisplayNameAttribute;
 
 namespace JSH.Device.Configs.OCVConfig
 {
@@ -28,6 +31,31 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("接口参数设置")]
         [Button("接口参数配置",nameof(OpenDataTable),null,typeof(sys_mes_config_table))]
         public int InterfaceConfig { get; set; }
+
+        [Role("权限测试1")]
+        public string roleTest { get; set; }
+        [Role("权限测试2")]
+        public string RoleTest2 { get; set; }
+        [Role("权限测试3")]
+        public string RoleTest3 { get; set; }
+        [Role("权限测试4")]
+        public string RoleTest4 { get; set; }
+        [Role("权限测试5")]
+        public string RoleTest5 { get; set; }
+        [Role("权限测试6")]
+        public string RoleTest6 { get; set; }
+        [Role("权限测试7")]
+        public string RoleTest7 { get; set; }
+        [Role("权限测试8")]
+        public string RoleTest8 { get; set; }
+        [Role("权限测试9")]
+        public string RoleTest9{ get; set; }
+        [Role("权限测试10")]
+        public string RoleTest10{ get; set; }
+        [Role("权限测试11")]
+        public string RoleTest11{ get; set; }
+        [Role("权限测试12")]
+        public string RoleTest12 { get; set; }
 
         #region 通讯设置
 

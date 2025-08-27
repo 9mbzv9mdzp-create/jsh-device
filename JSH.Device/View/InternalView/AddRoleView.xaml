@@ -12,7 +12,7 @@
         xmlns:myc="clr-namespace:JSH.Device.Controls" 
         xmlns:sys="clr-namespace:System;assembly=mscorlib"  
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
-             Height="400" Width="600"
+             Height="auto" Width="600"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"      ResizeMode="NoResize">
 
@@ -38,19 +38,46 @@
             <TextBlock Grid.Row="1" Foreground="{StaticResource TitileColor}" Text="角色名称:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtsrName" Width="300" Margin="0 10 20 10"/>
 
-            <TextBlock Grid.Row="2" Foreground="{StaticResource TitileColor}" Text="角色权限:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
+            <TextBlock Grid.Row="2" Foreground="{StaticResource TitileColor}" Text="角色等级:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <ComboBox Grid.Row="2" Grid.Column="1" x:Name="ComsrJurisdiction" Width="300" SelectedIndex="0" Margin="0 10 20 10">
                 <ComboBoxItem>1</ComboBoxItem>
                 <ComboBoxItem>2</ComboBoxItem>
                 <ComboBoxItem>3</ComboBoxItem> 
             </ComboBox>
 
-            <TextBlock Grid.Row="3" Foreground="{StaticResource TitileColor}" Text="角色简介:" VerticalAlignment="Top" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
-            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtsrBriefIntroduction" Width="300" Margin="0 10 20 10" Height="60" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Grid.Row="3" Foreground="{StaticResource TitileColor}" Text="角色权限:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
+            <Grid Grid.Row="3" Grid.Column="1"  Width="300"  Margin="0 10 20 10">
+                <Expander Header="选择权限" IsExpanded="True"> 
+                    <Grid Grid.Row="1">
+                        <ItemsControl  ItemsSource="{Binding Roles}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness=".2" CornerRadius="2" BorderBrush="AliceBlue" Margin="3 0" >
+                                        <StackPanel Orientation="Horizontal"  >
+                                            <TextBlock FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="0"  Text="{Binding RoleCode}"></TextBlock>
+                                            <CheckBox  HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" IsChecked="{Binding IsRole}"></CheckBox>
+                                        </StackPanel> 
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Grid> 
+                    
+                 
+                </Expander>
+            </Grid>
+            
+            <TextBlock Grid.Row="4" Foreground="{StaticResource TitileColor}" Text="角色简介:" VerticalAlignment="Top" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
+            <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtsrBriefIntroduction" Width="300" Margin="0 10 20 10" Height="60" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
 
 
             <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Center" Margin="20" Grid.ColumnSpan="2">
-                <Button Content="添加" Width="75" Margin="5" Click="AddButton_Click"/>
+                <Button Content="添加" Width="75" Margin="5" Click="AddButton_Click" />
                 <Button Content="取消" Width="75" Margin="5" Click="CancelButton_Click"/>
             </StackPanel>
         </Grid>

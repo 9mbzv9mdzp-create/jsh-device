@@ -1,4 +1,8 @@
-﻿using JSH.Device.Controls; 
+﻿using Controls;
+using JSH.Device.Controls;
+using JSH.Device.View.InternalView;
+using Newtonsoft.Json;
+using PropertyTools.Wpf;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +27,8 @@ namespace JSH.Device.View
     /// HomeView.xaml 的交互逻辑
     /// </summary>
     public partial class HomeView : UserControl,IAutoInjectInstance
-    { 
+    {
+       
         public HomeView()
         {
             InitializeComponent();
@@ -59,6 +64,20 @@ namespace JSH.Device.View
                 var mainWindow = ((MainWindow)App.Current.MainWindow);
                 mainWindow.Role = role.srBriefIntroduction;
                 mainWindow.CardNum = user.suCardNum;
+                if (!string.IsNullOrEmpty(role.srRoleDetail))
+                {
+                    var rs = JsonConvert.DeserializeObject<List<UserRole>>(role.srRoleDetail);
+                    if (rs != null && rs.Any())
+                    {
+                        RoleHelper.roleHash.Clear();
+                        RoleHelper.ReleaseRole();
+                        foreach (var roleDetail in rs)
+                        {
+                            RoleHelper.roleHash.Add(roleDetail);
+                        }
+                    } 
+                }
+               
                 GlobalPara.ShowSnackbar("提示", $"{(LoginMethodComboBox.SelectedValue as ComboBoxItem).Content}-->{role.srBriefIntroduction}:{user.suName} 卡号:{user.suCardNum} 登录成功", true);
                 NavigateView?.Invoke(CachePageTag);
                 OnLogin?.Invoke(true);

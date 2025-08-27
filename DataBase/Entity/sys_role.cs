@@ -21,6 +21,10 @@ namespace DataBase.Entity
         /// </summary>
         public string srJurisdiction { get; set; }
         /// <summary>
+        /// 角色权限细节
+        /// </summary>
+        public string srRoleDetail { get; set; }
+        /// <summary>
         /// 角色简介
         /// </summary>
         public string srBriefIntroduction { get; set; }

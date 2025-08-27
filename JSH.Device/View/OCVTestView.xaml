@@ -10,6 +10,7 @@
              
              xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter"
              d:DataContext="{d:DesignInstance local:OCVTestView ,IsDesignTimeCreatable=True}"
+             xmlns:pt ="http://propertytools.org/wpf"
              mc:Ignorable="d" 
              Background="{StaticResource BackColor}"
          d:DesignHeight="1080" d:DesignWidth="1920">
@@ -146,7 +147,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"  VerticalAlignment="Center"    Margin="3">
                         <TextBlock Grid.Column="0" Foreground="White"  VerticalAlignment="Center"    Margin="3" FontSize="{StaticResource HeadFontSize}" Text="托盘条码:"></TextBlock>
                         <TextBox x:Name="TbTrayCode" Grid.Column="1" Text="{Binding TrayCode}" Cursor="IBeam" Width="200"></TextBox>
-                        <Button x:Name="BtnRescan"   Grid.Column="2" HorizontalAlignment="Right" Content="重扫"  Margin="5 0 0 0" ></Button>
+                        <Button x:Name="BtnRescan"   Grid.Column="2" HorizontalAlignment="Right" Content="重扫"  Margin="5 0 0 0"  pt:RoleHelper.RoleCode="重扫"  ></Button>
                         <ui:ToggleSwitch Name="ToggleShowWay"    HorizontalAlignment="Right" OffContent="列表显示" OnContent="图形显示" IsChecked="True" ></ui:ToggleSwitch>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"  VerticalAlignment="Center">
@@ -820,7 +821,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="3" HorizontalAlignment="Right" Orientation="Horizontal" >
-                <Button Name="BtnConfig" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}"   >
+                <Button Name="BtnConfig" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}"  pt:RoleHelper.RoleCode="配置"   >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border>
@@ -861,7 +862,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         </StackPanel>
                     </Button.Content>
                 </Button>
-                <Button Name="BtnStop" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning}"  >
+                <Button Name="BtnStop" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning}" pt:RoleHelper.RoleCode="停机"  >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border>
@@ -903,7 +904,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </Button.Content>
                 </Button>
 
-                <Button x:Name="BtnPlay" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}">
+                <Button x:Name="BtnPlay" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}" pt:RoleHelper.RoleCode="运行" >
                     <Button.Template>
                         <ControlTemplate TargetType="Button" >
                             <Border>
@@ -969,7 +970,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
             </Grid>
 
             <StackPanel  Grid.Column="0" HorizontalAlignment="Left" Orientation="Horizontal" >
-                <Button Margin="0 0 -28 0"  x:Name="BtnData" >
+                <Button Margin="0 0 -28 0"  x:Name="BtnData"  pt:RoleHelper.RoleCode="数据"  >
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border>

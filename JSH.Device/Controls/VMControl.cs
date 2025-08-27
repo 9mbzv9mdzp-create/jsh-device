@@ -1,4 +1,5 @@
 ﻿using Communication.Interface;
+using JSH.Device.View;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -113,6 +114,10 @@ namespace JSH.Device.Controls
             Background = (SolidColorBrush)FindResource("BackColor");
             if (string.IsNullOrWhiteSpace(LogName))
                 LogName = ToString();
+            Loaded += (s, e) =>
+            {
+               PropertyTools.Wpf.RoleHelper.LoadRole(this);
+            };
         }
         public ICommand BackCommand { get; set; } = new RelayCommand(Back);
         private static void Back(object obj)
