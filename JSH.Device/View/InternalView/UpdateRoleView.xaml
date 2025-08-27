@@ -46,27 +46,27 @@
             <TextBlock Grid.Row="3" Foreground="{StaticResource TitileColor}" Text="角色权限:" VerticalAlignment="Center" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
             <Grid Grid.Row="3" Grid.Column="1"  Width="300"  Margin="0 10 20 10">
                 <Expander Header="选择权限" IsExpanded="True">
-                    <Grid Grid.Row="1">
-                        <ItemsControl  ItemsSource="{Binding Roles}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderThickness=".2" CornerRadius="2" BorderBrush="AliceBlue" Margin="3 0" >
-                                        <StackPanel Orientation="Horizontal"  >
-                                            <TextBlock FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="0"  Text="{Binding RoleCode}"></TextBlock>
-                                            <CheckBox  HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" IsChecked="{Binding IsRole}"></CheckBox>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </Grid>
-
-
+                    <Grid Grid.Row="1" MaxHeight="400">
+                        <ScrollViewer>
+                            <ItemsControl  ItemsSource="{Binding Roles}" >
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderThickness=".2" CornerRadius="2" BorderBrush="AliceBlue" Margin="3 0" >
+                                            <StackPanel Orientation="Horizontal"  >
+                                                <TextBlock FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="0"  Text="{Binding RoleCode}"></TextBlock>
+                                                <CheckBox  HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" IsChecked="{Binding IsRole}"></CheckBox>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid> 
                 </Expander>
             </Grid>
             <TextBlock Grid.Row="4" Foreground="{StaticResource TitileColor}" Text="角色简介:" VerticalAlignment="Top" FontSize="20" Margin="20 10 5 10" HorizontalAlignment="Right"/>
