@@ -29,7 +29,7 @@ namespace JSH.Device.Tools.PropertyGird
             InitializeComponent();
         }
 
-        public Collections(IList data,string properptName)
+        public Collections(IList data,string properptName,PropertyItem pi)
         {
             InitializeComponent();
             Data = data ?? throw new ArgumentNullException("data");
@@ -51,6 +51,24 @@ namespace JSH.Device.Tools.PropertyGird
                     p.Background = Brushes.MediumAquamarine;
                 }
             };
+            Loaded += (s, e) =>
+            {
+                this.IsEnabled = true;
+                if (!string.IsNullOrWhiteSpace(pi.RoleCode))
+                {
+                    var role = RoleHelper.roleHash.FirstOrDefault(a=> a.RoleCode == pi.RoleCode);
+                    if (role != null && Content is Expander exp && exp.Content is Grid GridData)
+                    {
+                         GridData.IsEnabled = role.IsRole;
+                    }
+                }
+            };
+         
+            this.IsEnabledChanged += (s, e) =>
+            {
+                IsEnabled = true;
+            }; 
+           
             CreateListData(Data);
         }
         private List<FrameworkElement> generics =new List<FrameworkElement>();

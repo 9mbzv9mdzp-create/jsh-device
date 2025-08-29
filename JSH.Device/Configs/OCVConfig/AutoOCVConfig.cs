@@ -21,13 +21,8 @@ namespace JSH.Device.Configs.OCVConfig
     {
         [Category("配方设置")]
         [DisplayName("电池规格参数配置")]
-        public List<FormulaConfig> OCVConfigs { get; } = new List<FormulaConfig>()
-        {
-            new FormulaConfig()
-            {
-                 
-            }
-        };
+        [Role("规格参数配置")]
+        public List<FormulaConfig> OCVConfigs { get; } = new List<FormulaConfig>();
         [Category("接口参数设置")]
         [Button("接口参数配置",nameof(OpenDataTable),null,typeof(sys_mes_config_table))]
         public int InterfaceConfig { get; set; }

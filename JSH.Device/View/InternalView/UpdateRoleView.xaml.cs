@@ -66,12 +66,13 @@ namespace JSH.Device.View.InternalView
                     if(allRoles.Count != rs.Count)
                     {
                         //筛选出，已保存权限中已经废除的权限
-                        for (int i = 0; i < rs.Count; i++)
+                        var codeTemp = allRoles.Select(a => a.RoleCode).Except(rs.Select(a=> a.RoleCode));
+                        foreach (var item in codeTemp)
                         {
-                            var rsItem = rs[i];
-                            if(allRoles.FirstOrDefault(a=> a.RoleCode == rsItem.RoleCode) == null )
+                            var exCode = rs.FirstOrDefault(a => a.RoleCode == item);
+                            if (exCode!= null)
                             {
-                                rs.Remove(rsItem);
+                                rs.Remove(exCode);
                             }
                         }
                         //添加已经保存权限中未添加的权限

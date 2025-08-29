@@ -462,7 +462,7 @@ namespace JSH.Device.Tools.PropertyGird
             }
             else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
             {
-                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName);
+                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName,pi);
 
                 return collections;
             }
