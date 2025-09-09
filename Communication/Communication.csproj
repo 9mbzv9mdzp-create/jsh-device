@@ -52,6 +52,7 @@
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\DB\DBConfig.cs" />
     <Compile Include="Configs\PLC\ModelbusConfig.cs" />
+    <Compile Include="Configs\PLC\OmronConfig.cs" />
     <Compile Include="Configs\PLC\PLCConfig.cs" />
     <Compile Include="Configs\PLC\SiemensConfig.cs" />
     <Compile Include="Configs\Serial\SerialConfig.cs" />
@@ -90,6 +91,7 @@
     <Compile Include="LanguageManager.cs" />
     <Compile Include="Localization\Localized.cs" />
     <Compile Include="MsgBase\SimpleMsgBase.cs" />
+    <Compile Include="PLC\OmronPLC.cs" />
     <Compile Include="PLC\PLCBase.cs" />
     <Compile Include="PLC\SchneiderPLC.cs" />
     <Compile Include="PLC\SiemensPLC.cs" />

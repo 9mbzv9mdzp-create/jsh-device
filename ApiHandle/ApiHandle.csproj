@@ -602,6 +602,10 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Communication\Communication.csproj">
+      <Project>{2ecd71ec-e14c-4ce9-9fcc-76b65c71cde6}</Project>
+      <Name>Communication</Name>
+    </ProjectReference>
     <ProjectReference Include="..\DataBase\DataBase.csproj">
       <Project>{a06eb5ea-3ad7-41d5-80cd-308768b20cd8}</Project>
       <Name>DataBase</Name>

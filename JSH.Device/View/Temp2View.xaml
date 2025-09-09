@@ -10,6 +10,7 @@
               xmlns:myc="clr-namespace:JSH.Device.Controls" 
               xmlns:sys="clr-namespace:System;assembly=mscorlib"  
               xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+                   d:DataContext="{d:DesignInstance local:Temp2View ,IsDesignTimeCreatable=True}"
              d:DesignHeight="1080" d:DesignWidth="1920">
 
     <Grid>
@@ -68,6 +69,75 @@
                 <ColumnDefinition Width="8*"></ColumnDefinition>
                 <ColumnDefinition Width="2*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="5">
+                <TabControl ItemsSource="{Binding  AgingfurnaceConfig.AgingfurnacePlcs}">
+                    <TabControl.ItemTemplate>
+                        <DataTemplate> 
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding OmronConfig.DeviceName}"></TextBlock>
+                                <TextBlock  Text="["></TextBlock>
+                                <TextBlock  Text="{Binding OmronConfig.IP}"></TextBlock>
+                                <TextBlock  Text=":"></TextBlock>
+                                <TextBlock  Text="{Binding OmronConfig.Port}"></TextBlock>
+                                <TextBlock  Text="]"></TextBlock>
+                            </StackPanel>  
+                        </DataTemplate>
+                    </TabControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding Storages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="4">
+                                            <Image Source="/Resources/Component/44.png" Stretch="Fill" />
+                                          
+
+                                            <Grid  Margin="10">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="auto"></RowDefinition>
+                                                    <RowDefinition></RowDefinition>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="32"></TextBlock>
+                                                <Grid Grid.Row="1" Margin="3">
+
+                                                    <Image Source="/Resources/Component/7.png" Stretch="Fill" />
+                                                    <Grid Margin="0 10 0 0">
+
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition ></ColumnDefinition>
+                                                            <ColumnDefinition></ColumnDefinition>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Margin=" 0 0 1 0"  >
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="K1探头温度:"></TextBlock>
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="K2探头温度:"></TextBlock>
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="负压实际值:"></TextBlock>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Margin="1 0 0 0">
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="{Binding Ktemp1 }"></TextBlock>
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="{Binding Ktemp2 }"></TextBlock>
+                                                            <TextBlock HorizontalAlignment="Center" Margin="10" Text="{Binding FyRealValue }"></TextBlock>
+
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Grid>
+                                            </Grid>
+                                         
+                                        </Grid>
+                                     
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4"></UniformGrid>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </TabControl.ContentTemplate>
+
+                </TabControl>
+            </Grid>
             <!--数据监控-->
             <Grid Grid.Column="2" >
                 <Grid.RowDefinitions>

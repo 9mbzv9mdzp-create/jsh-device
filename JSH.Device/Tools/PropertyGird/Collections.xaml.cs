@@ -1,4 +1,5 @@
-﻿using PropertyTools.Wpf;
+﻿using JSH.Device.Controls;
+using PropertyTools.Wpf;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -22,26 +23,33 @@ namespace JSH.Device.Tools.PropertyGird
     /// <summary>
     /// Collections.xaml 的交互逻辑
     /// </summary>
-    public partial class Collections : UserControl
+    public partial class Collections : VMControl
     {
+        private List<FrameworkElement> generics = new List<FrameworkElement>();
+        private Type orginType;
+        private Type genericArgument;
+        private FrameworkElement selectedControl;
+        private object selectedItemTemp;
+        private string headName;
+        private string propertyName;
+        public string HeadName { get => headName; set => SetProperty(ref headName, value); } 
         public Collections()
         {
             InitializeComponent();
         }
 
-        public Collections(IList data,string properptName,PropertyItem pi)
+        public Collections(IList data, string properptName, PropertyItem pi)
         {
             InitializeComponent();
             Data = data ?? throw new ArgumentNullException("data");
-          
+
             orginType = data.GetType();
-           
+
             if (orginType.GenericTypeArguments.Length != 1)
             {
                 throw new Exception("目前只对单个泛型集合进行处理");
             }
-            genericArgument = orginType.GenericTypeArguments[0];
-            edMain.Header = properptName;
+      
             this.MouseDown += (s, e) =>
             {
 
@@ -62,6 +70,10 @@ namespace JSH.Device.Tools.PropertyGird
                          GridData.IsEnabled = role.IsRole;
                     }
                 }
+                DataContext = this;
+                genericArgument = orginType.GenericTypeArguments[0];
+                propertyName = properptName;
+                HeadName = propertyName + "[0]";
             };
          
             this.IsEnabledChanged += (s, e) =>
@@ -71,11 +83,8 @@ namespace JSH.Device.Tools.PropertyGird
            
             CreateListData(Data);
         }
-        private List<FrameworkElement> generics =new List<FrameworkElement>();
-        private Type orginType;
-        private Type genericArgument;
-        private FrameworkElement selectedControl;
-        private object selectedItemTemp; 
+    
+
         private IList Data { get; }
 
 
@@ -93,7 +102,8 @@ namespace JSH.Device.Tools.PropertyGird
         {
             var propertyGrid = new PropertyGrid
             {
-                SelectedObject = obj, 
+                SelectedObject = obj,
+                ControlFactory = (ClassPropertyGirdFactory)this.FindResource("ClassFactory"),
             };
             var contextMenu = new ContextMenu();
             var deleteMenuItem = new MenuItem
@@ -117,6 +127,7 @@ namespace JSH.Device.Tools.PropertyGird
             Data.Add(obj);
             generics.Add(propertyGrid); 
             spCollections.Children.Add(propertyGrid);
+            HeadName = propertyName + $"[{Data.Count}]";
             ClaerSelectItem();
         }
 
@@ -140,6 +151,7 @@ namespace JSH.Device.Tools.PropertyGird
             generics.Remove(selectedControl);
             spCollections.Children.Remove(selectedControl);
             ClaerSelectItem();
+            HeadName = propertyName + $"[{Data.Count}]"; 
         }
         private void ClaerSelectItem()
         {

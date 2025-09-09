@@ -26,7 +26,9 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("接口参数设置")]
         [Button("接口参数配置",nameof(OpenDataTable),null,typeof(sys_mes_config_table))]
         public int InterfaceConfig { get; set; }
-         
+
+
+        public List<AgingfurnacePlc> AgingfurnacePlcs { get; set; }
 
         #region 通讯设置
 

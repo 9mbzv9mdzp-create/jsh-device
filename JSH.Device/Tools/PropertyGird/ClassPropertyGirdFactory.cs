@@ -522,7 +522,13 @@ namespace JSH.Device.Tools.PropertyGird
         }
         public static object GetValueInstance(this PropertyItem pi)
         {
-            return pi.GetValue()?? Activator.CreateInstance(pi.ActualPropertyType);
+            var value = pi.GetValue();
+            if(value == null)
+            {
+                value = Activator.CreateInstance(pi.ActualPropertyType);
+                SetValue(pi,value); 
+            }
+            return value;
         }
         public static void SetValue(this PropertyItem pi, object value)
         {

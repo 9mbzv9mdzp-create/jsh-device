@@ -13,21 +13,25 @@ namespace Communication.MsgBase
     {
         public event Action<object, LogEventArgs> Log;
         protected int maxCount = 3;
-        protected virtual Result ShowMsg(string msg, int alarmcode = 0)
+        protected virtual Result ShowMsg(string msg, string otherName = null,int alarmcode = 0)
         {
             if (alarmcode > 0)
             {
-                return ShowAlarm(msg, alarmcode);
+                return ShowAlarm(msg, otherName, alarmcode);
             }
-            return ShowInfo(msg);
+            return ShowInfo(msg, otherName);
         }
-        protected virtual Result ShowAlarm(string msg,int alarmCode = 0)
+        protected virtual Result ShowAlarm(string msg, int alarmCode = 0)
         {
-           return  LogInfo(msg, InfoLevel.Alarm, alarmCode == 0 ? ALARM : alarmCode, isSuccess:false);
-        } 
-        protected virtual  Result ShowInfo(string msg)
+            return LogInfo(msg, InfoLevel.Alarm, alarmCode == 0 ? ALARM : alarmCode, isSuccess: false);
+        }
+        protected virtual Result ShowAlarm(string msg, string otherLogName, int alarmCode = 0)
         {
-          return  LogInfo(msg, InfoLevel.Information, SUCCESS, isSuccess: true);
+            return LogInfo(msg, InfoLevel.Alarm, alarmCode == 0 ? ALARM : alarmCode, isSuccess: false, logName: otherLogName);
+        }
+        protected virtual  Result ShowInfo(string msg,string otherName = null)
+        {
+          return  LogInfo(msg, InfoLevel.Information, SUCCESS, isSuccess: true,logName : otherName);
         }
         protected virtual  Result ShowError(string msg, int errorCode)
         {
@@ -50,7 +54,7 @@ namespace Communication.MsgBase
         { 
             var e = new LogEventArgs()
             {
-                LogName = this.ToString(),
+                LogName = string.IsNullOrWhiteSpace(logName) ? this.ToString() ?? "empty" : logName,
                 Level = level,
                 Message = msg,
                 ErrorCode = errorCode,

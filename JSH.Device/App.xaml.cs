@@ -23,6 +23,7 @@ using Utility.FileHelper;
 using Fleck;
 using Utility;
 using System.Diagnostics;
+using Helper;
 
 namespace JSH.Device
 {
@@ -126,6 +127,7 @@ namespace JSH.Device
               .Select(type => _host.Services.GetService(type))
               .Where(instance => instance != null).Cast<DeviceControl>()
               .ToList().ForEach(instance => instance.Log += LogInstance_Log);
+            HttpHelper2.Instance.Log += LogInstance_Log;
             GlobalPara.LogOperation += LogOperationEvent;
 
         }
