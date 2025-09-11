@@ -122,6 +122,7 @@
                     <ui:TitleBar.Icon>
                         <ui:ImageIcon  Source="pack://application:,,,/Resources/白底.png" />
                     </ui:TitleBar.Icon>
+                 
                 </ui:TitleBar>
             </Grid>
             <Grid Grid.Row="1">

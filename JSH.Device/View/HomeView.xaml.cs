@@ -20,6 +20,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using static JSH.Device.GlobalPara;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace JSH.Device.View
 {
@@ -28,7 +29,8 @@ namespace JSH.Device.View
     /// </summary>
     public partial class HomeView : UserControl,IAutoInjectInstance
     {
-       
+        public bool IsLoginClose = false;
+        public bool ConfirmToClose = false;
         public HomeView()
         {
             InitializeComponent();
@@ -49,6 +51,10 @@ namespace JSH.Device.View
             {
                 if (LoginMethodComboBox.SelectedIndex == 1)
                     CardNum.Focus();
+            };
+            Unloaded += (s, e) =>
+            {
+                IsLoginClose = false;
             };
            
         }
@@ -79,6 +85,14 @@ namespace JSH.Device.View
                 }
                
                 GlobalPara.ShowSnackbar("提示", $"{(LoginMethodComboBox.SelectedValue as ComboBoxItem).Content}-->{role.srBriefIntroduction}:{user.suName} 卡号:{user.suCardNum} 登录成功", true);
+                if (IsLoginClose)
+                {
+                    ConfirmToClose = true;
+                    GlobalPara.ShowSnackbar("提示", $"[{user.suName}][{user.suCardNum}]关闭程序成功！", true);
+                    mainWindow.Close();
+                    Application.Current.Shutdown();
+                    return;
+                }
                 NavigateView?.Invoke(CachePageTag);
                 OnLogin?.Invoke(true);
             }

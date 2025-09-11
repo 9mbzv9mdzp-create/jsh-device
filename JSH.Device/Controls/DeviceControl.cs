@@ -169,23 +169,25 @@ namespace JSH.Device.Controls
             {
                 while (!token.IsCancellationRequested)
                 {
-                    try
-                    { 
-                            Run();
-                            UpdateProductionInfo();
-                            ClearProductionH();
-                            await Task.Delay(800, token); 
-                    }
-                    catch (SqlSugar.SqlSugarException) { }
-                    catch (OperationCanceledException) { }
-                    catch (Exception ex)
-                    {
-                        ShowError($"运行时错误！停止运行\r\n{ex.GetExceptionString()}");
-                        Stop();
-                        IsRunning = false;
-                        break;
-                    }
+                     await Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                     { 
+                         try
+                         {
+                             Run();
+                             UpdateProductionInfo();
+                             ClearProductionH();
 
+                         }
+                         catch (SqlSugar.SqlSugarException) { }
+                         catch (OperationCanceledException) { }
+                         catch (Exception ex)
+                         {
+                             IsRunning = false;
+                             ShowError($"运行时错误！停止运行\r\n{ex.GetExceptionString()}");
+                             Stop();
+                         }
+                     }));
+                    await Task.Delay(800, token); 
                 }
             }, token);
             IsRunning = true;
