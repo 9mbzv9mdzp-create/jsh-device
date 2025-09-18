@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 using SqlSugar;
 using System.Data;
 using System.Collections.ObjectModel;
+using System.Runtime.Remoting.Channels;
+using Mysqlx.Session;
 using System.Collections;
 
 namespace DataBase.DAL
@@ -923,7 +925,7 @@ namespace DataBase.DAL
             var endTime = DateTime.Now;
             var startTime = endTime.AddHours(-1);
             var data = Db.Queryable<wcs_device_production_log>()
-              .Where(log => log.DeviceID == deviceId && (result == 0 || log.Result == result || log.Result == 4) && log.OperationTime >= startTime && log.OperationTime < endTime)
+              .Where(log => log.DeviceID == deviceId && (log.Result == result || log.Result == 4) && log.OperationTime >= startTime && log.OperationTime < endTime)
               .ToList();
             if (!data.Any())
             {
@@ -997,6 +999,7 @@ namespace DataBase.DAL
                     user,
                     role.srName
                 });
+            
             list.ForEach(user =>
             {
                 users.Add(new UserInfo
@@ -1037,10 +1040,7 @@ namespace DataBase.DAL
         {
             return Db.Queryable<sys_user>().Where(x => suCardNum.Contains(x.suCardNum)).Select(x => x.suCardNum).ToList();
         }
-        public int InsertUser(List<sys_user> user)
-        {
-            return Db.Insertable(user).ExecuteCommand();
-        }
+
         /// <summary>
         /// 添加用户
         /// </summary>
@@ -1049,6 +1049,10 @@ namespace DataBase.DAL
         public bool AddUser(sys_user user)
         {
             return Db.Insertable(user).ExecuteCommand() > 0;
+        }
+        public int InsertUser(List<sys_user> user)
+        {
+            return Db.Insertable(user).ExecuteCommand();
         }
         /// <summary>
         /// 删除用户
@@ -1884,6 +1888,15 @@ namespace DataBase.DAL
             return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
         }
         /// <summary>
+        /// 获取OCV通道NG历史数据
+        /// </summary>
+        /// <param name="ChannelCount"></param>
+        /// <returns></returns>
+        public List<wcs_autoocv_test_h> GetOcvTestNgH(DateTime time)
+        {
+            return Db.Queryable<wcs_autoocv_test_h>().Where(x => x.TestTime > time).ToList();
+        }
+        /// <summary>
         /// 添加托盘，电芯条码
         /// </summary>
         /// <param name="ocvdata"></param>
@@ -1897,6 +1910,13 @@ namespace DataBase.DAL
                     BatteryCode = item.BatteryCode,
                     TrayCode = item.TrayCode,
                     Result = item.Result,
+                    Operation = item.Operation,
+                    Voltage = item.Voltage,
+                    Resistance = item.Resistance,
+                    CellTemperature = item.CellTemperature,
+                    EnvTemperature = item.EnvTemperature,
+                    NegativePoleV = item.NegativePoleV,
+                    PositivePoleV = item.PositivePoleV,
                 }).Where(x => x.ChannelNo == item.ChannelNo).ExecuteCommand();
             }
             return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ocvdata.Count).ToList());
@@ -1922,6 +1942,7 @@ namespace DataBase.DAL
                     NegativePoleV = item.NegativePoleV,
                     PositivePoleV = item.PositivePoleV,
                     TestTime = item.TestTime,
+                    Operation = item.Operation,
                 }).ExecuteCommand();
             }
         }
@@ -1947,8 +1968,9 @@ namespace DataBase.DAL
             DateTime now = DateTime.Now;
             DateTime oneSecondAgo = now.AddDays(-1);
             oneSecondAgo = now.Date;
+            var lastDate = now.AddDays(-1).Date;
             return Db.Queryable<wcs_autoocv_test_h>()
-                     .Where(x => x.TestTime >= oneSecondAgo && x.TestTime <= now)
+                     .Where(x => x.TestTime >= lastDate && x.TestTime <= oneSecondAgo)
                      .ToList().Count;
         }
         /// <summary>
@@ -2204,7 +2226,7 @@ namespace DataBase.DAL
             return dt;
         }
         /// <summary>
-        /// 获取OCV历史MSA测试数据
+        /// 获取OCV历史测试数据
         /// </summary>
         /// <param name="traycode"></param>
         /// <param name="batterycode"></param>
@@ -2214,7 +2236,7 @@ namespace DataBase.DAL
         public DataTable GetDTAutoOcvTestMSAH(string startTime, string endTime)
         {
             var list = Db.Queryable<wcs_autoocv_msatest_h>();
-            DataTable dt = new DataTable();
+            DataTable dt = new DataTable(); 
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
@@ -2234,7 +2256,7 @@ namespace DataBase.DAL
                         PositivePoleV = x.PositivePoleV,
                         CellTemperature = x.CellTemperature,
                         EnvTemperature = x.EnvTemperature,
-                        TestTime = x.TestTime,
+                        TestTime = x.TestTime, 
                         Result = x.Result,
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
@@ -2248,7 +2270,7 @@ namespace DataBase.DAL
                     dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
                     dt.Columns["CellTemperature"].ColumnName = "电池温度";
                     dt.Columns["EnvTemperature"].ColumnName = "环境温度";
-                    dt.Columns["TestTime"].ColumnName = "测试时间";
+                    dt.Columns["TestTime"].ColumnName = "测试时间"; 
                     dt.Columns["Result"].ColumnName = "测试结果";
                     return dt;
                 }
@@ -2272,7 +2294,7 @@ namespace DataBase.DAL
                 PositivePoleV = x.PositivePoleV,
                 CellTemperature = x.CellTemperature,
                 EnvTemperature = x.EnvTemperature,
-                TestTime = x.TestTime,
+                TestTime = x.TestTime, 
                 Result = x.Result,
             }).ToDataTable();
 
@@ -2287,7 +2309,7 @@ namespace DataBase.DAL
             dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
             dt.Columns["CellTemperature"].ColumnName = "电池温度";
             dt.Columns["EnvTemperature"].ColumnName = "环境温度";
-            dt.Columns["TestTime"].ColumnName = "测试时间";
+            dt.Columns["TestTime"].ColumnName = "测试时间"; 
             dt.Columns["Result"].ColumnName = "测试结果";
             return dt;
         }
@@ -2313,6 +2335,18 @@ namespace DataBase.DAL
                 Voltage = 0
             }).Where(x => x.ChannelNo <= ChannelCount).ExecuteCommand();
             return new ObservableCollection<wcs_autoocv_test>(Db.Queryable<wcs_autoocv_test>().Where(x => x.ChannelNo <= ChannelCount).ToList());
+        }
+
+        public ObservableCollection<wcs_autoocv_master> ClearMasterTest(int ChannelCount)
+        {
+            Db.Updateable<wcs_autoocv_master>().SetColumns(it => new wcs_autoocv_master
+            {
+                TestValue = 0f,
+                ErrorSet = 0f,
+                Result = "",
+                TestTime = DateTime.Now
+            }).Where(x => x.ChannelNo <= ChannelCount).ExecuteCommand();
+            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x => x.ChannelNo <= ChannelCount).ToList());
         }
         /// <summary>
         /// 保存单个电芯数据到本地数据库
@@ -2354,7 +2388,7 @@ namespace DataBase.DAL
         /// <returns></returns>
         public ObservableCollection<wcs_autoocv_master> GetOcvMaster(int channel)
         {
-            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x => x.ChannelNo <= channel).ToList());
+            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x=>x.ChannelNo <= channel).ToList());
         }
         /// <summary>
         /// 保存校准数据
@@ -2600,20 +2634,19 @@ namespace DataBase.DAL
         }
         #endregion
 
-
-       public IList GetListByType(Type type)
+        public IList GetListByType(Type type)
         {
             return Db.QueryableByObject(type).ToList() as IList;
         }
-         
-        public int DeletaAndInster(Type type,IList entityes)
+
+        public int DeletaAndInster(Type type, IList entityes)
         {
             Db.BeginTran();
             Db.Deleteable<object>().AS(type.Name).Where("1=1").ExecuteCommand();
-            int insert = entityes.Cast<object>().Sum(a=> Db.InsertableByObject(a) .ExecuteCommand());
+            int insert = entityes.Cast<object>().Sum(a => Db.InsertableByObject(a).ExecuteCommand());
             Db.CommitTran();
             return insert;
-        } 
+        }
     }
 }
     

@@ -35,7 +35,7 @@ namespace DataBase.Entity
 
         public override string ToString()
         {
-            return  $"{CellFlag}_{mes_interfacename}_{mes_ParamName}_{mes_ParamValue}_{mes_ParamEnable}_{description}";
+            return $"{CellFlag}_{mes_interfacename}_{mes_ParamName}_{mes_ParamValue}_{mes_ParamEnable}_{description}";
         }
     } 
 }

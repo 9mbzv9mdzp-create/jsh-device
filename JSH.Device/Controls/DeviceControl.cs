@@ -1,7 +1,8 @@
 ﻿using Communication;
 using Communication.Base;
 using Communication.Configs;
-using DataBase.Entity; 
+using DataBase.Entity;
+using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
 using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.ScannerBase;
@@ -104,7 +105,6 @@ namespace JSH.Device.Controls
 
                 }
             });
-
             Task.Run(async () =>
             {
                 while (true)
@@ -112,11 +112,27 @@ namespace JSH.Device.Controls
                     try
                     {
                         UploadWCS();
-                        await Task.Delay(1000);
+                        await Task.Delay(3000);
                     }
                     catch (Exception ex)
                     {
                         ShowError($"上传WCS数据处理错误:{ex.GetExceptionString()}");
+                        await Task.Delay(5000);
+                    }
+                }
+            });
+            Task.Run(async () =>
+            {
+                while (true)
+                {
+                    try
+                    {
+                        BackWorkYield();
+                        await Task.Delay(5000);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowError($"读取数据优率处理错误:{ex.GetExceptionString()}");
                         await Task.Delay(5000);
                     }
                 }
@@ -169,25 +185,23 @@ namespace JSH.Device.Controls
             {
                 while (!token.IsCancellationRequested)
                 {
-                     await Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                     { 
-                         try
-                         {
-                             Run();
-                             UpdateProductionInfo();
-                             ClearProductionH();
+                    try
+                    {
+                        Run();
+                        UpdateProductionInfo();
+                        ClearProductionH();
+                        await Task.Delay(800, token);
+                    }
+                    catch (SqlSugar.SqlSugarException) { }
+                    catch (OperationCanceledException) { }
+                    catch (Exception ex)
+                    {
+                        ShowError($"运行时错误！停止运行\r\n{ex.GetExceptionString()}");
+                        Stop();
+                        IsRunning = false;
+                        break;
+                    }
 
-                         }
-                         catch (SqlSugar.SqlSugarException) { }
-                         catch (OperationCanceledException) { }
-                         catch (Exception ex)
-                         {
-                             IsRunning = false;
-                             ShowError($"运行时错误！停止运行\r\n{ex.GetExceptionString()}");
-                             Stop();
-                         }
-                     }));
-                    await Task.Delay(800, token); 
                 }
             }, token);
             IsRunning = true;
@@ -231,7 +245,6 @@ namespace JSH.Device.Controls
         public double GoodCount { get => goodCount; set => SetProperty(ref goodCount, value); }
         public double BadCount { get => badCount; set => SetProperty(ref badCount, value); }
         public int LastDayCount { get => lastDayCount; set => SetProperty(ref lastDayCount, value); }
-
         public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
         protected abstract bool SelfCheck();
         protected abstract bool Stop();
@@ -296,8 +309,8 @@ namespace JSH.Device.Controls
 
             {
                 var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
-                var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
-                var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 3);
+                var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 1);
+                var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
                 var ppm = GlobalPara.BaseDA.GetLastMinDevicePPMById(DeviceId, 1);
                 PPM = ppm;
                 GoodCount = good;
@@ -412,6 +425,11 @@ namespace JSH.Device.Controls
         /// 间隔1秒执行一次
         /// </summary>
         protected virtual void BackWorkT() { }
+        /// <summary>
+        /// 后台线程读取优率
+        /// 间隔5秒执行一次
+        /// </summary>
+        protected virtual void BackWorkYield() { }
 
         #region 读取报警
         private List<wcs_alarm_dic> Alarms;
@@ -428,13 +446,13 @@ namespace JSH.Device.Controls
             }
 
             if (dics == null || dics.Count == 0) { return; }
-            ushort bytelength = (1440 + 7) / 8;
-            var reader1 = commPLC.Read(new ReadFormat() { Address = "DB21.0", Length = bytelength, TypeCode = AddressType.Byte });
+            ushort bytelength =(ushort)((dics.Count + 7) / 8);
+            var reader1 = commPLC.Read(new ReadFormat() { Address = "DB150.64", Length = bytelength, TypeCode = AddressType.Byte });
             if (reader1.IsSuccess)
             {
-                byte[] data = (byte[])reader1.Results;
-                bool[] boolArray = new bool[1440];
-                for (int i = 0; i < 1440; i++)
+                byte[] data = reader1.Results.OfType<byte>().ToArray();
+                bool[] boolArray = new bool[dics.Count];
+                for (int i = 0; i < dics.Count; i++)
                 {
                     boolArray[i] = (data[i / 8] & (1 << (i % 8))) != 0;
                     if (boolArray[i])
@@ -575,7 +593,6 @@ namespace JSH.Device.Controls
             if (item != null)
             {
                 item.Status = status == 1 ? 1 : 0;
-
             }
         }
 

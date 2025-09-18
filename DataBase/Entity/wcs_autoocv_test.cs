@@ -20,9 +20,11 @@ namespace DataBase.Entity
         public float CellTemperature { get; set; }
         public DateTime TestTime { get; set; }
         public string Result { get; set; }
+
+        public string Operation { get; set; }
     }
     public class wcs_autoocv_test_h : wcs_autoocv_test
     {
-        public string Operation { get; set; }
+        public string Operation { get; set; } 
     }
 }

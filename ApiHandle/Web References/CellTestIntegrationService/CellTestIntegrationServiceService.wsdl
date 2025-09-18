@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <wsdl:definitions xmlns:tns="http://celltest.ws.atlmes.com/" targetNamespace="http://celltest.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
+    <xs:schema targetNamespace="http://www.sap.com/me/datacollection" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:simpleType name="ParameterDataType">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="NUMBER" />
+          <xs:enumeration value="TEXT" />
+          <xs:enumeration value="FORMULA" />
+          <xs:enumeration value="BOOLEAN" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
     <xs:schema xmlns:ns1="http://www.sap.com/me/datacollection" targetNamespace="http://celltest.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
       <xs:import namespace="http://www.sap.com/me/datacollection" />
       <xs:element name="CellTestIntegrationException" type="tns:CellTestIntegrationException" />
@@ -9,6 +19,7 @@
       <xs:element name="baseResponse" type="tns:baseResponse" />
       <xs:element name="cellListRequest" type="tns:cellListRequest" />
       <xs:element name="cellListResponse" type="tns:cellListResponse" />
+      <xs:element name="cellTestResultNewRequest" type="tns:cellTestResultNewRequest" />
       <xs:element name="cellTestResultRequest" type="tns:cellTestResultRequest" />
       <xs:element name="cellTestResultResponse" type="tns:cellTestResultResponse" />
       <xs:element name="channelStatus" type="tns:channelStatus" />
@@ -27,6 +38,8 @@
       <xs:element name="getCellListByTrayId" type="tns:getCellListByTrayId" />
       <xs:element name="getCellListByTrayIdResponse" type="tns:getCellListByTrayIdResponse" />
       <xs:element name="getCellTestResultByTrayId" type="tns:getCellTestResultByTrayId" />
+      <xs:element name="getCellTestResultByTrayIdNEW" type="tns:getCellTestResultByTrayIdNEW" />
+      <xs:element name="getCellTestResultByTrayIdNEWResponse" type="tns:getCellTestResultByTrayIdNEWResponse" />
       <xs:element name="getCellTestResultByTrayIdResponse" type="tns:getCellTestResultByTrayIdResponse" />
       <xs:element name="getChannelStatus" type="tns:getChannelStatus" />
       <xs:element name="getChannelStatusResponse" type="tns:getChannelStatusResponse" />
@@ -96,6 +109,7 @@
           <xs:extension base="tns:baseResponse">
             <xs:sequence>
               <xs:element minOccurs="0" maxOccurs="unbounded" name="sfcList" type="xs:string" />
+              <xs:element minOccurs="0" name="processlot" type="xs:string" />
             </xs:sequence>
           </xs:extension>
         </xs:complexContent>
@@ -159,7 +173,16 @@
       <xs:complexType name="CellTestIntegrationException">
         <xs:sequence>
           <xs:element minOccurs="0" name="message" type="xs:string" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="suppressed" type="tns:throwable" />
         </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="throwable">
+        <xs:sequence>
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="stackTrace" nillable="true" type="tns:stackTraceElement" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="stackTraceElement" final="extension restriction">
+        <xs:sequence />
       </xs:complexType>
       <xs:complexType name="completeStandby">
         <xs:sequence>
@@ -196,6 +219,7 @@
           <xs:element name="site" type="xs:string" />
           <xs:element name="resource" type="xs:string" />
           <xs:element name="tier" type="xs:string" />
+          <xs:element minOccurs="0" name="getChannelQty" type="xs:string" />
         </xs:sequence>
       </xs:complexType>
       <xs:complexType name="getChannelStatusResponse">
@@ -208,6 +232,8 @@
           <xs:element maxOccurs="unbounded" name="channelStatusList" type="tns:channelStatus" />
           <xs:element name="returnCode" type="xs:int" />
           <xs:element name="message" type="xs:string" />
+          <xs:element minOccurs="0" name="tierQty" type="xs:string" />
+          <xs:element minOccurs="0" name="channelQty" type="xs:string" />
         </xs:sequence>
       </xs:complexType>
       <xs:complexType name="channelStatus">
@@ -559,6 +585,25 @@
           </xs:extension>
         </xs:complexContent>
       </xs:complexType>
+      <xs:complexType name="getCellTestResultByTrayIdNEW">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="Request" type="tns:cellTestResultNewRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="cellTestResultNewRequest">
+        <xs:complexContent mixed="false">
+          <xs:extension base="tns:cellTestResultRequest">
+            <xs:sequence>
+              <xs:element name="dcGroupSequence" type="xs:string" />
+            </xs:sequence>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:complexType name="getCellTestResultByTrayIdNEWResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:cellTestResultResponse" />
+        </xs:sequence>
+      </xs:complexType>
       <xs:simpleType name="ModeTrayMatrix">
         <xs:restriction base="xs:string">
           <xs:enumeration value="ROW-FIRST" />
@@ -576,16 +621,6 @@
         <xs:restriction base="xs:string">
           <xs:enumeration value="INIT" />
           <xs:enumeration value="PASS" />
-        </xs:restriction>
-      </xs:simpleType>
-    </xs:schema>
-    <xs:schema targetNamespace="http://www.sap.com/me/datacollection" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-      <xs:simpleType name="ParameterDataType">
-        <xs:restriction base="xs:string">
-          <xs:enumeration value="NUMBER" />
-          <xs:enumeration value="TEXT" />
-          <xs:enumeration value="FORMULA" />
-          <xs:enumeration value="BOOLEAN" />
         </xs:restriction>
       </xs:simpleType>
     </xs:schema>
@@ -701,6 +736,12 @@
   <wsdl:message name="getStandbyDurationOut">
     <wsdl:part name="getStandbyDurationResponse" element="tns:getStandbyDurationResponse" />
   </wsdl:message>
+  <wsdl:message name="getCellTestResultByTrayIdNEWIn">
+    <wsdl:part name="parameters" element="tns:getCellTestResultByTrayIdNEW" />
+  </wsdl:message>
+  <wsdl:message name="getCellTestResultByTrayIdNEWOut">
+    <wsdl:part name="getCellTestResultByTrayIdNEWResponse" element="tns:getCellTestResultByTrayIdNEWResponse" />
+  </wsdl:message>
   <wsdl:portType name="CellTestIntegrationService">
     <wsdl:operation name="getCellListByTrayId" parameterOrder="parameters">
       <wsdl:input message="tns:getCellListByTrayIdIn" />
@@ -770,6 +811,10 @@
     <wsdl:operation name="getStandbyDuration" parameterOrder="parameters">
       <wsdl:input message="tns:getStandbyDurationIn" />
       <wsdl:output message="tns:getStandbyDurationOut" />
+    </wsdl:operation>
+    <wsdl:operation name="getCellTestResultByTrayIdNEW" parameterOrder="parameters">
+      <wsdl:input message="tns:getCellTestResultByTrayIdNEWIn" />
+      <wsdl:output message="tns:getCellTestResultByTrayIdNEWOut" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="CellTestIntegrationServiceBinding" type="tns:CellTestIntegrationService">
@@ -933,10 +978,19 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="getCellTestResultByTrayIdNEW">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="CellTestIntegrationServiceService">
     <wsdl:port name="CellTestIntegrationServicePort" binding="tns:CellTestIntegrationServiceBinding">
-      <address location="http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CellTestIntegrationServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+      <address location="http://lymes1p071.catlbattery.com:50100/atlmeswebservice/CellTestIntegrationServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

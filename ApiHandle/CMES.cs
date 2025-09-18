@@ -15,11 +15,14 @@ using System.Data;
 using ApiHandle.CellTestIntegrationService;
 using ParameterDataType = ApiHandle.MiDataCollectForProcessLotForEachService.ParameterDataType;
 using machineIntegrationParametricData = ApiHandle.MiDataCollectForProcessLotForEachService.machineIntegrationParametricData;
+using dataCollectResultArrayDataOcv = ApiHandle.MiDataCollectForProcessLotForEachService.dataCollectResultArrayData;
 using ApiHandle.CtiGetCurrentProcessLotResultService;
 using ApiHandle.KmedianService;
 using ApiHandle.MiBindSFCintoTrayService;
 using ApiHandle.MiCheckProcessLotService;
 using ApiHandle.MiCheckSFCStatusExService;
+using System.Web.UI.WebControls;
+using static System.Runtime.CompilerServices.RuntimeHelpers;
 
 namespace ApiHandle
 {
@@ -35,7 +38,9 @@ namespace ApiHandle
             GetMesConfigs = getMesConfigs;
         }
         private Func<List<sys_mes_config_table>> GetMesConfigs;
+        //ConfigParam cfparam = new ConfigParam();
         public ConfigParam cfparam = new ConfigParam();
+
 
         /// <summary>
         /// mes首件上传
@@ -45,7 +50,7 @@ namespace ApiHandle
         /// <param name="sCellFlag">默认值</param>
         /// <param name="sErrMsg"></param>
         /// <returns></returns>
-        public ResultOption MasterUpload(string interfaceName, float[] masterList, out string sErrMsg, string sCellFlag = "001CB6H000000")
+        public ResultOption MasterUpload1(string interfaceName, float[] masterList, out string sErrMsg, string sCellFlag = "001CB6H000000")
         {
             int iRtn = 99;
             long ts = -1;
@@ -147,12 +152,132 @@ namespace ApiHandle
 
         }
 
+        public ResultOption MasterUpload(string interfaceName, float[] masterList, out string sErrMsg, string sCellFlag = "001CB6H000000")
+        {
+            int iRtn = 99;
+            long ts = -1;
+            StringBuilder sSaveMsg = new StringBuilder();
+            Dictionary<string, string> param = new Dictionary<string, string>();
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            List<DataCollectForResourceInspectTaskService.machineIntegrationParametricData>
+            DataList = new List<DataCollectForResourceInspectTaskService.machineIntegrationParametricData>();
+            stopWatch.Start();
+            try
+            {
+                if (!string.IsNullOrEmpty(interfaceName))
+                {
+                    param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                    if (param.Keys.Count == 0)
+                    {
+                        sErrMsg = "接口参数未设置！";
+                        //return ResultOption.参数设置异常;
+                    }
+                }
+                else
+                {
+                    sErrMsg = "未找到" + interfaceName + "的首件上传配置接口名！";
+                }
+            }
+            catch (Exception ex)
+            {
+                sErrMsg = ex.Message;
+            }
+            if (masterList != null && masterList.Count() > 0)// == "True")
+            {
+                //for (int n = 0; n < masterList.Count(); n++)
+                //{
+                //    DataCollectForResourceInspectTaskService.machineIntegrationParametricData masterData = new DataCollectForResourceInspectTaskService.machineIntegrationParametricData();
+                //    masterData.name = "MASTER_CALIBRATION";//param[getVarName(p => cfparam.MasterName + (n + 1))];// param.OcvParamName;
+                //    masterData.value = masterList[n].ToString();
+                //    masterData.dataType = DataCollectForResourceInspectTaskService.ParameterDataType.NUMBER;//.OcvParamType);
+                //    //sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", masterData.name, masterData.value, masterData.dataType.ToString());
+                //    DataList.Add(masterData);
+                //}
+                DataCollectForResourceInspectTaskService.machineIntegrationParametricData resultData = new DataCollectForResourceInspectTaskService.machineIntegrationParametricData();
+                resultData.name = "MASTER_CALIBRATION";// param[getVarName(p => cfparam.MasterResult)];// param.OcvParamName;
+                resultData.value = "True";
+                resultData.dataType = DataCollectForResourceInspectTaskService.ParameterDataType.BOOLEAN;//.OcvParamType);
+                //sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", resultData.name, resultData.value, resultData.dataType.ToString());
+                DataList.Add(resultData);
+            }
+
+            DataCollectForResourceInspectTaskService.DataCollectForResourceInspectTaskServiceService wsProxy = new DataCollectForResourceInspectTaskService.DataCollectForResourceInspectTaskServiceService();
+            try
+            {
+                NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);
+                wsProxy.Timeout = int.Parse(param[getVarName(p => cfparam.timeout)]);// 50000;// 50000;//超时时间，单位是毫秒。
+                wsProxy.Credentials = verifiedLogon;      //验证信息
+                wsProxy.PreAuthenticate = true;
+                wsProxy.Url = param[getVarName(p => cfparam.url)];// +GetUrlLast(wsProxy.Url);
+
+                DataCollectForResourceInspectTaskService.dataCollectForResourceInspectTaskRequest Request = new DataCollectForResourceInspectTaskService.dataCollectForResourceInspectTaskRequest();
+
+                Request.site = param[getVarName(p => cfparam.site)];// "2001";
+                Request.user = param[getVarName(p => cfparam.user)];
+
+                Request.dcMode = param[getVarName(p => cfparam.DcMode)];
+                Request.executeMode = param[getVarName(p => cfparam.executeMode)]; ;
+                Request.resource = param[getVarName(p => cfparam.resource)];
+                Request.operation = param[getVarName(p => cfparam.operation)];
+                Request.operationRevision = param[getVarName(p => cfparam.operationRevision)];//"#";
+                Request.dcGroup = param[getVarName(p => cfparam.dcGroup)];
+                Request.dcGroupRevision = param[getVarName(p => cfparam.dcGroupRevision)];
+                Request.dcSequence = param[getVarName(p => cfparam.DcGroupSequence)];
+                Request.parametricDataArray = DataList.ToArray();
+
+                DataCollectForResourceInspectTaskService.dataCollectForResourceInspectTask wq = new DataCollectForResourceInspectTaskService.dataCollectForResourceInspectTask();
+                wq.DataCollectForResourceInspectTaskRequest = Request;
+                var Response = wsProxy.dataCollectForResourceInspectTask(wq);
+                iRtn = Response.@return.code;
+                sErrMsg = Response.@return.message;
+                ts = stopWatch.ElapsedMilliseconds;
+                stopWatch.Stop();
+                sSaveMsg.AppendFormat("<site:{0};dcMode:{1};executeMode:{2};resource:{3};operation:{4};operationRevision:{5};dcGroup:{6};dcGroupRevision:{7};dcSequence:{8};user:{9};parametricDataArray:{10};>",
+                                        Request.site, Request.dcMode, Request.executeMode, Request.resource, Request.operation, Request.operationRevision, Request.dcGroup, Request.dcGroupRevision, 
+                                        Request.dcSequence,Request.user, stringappend(Request.parametricDataArray));
+            }
+            catch (Exception ex)
+            {
+                iRtn = 102;
+                sErrMsg = ex.Message;
+            }
+            finally
+            {
+                wsProxy.Dispose();
+            }
+
+            saveLog.saveMesLog("dataCollectForResourceInspectTask", "Master", ts, sSaveMsg.ToString(), iRtn.ToString(), sErrMsg);
+            ResultOption rtnResult = iRtn == 0 ? ResultOption.接口返回成功 :
+                             iRtn == 99 ? ResultOption.参数设置异常 :
+                             iRtn == 102 ? ResultOption.接口返回异常 : ResultOption.接口返回失败;
+            return rtnResult;
+
+        }
+
+        public string stringappend(DataCollectForResourceInspectTaskService.machineIntegrationParametricData[] asd)
+        {
+            try
+            {
+                StringBuilder sSaveMsg = new StringBuilder();
+                int i = 1;
+                foreach (var item in asd)
+                {
+                    sSaveMsg.AppendFormat("<第{3}个参数：name:{0};value:{1};dataType:{2};>", item.name, item.value, item.dataType.ToString(), i);
+                    i++;
+                }
+                return sSaveMsg.ToString();
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
         /// <summary>
         /// 
         /// ocv测试数据收集加过站
         /// </summary>
         /// <returns>返回码 0 上传OK -1方法异常 其他上传NG</returns>
-        public ResultOption testOCVmiDataCollectForProcessLotForEach(string tray_code, string interfaceName, out string[] CellResults, out int mescode, out string sErrMsg, out dataCollectResultArrayData[] results, float[] ocv = null, float[] ir = null, float[] temperature = null, float[] oa = null, string sCellFlag = "001CB6H000000")
+        public ResultOption testOCVmiDataCollectForProcessLotForEach(string[] battCode,string tray_code, string interfaceName, out string[] CellResults, out int mescode, out string sErrMsg, out dataCollectResultArrayDataOcv[] results, float[] ocv = null, float[] ir = null, float[] temperature = null, float[] oa = null, string sCellFlag = "001CB6H000000")
         {
             int iRtn = 99;
             long ts = -1;
@@ -162,6 +287,7 @@ namespace ApiHandle
             int cellCode = -1;
             results = null;
             StringBuilder sSaveMsg = new StringBuilder();
+            
             Dictionary<string, string> param = new Dictionary<string, string>();
             System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
             stopWatch.Start();
@@ -227,17 +353,20 @@ namespace ApiHandle
             }
             if (cellCode == 0 && cellLists.Where(x => !string.IsNullOrEmpty(x)).Count() > 0)
             {
+               
                 dataCollectSfcParametricData[] dcp = new dataCollectSfcParametricData[cellLists.Length];
                 for (int n = 0; n < cellLists.Length; n++)
                 {
                     if (string.IsNullOrEmpty(cellLists[n]))
                         continue;
+
+                    if (!battCode.Any(x => x.Contains(cellLists[n])))
+                    { continue; }
                     dataCollectSfcParametricData getData = new dataCollectSfcParametricData();
                     getData.sfc = cellLists[n];
                     sSaveMsg.AppendFormat("<sfc:{0};", cellLists[n]);
-
                     List<machineIntegrationParametricData>
-                         lstgetMachineDatas = new List<machineIntegrationParametricData>();//[getMachineDatasCount + 1];
+                        lstgetMachineDatas = new List<machineIntegrationParametricData>();//[getMachineDatasCount + 1];
                     {
                         #region
                         //int dataIndex = 0;
@@ -296,7 +425,7 @@ namespace ApiHandle
                         if (oa != null && param.Keys.Contains(getVarName(p => cfparam.shellvoltageName)))//  if (param.selOcvAParam == "True")
                         {
                             machineIntegrationParametricData
-                              getMachineOAData = new machineIntegrationParametricData();
+                            getMachineOAData = new machineIntegrationParametricData();
                             getMachineOAData.name = param[getVarName(p => cfparam.shellvoltageName)];//param.OcvAParamName;
                             getMachineOAData.value = oa[n].ToString();
                             getMachineOAData.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.shellvoltageType)]);// param.OcvAParamType);
@@ -305,17 +434,33 @@ namespace ApiHandle
                             lstgetMachineDatas.Add(getMachineOAData);// getMachineDatas[dataIndex] = getMachineOAData;
                             // dataIndex++;
                         }
+                        if (tray_code != null && param.Keys.Contains(getVarName(p => cfparam.shellvoltageName)))//  if (param.selOcvAParam == "True")
+                        {
+                            machineIntegrationParametricData
+                            getMachinetray_code = new machineIntegrationParametricData();
+                            getMachinetray_code.name = "PROCESSLOT";//param.OcvAParamName;
+                            getMachinetray_code.value = tray_code.ToString();
+                            //getMachinetray_code.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), param[getVarName(p => cfparam.shellvoltageType)]);// param.OcvAParamType);
+                            getMachinetray_code.dataType = (ParameterDataType)Enum.Parse(typeof(ParameterDataType), ParameterDataType.TEXT.ToString());
+
+
+                            sSaveMsg.AppendFormat("name:{0};value:{1};dataType:{2};", getMachinetray_code.name, getMachinetray_code.value, getMachinetray_code.dataType.ToString());
+
+                            lstgetMachineDatas.Add(getMachinetray_code);// getMachineDatas[dataIndex] = getMachineOAData;
+                                                                        // dataIndex++;
+                        }
+
 
                         #endregion
                     }
+
                     getData.dcGroup = param[getVarName(p => cfparam.dcGroup)];//"*";
                     getData.dcGroupRevision = param[getVarName(p => cfparam.dcGroupRevision)];// "#";
                     sSaveMsg.AppendFormat("dcGroup:{0};dcGroupRevision:{1}>", getData.dcGroup, getData.dcGroupRevision);
                     getData.parametricDataArray = lstgetMachineDatas.ToArray();// getMachineDatas;
                     dcp[n] = getData;
                 }
-
-               MiDataCollectForProcessLotForEachServiceService wsProxy = new MiDataCollectForProcessLotForEachServiceService();
+                MiDataCollectForProcessLotForEachServiceService wsProxy = new MiDataCollectForProcessLotForEachServiceService();
                 try
                 {
                     NetworkCredential verifiedLogon = new NetworkCredential(param[getVarName(p => cfparam.user)], param[getVarName(p => cfparam.psw)]);//("60003522", "jiazhao123456", null);
@@ -332,6 +477,7 @@ namespace ApiHandle
                     Request.operation = param[getVarName(p => cfparam.operation)];
                     Request.operationRevision = param[getVarName(p => cfparam.operationRevision)];//"#";
                     Request.resource = param[getVarName(p => cfparam.resource)];
+                    //Request.resource = 
                     Request.user = param[getVarName(p => cfparam.user)];
                     Request.activityID = param[getVarName(p => cfparam.activityID)];// "EAP_WS";
 
@@ -350,7 +496,7 @@ namespace ApiHandle
                     results = Response.@return.resultArray;
                     ts = stopWatch.ElapsedMilliseconds;
                     stopWatch.Stop();
-                    sSaveMsg.AppendFormat("<site:{0};operation:{1};operationRevision:{2};activityID:EAP_WS;modeProcessSfc:{3};resource:{4}>",
+                    sSaveMsg.AppendFormat("<site:{0};operation:{1};operationRevision:{2};activityID:EAP_WS;modeProcessSfc:{3};resource:{4};resource>",
                                             Request.site, Request.operation, Request.operationRevision, Request.modeProcessSfc, Request.resource);
                     if (results != null && results.Length > 0)
                     {
@@ -358,7 +504,7 @@ namespace ApiHandle
                         StringBuilder sb = new StringBuilder(string.Format("ReturnMsg:{0};NC电芯列表:", sErrMsg));
                         CellResults = new string[results.Length];
                         int iSubCount = 0;
-                        foreach (dataCollectResultArrayData result in results)
+                        foreach (dataCollectResultArrayDataOcv result in results)
                         {
                             if (result.resultCode != 0)
                             {
@@ -405,51 +551,92 @@ namespace ApiHandle
         /// <param name="asName">接口名称</param>
         /// <param name="sMsg">错误信息</param>
         /// <returns></returns>
-        public ResultOption MiKmedianServiceCG(string sProcessLot, string sCellFlag, out int mescode, out string sMsg)
+        public ResultOption MiKmedianServiceCG(string sProcessLot,string interfaceName, out int mescode, out string sMsg, string sCellFlag = "001CB6H000000")
         {
             mescode = -1;
             string sParamMsg = "";
-            int iRtn = 0;
-            KmedianServiceService wsProxy = new KmedianServiceService();
-            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            int iRtn = 99;
+            string sErrMsg = "";
+            sMsg = "";
+            Dictionary<string, string> param = new Dictionary<string, string>();
             try
             {
-                var values = GetMesConfigs();
-                string user = values.Where(a => a.mes_ParamName == "user").FirstOrDefault().mes_ParamValue;
-                string psw = values.Where(a => a.mes_ParamName == "psw").FirstOrDefault().mes_ParamValue;
-                NetworkCredential verifiedLogon = new NetworkCredential(user, psw);
-                stopWatch.Start();
-                kmedianCollectRequest Request = new kmedianCollectRequest();
-                Request.processLot = sProcessLot;
-                Request.operationRevision = values.Where(a => a.mes_ParamName == "operationRevision").FirstOrDefault().mes_ParamValue;
-                Request.site = values.Where(a => a.mes_ParamName == "site").FirstOrDefault().mes_ParamValue;// "2001";// "2001";
-                Request.modeProcessSfc = values.Where(a => a.mes_ParamName == "modeProcessSfc").FirstOrDefault().mes_ParamValue;
-                Request.operation = values.Where(a => a.mes_ParamName == "operation").FirstOrDefault().mes_ParamValue;
-                Request.resource = values.Where(a => a.mes_ParamName == "resource").FirstOrDefault().mes_ParamValue;
-                Request.dcGroupSequence = values.Where(a => a.mes_ParamName == "DcGroupSequence").FirstOrDefault().mes_ParamValue;
-                // Request.dcGroup = values.Where(a => a.mes_ParamName == "dcGroup").FirstOrDefault().mes_ParamValue;//按需注释与否
-                string mode = values.Where(a => a.mes_ParamName == "mode").FirstOrDefault().mes_ParamValue;
-                sParamMsg = string.Format("<processLot:{0}><site:{1}><operation:{2}><operationRevision:{3}><resource:{4}><modeProcessSfc:{5}><dcGroupSequence:{6}><mode:{7}><user:{8}><psw:{9}>",
-                sProcessLot, Request.site, Request.operation, Request.operationRevision, Request.resource, Request.modeProcessSfc, Request.dcGroupSequence, mode, user, psw, values.Where(a => a.mes_ParamName == "url").FirstOrDefault().mes_ParamValue);
-                wsProxy.Url = values.Where(a => a.mes_ParamName == "url").FirstOrDefault().mes_ParamValue;
-                wsProxy.Timeout = 50000;//超时时间，单位是毫秒。
-                wsProxy.Credentials = verifiedLogon;      //验证信息
-                wsProxy.PreAuthenticate = true;
-                kmeCollect cmikmeCollect = new kmeCollect();
-                cmikmeCollect.KmedianCollectRequest = Request;
-                kmedianCollectResponse Response = wsProxy.kmeCollect(cmikmeCollect).@return;
-                iRtn = Response.code;
-                sMsg = Response.message;
-                mescode = iRtn;
+
+                if (sProcessLot == null || sProcessLot.Length == 0)
+                {
+                    sErrMsg = "输入托盘条码不能为空";
+                    //return ResultOption.参数设置异常;
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(interfaceName))
+                    {
+                        param = GetInterFaceConfigByMySql(sCellFlag, interfaceName);
+                        if (param.Keys.Count == 0)
+                        {
+                            sErrMsg = "接口参数未设置！";
+                            //return ResultOption.参数设置异常;
+                        }
+                    }
+                    else
+                    {
+                        sErrMsg = "未找到指定测试托盘盘状态" + interfaceName + "的静置收数配置接口名！";
+
+                    }
+                }
             }
             catch (Exception ex)
             {
-                sMsg = ex.Message;
-                iRtn = 102;
+                sErrMsg = ex.Message;
             }
-            finally
+            System.Diagnostics.Stopwatch stopWatch = new System.Diagnostics.Stopwatch();
+            stopWatch.Start();
+            sMsg = sErrMsg;
+            if (string.IsNullOrEmpty(sErrMsg))
             {
-                wsProxy.Dispose();
+                KmedianServiceService wsProxy = new KmedianServiceService();
+                try
+                {
+                    wsProxy.Url = param[getVarName(p => cfparam.url)];
+                    wsProxy.Timeout = 50000;//超时时间，单位是毫秒。
+                    string user = param[getVarName(p => cfparam.user)];
+                    string psw = param[getVarName(p => cfparam.psw)];
+                    NetworkCredential verifiedLogon = new NetworkCredential(user, psw);
+                    wsProxy.Credentials = verifiedLogon;      //验证信息
+                    wsProxy.PreAuthenticate = true;
+
+
+
+                    kmedianCollectRequest Request = new kmedianCollectRequest();
+                    Request.processLot = sProcessLot;
+                    Request.operationRevision = param[getVarName(p => cfparam.operationRevision)]; ;
+                    Request.site = param[getVarName(p => cfparam.site)]; ;// "2001";// "2001";
+                    Request.modeProcessSfc = param[getVarName(p => cfparam.modeProcessSfc)]; ;
+                    Request.operation = param[getVarName(p => cfparam.operation)]; ;
+                    Request.resource = param[getVarName(p => cfparam.resource)]; ;
+                    Request.dcGroupSequence = param[getVarName(p => cfparam.DcGroupSequence)]; ;
+                    // Request.dcGroup = values.Where(a => a.mes_ParamName == "dcGroup").FirstOrDefault().mes_ParamValue;//按需注释与否
+                    Request.mode = KmedianService.ModeTrayMatrix.COLUMNFIRST;
+                    sParamMsg = string.Format("<processLot:{0}><site:{1}><operation:{2}><operationRevision:{3}><resource:{4}><modeProcessSfc:{5}><dcGroupSequence:{6}><mode:{7}><user:{8}><psw:{9}>",
+                    sProcessLot, Request.site, Request.operation, Request.operationRevision, Request.resource, Request.modeProcessSfc, Request.dcGroupSequence, KmedianService.ModeTrayMatrix.COLUMNFIRST, user, psw, param[getVarName(p => cfparam.url)]);
+
+                    kmeCollect cmikmeCollect = new kmeCollect();
+                    cmikmeCollect.KmedianCollectRequest = Request;
+                    kmedianCollectResponse Response = wsProxy.kmeCollect(cmikmeCollect).@return;
+                    iRtn = Response.code;
+                    sMsg = Response.message;
+                    mescode = iRtn;
+                }
+                catch (Exception ex)
+                {
+                    sMsg = ex.Message;
+                    iRtn = 102;
+                }
+                finally
+                {
+                    wsProxy.Dispose();
+                }
+
             }
             long ts = stopWatch.ElapsedMilliseconds;
             stopWatch.Stop();
@@ -519,9 +706,9 @@ namespace ApiHandle
 
                     getid.CellListRequest = new cellListRequest();
                     getid.CellListRequest.site = param[getVarName(p => cfparam.site)];// "2001";
-                    getid.CellListRequest.mode = (CellTestIntegrationService.ModeTrayMatrix.COLUMNFIRST);
+                    getid.CellListRequest.mode = CellTestIntegrationService.ModeTrayMatrix.COLUMNFIRST;
                     getid.CellListRequest.processLot = trayID;
-                    sParamMsg = string.Format("<processLot:{0}><site:{1}>", trayID, param[getVarName(p => cfparam.site)]);
+                    sParamMsg = string.Format("<processLot:{0}><site:{1}><mode:{2}>", trayID, param[getVarName(p => cfparam.site)], getid.CellListRequest.mode);
                     cellListResponse response = wsProxy.getCellListByTrayId(getid).@return;
                     cellLists = response.sfcList;
                     sMsg = response.message;
@@ -1229,7 +1416,7 @@ namespace ApiHandle
 
             var Response = wsProxy.miDataCollectForProcessLotForEach(cmiDataCollectForProcessLotForEach);
 
-            dataCollectResultArrayData[] results = Response.@return.resultArray;
+            dataCollectResultArrayDataOcv[] results = Response.@return.resultArray;
             stopwatch.Stop();
             SaveWMSLog("UploadOCVMES", "1000", JsonConvert.SerializeObject(data), stopwatch.ElapsedMilliseconds, JsonConvert.SerializeObject(Response));
             string sNCCellNames = "";
@@ -1427,6 +1614,7 @@ namespace ApiHandle
     {
         public string site;
         public string resource;
+        public string executeMode;
         public string operation;
         public string operationRevision;
         public string user;

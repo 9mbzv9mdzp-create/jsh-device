@@ -312,6 +312,13 @@
     <Compile Include="Tools\Helper\Models\SysTrayStatusTable.cs" />
     <Compile Include="Tools\Helper\Models\wcsDeviceConfigDetail.cs" />
     <Compile Include="Tools\Helper\Models\wcsScannerH.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_applyToolsByDevice.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_catIProcessFinishedByDevice.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_DeviceError.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_DeviceStatus.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_Materials.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_noticeTakeOutByDevice.cs" />
+    <Compile Include="Tools\Helper\Models\ZD_queryAssembleInfo.cs" />
     <Compile Include="Tools\Helper\WCSApiHelper.cs" />
     <Compile Include="Tools\MQTT\MQTTDeviceAlarm.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
