@@ -71,6 +71,7 @@ namespace JSH.Device
         }
         public string GenerateTime { get; set; }
         public string VersionNo { get; set; }
+        public bool GenerateTimeChanged { get => generateTimeChanged; set { generateTimeChanged = value; OnPropertyChanged(); } }
         public MainWindow()
         {
             InitializeComponent();
@@ -166,7 +167,7 @@ namespace JSH.Device
             instance = this;
         }
 
-        private void ProgramInfo()
+        public void ProgramInfo()
         {
             DiskInfo = new DiskInfo()
             {
@@ -177,6 +178,8 @@ namespace JSH.Device
             };
             GenerateTime = File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyyMMdd-HHmmss");
             VersionNo = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            //需要校准提示时放开 下面代码
+            //GenerateTimeChanged = GenerateTime != GlobalPara.Config.CacheGenerateTime;
         }
         private void MenuShow()
         {
@@ -204,6 +207,7 @@ namespace JSH.Device
         }
         private string time = "2999-12-12 21:21:59";
         private static MainWindow instance;
+        private bool generateTimeChanged;
 
         public string Time
         {

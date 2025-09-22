@@ -4,7 +4,9 @@ using Communication.Configs;
 using DataBase.Entity;
 using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
+using JSH.Device.SysEventArgs;
 using JSH.Device.Tools.Helper.Models;
+using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.ScannerBase;
 using System;
 using System.Collections.Generic;
@@ -17,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Utility;
+using Utility.Event;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
 using static JSH.Device.View.HandleOVCView;
@@ -138,7 +141,12 @@ namespace JSH.Device.Controls
                 }
             });
 
+          
+            GlobalPara.EventManager.Subscribe(OnConfigChangedEventArgs.EventID, OnEvnet);
+            GlobalPara.EventManager.Subscribe(OnOCVLoopImpSelfCheckEventArgs.EventID, OnEvnet);
         }
+
+   
 
 
 
@@ -343,6 +351,75 @@ namespace JSH.Device.Controls
                 return false;
             }
         }
+        #region kfk数据上传
+
+        readonly List<UploadHandle> UploadHandles = new List<UploadHandle>();
+
+        private void OnEvnet(object sender, BaseEventArgs e)
+        { 
+            //获取所有使用触发上传的配置
+            var ubt = UploadHandles.Where(a => a.CsConfig.UploadByTrigger).ToList();
+            foreach (var handle in ubt)
+            {
+                //判断触发的名称 与事件产生的名称一致
+                if (!string.IsNullOrWhiteSpace(handle.CsConfig.TriggerName)
+                    && handle.CsConfig.TriggerName.Split('_')[1] == e.GetType().FullName)
+                { 
+                    handle.Send(handle.CsConfig.TopicType, new CcsData()
+                    {
+                        time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                        site = handle.CsConfig.site,
+                        line = handle.CsConfig.line,
+                        deviceCode = handle.CsConfig.deviceCode,
+                        processCode = handle.CsConfig.processCode,
+                        deviceData = GetDeviceData(e)
+                    }); 
+                }
+            } 
+        }
+        private object GetDeviceData(BaseEventArgs e)
+        {
+            if(e is OnConfigChangedEventArgs args)
+            {
+                return args.ConfigData.ToDeviceDataByObject();//这里需要替换成实际需要传给监控系统的配置数据
+            }
+
+            else if(e is OnOCVLoopImpSelfCheckEventArgs args2)
+            {
+                return args2.TestData.ToDeviceDataByObject();//这里需要替换成实际需要传给监控系统的配置数据
+            }
+            return string.Empty;
+        }
+        protected void LoadUploadStatus(List<CStatusUploadConfig> configs)
+        {
+            foreach (var item in UploadHandles)
+            {
+                item.ShutDown();
+            }
+            UploadHandles.Clear();
+            foreach (var config in configs)
+            {
+                if (!config.Enable) continue;
+                UploadHandle up = new UploadHandle(config);
+                up.GetUploadData += Up_GetUploadData;
+                //up.Kafka.Log +=  需要的话 这里注册内部日志 打出卡夫卡的日志
+                UploadHandles.Add(up);
+            }
+        }  
+        protected virtual CcsData Up_GetUploadData(CStatusUploadConfig type)
+        {
+            CcsData cd = new CcsData
+            {
+                time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                site = type.site,
+                line = type.line,
+                deviceCode = type.deviceCode,
+                processCode = type.processCode
+            }; 
+            return cd;
+        }
+
+        #endregion
         /// <summary>
         /// 上传设备信息
         /// </summary>

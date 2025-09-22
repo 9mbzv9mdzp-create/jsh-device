@@ -14,6 +14,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.Helper.Models;
+using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.PropertyGird;
 using JSH.Device.Tools.ScannerBase;
 using Microsoft.Extensions.Logging;
@@ -408,7 +409,7 @@ namespace JSH.Device.View
                 Config = JsonHelper.ReadJson<AutoOCVConfig>(ConfigPath, true);
                 Config.CurrentShift = CurrentShift;
                 DeviceId = Config.DeviceId;
-                
+                LoadUploadStatus(config.CStatusUploadConfigs);
             };
 
             PreviewMouseDown += (s, e) =>
@@ -627,6 +628,50 @@ namespace JSH.Device.View
             cahceMsg.Clear();
             ShowError("停止运行！");
             return true;
+        }
+
+        protected override CcsData Up_GetUploadData(CStatusUploadConfig type)
+        {
+            var cd  = base.Up_GetUploadData(type);
+            dynamic deviceData = null;
+            switch (type.TopicType)
+            {
+                case KafkaTopicType.ccs_production_data_topic:
+                    deviceData = new
+                    {
+                        //下面根据协议自己去添加 字段 
+                        deviceStatus = 0,//状态code：0-手动、1-运行、2-报警、3-待堵料
+                        VoltageOptimalRate = 0, 
+                    };
+                    break;
+                case KafkaTopicType.ccs_setting_data_topic:
+                    //配置保存后触发 就不在这里组装 在 OnEvnet 进行组装数据
+
+                    break;
+                case KafkaTopicType.ccs_running_data_topic:
+
+                    //deviceData = OCVData.ToDictionary(key => key.ChannelNo.ToString(), value => value).ToDeviceDataByDic();
+                    break;
+                case KafkaTopicType.ccs_alarm_data_topic:
+                    deviceData = new
+                    List<dynamic>()
+                    {
+                        new
+                        {
+                            code ="MesDisconnectionAlarm",
+                            message ="MES掉线报警"
+                        },
+                        new
+                        {
+                              code ="WCSDisconnectionAlarm",
+                            message ="调度掉线报警"
+                        }
+                        //根据实际情况去组装报警信息
+                    }.ToDeviceDataByList();
+                    break;
+            }
+            cd.deviceData = deviceData;
+            return cd;
         }
         #endregion
         #region 私有方法  
@@ -3329,6 +3374,7 @@ namespace JSH.Device.View
         }
 
         #endregion
+
 
         public void GetChannelNgData()
         {

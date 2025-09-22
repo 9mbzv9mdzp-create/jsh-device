@@ -109,7 +109,6 @@
                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
 
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
-
                                 <TextBlock x:Name="TbRole" Text="{Binding Role,StringFormat='权限:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                                 <TextBlock x:Name="TbUserame" Text="{Binding UserName,StringFormat='用户:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                                 <TextBlock x:Name="TbCardNum" Text="{Binding CardNum,StringFormat='卡号:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
@@ -130,6 +129,8 @@
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding GenerateTime ,StringFormat='[生成时间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding VersionNo,StringFormat='版本号:{0} ]'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
                 </StackPanel>
+                <TextBlock Text="需要校准" Background="Red" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding GenerateTimeChanged,Converter={StaticResource BoolToVis}}" ></TextBlock>
+
                 <StackPanel Orientation="Horizontal" DataContext="{Binding DiskInfo}" HorizontalAlignment="Right">
 
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  TotalSpace,StringFormat='{}磁盘空间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>

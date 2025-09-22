@@ -2,6 +2,7 @@
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Properties;
+using JSH.Device.SysEventArgs;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -78,7 +79,9 @@ namespace JSH.Device.View.InternalView
                     }
                     BackConfig(Data.FilePath); 
                     JsonHelper.WriteJson(Data.Config, Data.FilePath);
-                    GlobalPara.ShowSnackbar("提示", $"保存参数成功\r\n{sb}", true); 
+                    GlobalPara.ShowSnackbar("提示", $"保存参数成功\r\n{sb}", true);
+                    //当配置文件保存成功后，通知所有的订阅者
+                    GlobalPara.EventManager.Fire(this, OnConfigChangedEventArgs.Create(Data.Config));
                 }
                 catch (Exception ex)
                 {

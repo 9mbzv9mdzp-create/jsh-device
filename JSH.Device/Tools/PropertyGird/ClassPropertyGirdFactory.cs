@@ -1,4 +1,11 @@
-﻿using System;
+﻿using Communication;
+using Communication.DataAnnotations;
+using DocumentFormat.OpenXml.Spreadsheet;
+using JSH.Device.Controls;
+using JSH.Device.View.InternalView;
+using MahApps.Metro.Controls;
+using PropertyTools.Wpf;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -14,12 +21,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data; 
 using System.Windows.Input;
 using System.Windows.Media;
-using Communication;
-using Communication.DataAnnotations;
-using JSH.Device.Controls;
-using JSH.Device.View.InternalView;
-using MahApps.Metro.Controls;
-using PropertyTools.Wpf;
+using Utility.Extensions;
 using static Utility.Utility;
 using ColumnDefinition = System.Windows.Controls.ColumnDefinition;
 using PropertyGrid = PropertyTools.Wpf.PropertyGrid;
@@ -51,6 +53,7 @@ namespace JSH.Device.Tools.PropertyGird
             var combBinds = pi.PropertyInfo.GetCustomAttribute<CombBindsAttribute>();
             var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
             var btnAttr = pi.PropertyInfo.GetCustomAttribute<ButtonAttribute>();
+            var cmbSp = pi.PropertyInfo.GetCustomAttribute<ComboBoxBySPAttribute>();
             if (pi.ActualPropertyType.IsAbstract)
             {
                 ComboBox ci = new ComboBox();
@@ -266,6 +269,36 @@ namespace JSH.Device.Tools.PropertyGird
 
                 }
             }
+            else if(cmbSp != null)
+            {
+                var names = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.FullName.StartsWith("JSH.Device") )
+                    .SelectMany(a => {
+                    try
+                    {
+                        return a.GetTypes();
+                    }
+                    catch
+                    {
+                        return Array.Empty<Type>();
+                    }
+                })
+                .Where(t => cmbSp.TargetType.IsAssignableFrom(t) && t != cmbSp.TargetType)
+                .Select(t => t.FullName ?? t.Name)
+                .Distinct()
+                .ToList(); 
+                string[] items = new string[names.Count];
+
+                for (int i = 0; i < names.Count; i++)
+                {
+                    var item = names[i];
+                    var type = Type.GetType(item);
+                    var disName = type.GetAttribute<DisplayNameAttribute>();
+                    var fullName = $"{(disName == null? item : disName.DisplayName)  }_{item }";
+                    items[i] = fullName; 
+                } 
+
+                return CreateComboBox(pi, items);
+            }
             else if (combBinds != null)
             {
                 var method = pi.BaseValue.GetType().GetMethod(combBinds.FuncName);
@@ -462,14 +495,14 @@ namespace JSH.Device.Tools.PropertyGird
             }
             else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
             {
-                Collections collections = new Collections((IList) pi.GetValueInstance(),pi.DisplayName,pi);
+                Collections collections = new Collections((IList)pi.GetValueInstance(), pi.DisplayName, pi);
 
                 return collections;
             }
             return base.CreateControl(pi, options);
             #endregion
         }
-
+         
         private FrameworkElement CreateComboBox(PropertyItem pi , object[] items)
         {
             var combo = new ComboBox

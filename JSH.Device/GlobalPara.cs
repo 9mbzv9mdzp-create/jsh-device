@@ -1,4 +1,5 @@
-﻿using Communication.Configs;
+﻿using Communication;
+using Communication.Configs;
 using DataBase.DAL;
 using DataBase.Entity;
 using Helper;
@@ -12,7 +13,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using Utility;
-using Communication;
+using Utility.Event;
+using EventManager = Utility.Event.EventManager;
 
 namespace JSH.Device
 {
@@ -23,6 +25,7 @@ namespace JSH.Device
         private static WCSApiHelper wcsApiHelper;
         private static FMSApiHelper httpHelper;
         private static LanguageManager languageManager;
+        private static EventManager eventManager;
         #region 登录
 
         /// <summary>
@@ -127,6 +130,22 @@ namespace JSH.Device
 
         #endregion
 
+
+        /// <summary>
+        /// 事件系统
+        /// </summary>
+        public static EventManager EventManager
+        {
+            get
+            {
+                if (eventManager == null)
+                {
+                    eventManager = new EventManager();
+                }
+                return eventManager;
+            }
+        }
+
         public static WCSApiHelper WCSApi
         {
             get
@@ -154,6 +173,14 @@ namespace JSH.Device
             }
         }
     
+
+        public static void SaveCaheTime()
+        {
+            var mw = ((MainWindow)Application.Current.MainWindow);
+            Config.CacheGenerateTime = mw.GenerateTime;
+            Config = Config;
+            mw.ProgramInfo(); 
+        }
         /// <summary>
         /// 未登录或者登陆超时，自动跳转至登录页面
         /// </summary>

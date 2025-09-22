@@ -13,6 +13,7 @@ using DisplayNameAttribute = PropertyTools.DataAnnotations.DisplayNameAttribute;
 using BrowsableAttribute = PropertyTools.DataAnnotations.BrowsableAttribute;
 using DescriptionAttribute = PropertyTools.DataAnnotations.DescriptionAttribute;
 using PropertyTools.DataAnnotations;
+using JSH.Device.Tools.Kafka;
 
 namespace JSH.Device.Configs.OCVConfig
 {
@@ -212,6 +213,14 @@ namespace JSH.Device.Configs.OCVConfig
             public bool isMK { get; set; }
 
         }
+        #endregion
+
+        #region C公司集中监控
+
+        [Role("监控上传设置")]
+        [Category("通信设置|状态上传设置")]
+        [DisplayName("状态上传设置")]
+        public List<CStatusUploadConfig> CStatusUploadConfigs { get; set; } = new List<CStatusUploadConfig>();
         #endregion
     }
 
