@@ -139,6 +139,7 @@ namespace JSH.Device
                     }
                 }
                 timeTick.Start();
+                TitleBar.Title = GlobalPara.Config.SystemName;
             };
             Closing += (s, e) =>
             {

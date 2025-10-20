@@ -75,6 +75,9 @@
     <Reference Include="MahApps.Metro, Version=2.0.0.0, Culture=neutral, PublicKeyToken=51482d6f650b2b3f, processorArchitecture=MSIL">
       <HintPath>..\packages\MahApps.Metro.2.4.10\lib\net47\MahApps.Metro.dll</HintPath>
     </Reference>
+    <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.5.0.0\lib\net48\MathNet.Numerics.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
@@ -304,7 +307,9 @@
     </Compile>
     <Compile Include="SysEventArgs\OnOCVLoopImpSelfCheckEventArgs.cs" />
     <Compile Include="System\SystemConfig.cs" />
+    <Compile Include="Tools\MsaGrr\CalcMsaFun.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
+    <Compile Include="Tools\MsaGrr\GrrDataModel.cs" />
     <Compile Include="Tools\Helper\FMSApiHelper.cs" />
     <Compile Include="Tools\Helper\Models\DeviceInfo.cs" />
     <Compile Include="Tools\Helper\Models\DeviceState.cs" />
@@ -327,6 +332,7 @@
     <Compile Include="Tools\Helper\WCSApiHelper.cs" />
     <Compile Include="Tools\Kafka\KafkaHelper.cs" />
     <Compile Include="Tools\MQTT\MQTTDeviceAlarm.cs" />
+    <Compile Include="Tools\MsaGrr\MsaAlgorithm.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\ComboBoxBySPAttribute.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />

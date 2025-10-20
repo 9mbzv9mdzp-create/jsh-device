@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:JSH.Device" 
+        xmlns:local="clr-namespace:JSH.Device"    
+                 xmlns:local2="clr-namespace:JSH.Device" 
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
         xmlns:view="clr-namespace:JSH.Device.View"
         xmlns:view2="clr-namespace:JSH.Device.View.InternalView"
@@ -54,24 +55,24 @@
                         </Grid>
                     </ui:NavigationView.ContentOverlay>
                     <ui:NavigationView.AutoSuggestBox>
-                        <ui:AutoSuggestBox Margin="8,0,8,8"   Foreground="{StaticResource TitileColor}" PlaceholderText="搜索" />
+                        <ui:AutoSuggestBox Margin="8,0,8,8"   Foreground="{StaticResource TitileColor}" PlaceholderText="{Binding [搜索],Source={x:Static local2:GlobalPara.LanguageManager}}" />
                     </ui:NavigationView.AutoSuggestBox>
                     <ui:NavigationView.MenuItems>
 
 
-                        <ui:NavigationViewItem    Content="登录" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}"/>
+                        <ui:NavigationViewItem    Content="{Binding [登 录],Source={x:Static local2:GlobalPara.LanguageManager}}" TargetPageTag="1"  IsExpanded="True"   Icon="{ui:SymbolIcon DoorArrowRight20}" TargetPageType="{x:Type view:HomeView}"/>
 
 
 
-                <ui:NavigationViewItem  Content="拆盘机器人" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
-                <ui:NavigationViewItem  Content="组盘机器人"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
+                        <ui:NavigationViewItem Content="{Binding [拆盘机器人],Source={x:Static local2:GlobalPara.LanguageManager}}" TargetPageTag="2"  Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:BreakRobotView}"/>
+                        <ui:NavigationViewItem Content="{Binding [组盘机器人],Source={x:Static local2:GlobalPara.LanguageManager}}"   TargetPageTag="3"  Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:StackRobotView}"/>
 
                         <ui:NavigationViewItem Content="手动OCV测试"  TargetPageTag="4"  Icon="{ui:SymbolIcon DeveloperBoardLightning20}" TargetPageType="{x:Type view:HandleOVCView}"/>
-                <ui:NavigationViewItem Content="分选机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:SortView}"/>
+                        <ui:NavigationViewItem Content="分选机"    TargetPageTag="5" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:SortView}"/>
                         <ui:NavigationViewItem Content="容量拆盘机器人"    TargetPageTag="6" Icon="{ui:SymbolIcon TrayItemRemove24}" TargetPageType="{x:Type view:CapacityBreakRobotView}"/>
-                        <ui:NavigationViewItem   Content="容量组盘机器人"     TargetPageTag="7" Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:CapacityStackRobotView}"/>
-                        <ui:NavigationViewItem   Content="充气机/拘束机"     TargetPageTag="8" Icon="{ui:SymbolIcon AlignCenterHorizontal32}" TargetPageType="{x:Type view:InflatorView}"/>
-                        <ui:NavigationViewItem   Content="充气机/拘束机"     TargetPageTag="8" Icon="{ui:SymbolIcon AlignCenterHorizontal32}" TargetPageType="{x:Type view:InflatorView}"/>
+                        <ui:NavigationViewItem Content="容量组盘机器人"     TargetPageTag="7" Icon="{ui:SymbolIcon TrayItemAdd24}" TargetPageType="{x:Type view:CapacityStackRobotView}"/>
+                        <ui:NavigationViewItem Content="充气机/拘束机"     TargetPageTag="8" Icon="{ui:SymbolIcon AlignCenterHorizontal32}" TargetPageType="{x:Type view:InflatorView}"/>
+                        <ui:NavigationViewItem Content="充气机/拘束机"     TargetPageTag="8" Icon="{ui:SymbolIcon AlignCenterHorizontal32}" TargetPageType="{x:Type view:InflatorView}"/>
                         <ui:NavigationViewItem Content="OCV分选机"    TargetPageTag="9" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVSortView}" Cursor="Hand"/>
                         <ui:NavigationViewItem Content="OCV"    TargetPageTag="15" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVTestView}" Cursor="Hand"/>
 
@@ -93,7 +94,7 @@
 
                     </ui:NavigationView.MenuItems>
                     <ui:NavigationView.FooterMenuItems>
-                        <ui:NavigationViewItem Content="设置"  TargetPageTag="21"   Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type view:SettingsView}"/>
+                        <ui:NavigationViewItem Content="{Binding [设置],Source={x:Static local2:GlobalPara.LanguageManager}}"  TargetPageTag="21"   Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type view:SettingsView}"/>
                     </ui:NavigationView.FooterMenuItems>
                 </ui:NavigationView>
 
@@ -109,10 +110,40 @@
                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
 
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
-                                <TextBlock x:Name="TbRole" Text="{Binding Role,StringFormat='权限:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
+
+                                <TextBlock x:Name="TbRole" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}{1}">
+                                            <Binding Path="[Role]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                            <Binding Path="Role" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock x:Name="TbUserame"   Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}{1}">
+                                            <Binding Path="[用户名]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                            <Binding Path="用户名" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock x:Name="TbCardNum"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}{1}">
+                                            <Binding Path="[CardNum]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                            <Binding Path="CardNum" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" 
+                                        Content="{Binding [注销],Source={x:Static local2:GlobalPara.LanguageManager}}" >
+                                  
+                                </Button>
+
+                                <!--<TextBlock x:Name="TbRole" Text="{Binding Role,StringFormat='权限:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                                 <TextBlock x:Name="TbUserame" Text="{Binding UserName,StringFormat='用户:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
                                 <TextBlock x:Name="TbCardNum" Text="{Binding CardNum,StringFormat='卡号:[{0}]'}"  Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
-                                <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>
+                                <Button x:Name="BtnLogout" Click="BtnLogout_Click" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" Foreground="Gray" Background="Transparent" BorderThickness="0" Content="注销" ></Button>-->
                                 <Border Margin=" 0 0 50 0"></Border>
                                 <TextBlock HorizontalAlignment="Center"  VerticalAlignment="Center" Text="{Binding Time}"></TextBlock>
                             </StackPanel>
@@ -125,18 +156,72 @@
                 </ui:TitleBar>
             </Grid>
             <Grid Grid.Row="1">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding GenerateTime ,StringFormat='[生成时间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding VersionNo,StringFormat='版本号:{0} ]'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                <!--<TextBlock Text="需要校准" Background="Red" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding GenerateTimeChanged,Converter={StaticResource BoolToVis}}" ></TextBlock>-->
+    
+                <StackPanel  Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock  Foreground="{StaticResource TitileColor}"  Margin="0 2 15 2"  HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}[{0}:{1}">
+                                <Binding Path="[GenerateTime]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="GenerateTime" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Margin="0 2 15 2" HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}{1}]">
+                                <Binding Path="[VersionNo]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="VersionNo" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <!--<TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding GenerateTime ,StringFormat='[生成时间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"/>-->
+                    <!--<TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding VersionNo,StringFormat='版本号:{0} ]'}" Margin="0 2 15 2" HorizontalAlignment="Right"/>-->
                 </StackPanel>
-                <TextBlock Text="需要校准" Background="Red" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding GenerateTimeChanged,Converter={StaticResource BoolToVis}}" ></TextBlock>
 
                 <StackPanel Orientation="Horizontal" DataContext="{Binding DiskInfo}" HorizontalAlignment="Right">
 
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  TotalSpace,StringFormat='{}磁盘空间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+               
+                    <TextBlock Foreground="{StaticResource TitileColor}"  Margin="0 2 15 2" HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}:{1}">
+                                <Binding Path="[TotalSpace]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="TotalSpace" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+               
+                    <TextBlock Foreground="{StaticResource TitileColor}"  Margin="0 2 15 2" HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}:{1}">
+                                <Binding Path="[UsedSpace]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="UsedSpace" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+               
+                    <TextBlock Foreground="{StaticResource TitileColor}"  Margin="0 2 15 2" HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}:{1}">
+                                <Binding Path="[AvailableSpace]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="AvailableSpace" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+               
+                    <TextBlock Foreground="{StaticResource TitileColor}"  Margin="0 2 15 2" HorizontalAlignment="Right">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}:{1}">
+                                <Binding Path="[DatabaseUsage]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                                <Binding Path="DatabaseUsage" StringFormat=" {0:yyyy-MM-dd HH:mm:ss}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <!--<TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  TotalSpace,StringFormat='{}磁盘空间: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  UsedSpace,StringFormat='已经使用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
                     <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  AvailableSpace,StringFormat='可用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
-                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  DatabaseUsage,StringFormat='数据库占用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>
+                    <TextBlock Foreground="{StaticResource TitileColor}" Text="{Binding  DatabaseUsage,StringFormat='数据库占用: {0}'}" Margin="0 2 15 2" HorizontalAlignment="Right"></TextBlock>-->
 
 
 

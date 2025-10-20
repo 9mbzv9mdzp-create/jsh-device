@@ -56,10 +56,11 @@
                 </StackPanel>
             </Grid>
 
+            <Viewbox Grid.Column="1" Margin="90,0,90,0" > 
+                <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="{Binding Config.TitleName}"  FontSize="{StaticResource TitleFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold">
 
-            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}" Text="{Binding Config.TitleName}"  FontSize="{StaticResource TitleFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center"   FontWeight="Bold">
-
-            </TextBlock>
+                </TextBlock>
+            </Viewbox>
 
             <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
                 <StackPanel Orientation="Horizontal">
@@ -76,7 +77,14 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 <TextBlock Grid.Column="2" Foreground="{StaticResource TitileColor}"  
                    FontSize="24" 
                    HorizontalAlignment="Left" 
-                   VerticalAlignment="Bottom" Text="{Binding CurrentShift,StringFormat='班次：{0}'}"    FontWeight="Bold"/>
+                   VerticalAlignment="Bottom"    FontWeight="Bold">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="{}{0}{1}">
+                            <Binding Path="[CurrentShiftStr]" Source="{x:Static local2:GlobalPara.LanguageManager}"/>
+                            <Binding Path="ShiftStr"/>
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
             </StackPanel>
         </Grid>
@@ -107,14 +115,14 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         </Grid.RowDefinitions>
 
                         <Image    Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                        <myc:Tray x:Name="TrayBreak1" Grid.Row="0" MaxRow="3" TrayTitle="拆盘1" CellCount="36" Margin="5" IsClear="False" ></myc:Tray>
+                        <myc:Tray x:Name="TrayBreak1" Grid.Row="0" MaxRow="3" TrayTitle="{Binding [拆盘1],Source={x:Static local2:GlobalPara.LanguageManager}}" CellCount="36" Margin="5" IsClear="False" ></myc:Tray>
 
                         <Image    Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                        <myc:Tray x:Name="TrayBreak2" Grid.Row="1" MaxRow="3" TrayTitle="拆盘2" CellCount="36" Margin="5"  IsClear="False"></myc:Tray>
+                        <myc:Tray x:Name="TrayBreak2" Grid.Row="1" MaxRow="3" TrayTitle="{Binding [拆盘2],Source={x:Static local2:GlobalPara.LanguageManager}}" CellCount="36" Margin="5"  IsClear="False"></myc:Tray>
 
 
                         <Image    Grid.Row="2" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                        <myc:Tray x:Name="TrayBreakRetest" Grid.Row="2" MaxRow="3" TrayTitle="复测盘" CellCount="36"      IsClear="False"               Margin="5" ></myc:Tray>
+                        <myc:Tray x:Name="TrayBreakRetest" Grid.Row="2" MaxRow="3" TrayTitle="{Binding [复测盘],Source={x:Static local2:GlobalPara.LanguageManager}}" CellCount="36"      IsClear="False"               Margin="5" ></myc:Tray>
 
                     </Grid>
 
@@ -129,7 +137,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
 
                             <Grid>
                                 <Image   Grid.Row="1" Width="210" Height="140" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                                <myc:Tray x:Name="ClawTrayBreak"  Width="210" Height="140" MaxRow="1" TrayTitle="机器人夹爪"  TitleFontSize="14" IsClear="True"  IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
+                                <myc:Tray x:Name="ClawTrayBreak"  Width="210" Height="140" MaxRow="1" TrayTitle="{Binding [机器人夹爪],Source={x:Static local2:GlobalPara.LanguageManager}}"  TitleFontSize="14" IsClear="True"  IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
                             </Grid>
                         </StackPanel>
                     </Grid>
@@ -148,7 +156,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <ColumnDefinition></ColumnDefinition>
                             </Grid.ColumnDefinitions>
                             <Image   Grid.Column="0" Height="100" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                            <myc:Tray x:Name="OKBelt1TrayBreak" Grid.Column="0"  Height="100" MaxRow="1" TrayTitle="OK拉带"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
+                            <myc:Tray x:Name="OKBelt1TrayBreak" Grid.Column="0"  Height="100" MaxRow="1" TrayTitle="{Binding [OK拉带] ,Source={x:Static local2:GlobalPara.LanguageManager}}"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
                         </Grid>
                         <Grid Grid.Row="1">
                             <Grid.ColumnDefinitions>
@@ -156,9 +164,9 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <ColumnDefinition></ColumnDefinition>
                             </Grid.ColumnDefinitions>
                             <Image  Width="210" Height="100" Grid.Column="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                            <myc:Tray x:Name="OKCacheTrayBreak" Grid.Column="0"   Width="200" Height="100" MaxRow="1" TrayTitle="OK缓存位"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
+                            <myc:Tray x:Name="OKCacheTrayBreak" Grid.Column="0"   Width="200" Height="100" MaxRow="1" TrayTitle="{Binding [OK缓存位],Source={x:Static local2:GlobalPara.LanguageManager}}"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
                             <Image  Width="210" Height="100" Grid.Column="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                            <myc:Tray x:Name="ReCacheTrayBreak" Grid.Column="1"   Width="200" Height="100" MaxRow="1" TrayTitle="复测缓存位"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
+                            <myc:Tray x:Name="ReCacheTrayBreak" Grid.Column="1"   Width="200" Height="100" MaxRow="1" TrayTitle="{Binding [复测缓存位],Source={x:Static local2:GlobalPara.LanguageManager}}"  IsClear="False" IsTray="False" CellCount="2" Margin="5" ></myc:Tray>
                         </Grid>
                         <Grid Grid.Row="2">
                             <Grid.ColumnDefinitions>
@@ -166,9 +174,9 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <ColumnDefinition></ColumnDefinition>
                             </Grid.ColumnDefinitions>
                             <Image  Width="210" Height="100" Grid.Column="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5"/>
-                            <myc:Tray x:Name="E99TrayBreak" Grid.Column="0"   Width="200" Height="100" MaxRow="1" TrayTitle="E99拉带"  IsClear="False" IsTray="False" CellCount="1" Margin="5" ></myc:Tray>
+                            <myc:Tray x:Name="E99TrayBreak" Grid.Column="0"   Width="200" Height="100" MaxRow="1" TrayTitle="{Binding [E99拉带]}"  IsClear="False" IsTray="False" CellCount="1" Margin="5" ></myc:Tray>
                             <Image  Width="210" Height="100" Grid.Column="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" Margin="5"/>
-                            <myc:Tray x:Name="NGTrayBreak" Grid.Column="1"   Width="200" Height="100" MaxRow="1" TrayTitle="NG拉带"  IsClear="False" IsTray="False" CellCount="1" Margin="5" ></myc:Tray>
+                            <myc:Tray x:Name="NGTrayBreak" Grid.Column="1"   Width="200" Height="100" MaxRow="1" TrayTitle="{Binding [NG拉带] }"  IsClear="False" IsTray="False" CellCount="1" Margin="5" ></myc:Tray>
                         </Grid>
 
 
@@ -198,7 +206,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="流程消息提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
+                            <TextBlock Text="{Binding [流程消息提示],Source={x:Static local2:GlobalPara.LanguageManager}}" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
                             <TextBox Grid.Row="1" 
                                      BorderThickness="0" 
                                      Margin="5" 
@@ -220,7 +228,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="流程错误提示" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
+                            <TextBlock Text="{Binding [流程错误提示],Source={x:Static local2:GlobalPara.LanguageManager}}" Foreground="White" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 5 0 0" FontSize="{StaticResource HeadFontSize}" ></TextBlock>
                             <TextBox Grid.Row="1" 
                                     BorderThickness="0" 
                                     Margin="5" 
@@ -233,7 +241,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </Border>
                 </Grid>
                 <TabControl Grid.Row="2">
-                    <TabItem Header="生产统计">
+                    <TabItem Header="{Binding [生产统计],Source={x:Static local2:GlobalPara.LanguageManager}}">
                         <Grid Grid.Row="2" Margin="5">
                             <Image Grid.Row="2" Margin="5"  Source="/Resources/Component/3-框.png" Stretch="Fill" />
                             <Grid  VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -252,20 +260,20 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                         </ToggleButton>
                                         <ui:Flyout Placement="Top"   IsOpen="{Binding ElementName=ToggleShowDetail,Path=IsChecked}"  >
                                             <Grid>
-                                                <TextBlock FontSize="18" Foreground="White" Text="PPM =近一分钟生产数量 "></TextBlock>
+                                                <TextBlock FontSize="18" Foreground="White" Text="{Binding [近一分钟生产数量]}"></TextBlock>
                                             </Grid>
                                         </ui:Flyout>
 
                                     </StackPanel>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="生产数量： "   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding [生产数量:]}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="不良数量： "   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding [不良数量:]}"   FontWeight="Bold"  FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
-                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="运行时长："   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
+                                    <TextBlock  Grid.Column="0" Foreground="White" FontSize="{StaticResource HeadFontSize}" Text="{Binding [运行时长:]}"   FontWeight="Bold" FontFamily="Microsoft YaHei Light"/>
                                     <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 
                                 </StackPanel>
@@ -289,7 +297,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                             <Border>
                                 <Grid>
                                     <Border Background="Red" Visibility="{Binding PlcInAlarm, Converter={StaticResource BoolToVis}}"/>
-                                    <TextBlock Text="PLC报警信息"   ></TextBlock>
+                                    <TextBlock Text="{Binding [PLC报警信息],Source={x:Static local2:GlobalPara.LanguageManager}}"   ></TextBlock>
                                 </Grid>
                             </Border>
                         </TabItem.Header>
@@ -312,7 +320,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <TabControl Margin="5" >
                         <TabItem Width="125"   Foreground="Black" >
                             <TabItem.Header>
-                                <TextBlock Foreground="White">PLC->PC 信号</TextBlock>
+                                <TextBlock Foreground="White" Text="{Binding [PLC->PC 信号]}" ></TextBlock>
                             </TabItem.Header>
                             <ScrollViewer>
                                 <ItemsControl ItemsSource="{Binding PLCtoPC}">
@@ -331,7 +339,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         </TabItem>
                         <TabItem Width="125"   Foreground="Black" >
                             <TabItem.Header>
-                                <TextBlock Foreground="White">PC->PLC 信号</TextBlock>
+                                <TextBlock Foreground="White" Text="{Binding [PC->PLC 信号]}" ></TextBlock>
                             </TabItem.Header>
                             <ScrollViewer>
                                 <ItemsControl ItemsSource="{Binding PCtoPLC}">
@@ -600,7 +608,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </Button.Template>
                     <Button.Content>
                         <StackPanel Orientation="Horizontal" >
-                            <TextBlock  Text="数据" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
+                            <TextBlock  Text="{Binding [数据],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"></TextBlock>
                             <ui:SymbolIcon Symbol="DataArea24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
                         </StackPanel>
                     </Button.Content>
@@ -644,7 +652,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </Button.Template>
                     <Button.Content>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="日志" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  ></TextBlock>
+                            <TextBlock Text="{Binding [日志],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  ></TextBlock>
                             <ui:SymbolIcon Symbol="Notepad24" FontSize="{StaticResource BtnFontSize}"></ui:SymbolIcon>
                         </StackPanel>
                     </Button.Content>

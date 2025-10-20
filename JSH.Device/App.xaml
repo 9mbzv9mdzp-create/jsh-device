@@ -18,7 +18,7 @@
             <SolidColorBrush x:Key="BackColor"  Color="#FF0E2F8E"/> 
             <SolidColorBrush x:Key="TitileColor"  Color="White"/>
             <sys:Double x:Key="TitleFontSize">40</sys:Double>
-            <sys:Double x:Key="BtnFontSize">30</sys:Double>
+            <sys:Double x:Key="BtnFontSize">26</sys:Double>
             <sys:Double x:Key="HeadFontSize">24</sys:Double>
             <sys:Double x:Key="GlobalFontSize">14</sys:Double>
             <propertygird:ClassPropertyGirdFactory x:Key="ClassFactory"/> 

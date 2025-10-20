@@ -20,21 +20,21 @@ namespace JSH.Device.Configs.RobotConfig
         public SiemensConfig PLCConfig { get; set; }
         [Category("通信设置|PLC")]
         [DisplayName("PLC类型配置")]
-        [BindID]
+        //[BindID]
         public int PlcBindId { get; set; }
         [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器1通信配置")]
         public TCPClientConfig BatterycodeReaderConfig { get; set; }
         [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器1类型配置")]
-        [BindID]
+        //[BindID]
         public int BatterycodeReaderId { get; set; }
         [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器2通信配置")]
         public TCPClientConfig BatterycodeTwoReaderConfig { get; set; }
         [Category("通信设置|电芯读码器")]
         [DisplayName("电芯读码器2类型配置")]
-        [BindID]
+        //[BindID]
         public int BatterycodeTwoReaderId { get; set; }
 
         [Category("通信设置|读码器")]

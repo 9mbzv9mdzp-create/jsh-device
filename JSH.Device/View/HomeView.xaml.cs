@@ -27,12 +27,12 @@ namespace JSH.Device.View
     /// <summary>
     /// HomeView.xaml 的交互逻辑
     /// </summary>
-    public partial class HomeView : UserControl,IAutoInjectInstance
+    public partial class HomeView : VMControl,IAutoInjectInstance
     {
         public bool IsLoginClose = false;
         public bool ConfirmToClose = false;
         public HomeView()
-        {
+        { 
             InitializeComponent();
             var timeTick = new DispatcherTimer()
             {
@@ -62,7 +62,7 @@ namespace JSH.Device.View
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
             var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
-            if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
+            if (LoginMethodComboBox.SelectedIndex == 0 ? PwdLogin() : CardLogin())
             {
                 IsLogin = true;
                 var user = BaseDA.GetUser_suCardNum(cardstr);
@@ -101,17 +101,17 @@ namespace JSH.Device.View
         {
             if (AccountAndPwdLoginPanel == null || CardLoginPanel == null)
                 return;
-            var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
-            if (selectedMethod != null)
+            var selectedMethod = LoginMethodComboBox.SelectedIndex ;
+            if (selectedMethod >=0)
             {
-                switch (selectedMethod.Content.ToString())
+                switch (selectedMethod)
                 {
-                    case "账号密码":
+                    case 0:
                         AccountAndPwdLoginPanel.Visibility = Visibility.Visible;
                         CardLoginPanel.Visibility = Visibility.Collapsed;
                         BtnLogin.Visibility = Visibility.Visible;
                         break;
-                    case "刷卡":
+                    case 1:
                         AccountAndPwdLoginPanel.Visibility = Visibility.Collapsed;
                         CardLoginPanel.Visibility = Visibility.Visible;
                         BtnLogin.Visibility = Visibility.Collapsed;

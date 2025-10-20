@@ -43,12 +43,34 @@ namespace JSH.Device.Controls
     }
     public class SignalItem : ViewModelBase
     {
+        public SignalItem()
+        {
+
+            GlobalPara.LanguageManager.PropertyChanged += (s, e) =>
+            {
+                if (!string.IsNullOrWhiteSpace(key))
+                    Title = key;
+            };
+        }
+        private string key;
         private string title;
         private SymbolRegular symbol;
         private int status;
         private string svalue;
         public int Id { get; set; }
-        public string Title { get => title; set => SetProperty(ref title, value); }
+        public string Title
+        {
+            get => title; set
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    key = value;
+                    value = temp;
+                }
+                SetProperty(ref title, value);
+            }
+        }
         public SymbolRegular Symbol { get => symbol; set => SetProperty(ref symbol, value); }
         public string Value { get => svalue; set => SetProperty(ref svalue, value); }
         /// <summary>
@@ -144,6 +166,8 @@ namespace JSH.Device.Controls
           
             GlobalPara.EventManager.Subscribe(OnConfigChangedEventArgs.EventID, OnEvnet);
             GlobalPara.EventManager.Subscribe(OnOCVLoopImpSelfCheckEventArgs.EventID, OnEvnet);
+
+         
         }
 
    
@@ -159,7 +183,42 @@ namespace JSH.Device.Controls
         public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); } }
         protected CancellationTokenSource CTS { get; set; } = new CancellationTokenSource();
 
-        public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift, value); }
+        public Shifts CurrentShift
+        {
+            get => currentShift; set { SetProperty(ref currentShift, value);
+
+                 CurrentShiftStr = value.ToString();
+                ShiftStr = value.ToString();
+            }
+        }
+
+        public string CurrentShiftStr
+        {
+            get => currentShiftStr;
+            set 
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    value = temp;
+                }
+                currentShiftStr = value;
+                SetProperty(ref currentShiftStr, value);
+            }
+        }
+        public string ShiftStr
+        {
+            get => shiftStr;
+            set
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    value = temp;
+                }
+                SetProperty(ref shiftStr, value);
+            }
+        }
         public int DeviceId { get => deviceId; set => SetProperty(ref deviceId, value); }
         protected void BtnStop_Click(object sender, RoutedEventArgs e)
         {
@@ -510,6 +569,9 @@ namespace JSH.Device.Controls
 
         #region 读取报警
         private List<wcs_alarm_dic> Alarms;
+        private string currentShiftStr;
+        private string shiftStr;
+
         /// <summary>
         /// 读取PLC报警信息
         /// </summary>
