@@ -94,8 +94,9 @@ namespace JSH.Device.Tools.MQTT
         private MQTTConfig config;
         private readonly object _lock = new object();
         public event Action<DeviceSendType> OnDeviceSend;
-        public async Task<bool> StartClient()
+        public async Task<bool> StartClient(MQTTConfig mconfig)
         {
+            config = mconfig;
             if (config == null) throw new ArgumentNullException("config");
             string clientId = Guid.NewGuid().ToString();
             _cancellationTokenSource = new CancellationTokenSource();

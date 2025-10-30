@@ -15,6 +15,7 @@ using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.Kafka;
+using JSH.Device.Tools.MQTT;
 using JSH.Device.Tools.PropertyGird;
 using JSH.Device.Tools.ScannerBase;
 using Microsoft.Extensions.Logging;
@@ -237,6 +238,8 @@ namespace JSH.Device.View
         private bool OneTest = true;
 
         public float keya;
+
+        private MQTTDeviceAlarm mQTTDeviceAlarm = new MQTTDeviceAlarm();
         #endregion
         #region 属性
         /// <summary>
@@ -564,11 +567,12 @@ namespace JSH.Device.View
             SwitchboardCount = Config.SwitchboardCount;
             SetPage(TrayType);
             GetOffsets();
-            
+            _ = mQTTDeviceAlarm.StartClient(Config.QTTConfig);
             ShowMsg("自检成功！");
             return true;
         }
-
+ 
+         
         private bool checkIp()
         {
             var check = JsonHelper.ReadJson<ocvcheckConfig>(checkConfigPath, false);
@@ -626,6 +630,7 @@ namespace JSH.Device.View
             PCtoPLC.SetAllStatus(0);
             IsManual = false;
             cahceMsg.Clear();
+            mQTTDeviceAlarm.StopClient();
             ShowError("停止运行！");
             return true;
         }
@@ -773,6 +778,11 @@ namespace JSH.Device.View
             //mes.cfparam.user = Config.MessPara.User;
             //mes.cfparam.psw = Config.MessPara.Pwd;
             GetOffsets();
+            mQTTDeviceAlarm.Log += (s, e) =>
+            {
+                ShowMsg(e.Message);
+            };
+ 
         }
         #region 设备连接 
         private bool ConnectMeter(CommunicationBase comm, int signalId, string cmd)

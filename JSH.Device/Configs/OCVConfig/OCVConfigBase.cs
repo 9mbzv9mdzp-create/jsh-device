@@ -14,6 +14,7 @@ using BrowsableAttribute = PropertyTools.DataAnnotations.BrowsableAttribute;
 using DescriptionAttribute = PropertyTools.DataAnnotations.DescriptionAttribute;
 using PropertyTools.DataAnnotations;
 using JSH.Device.Tools.Kafka;
+using JSH.Device.Tools.MQTT;
 
 namespace JSH.Device.Configs.OCVConfig
 {
@@ -221,6 +222,10 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("通信设置|状态上传设置")]
         [DisplayName("状态上传设置")]
         public List<CStatusUploadConfig> CStatusUploadConfigs { get; set; } = new List<CStatusUploadConfig>();
+
+        [Category("通信设置|状态上传设置")]
+        [DisplayName("状态上传设置MQTT")]
+        public MQTTConfig QTTConfig { get; set; }
         #endregion
     }
 
