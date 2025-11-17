@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.View"
+             xmlns:local2="clr-namespace:JSH.Device"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
              xmlns:myc="clr-namespace:JSH.Device.Controls" 
              xmlns:sys="clr-namespace:System;assembly=mscorlib" 
@@ -173,7 +174,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     </Border>
                 </Grid>
                 <TabControl Grid.Row="2">
-                    <TabItem Header="生产统计">
+                    <TabItem Header="{Binding [生产统计],Source={x:Static local2:GlobalPara.LanguageManager}}">
                         <Grid Grid.Row="2" Margin="5">
                             <Image Grid.Row="2" Margin="5"  Source="/Resources/Component/3-框.png" Stretch="Fill" />
                             <Grid  VerticalAlignment="Center" HorizontalAlignment="Center">
