@@ -19,15 +19,15 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
     </Window.Resources>
-    <Grid>
-        <Grid.Background>
+    <Grid Background="{StaticResource BackColor}">
+        <!--<Grid.Background>
             <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
                 <GradientStop Color="#FF080F54"/>
                 <GradientStop Color="#FF124368" Offset="1"/>
             </LinearGradientBrush>
-        </Grid.Background>
+        </Grid.Background>-->
 
-        <Image Source="/Resources/BackgroudImage/背景27.jpg" Panel.ZIndex="-100"   Stretch="Fill" />
+        <!--<Image Source="/Resources/BackgroudImage/背景27.jpg" Panel.ZIndex="-100"   Stretch="Fill" />-->
 
         <!--<Image Source="/Resources/BackgroudImage/纹底05.png" Panel.ZIndex="-99"  Stretch="Uniform" />-->
         <Grid>
