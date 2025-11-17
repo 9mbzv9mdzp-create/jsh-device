@@ -106,6 +106,15 @@ namespace JSH.Device.Resources.Language {
         }
         
         /// <summary>
+        ///   查找类似 生产统计 的本地化字符串。
+        /// </summary>
+        internal static string 生产统计 {
+            get {
+                return ResourceManager.GetString("生产统计", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 用户ID 的本地化字符串。
         /// </summary>
         internal static string 用户ID {

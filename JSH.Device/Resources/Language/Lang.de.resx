@@ -159,4 +159,7 @@
   <data name="用户名" xml:space="preserve">
     <value>Benutzername</value>
   </data>
+  <data name="生产统计" xml:space="preserve">
+    <value>Produktionsstatistik!</value>
+  </data>
 </root>
