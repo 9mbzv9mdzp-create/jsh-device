@@ -2,11 +2,12 @@
 <wsdl:definitions xmlns:tns="http://celltest.ws.atlmes.com/" targetNamespace="http://celltest.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
     <xs:schema targetNamespace="http://celltest.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-      <xs:element name="baseResponse" type="tns:baseResponse" />
+      <xs:element name="dataCollectResultArrayData" type="tns:dataCollectResultArrayData" />
       <xs:element name="kmeCollect" type="tns:kmeCollect" />
       <xs:element name="kmeCollectResponse" type="tns:kmeCollectResponse" />
       <xs:element name="kmedianCollectRequest" type="tns:kmedianCollectRequest" />
       <xs:element name="kmedianCollectResponse" type="tns:kmedianCollectResponse" />
+      <xs:element name="miCommonResponse" type="tns:miCommonResponse" />
       <xs:complexType name="kmeCollect">
         <xs:sequence>
           <xs:element minOccurs="0" name="KmedianCollectRequest" type="tns:kmedianCollectRequest" />
@@ -31,15 +32,24 @@
       </xs:complexType>
       <xs:complexType name="kmedianCollectResponse">
         <xs:complexContent mixed="false">
-          <xs:extension base="tns:baseResponse">
-            <xs:sequence />
+          <xs:extension base="tns:miCommonResponse">
+            <xs:sequence>
+              <xs:element minOccurs="0" maxOccurs="unbounded" name="resultArray" type="tns:dataCollectResultArrayData" />
+            </xs:sequence>
           </xs:extension>
         </xs:complexContent>
       </xs:complexType>
-      <xs:complexType name="baseResponse">
+      <xs:complexType name="miCommonResponse">
         <xs:sequence>
           <xs:element minOccurs="0" name="code" type="xs:int" />
           <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="dataCollectResultArrayData">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="sfc" type="xs:string" />
+          <xs:element minOccurs="0" name="resultCode" type="xs:int" />
+          <xs:element minOccurs="0" name="errorMessage" type="xs:string" />
         </xs:sequence>
       </xs:complexType>
       <xs:simpleType name="ModeTrayMatrix">
@@ -76,7 +86,7 @@
   </wsdl:binding>
   <wsdl:service name="KmedianServiceService">
     <wsdl:port name="KmedianServicePort" binding="tns:KmedianServiceBinding">
-      <address location="http://scmes5p154.catlbattery.com:50400/atlmeswebservice/KmedianServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+      <address location="http://lymes1p071.catlbattery.com:50100/atlmeswebservice/KmedianServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

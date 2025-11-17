@@ -71,6 +71,7 @@ namespace JSH.Device
         }
         public string GenerateTime { get; set; }
         public string VersionNo { get; set; }
+        public bool GenerateTimeChanged { get => generateTimeChanged; set { generateTimeChanged = value; OnPropertyChanged(); } }
         public MainWindow()
         {
             InitializeComponent();
@@ -138,19 +139,36 @@ namespace JSH.Device
                     }
                 }
                 timeTick.Start();
+                TitleBar.Title = GlobalPara.Config.SystemName;
             };
             Closing += (s, e) =>
             {
-                var result = MessageBox.Show("请确认关闭", "确认", System.Windows.MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-                if (result != System.Windows.MessageBoxResult.OK)
+                var home = App.Resolve<HomeView>();
+                if(home == null)
                 {
-                    e.Cancel = true;
+                    return;
                 }
-            };
+                if (home.ConfirmToClose)
+                {
+                    return;
+                }
+                if(Nv.SelectedItem.TargetPageType == typeof(HomeView)
+                || MessageBox.Show(
+                    "请登录后关闭，点击确认跳转到登录页面！"
+                    , "确认"
+                    , System.Windows.MessageBoxButton.OKCancel
+                    , MessageBoxImage.Warning)== System.Windows.MessageBoxResult.OK)
+                {
+                    GlobalPara.ShowSnackbar("提示", $"登录后关闭程序！", true); 
+                    home.IsLoginClose = true;
+                    Nv.Navigate(typeof(HomeView));
+                }  
+                e.Cancel = true;
+            }; 
             instance = this;
         }
 
-        private void ProgramInfo()
+        public void ProgramInfo()
         {
             DiskInfo = new DiskInfo()
             {
@@ -161,6 +179,8 @@ namespace JSH.Device
             };
             GenerateTime = File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyyMMdd-HHmmss");
             VersionNo = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            //需要校准提示时放开 下面代码
+            //GenerateTimeChanged = GenerateTime != GlobalPara.Config.CacheGenerateTime;
         }
         private void MenuShow()
         {
@@ -188,6 +208,7 @@ namespace JSH.Device
         }
         private string time = "2999-12-12 21:21:59";
         private static MainWindow instance;
+        private bool generateTimeChanged;
 
         public string Time
         {

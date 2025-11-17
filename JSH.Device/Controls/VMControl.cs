@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Resources;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -39,6 +40,17 @@ namespace JSH.Device.Controls
     }
     public abstract class VMControl : UserControl, INotifyPropertyChanged, ILog
     {
+        public string this[string name]
+        {
+            get
+            {
+                if (name == null)
+                {
+                    throw new ArgumentNullException(nameof(name));
+                }
+                return GlobalPara.LanguageManager[name];
+            }
+        }
         public event PropertyChangedEventHandler PropertyChanged;
         public event Action<object, LogEventArgs> Log;
         #region 日志处理
@@ -69,6 +81,7 @@ namespace JSH.Device.Controls
                 OnPropertyChanged();
             }
         }
+
 
         protected void ShowMsg(string msg)
         {
@@ -117,6 +130,11 @@ namespace JSH.Device.Controls
             Loaded += (s, e) =>
             {
                PropertyTools.Wpf.RoleHelper.LoadRole(this);
+            };
+            GlobalPara.LanguageManager.PropertyChanged += (s, e) =>
+            {
+                // 通知所有绑定属性更新
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
             };
         }
         public ICommand BackCommand { get; set; } = new RelayCommand(Back);

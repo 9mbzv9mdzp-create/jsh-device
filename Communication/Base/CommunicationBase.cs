@@ -42,6 +42,10 @@ namespace Communication.Base
         /// 当前是否处于连接状态
         /// </summary>
         public virtual bool IsConnected { get; }
+        /// <summary>
+        /// 当前是否处于连接状态,通过tryping方式
+        /// </summary>
+        public virtual bool IsConnectIp { get; }
 
         protected Ping ping = new Ping();
         /// <summary>

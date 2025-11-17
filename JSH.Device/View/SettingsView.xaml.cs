@@ -89,6 +89,7 @@ namespace JSH.Device.View
         {
             if (!IsVisible)
             {
+                ((MainWindow)Application.Current.MainWindow).TitleBar.Title = systemConfig.SystemName;
                 GlobalPara.ShowSnackbar("提示", "保存成功，重启生效！", false);
                 changed = false;
             }

@@ -17,10 +17,10 @@ namespace ApiHandle.Models
      
      */
     public class UploadOCVData
-    { 
+    {
         private List<CollectData> datas;
 
-       public  MessPara Para { get; set; }
+        public MessPara Para { get; set; }
         public List<CollectData> Datas { get => datas; set => datas = value; }
     }
     public class MessPara
@@ -40,8 +40,8 @@ namespace ApiHandle.Models
         public string Tray_code { get => tray_code; set => tray_code = value; }
         public string OperationRevision { get => operationRevision; set => operationRevision = value; }
         public string Resource { get => resource; set => resource = value; }
-        public string ActivityID { get => activityID; set => activityID = value; } 
-        public string User { get => user; set => user = value; } 
+        public string ActivityID { get => activityID; set => activityID = value; }
+        public string User { get => user; set => user = value; }
         public string Pwd { get => pwd; set => pwd = value; }
     }
     public class CollectData

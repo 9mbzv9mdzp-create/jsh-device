@@ -23,7 +23,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9037.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Web.Services.WebServiceBindingAttribute(Name="MiDataCollectForProcessLotForEachServiceBinding", Namespace="http://machineintegration.ws.atlmes.com/")]
@@ -36,7 +36,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
         
         /// <remarks/>
         public MiDataCollectForProcessLotForEachServiceService() {
-            this.Url = global::ApiHandle.Properties.Settings.Default.ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcessLotForEachServiceService;
+            this.Url = global::ApiHandle.Properties.Settings.Default.ApiHandle_MiDataCollectForProcessLotForEachService_MiDataCollectForProcessLotForEachServiceService;
             if ((this.IsLocalFileSystemWebService(this.Url) == true)) {
                 this.UseDefaultCredentials = true;
                 this.useDefaultCredentialsSetExplicitly = false;
@@ -123,7 +123,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -145,7 +145,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -173,6 +173,8 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
         private ModeProcessSfc modeProcessSfcField;
         
         private dataCollectSfcParametricData[] sfcArrayField;
+        
+        private string checkSFCStatusField;
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
@@ -294,10 +296,21 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
                 this.sfcArrayField = value;
             }
         }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        public string checkSFCStatus {
+            get {
+                return this.checkSFCStatusField;
+            }
+            set {
+                this.checkSFCStatusField = value;
+            }
+        }
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://machineintegration.ws.atlmes.com/")]
     public enum ModeProcessSfc {
@@ -313,10 +326,16 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
         
         /// <remarks/>
         MODE_PASS_SFC_POST_DC,
+        
+        /// <remarks/>
+        MODE_REMOVE_PROCESSLOT_COMPLETE_SFC_POST_DC,
+        
+        /// <remarks/>
+        MODE_START_SFC_PRE_DC_SFC_COMPLETE,
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -390,7 +409,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -438,7 +457,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.sap.com/me/datacollection")]
     public enum ParameterDataType {
@@ -457,7 +476,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -519,7 +538,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     
     /// <remarks/>
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(dataCollectForProcessLotForEachResponse))]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -567,7 +586,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -589,7 +608,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -611,7 +630,7 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9037.0")]
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
@@ -646,11 +665,11 @@ namespace ApiHandle.MiDataCollectForProcessLotForEachService {
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9037.0")]
     public delegate void miDataCollectForProcessLotForEachCompletedEventHandler(object sender, miDataCollectForProcessLotForEachCompletedEventArgs e);
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9037.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     public partial class miDataCollectForProcessLotForEachCompletedEventArgs : System.ComponentModel.AsyncCompletedEventArgs {

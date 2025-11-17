@@ -20,17 +20,19 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using static JSH.Device.GlobalPara;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace JSH.Device.View
 {
     /// <summary>
     /// HomeView.xaml 的交互逻辑
     /// </summary>
-    public partial class HomeView : UserControl,IAutoInjectInstance
+    public partial class HomeView : VMControl,IAutoInjectInstance
     {
-       
+        public bool IsLoginClose = false;
+        public bool ConfirmToClose = false;
         public HomeView()
-        {
+        { 
             InitializeComponent();
             var timeTick = new DispatcherTimer()
             {
@@ -50,13 +52,17 @@ namespace JSH.Device.View
                 if (LoginMethodComboBox.SelectedIndex == 1)
                     CardNum.Focus();
             };
+            Unloaded += (s, e) =>
+            {
+                IsLoginClose = false;
+            };
            
         }
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
             var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
-            if (selectedMethod.Content.ToString() == "账号密码" ? PwdLogin() : CardLogin())
+            if (LoginMethodComboBox.SelectedIndex == 0 ? PwdLogin() : CardLogin())
             {
                 IsLogin = true;
                 var user = BaseDA.GetUser_suCardNum(cardstr);
@@ -79,6 +85,14 @@ namespace JSH.Device.View
                 }
                
                 GlobalPara.ShowSnackbar("提示", $"{(LoginMethodComboBox.SelectedValue as ComboBoxItem).Content}-->{role.srBriefIntroduction}:{user.suName} 卡号:{user.suCardNum} 登录成功", true);
+                if (IsLoginClose)
+                {
+                    ConfirmToClose = true;
+                    GlobalPara.ShowSnackbar("提示", $"[{user.suName}][{user.suCardNum}]关闭程序成功！", true);
+                    mainWindow.Close();
+                    Application.Current.Shutdown();
+                    return;
+                }
                 NavigateView?.Invoke(CachePageTag);
                 OnLogin?.Invoke(true);
             }
@@ -87,17 +101,17 @@ namespace JSH.Device.View
         {
             if (AccountAndPwdLoginPanel == null || CardLoginPanel == null)
                 return;
-            var selectedMethod = LoginMethodComboBox.SelectedItem as ComboBoxItem;
-            if (selectedMethod != null)
+            var selectedMethod = LoginMethodComboBox.SelectedIndex ;
+            if (selectedMethod >=0)
             {
-                switch (selectedMethod.Content.ToString())
+                switch (selectedMethod)
                 {
-                    case "账号密码":
+                    case 0:
                         AccountAndPwdLoginPanel.Visibility = Visibility.Visible;
                         CardLoginPanel.Visibility = Visibility.Collapsed;
                         BtnLogin.Visibility = Visibility.Visible;
                         break;
-                    case "刷卡":
+                    case 1:
                         AccountAndPwdLoginPanel.Visibility = Visibility.Collapsed;
                         CardLoginPanel.Visibility = Visibility.Visible;
                         BtnLogin.Visibility = Visibility.Collapsed;

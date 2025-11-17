@@ -24,6 +24,7 @@ using Fleck;
 using Utility;
 using System.Diagnostics;
 using Helper;
+using ApiHandle;
 
 namespace JSH.Device
 {
@@ -97,14 +98,29 @@ namespace JSH.Device
 
 
             //获取进程名称 如果存在与当前进程名称一样说明程序已经在运行
-            var moduleName = System.Diagnostics.Process.GetCurrentProcess().MainModule.ModuleName;
-            var processname = System.IO.Path.GetFileNameWithoutExtension(moduleName);
-            Process[] processes = Process.GetProcessesByName(processname);
-            if (processes.Length > 1)
+            var current = Process.GetCurrentProcess();
+            var processes = Process.GetProcessesByName(current.ProcessName); 
+            var other = processes.Where(p => p.Id != current.Id).ToList(); 
+            if (other.Count > 0)
             {
-                MessageBox.Show("程序已经在运行。", "提示");
-                Application.Current.Shutdown();
-                return;
+                var result = MessageBox.Show("程序已经在运行。点击是强制关闭正在运行的程序！点击否退出。", "提示", MessageBoxButton.YesNo);
+                if (result == MessageBoxResult.No)
+                {
+                    Application.Current.Shutdown();
+                    return;
+                }
+                else
+                {
+                    // 关闭所有其它进程实例
+                    foreach (var p in other)
+                    {
+                        try
+                        {
+                            p.Kill();
+                        }
+                        catch { /* 可以记录日志 */ }
+                    }
+                }
             }
 
             this.DispatcherUnhandledException += App_DispatcherUnhandledException;

@@ -159,7 +159,154 @@
   <data name="用户名" xml:space="preserve">
     <value>Benutzername</value>
   </data>
+  <data name="win_title" xml:space="preserve">
+    <value>JSH Host Computer Control System</value>
+  </data>
+  <data name="数据库|数据库配置" xml:space="preserve">
+    <value>Datenbank | Datenbankkonfiguration</value>
+  </data>
+  <data name="数据库类型" xml:space="preserve">
+    <value>Datenbanktyp</value>
+  </data>
+  <data name="IP地址" xml:space="preserve">
+    <value>IP -Adresse</value>
+  </data>
+  <data name="实例名" xml:space="preserve">
+    <value>Instanzname</value>
+  </data>
+  <data name="端口" xml:space="preserve">
+    <value>Hafen</value>
+  </data>
+  <data name="密码" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="GenerateTime" xml:space="preserve">
+    <value>Generationszeit</value>
+  </data>
+  <data name="AvailableSpace" xml:space="preserve">
+    <value>Verfügb</value>
+  </data>
+  <data name="DatabaseUsage" xml:space="preserve">
+    <value>Datenbank belegt</value>
+  </data>
+  <data name="VersionNo" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TotalSpace" xml:space="preserve">
+    <value>Festplattenspeicher</value>
+  </data>
+  <data name="UsedSpace" xml:space="preserve">
+    <value>Bereits verwendet</value>
+  </data>
+  <data name="注销" xml:space="preserve">
+    <value>Abmelden</value>
+  </data>
+  <data name="搜索" xml:space="preserve">
+    <value>Durchsuchung</value>
+  </data>
+  <data name="流程消息提示" xml:space="preserve">
+    <value>Verarbeitungsnachricht Eingabeaufforderung</value>
+  </data>
+  <data name="流程错误提示" xml:space="preserve">
+    <value>Prozessfehleraufforderung</value>
+  </data>
   <data name="生产统计" xml:space="preserve">
-    <value>Produktionsstatistik!</value>
+    <value>Produktionsstatistik</value>
+  </data>
+  <data name="PLC报警信息" xml:space="preserve">
+    <value>SPS -Alarminformationen</value>
+  </data>
+  <data name="日志" xml:space="preserve">
+    <value>Protokoll</value>
+  </data>
+  <data name="数据" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="托盘条码:" xml:space="preserve">
+    <value>Palettenbarcode:</value>
+  </data>
+  <data name="重扫" xml:space="preserve">
+    <value>Erneut scannen</value>
+  </data>
+  <data name="清除" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="机器人夹爪" xml:space="preserve">
+    <value>Roboterklaue</value>
+  </data>
+  <data name="复测盘" xml:space="preserve">
+    <value>Wiederholungsdisk</value>
+  </data>
+  <data name="拆盘1" xml:space="preserve">
+    <value>Demontage 1</value>
+  </data>
+  <data name="拆盘2" xml:space="preserve">
+    <value>Demontage 2</value>
+  </data>
+  <data name="OK拉带" xml:space="preserve">
+    <value>Ok Ziehgürtel</value>
+  </data>
+  <data name="OK缓存位" xml:space="preserve">
+    <value>OK Cache -Bit</value>
+  </data>
+  <data name="复测缓存位" xml:space="preserve">
+    <value>Retest Cache Bits</value>
+  </data>
+  <data name="E99拉带" xml:space="preserve">
+    <value>E99 Ziehgürtel</value>
+  </data>
+  <data name="NG拉带" xml:space="preserve">
+    <value>Ng Zugband</value>
+  </data>
+  <data name="上位机启动" xml:space="preserve">
+    <value>Der obere Computer beginnt</value>
+  </data>
+  <data name="托盘扫码完成" xml:space="preserve">
+    <value>Scannen Sie den Tablettcode, um sie zu vervollständigen</value>
+  </data>
+  <data name="电芯扫码完成" xml:space="preserve">
+    <value>Der Batteriezellen -Scancode ist abgeschlossen</value>
+  </data>
+  <data name="允许上爪" xml:space="preserve">
+    <value>Krallen zulassen</value>
+  </data>
+  <data name="允许下爪" xml:space="preserve">
+    <value>Niedrigere Krallen zulassen</value>
+  </data>
+  <data name="自动" xml:space="preserve">
+    <value>automatisch</value>
+  </data>
+  <data name="报警" xml:space="preserve">
+    <value>Rufen Sie die Polizei</value>
+  </data>
+  <data name="上爪1" xml:space="preserve">
+    <value>Oberklaue 1</value>
+  </data>
+  <data name="下爪1" xml:space="preserve">
+    <value>Untere Klaue 1</value>
+  </data>
+  <data name="上爪2" xml:space="preserve">
+    <value>Oberklaue 2</value>
+  </data>
+  <data name="下爪2" xml:space="preserve">
+    <value>Untere Klaue 2</value>
+  </data>
+  <data name="托盘1请求扫码" xml:space="preserve">
+    <value>Palette 1 Anforderungscode -Scan</value>
+  </data>
+  <data name="托盘1拆盘完成" xml:space="preserve">
+    <value>Palette 1 wird entfernt und abgeschlossen</value>
+  </data>
+  <data name="托盘2请求扫码" xml:space="preserve">
+    <value>Palette 2 Anforderungscode -Scan</value>
+  </data>
+  <data name="托盘2拆盘完成" xml:space="preserve">
+    <value>Palette 2 wird entfernt und abgeschlossen</value>
+  </data>
+  <data name="复测盘请求扫码" xml:space="preserve">
+    <value>Testen Sie den Scanningcode für Festplattenanforderungs-Scan-</value>
+  </data>
+  <data name="复测盘组盘完成" xml:space="preserve">
+    <value>Die RE-Test-Disk-Gruppierung ist abgeschlossen</value>
   </data>
 </root>

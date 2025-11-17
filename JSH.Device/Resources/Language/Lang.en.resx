@@ -159,7 +159,223 @@
   <data name="用户名" xml:space="preserve">
     <value>username</value>
   </data>
+  <data name="win_title" xml:space="preserve">
+    <value>JSH Host Computer Control System</value>
+  </data>
+  <data name="数据库|数据库配置" xml:space="preserve">
+    <value>Database | Database Configuration</value>
+  </data>
+  <data name="数据库类型" xml:space="preserve">
+    <value>Database Type</value>
+  </data>
+  <data name="IP地址" xml:space="preserve">
+    <value>IP address</value>
+  </data>
+  <data name="实例名" xml:space="preserve">
+    <value>Instance name</value>
+  </data>
+  <data name="端口" xml:space="preserve">
+    <value>port</value>
+  </data>
+  <data name="密码" xml:space="preserve">
+    <value>password</value>
+  </data>
+  <data name="GenerateTime" xml:space="preserve">
+    <value>Generation time</value>
+  </data>
+  <data name="搜索" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="VersionNo" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TotalSpace" xml:space="preserve">
+    <value>Disk space</value>
+  </data>
+  <data name="UsedSpace" xml:space="preserve">
+    <value>Already used</value>
+  </data>
+  <data name="AvailableSpace" xml:space="preserve">
+    <value>Usable</value>
+  </data>
+  <data name="DatabaseUsage" xml:space="preserve">
+    <value>Database usage</value>
+  </data>
+  <data name="注销" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="流程消息提示" xml:space="preserve">
+    <value>Process message prompt</value>
+  </data>
+  <data name="流程错误提示" xml:space="preserve">
+    <value>Process error prompt</value>
+  </data>
   <data name="生产统计" xml:space="preserve">
-    <value>Production statistics!</value>
+    <value>Production Statistics</value>
+  </data>
+  <data name="PLC报警信息" xml:space="preserve">
+    <value>PLC alarm information</value>
+  </data>
+  <data name="日志" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="数据" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="托盘条码:" xml:space="preserve">
+    <value>Pallet barcode:</value>
+  </data>
+  <data name="重扫" xml:space="preserve">
+    <value>Scan again</value>
+  </data>
+  <data name="清除" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="机器人夹爪" xml:space="preserve">
+    <value>Robot claw</value>
+  </data>
+  <data name="复测盘" xml:space="preserve">
+    <value>Retest disk</value>
+  </data>
+  <data name="拆盘1" xml:space="preserve">
+    <value>Disassembly 1</value>
+  </data>
+  <data name="拆盘2" xml:space="preserve">
+    <value>Disassembly 2</value>
+  </data>
+  <data name="OK拉带" xml:space="preserve">
+    <value>OK pull belt</value>
+  </data>
+  <data name="OK缓存位" xml:space="preserve">
+    <value>OK cache bit</value>
+  </data>
+  <data name="复测缓存位" xml:space="preserve">
+    <value>Retest cache bits</value>
+  </data>
+  <data name="E99拉带" xml:space="preserve">
+    <value>E99 pull belt</value>
+  </data>
+  <data name="NG拉带" xml:space="preserve">
+    <value>NG pull belt</value>
+  </data>
+  <data name="上位机启动" xml:space="preserve">
+    <value>The upper computer starts</value>
+  </data>
+  <data name="托盘扫码完成" xml:space="preserve">
+    <value>Scan the tray code to complete</value>
+  </data>
+  <data name="电芯扫码完成" xml:space="preserve">
+    <value>The battery cell scan code is completed</value>
+  </data>
+  <data name="允许上爪" xml:space="preserve">
+    <value>Allow claws</value>
+  </data>
+  <data name="允许下爪" xml:space="preserve">
+    <value>Allow lower claws</value>
+  </data>
+  <data name="自动" xml:space="preserve">
+    <value>automatic</value>
+  </data>
+  <data name="报警" xml:space="preserve">
+    <value>Call the police</value>
+  </data>
+  <data name="上爪1" xml:space="preserve">
+    <value>Upper claw 1</value>
+  </data>
+  <data name="下爪1" xml:space="preserve">
+    <value>Lower claw 1</value>
+  </data>
+  <data name="上爪2" xml:space="preserve">
+    <value>Upper claw 2</value>
+  </data>
+  <data name="下爪2" xml:space="preserve">
+    <value>Lower claw 2</value>
+  </data>
+  <data name="托盘1请求扫码" xml:space="preserve">
+    <value>Pallet 1 request code scan</value>
+  </data>
+  <data name="托盘1拆盘完成" xml:space="preserve">
+    <value>Pallet 1 is removed and completed</value>
+  </data>
+  <data name="托盘2请求扫码" xml:space="preserve">
+    <value>Pallet 2 request code scan</value>
+  </data>
+  <data name="托盘2拆盘完成" xml:space="preserve">
+    <value>Pallet 2 is removed and completed</value>
+  </data>
+  <data name="复测盘请求扫码" xml:space="preserve">
+    <value>Re-test disk request scanning code</value>
+  </data>
+  <data name="复测盘组盘完成" xml:space="preserve">
+    <value>Re-test disk grouping is completed</value>
+  </data>
+  <data name="CurrentShiftStr" xml:space="preserve">
+    <value>Shift:</value>
+  </data>
+  <data name="白班" xml:space="preserve">
+    <value>DayShift</value>
+  </data>
+  <data name="夜班" xml:space="preserve">
+    <value>NightShift</value>
+  </data>
+  <data name="PLC-&gt;PC 信号" xml:space="preserve">
+    <value>PLC to PC signal</value>
+  </data>
+  <data name="PC-&gt;PLC 信号" xml:space="preserve">
+    <value>PC to PLC signal</value>
+  </data>
+  <data name="生产数量:" xml:space="preserve">
+    <value>Production quantity:</value>
+  </data>
+  <data name="不良数量:" xml:space="preserve">
+    <value>Defective quantity:</value>
+  </data>
+  <data name="运行时长:" xml:space="preserve">
+    <value>Running duration:</value>
+  </data>
+  <data name="近一分钟生产数量" xml:space="preserve">
+    <value>Production quantity in the last minute</value>
+  </data>
+  <data name="组盘1" xml:space="preserve">
+    <value>Grouping tray 1</value>
+  </data>
+  <data name="组盘2" xml:space="preserve">
+    <value>Grouping tray 2</value>
+  </data>
+  <data name="电芯扫码位" xml:space="preserve">
+    <value>Battery cell scanning position</value>
+  </data>
+  <data name="抓取位" xml:space="preserve">
+    <value>Grasping position</value>
+  </data>
+  <data name="登 录" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="密 码:" xml:space="preserve">
+    <value>Password:</value>
+  </data>
+  <data name="账 号:" xml:space="preserve">
+    <value>Account:</value>
+  </data>
+  <data name="登录方式:" xml:space="preserve">
+    <value>Login method:</value>
+  </data>
+  <data name="账号密码" xml:space="preserve">
+    <value>Account password</value>
+  </data>
+  <data name="刷卡" xml:space="preserve">
+    <value>Swipe the card</value>
+  </data>
+  <data name="卡 号: " xml:space="preserve">
+    <value>Card Number:</value>
+  </data>
+  <data name="拆盘机器人" xml:space="preserve">
+    <value>Disassembly Robot</value>
+  </data>
+  <data name="组盘机器人" xml:space="preserve">
+    <value>Grouping Robot</value>
+  </data>
+  <data name="设置" xml:space="preserve">
+    <value>Setting</value>
   </data>
 </root>

@@ -1,9 +1,12 @@
 ﻿using Communication;
 using Communication.Base;
 using Communication.Configs;
-using DataBase.Entity; 
+using DataBase.Entity;
+using DocumentFormat.OpenXml;
 using JSH.Device.Configs;
+using JSH.Device.SysEventArgs;
 using JSH.Device.Tools.Helper.Models;
+using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.ScannerBase;
 using System;
 using System.Collections.Generic;
@@ -16,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Utility;
+using Utility.Event;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
 using static JSH.Device.View.HandleOVCView;
@@ -39,12 +43,34 @@ namespace JSH.Device.Controls
     }
     public class SignalItem : ViewModelBase
     {
+        public SignalItem()
+        {
+
+            GlobalPara.LanguageManager.PropertyChanged += (s, e) =>
+            {
+                if (!string.IsNullOrWhiteSpace(key))
+                    Title = key;
+            };
+        }
+        private string key;
         private string title;
         private SymbolRegular symbol;
         private int status;
         private string svalue;
         public int Id { get; set; }
-        public string Title { get => title; set => SetProperty(ref title, value); }
+        public string Title
+        {
+            get => title; set
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    key = value;
+                    value = temp;
+                }
+                SetProperty(ref title, value);
+            }
+        }
         public SymbolRegular Symbol { get => symbol; set => SetProperty(ref symbol, value); }
         public string Value { get => svalue; set => SetProperty(ref svalue, value); }
         /// <summary>
@@ -104,7 +130,6 @@ namespace JSH.Device.Controls
 
                 }
             });
-
             Task.Run(async () =>
             {
                 while (true)
@@ -112,7 +137,7 @@ namespace JSH.Device.Controls
                     try
                     {
                         UploadWCS();
-                        await Task.Delay(1000);
+                        await Task.Delay(3000);
                     }
                     catch (Exception ex)
                     {
@@ -121,8 +146,31 @@ namespace JSH.Device.Controls
                     }
                 }
             });
+            Task.Run(async () =>
+            {
+                while (true)
+                {
+                    try
+                    {
+                        BackWorkYield();
+                        await Task.Delay(5000);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowError($"读取数据优率处理错误:{ex.GetExceptionString()}");
+                        await Task.Delay(5000);
+                    }
+                }
+            });
 
+          
+            GlobalPara.EventManager.Subscribe(OnConfigChangedEventArgs.EventID, OnEvnet);
+            GlobalPara.EventManager.Subscribe(OnOCVLoopImpSelfCheckEventArgs.EventID, OnEvnet);
+
+         
         }
+
+   
 
 
 
@@ -135,7 +183,42 @@ namespace JSH.Device.Controls
         public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); } }
         protected CancellationTokenSource CTS { get; set; } = new CancellationTokenSource();
 
-        public Shifts CurrentShift { get => currentShift; set => SetProperty(ref currentShift, value); }
+        public Shifts CurrentShift
+        {
+            get => currentShift; set { SetProperty(ref currentShift, value);
+
+                 CurrentShiftStr = value.ToString();
+                ShiftStr = value.ToString();
+            }
+        }
+
+        public string CurrentShiftStr
+        {
+            get => currentShiftStr;
+            set 
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    value = temp;
+                }
+                currentShiftStr = value;
+                SetProperty(ref currentShiftStr, value);
+            }
+        }
+        public string ShiftStr
+        {
+            get => shiftStr;
+            set
+            {
+                var temp = GlobalPara.LanguageManager[value];
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    value = temp;
+                }
+                SetProperty(ref shiftStr, value);
+            }
+        }
         public int DeviceId { get => deviceId; set => SetProperty(ref deviceId, value); }
         protected void BtnStop_Click(object sender, RoutedEventArgs e)
         {
@@ -170,11 +253,11 @@ namespace JSH.Device.Controls
                 while (!token.IsCancellationRequested)
                 {
                     try
-                    { 
-                            Run();
-                            UpdateProductionInfo();
-                            ClearProductionH();
-                            await Task.Delay(800, token); 
+                    {
+                        Run();
+                        UpdateProductionInfo();
+                        ClearProductionH();
+                        await Task.Delay(800, token);
                     }
                     catch (SqlSugar.SqlSugarException) { }
                     catch (OperationCanceledException) { }
@@ -229,7 +312,6 @@ namespace JSH.Device.Controls
         public double GoodCount { get => goodCount; set => SetProperty(ref goodCount, value); }
         public double BadCount { get => badCount; set => SetProperty(ref badCount, value); }
         public int LastDayCount { get => lastDayCount; set => SetProperty(ref lastDayCount, value); }
-
         public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
         protected abstract bool SelfCheck();
         protected abstract bool Stop();
@@ -294,8 +376,8 @@ namespace JSH.Device.Controls
 
             {
                 var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
-                var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
-                var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 3);
+                var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 1);
+                var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
                 var ppm = GlobalPara.BaseDA.GetLastMinDevicePPMById(DeviceId, 1);
                 PPM = ppm;
                 GoodCount = good;
@@ -328,6 +410,75 @@ namespace JSH.Device.Controls
                 return false;
             }
         }
+        #region kfk数据上传
+
+        readonly List<UploadHandle> UploadHandles = new List<UploadHandle>();
+
+        private void OnEvnet(object sender, BaseEventArgs e)
+        { 
+            //获取所有使用触发上传的配置
+            var ubt = UploadHandles.Where(a => a.CsConfig.UploadByTrigger).ToList();
+            foreach (var handle in ubt)
+            {
+                //判断触发的名称 与事件产生的名称一致
+                if (!string.IsNullOrWhiteSpace(handle.CsConfig.TriggerName)
+                    && handle.CsConfig.TriggerName.Split('_')[1] == e.GetType().FullName)
+                { 
+                    handle.Send(handle.CsConfig.TopicType, new CcsData()
+                    {
+                        time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                        site = handle.CsConfig.site,
+                        line = handle.CsConfig.line,
+                        deviceCode = handle.CsConfig.deviceCode,
+                        processCode = handle.CsConfig.processCode,
+                        deviceData = GetDeviceData(e)
+                    }); 
+                }
+            } 
+        }
+        private object GetDeviceData(BaseEventArgs e)
+        {
+            if(e is OnConfigChangedEventArgs args)
+            {
+                return args.ConfigData.ToDeviceDataByObject();//这里需要替换成实际需要传给监控系统的配置数据
+            }
+
+            else if(e is OnOCVLoopImpSelfCheckEventArgs args2)
+            {
+                return args2.TestData.ToDeviceDataByObject();//这里需要替换成实际需要传给监控系统的配置数据
+            }
+            return string.Empty;
+        }
+        protected void LoadUploadStatus(List<CStatusUploadConfig> configs)
+        {
+            foreach (var item in UploadHandles)
+            {
+                item.ShutDown();
+            }
+            UploadHandles.Clear();
+            foreach (var config in configs)
+            {
+                if (!config.Enable) continue;
+                UploadHandle up = new UploadHandle(config);
+                up.GetUploadData += Up_GetUploadData;
+                //up.Kafka.Log +=  需要的话 这里注册内部日志 打出卡夫卡的日志
+                UploadHandles.Add(up);
+            }
+        }  
+        protected virtual CcsData Up_GetUploadData(CStatusUploadConfig type)
+        {
+            CcsData cd = new CcsData
+            {
+                time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                site = type.site,
+                line = type.line,
+                deviceCode = type.deviceCode,
+                processCode = type.processCode
+            }; 
+            return cd;
+        }
+
+        #endregion
         /// <summary>
         /// 上传设备信息
         /// </summary>
@@ -410,9 +561,17 @@ namespace JSH.Device.Controls
         /// 间隔1秒执行一次
         /// </summary>
         protected virtual void BackWorkT() { }
+        /// <summary>
+        /// 后台线程读取优率
+        /// 间隔5秒执行一次
+        /// </summary>
+        protected virtual void BackWorkYield() { }
 
         #region 读取报警
         private List<wcs_alarm_dic> Alarms;
+        private string currentShiftStr;
+        private string shiftStr;
+
         /// <summary>
         /// 读取PLC报警信息
         /// </summary>
@@ -426,13 +585,13 @@ namespace JSH.Device.Controls
             }
 
             if (dics == null || dics.Count == 0) { return; }
-            ushort bytelength = (1440 + 7) / 8;
-            var reader1 = commPLC.Read(new ReadFormat() { Address = "DB21.0", Length = bytelength, TypeCode = AddressType.Byte });
+            ushort bytelength =(ushort)((dics.Count + 7) / 8);
+            var reader1 = commPLC.Read(new ReadFormat() { Address = "DB150.64", Length = bytelength, TypeCode = AddressType.Byte });
             if (reader1.IsSuccess)
             {
-                byte[] data = (byte[])reader1.Results;
-                bool[] boolArray = new bool[1440];
-                for (int i = 0; i < 1440; i++)
+                byte[] data = reader1.Results.OfType<byte>().ToArray();
+                bool[] boolArray = new bool[dics.Count];
+                for (int i = 0; i < dics.Count; i++)
                 {
                     boolArray[i] = (data[i / 8] & (1 << (i % 8))) != 0;
                     if (boolArray[i])
@@ -573,7 +732,6 @@ namespace JSH.Device.Controls
             if (item != null)
             {
                 item.Status = status == 1 ? 1 : 0;
-
             }
         }
 

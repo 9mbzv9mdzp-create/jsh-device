@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.ComponentModel;
 using System.Collections.Generic; 
 using System.ComponentModel.DataAnnotations;
@@ -8,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using JSH.Device.View.InternalView;
 namespace JSH.Device.Configs
+
 {
     public abstract class ConfigBase
     {
@@ -28,7 +30,10 @@ namespace JSH.Device.Configs
         public string LineCode { get; set; } = "LXSSS001";
         [Category("基础设置|界面显示")]
         [DisplayName("设备类型")]
-        public string DeviceType { get; set; } = "LXSSS001";
+        public string DeviceType { get; set; } = "TSOCV1";
+        [Category("基础设置|界面显示")]
+        [DisplayName("资源号")]
+        public string Resource { get; set; } = "TSOCV1";
         [Category("生产设置|班次")]
         [DisplayName("当前班次 ")]
         [ReadOnly(true)] 
@@ -45,7 +50,7 @@ namespace JSH.Device.Configs
         [Browsable(false )] 
         public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
 
-        public  void OpenDataTable(Type type)
+        public void OpenDataTable(Type type)
         {
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {

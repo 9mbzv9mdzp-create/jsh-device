@@ -2,9 +2,6 @@
 <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="ApiHandle.Properties" GeneratedClassName="Settings">
   <Profiles />
   <Settings>
-    <Setting Name="ApiHandle_CellTestIntegrationServiceService_CellTestIntegrationServiceService" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CellTestIntegrationServiceService</Value>
-    </Setting>
     <Setting Name="ApiHandle_CtiCompleteProcessLotForEachServiceService_CtiCompleteProcessLotForEachServiceService" Type="(Web Service URL)" Scope="Application">
       <Value Profile="(Default)">http://ndmes3p032.catlbattery.com:50300/atlmeswebservice/CtiCompleteProcessLotForEachServiceService</Value>
     </Setting>
@@ -23,9 +20,6 @@
     <Setting Name="ApiHandle_MiCheckSFCStatusExServiceService_MiCheckSFCStatusExServiceService" Type="(Web Service URL)" Scope="Application">
       <Value Profile="(Default)">http://ndmes3p022.catlbattery.com:50100/atlmeswebservice/MiCheckSFCStatusExServiceService</Value>
     </Setting>
-    <Setting Name="ApiHandle_MiDataCollectForProcessLotForEachServiceService_MiDataCollectForProcessLotForEachServiceService" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://ndmes3p022.catlbattery.com:50100/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService</Value>
-    </Setting>
     <Setting Name="ApiHandle_MiPassSfcServiceService_MiPassSfcServiceService" Type="(Web Service URL)" Scope="Application">
       <Value Profile="(Default)">http://ly7mesp211.catlbattery.com:50100/atlmeswebservice/MiPassSfcServiceService</Value>
     </Setting>
@@ -38,11 +32,20 @@
     <Setting Name="ApiHandle_MiCheckProcessLotService_MiCheckProcessLotServiceService" Type="(Web Service URL)" Scope="Application">
       <Value Profile="(Default)">http://ndmes3p031.catlbattery.com:50200/atlmeswebservice/MiCheckProcessLotServiceService</Value>
     </Setting>
-    <Setting Name="ApiHandle_KmedianService_KmedianServiceService" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://scmes5p154.catlbattery.com:50400/atlmeswebservice/KmedianServiceService</Value>
+    <Setting Name="ApiHandle_CellTestIntegrationService_CellTestIntegrationServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://lymes1p071.catlbattery.com:50100/atlmeswebservice/CellTestIntegrationServiceService</Value>
+    </Setting>
+    <Setting Name="ApiHandle_MiDataCollectForProcessLotForEachService_MiDataCollectForProcessLotForEachServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://lymes1p076.catlbattery.com:50600/atlmeswebservice/MiDataCollectForProcessLotForEachServiceService</Value>
     </Setting>
     <Setting Name="ApiHandle_DataCollectForResourceFAIService_DataCollectForResourceFAIServiceService" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://scmes5p151.catlbattery.com:50100/atlmeswebservice/DataCollectForResourceFAIServiceService</Value>
+      <Value Profile="(Default)">http://lymes1p075.catlbattery.com:50500/atlmeswebservice/DataCollectForResourceFAIServiceService</Value>
+    </Setting>
+    <Setting Name="ApiHandle_KmedianService_KmedianServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://lymes1p071.catlbattery.com:50100/atlmeswebservice/KmedianServiceService</Value>
+    </Setting>
+    <Setting Name="ApiHandle_DataCollectForResourceInspectTaskService_DataCollectForResourceInspectTaskServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://lymes1p075.catlbattery.com:50500/atlmeswebservice/DataCollectForResourceInspectTaskServiceService</Value>
     </Setting>
   </Settings>
 </SettingsFile>

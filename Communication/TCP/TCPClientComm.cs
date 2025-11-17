@@ -2,6 +2,7 @@
 using Communication.DataAnnotations;
 using System;
 using System.Net.Http;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text; 
 
@@ -19,6 +20,9 @@ namespace Communication.TCP
         /// 
         /// </summary>
         public event Action<object,object> OnAsyncReceivedData;
+        private int PingTimeout => 5000;
+        private object _pingLock = new object();
+
         /// <summary>
         /// 使用异步
         /// <para>当为true之后，在连接之后则会自动监听来自服务端的回复，使用<see cref="OnAsyncReceivedData"/>监听来自服务端的信息</para>
@@ -29,7 +33,10 @@ namespace Communication.TCP
         {
 
         }
-        public override bool IsConnected => socket != null && socket.Connected;
+        public override bool IsConnected => socket != null && socket.Connected;// TryPing();
+
+        public override bool IsConnectIp => TryPing();
+
         public override Result Connect()
         {
             if (socket?.Connected ?? false)
@@ -60,6 +67,16 @@ namespace Communication.TCP
             }
 
             return GetReuslt($"{Config.IP}:{Config.Port}连接成功！", socket.Connected);
+        }
+
+        protected override bool TryPing()
+        {
+            lock (_pingLock)
+            {
+                if (!(Config is TCPClientConfig tcp)) return false;
+                var pingReuslt = ping.Send(tcp.IP, PingTimeout);//Ping.Send() 方法是同步的，如果不加同步锁会导致抛错
+                return pingReuslt.Status == IPStatus.Success;
+            }
         }
 
         public override Result Disconnect()
@@ -97,7 +114,7 @@ namespace Communication.TCP
                 return new ResultFormat(resultCheck);
             }
 
-            int bytesRead = socket.Receive(buffer);
+            int bytesRead = socket.Receive(buffer); 
 
             string dataReceived = string.Empty;
 
@@ -137,8 +154,7 @@ namespace Communication.TCP
                 return resultCheck;
             }
 
-            byte[] bytes =null;
-
+            byte[] bytes =null; 
             switch (Config.EncodingType)
             {
                 case EncodingType.ASCII:

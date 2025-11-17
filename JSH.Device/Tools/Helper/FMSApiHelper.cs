@@ -1,5 +1,8 @@
-﻿using ApiHandle.CellTestIntegrationService;
+﻿using ApiHandle;
+using ApiHandle.CellTestIntegrationService;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Helper;
+using JSH.Device;
 using JSH.Device.Tools.Helper.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -126,6 +129,52 @@ namespace Helper
             return Task.Run(() =>
             HttpHelper.Get<ApiResult>(URL + "api/Tray/UpdataTrayInfo?TrayCode=" + trayCode + "&isError=" + isError)).Result;
         }
+        /// <summary>
+        /// 完工接口
+        /// </summary> 
+        /// <returns></returns>
+        public CaResult catlProcessFinishedByDevice(ZD_catIProcessFinishedByDevice OcvProcessComplete)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<CaResult, ZD_catIProcessFinishedByDevice>(URL + "fms/restful/api/v3/process/catlProcessFinishedByDevice", OcvProcessComplete)).Result;
+        }
+        /// <summary>
+        /// 呼叫工装
+        /// </summary> 
+        /// <returns></returns>
+        public ZD_Result applyToolsByDevice(ZD_applyToolsByDevice applytool)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<ZD_Result, ZD_applyToolsByDevice>(URL + "fms/restful/api/v3/tooling/applyToolsByDevice", applytool)).Result;
+        }
+        /// <summary>
+        /// 获取电芯列表
+        /// </summary> 
+        /// <returns></returns>
+        public ZD_Result queryAssembleInfo(ZD_queryAssembleInfo trayInfo)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<ZD_Result, ZD_queryAssembleInfo>(URL + "fms/restful/api/v3/material/queryAssembleInfo", trayInfo)).Result;
+        }
+        public ZD_Result postDeviceStatus(ZD_DeviceStatus deviceStatus)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<ZD_Result, ZD_DeviceStatus>(URL + "fms/restful/api/v3/inventory/postDeviceStatus", deviceStatus)).Result;
+        }
+        public ZD_Result deviceError(ZD_DeviceError deviceerror)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<ZD_Result, ZD_DeviceError>(URL + "fms/restful/api/v3/issue/deviceError", deviceerror)).Result;
+        }
+        /// <summary>
+        /// 工装测试完成排库位
+        /// </summary> 
+        /// <returns></returns>
+        public ZD_Result noticeTakeOutByDevice(ZD_noticeTakeOutByDevice noticeTakeOutByDevice)
+        {
+            return Task.Run(() =>
+            HttpHelper2.Instance.Post<ZD_Result, ZD_noticeTakeOutByDevice>(URL + "fms/restful/api/v3/process/noticeTakeOutByDevice", noticeTakeOutByDevice)).Result;
+        }
     }
     #region fms
     public class userLoginDTO
@@ -161,6 +210,86 @@ namespace Helper
             this.code = code;
             this.msg = msg;
         }
+    }
+    public class CaResult
+    {
+        public int statusCode { get; set; }
+        public string stautsMessage { get; set; }
+        /// <summary>
+        /// 如果data值为null，则忽略序列化将不会返回data字段
+        /// </summary>
+        //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        //public object data { get; set; }
+
+        /// <summary>
+        /// 初始化一个新创建的APIResult对象，使其表示一个空消息
+        /// </summary>
+        public CaResult()
+        {
+        }
+
+        /// <summary>
+        /// 初始化一个新创建的 ApiResult 对象
+        /// </summary>
+        /// <param name="code"></param>
+        /// <param name="msg"></param>
+        public CaResult(int code, string msg)
+        {
+            this.statusCode = code;
+            this.stautsMessage = msg;
+        }
+    }
+
+    public class ZD_Result
+    {
+        /// <summary>
+        /// 请求结果状态码  0:正常  非0:异常
+        /// </summary>
+        public int statusCode { get; set; }
+        /// <summary>
+        /// 请求结果信息
+        /// </summary>
+        public string statusMessage { get; set; }
+        /// <summary>
+        /// 托盘编号
+        /// </summary>
+        public string containerCode { get; set; }
+        /// <summary>
+        /// 托盘类型  常规托盘，1 号托盘，2号托盘......
+        /// </summary>
+        public string containerType { get; set; }
+        /// <summary>
+        /// 生产批次
+        /// </summary>
+        public string productLot { get; set; }
+        /// <summary>
+        /// 工序编号   区分注液，高温，化成，静置等工序；中鼎WCS 流量控制时用;
+        /// </summary>
+        public string processCode { get; set; }
+        /// <summary>
+        /// 通道策略   N 型排序，按列计数Z 型排序，按行计数U 型排序，按列头尾衔接计数
+        /// </summary>
+        public string channelPolicy { get; set; }
+        /// <summary>
+        /// 扩展信息  默认为空
+        /// </summary>
+        public Dictionary<string, string> extend { get; set; }
+        /// <summary>
+        /// 物料信息集合   物料信息集合长度为0 时表示空托
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public object materials { get; set; }
+
+        public ZD_Result()
+        {
+        }
+
+        public ZD_Result(int code, string msg)
+        {
+            this.statusCode = code;
+            this.statusMessage = msg;
+        }
+
     }
     #endregion
 }

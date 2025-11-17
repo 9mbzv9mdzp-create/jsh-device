@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.Controls"
+             xmlns:local2="clr-namespace:JSH.Device"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
              d:Background="Transparent"
@@ -21,7 +22,9 @@
             <Border Grid.Row="0" Margin="3" CornerRadius="5">
                 <Grid>
 
-                    <TextBlock x:Name="TbTitle" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="White"  Margin="3" FontSize="18" Text="拆盘位1"></TextBlock>
+                    <Viewbox MaxHeight="28"> 
+                        <TextBlock x:Name="TbTitle"  VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="White"  Margin="3" FontSize="18" Text="拆盘位1"></TextBlock>
+                    </Viewbox>
                     <ToggleButton HorizontalAlignment="Right" x:Name="ToggleShowDetail" Background="Transparent" BorderThickness="0">
                         <ToggleButton.Content>
                             <ui:SymbolIcon Symbol="Search24"/>
@@ -58,9 +61,9 @@
                 </Grid.ColumnDefinitions>
                 <Border x:Name="BorderTray" Grid.Row="1" Grid.Column="0" Background="Transparent"  Margin="3" CornerRadius="5">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Foreground="White" Grid.Column="0"  VerticalAlignment="Center"    Margin="3" FontSize="18" Text="托盘条码:"></TextBlock>
+                        <TextBlock Foreground="White" Grid.Column="0"  VerticalAlignment="Center"    Margin="3" FontSize="18" Text="{Binding [托盘条码:],Source={x:Static local2:GlobalPara.LanguageManager}}"></TextBlock>
                         <TextBox x:Name="TbTrayCode" Grid.Column="1" MinWidth="125" MaxWidth="190" Text="X1L01A00000" IsReadOnly="True"></TextBox>
-                        <Button x:Name="BtRescan" Grid.Column="2" Margin="5 0 0 0" HorizontalAlignment="Right" Content="重扫"></Button>
+                        <Button x:Name="BtRescan" Grid.Column="2" Margin="5 0 0 0" HorizontalAlignment="Right" Content="{Binding [重扫],Source={x:Static local2:GlobalPara.LanguageManager}}"></Button>
                     </StackPanel>
                 </Border>
 
@@ -70,7 +73,7 @@
                             <ComboBoxItem>1</ComboBoxItem>
                             <ComboBoxItem>2</ComboBoxItem>
                         </ComboBox>
-                        <Button x:Name="BtClear" Grid.Column="1" Margin="5 0 0 0" HorizontalAlignment="Right" Content="清除"></Button>
+                        <Button x:Name="BtClear" Grid.Column="1" Margin="5 0 0 0" HorizontalAlignment="Right" Content="{Binding [清除],Source={x:Static local2:GlobalPara.LanguageManager}}"></Button>
                     </StackPanel>
 
                 </Border>

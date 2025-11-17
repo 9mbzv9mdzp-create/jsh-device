@@ -47,5 +47,11 @@ namespace JSH.Device
         public double InfoFontSize { get; set; }
 
         public string LangSelected { get; set; }
+
+        /// <summary>
+        /// 记录上个软件 生成时间
+        /// </summary>
+        [Browsable(false)]
+        public string CacheGenerateTime { get; set; }
     }
 }

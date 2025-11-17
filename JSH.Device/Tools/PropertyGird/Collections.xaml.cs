@@ -73,7 +73,7 @@ namespace JSH.Device.Tools.PropertyGird
                 DataContext = this;
                 genericArgument = orginType.GenericTypeArguments[0];
                 propertyName = properptName;
-                HeadName = propertyName + "[0]";
+                HeadName = propertyName + $"[{Data.Count}]";
             };
          
             this.IsEnabledChanged += (s, e) =>
