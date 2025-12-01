@@ -227,6 +227,13 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("状态上传设置MQTT")]
         public MQTTConfig QTTConfig { get; set; }
         #endregion
+
+        [Category("通信设置|同步用户权限")]
+        [DisplayName("启用同步用户权限时间（需重启程序）")]
+        public bool EnableSyncUserRole { get; set; } = false;
+        [Category("通信设置|同步用户权限")]
+        [DisplayName("同步用户权限时间间隔(小时)")]
+        public int TimeToGetUserRole { get; set; } = 1;
     }
 
 }

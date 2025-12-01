@@ -2647,6 +2647,15 @@ namespace DataBase.DAL
             Db.CommitTran();
             return insert;
         }
+
+        public List<sys_catl_user_from> GetCatlUserFroms()
+        {
+            return Db.Queryable<sys_catl_user_from>().ToList();
+        }
+        public List<sys_user> GetAllUser()
+        {
+            return Db.Queryable<sys_user>().ToList();
+        }
     }
 }
     
