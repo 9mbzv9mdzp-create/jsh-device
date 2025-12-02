@@ -12,6 +12,7 @@
         xmlns:myc="clr-namespace:JSH.Device.Controls" 
         xmlns:sys="clr-namespace:System;assembly=mscorlib"  
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" xmlns:conveter="clr-namespace:JSH.Device.Conveter" xmlns:pt="http://propertytools.org/wpf"
+               xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
                d:DesignHeight="1080" d:DesignWidth="1620">
     <Grid> 
         <Grid >
@@ -48,9 +49,19 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <ScrollViewer Name="SvText" Cursor="">
-                            <TextBox x:Name="ContentTextBox" Grid.Column="1"  Margin="15" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"  AcceptsReturn="True" FontSize="16"  Background="{StaticResource BackColor}" Cursor="IBeam" IsReadOnly="True"/>
-                        </ScrollViewer>
+                        <avalonEdit:TextEditor 
+                            x:Name="AvalonEditor" 
+                         Grid.Column="1"
+                            Margin="15"
+                            VirtualizingPanel.IsVirtualizing="True"
+                            Background="{StaticResource BackColor}" 
+                            Cursor="IBeam" IsReadOnly="True"
+                            FontFamily="Consolas"
+                            FontSize="18" 
+                            Foreground="White"                   
+                        ShowLineNumbers="True"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Auto"/>
                     </Grid>
                 </Grid>
             </Grid>

@@ -1,4 +1,5 @@
-﻿using JSH.Device.Controls;
+﻿using ICSharpCode.AvalonEdit.Document;
+using JSH.Device.Controls;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -96,14 +97,32 @@ namespace JSH.Device.View.InternalView
                 if (System.IO.Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
                 {
                     // 读取文件内容并显示在文本框中
-                    ContentTextBox.Text = File.ReadAllText(filePath);
-                    SvText.ScrollToBottom(); 
+                    LoadFileContentAsync(filePath); 
                 }
                 else
                 {
                     // 非文本文件，无法显示内容
-                    ContentTextBox.Text = "非文本文件，无法显示内容。";
+                    AvalonEditor.Text = "非文本文件，无法显示内容。";
                 }
+            }
+        }
+        private async void LoadFileContentAsync(string filePath)
+        {
+            try
+            {
+                string content = await Task.Run(() => File.ReadAllText(filePath));
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    AvalonEditor.Document = new TextDocument(content);
+                    AvalonEditor.ScrollToEnd();
+                });
+            }
+            catch (Exception ex)
+            {
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    AvalonEditor.Document = new TextDocument($"读取文件时出错: {ex.Message}");
+                });
             }
         }
         private int _lastFoundIndex = -1; 
@@ -114,21 +133,21 @@ namespace JSH.Device.View.InternalView
             if (!string.IsNullOrEmpty(selectedSuggestion))
             {
                 // 获取文本框中的内容
-                string content = ContentTextBox.Text;
+                string content = AvalonEditor.Text;
                 // 在文本框中查找匹配内容
                 int index = content.IndexOf(selectedSuggestion, _lastFoundIndex + 1, StringComparison.OrdinalIgnoreCase);
                 if (index >= 0)
                 {
                     // 将文本框设置为焦点
-                    ContentTextBox.Focus();
+                    AvalonEditor.Focus();
                     // 计算匹配内容的行号
                     int lineNumber = content.Substring(0, index).Count(c => c == '\n') + 1;
                     // 滚动到匹配内容的行
-                    ContentTextBox.ScrollToVerticalOffset(GetVerticalOffsetForLine(content, lineNumber));
+                    AvalonEditor.ScrollToVerticalOffset(GetVerticalOffsetForLine(content, lineNumber));
                     // 选中匹配内容
-                    ContentTextBox.Select(index, selectedSuggestion.Length);
+                    AvalonEditor.Select(index, selectedSuggestion.Length);
                     // 更新布局
-                    ContentTextBox.UpdateLayout();
+                    AvalonEditor.UpdateLayout();
                     // 更新上次匹配位置的索引
                     _lastFoundIndex = index + selectedSuggestion.Length;
                 }
@@ -145,7 +164,7 @@ namespace JSH.Device.View.InternalView
             // 计算文本框中的总行数
             int lineCount = text.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None).Length;
             // 计算文本框的可滚动高度
-            double scrollableHeight = ContentTextBox.ExtentHeight;
+            double scrollableHeight = AvalonEditor.ExtentHeight;
             // 计算匹配内容的行偏移量
             double lineOffset = (lineNumber > 2 ? lineNumber - 2 : lineNumber - 1) * (scrollableHeight / lineCount);
             // 返回行偏移量

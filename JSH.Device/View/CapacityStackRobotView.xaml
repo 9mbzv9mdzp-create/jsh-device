@@ -86,26 +86,26 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                         <Grid Grid.Column="0" Margin="5" >
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Grid>
-                                    <Image Width="210" Height="130" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                    <myc:Tray x:Name="NGTrayBreak" Width="200" Height="130" Grid.Row="1" MaxRow="1" TrayTitle="NG拉带" IsClear="True"  IsTray="False" CellCount="2" ></myc:Tray>
+                                    <Image Width="200" Height="130" Grid.Column="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                                    <myc:Tray x:Name="NGTrayBreak"  Grid.Column="0" Width="200" Height="120" MaxRow="1" TrayTitle="{Binding [NG拉带]}" IsClear="True"  IsTray="False" CellCount="2" ClearItemCount="2"></myc:Tray>
                                 </Grid>
                                 <Image x:Name="ImageRobot" Height="250"  Source="/Resources/robot arm.png" />
-                                <StackPanel Grid.Row="1" Orientation="Vertical">
+                                <StackPanel>
                                     <Grid>
                                         <Image Width="210" Height="90" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                        <myc:Tray x:Name="ClawTrayBreak" Width="200" Height="80"  Grid.Row="1" MaxRow="1" TrayTitle="机器人夹爪"  TitleFontSize="14" IsClear="False"   IsTray="False" CellCount="2" ></myc:Tray>
+                                        <myc:Tray x:Name="ClawTrayBreak" Width="200" Height="80" MaxRow="1" TrayTitle="{Binding [机器人夹爪]}"  TitleFontSize="14" IsClear="False"   IsTray="False" CellCount="2" ></myc:Tray>
                                     </Grid>
                                     <ui:SymbolIcon Symbol="ArrowUp12" Foreground="White" FontSize="32" />
 
                                     <Grid>
                                         <Image Width="210" Height="90" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                        <myc:Tray x:Name="GrabTrayBreak" Width="200" Height="80" Grid.Row="1" MaxRow="1" TrayTitle="抓取位" IsClear="False"  IsTray="False" CellCount="2" ></myc:Tray>
+                                        <myc:Tray x:Name="GrabTrayBreak" Width="200" Height="80" Grid.Row="1" MaxRow="1" TrayTitle="{Binding [抓取位]}" IsClear="False"  IsTray="False" CellCount="2" ></myc:Tray>
                                     </Grid>
 
                                     <ui:SymbolIcon Symbol="ArrowUp12" Foreground="White" FontSize="32" />
                                     <Grid>
                                         <Image Width="210" Height="90" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                                        <myc:Tray x:Name="ScanTrayBreak" Width="200" Height="80" Grid.Row="1" MaxRow="1" TrayTitle="电芯扫码位" IsClear="False"  IsTray="False" CellCount="2" ></myc:Tray>
+                                        <myc:Tray x:Name="ScanTrayBreak" Width="200" Height="80" Grid.Row="1" MaxRow="1" TrayTitle="{Binding [电芯扫码位]}" IsClear="False"  IsTray="False" CellCount="2" ></myc:Tray>
                                     </Grid>
                                 </StackPanel>
 
@@ -117,8 +117,10 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <RowDefinition></RowDefinition>
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
-                            <myc:Tray x:Name="TrayBreak1"  Width="Auto" Height="270" Grid.Row="0" MaxRow="3" TrayTitle="组盘1" CellCount="36" IsClear="False"  ></myc:Tray>
-                            <myc:Tray x:Name="TrayBreak2"  Width="Auto" Height="270"  Grid.Row="1" MaxRow="3" TrayTitle="组盘2" CellCount="36" IsClear="False"  ></myc:Tray>
+                            <Image Height="270" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" Margin="5" />
+                            <myc:Tray x:Name="TrayBreak1"  Width="Auto" Height="270" Grid.Row="0" MaxRow="3" TrayTitle="{Binding [组盘1]}" CellCount="36" IsClear="False"  ></myc:Tray>
+                            <Image Height="270" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5" />
+                            <myc:Tray x:Name="TrayBreak2"  Width="Auto" Height="270"  Grid.Row="1" MaxRow="3" TrayTitle="{Binding [组盘2]}" CellCount="36" IsClear="False"  ></myc:Tray>
                         </Grid>
                     </Grid>
                 </Grid>

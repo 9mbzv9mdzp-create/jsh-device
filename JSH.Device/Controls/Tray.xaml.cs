@@ -70,6 +70,13 @@ namespace JSH.Device.Controls
         typeof(Tray),
         new PropertyMetadata(true, OnIsClearChanged));
 
+        public static readonly DependencyProperty ClearItemCountProperty =
+        DependencyProperty.Register(
+        "ClearItemCount",
+        typeof(int),
+        typeof(Tray),
+        new PropertyMetadata(0, OnClearItemCountChanged));
+
 
         public int MaxRow
         {
@@ -100,6 +107,16 @@ namespace JSH.Device.Controls
         {
             get { return (bool)GetValue(IsClearProperty); }
             set { SetValue(IsClearProperty, value); }
+        }
+        public int ClearItemCount
+        {
+            get { return (int)GetValue(ClearItemCountProperty); }
+            set { SetValue(ClearItemCountProperty, value); }
+        }
+
+        private static void OnClearItemCountChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            ((Tray)d).UpdateComBox();
         }
 
         private static void OnIsClearChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -384,6 +401,16 @@ namespace JSH.Device.Controls
             }
         }
 
+        private void UpdateComBox()
+        {
+            if (ClearItemCount == 0) return;
+            for (int i = 1; i <= ClearItemCount; i++)
+            {
+                ComboBoxItem item = new ComboBoxItem();
+                item.Content = i;
+                ComNum.Items.Add(item);
+            }
+        }
 
         private void UpdateUI()
         {
