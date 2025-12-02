@@ -1,11 +1,14 @@
-﻿using Communication.MsgBase;
+﻿using Communication;
+using Communication.MsgBase;
 using Newtonsoft.Json;
 using RestSharp;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -60,6 +63,8 @@ namespace ApiHandle
             }
             return def;
         }
+
+
         private string AppendMsg(string url, string interfaceName, long stime, string req, string rsp)
         {
             StringBuilder sb = new StringBuilder();
@@ -99,9 +104,64 @@ namespace ApiHandle
         /// <param name="urlAll"></param>
         /// <param name="body"></param>
         /// <returns></returns>
-        public  async Task<Result> Post<Result, Body>(string urlAll, Body body, string header = null) where Body : class, new() where Result : class, new()
+        public async Task<Result> Post<Result, Body>(string urlAll, Body body, string header = null) where Body : class, new() where Result : class, new()
         {
             return await CallApi<Result>(urlAll, Method.Post, body, header);
+        }
+
+
+        public string Get(string urllAll, object body = null, object header = null)
+        {
+            return CallApi(urllAll, Method.Get, body, header).Result;
+        }
+        public string Post(string urllAll, object body = null, object header = null)
+        {
+            return CallApi(urllAll, Method.Post, body, header).Result;
+        }
+        public async Task<string> CallApi(string urlAll, Method method, object body = null, object header = null)
+        {
+            string data = string.Empty;
+            string rspMsg = string.Empty;
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            string interfaceName = urlAll.Split('/').Last();
+
+            using (RestClient client = new RestClient(urlAll))
+            {
+                data = JsonConvert.SerializeObject(body);
+                RestRequest request = new RestRequest() { Method = method };
+                if (header != null)
+                {
+                    var headerType = header.GetType();
+                    if (headerType == typeof(string))
+                    {
+                        request.AddHeader("Authorization", header.ToString());
+                    }
+                    else if(headerType == typeof(Dictionary<string,object>))
+                    {
+                        var keyValues = (Dictionary<string,object>)header;
+                        foreach (var item in keyValues.Keys)
+                        {
+                            request.AddHeader(item, keyValues[item].ToString());
+                        }
+                    }
+                }
+                if (body != null)
+                {
+                    var str = JsonConvert.SerializeObject(body);
+                    request.AddParameter("application/json", JsonConvert.SerializeObject(body), ParameterType.RequestBody);
+                }
+                var response = await client.ExecuteAsync(request);
+                stopwatch.Stop();
+                ShowMsg(AppendMsg(urlAll, interfaceName, stopwatch.ElapsedMilliseconds, data, rspMsg = response.Content), interfaceName);
+                if (response.StatusCode == HttpStatusCode.OK && response.Content != null)
+                {
+                    return response.Content ?? $"{urlAll}:返回空数据！";
+                }
+                else
+                {
+                    throw new Exception($"Message:{response.ErrorMessage}\r\nStatusCode:{response.StatusCode}\r\n Content:{response.Content}");
+                }
+            }
         }
     }
 

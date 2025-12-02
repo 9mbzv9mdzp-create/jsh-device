@@ -13,6 +13,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
 using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
+using JSH.Device.Tools;
 using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.MQTT;
@@ -782,7 +783,10 @@ namespace JSH.Device.View
             {
                 ShowMsg(e.Message);
             };
- 
+
+            //只会在初始化阶段实例化构造函数，在启用的情况下，开启定时进行同步：
+            //  首次实例化自动调用一次，后面都会根据配置的间隔时间进行调用
+            new GetUsersFromTom(config.EnableSyncUserRole, config.TimeToGetUserRole); 
         }
         #region 设备连接 
         private bool ConnectMeter(CommunicationBase comm, int signalId, string cmd)
