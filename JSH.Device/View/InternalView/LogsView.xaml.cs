@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -87,42 +88,80 @@ namespace JSH.Device.View.InternalView
                 parent.Items.Add(new TreeViewItem { Header = System.IO.Path.GetFileName(file), Tag = file });
             }
         }
-        private void FileTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        private CancellationTokenSource _cts;
+        private const int MaxFileSizeMB = 20; // 设置最大文件大小限制
+        private DateTime _lastClickTime = DateTime.MinValue;
+        private const int MinIntervalMs = 500; // 设置最小点击间隔为500ms
+
+        private async void FileTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
         {
-            // 获取选中的节点
-            var selectedItem = e.NewValue as TreeViewItem;
-            if (selectedItem != null && selectedItem.Tag is string filePath)
+            var currentTime = DateTime.Now;
+            if ((currentTime - _lastClickTime).TotalMilliseconds < MinIntervalMs)
+                return;
+
+            _lastClickTime = currentTime;
+            _cts?.Cancel();
+            _cts = new CancellationTokenSource();
+
+            try
             {
-                // 判断文件扩展名是否为.txt
-                if (System.IO.Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+                var selectedItem = e.NewValue as TreeViewItem;
+                if (selectedItem?.Tag is string filePath)
                 {
-                    // 读取文件内容并显示在文本框中
-                    LoadFileContentAsync(filePath); 
-                }
-                else
-                {
-                    // 非文本文件，无法显示内容
-                    AvalonEditor.Text = "非文本文件，无法显示内容。";
+                    if (System.IO.Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        await LoadFileContentAsync(filePath, _cts.Token);
+                    }
+                    else
+                    {
+                        AvalonEditor.Text = "非文本文件，无法显示内容。";
+                    }
                 }
             }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                AvalonEditor.Text = $"错误: {ex.Message}";
+            }
         }
-        private async void LoadFileContentAsync(string filePath)
+        private async Task LoadFileContentAsync(string filePath, CancellationToken ct)
         {
             try
             {
-                string content = await Task.Run(() => File.ReadAllText(filePath));
+                var fileInfo = new FileInfo(filePath);
+                if (fileInfo.Length > MaxFileSizeMB * 1024 * 1024)
+                {
+                    AvalonEditor.Text = $"文件过大，超过{MaxFileSizeMB}MB限制";
+                    return;
+                }
+                string content = await Task.Run(() =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    return File.ReadAllText(filePath);
+                }, ct);
+
                 await Dispatcher.InvokeAsync(() =>
                 {
+                    ct.ThrowIfCancellationRequested();
+                    AvalonEditor.Document = null;
+                    GC.Collect();
                     AvalonEditor.Document = new TextDocument(content);
-                    AvalonEditor.ScrollToEnd();
                 });
+            }
+            catch (OperationCanceledException)
+            {
+                Dispatcher.Invoke(() =>
+                    AvalonEditor.Document = new TextDocument("操作已取消"));
+            }
+            catch (OutOfMemoryException)
+            {
+                Dispatcher.Invoke(() =>
+                    AvalonEditor.Document = new TextDocument("内存不足，无法加载大文件"));
             }
             catch (Exception ex)
             {
-                await Dispatcher.InvokeAsync(() =>
-                {
-                    AvalonEditor.Document = new TextDocument($"读取文件时出错: {ex.Message}");
-                });
+                Dispatcher.Invoke(() =>
+                    AvalonEditor.Document = new TextDocument($"错误: {ex.Message}"));
             }
         }
         private int _lastFoundIndex = -1; 
