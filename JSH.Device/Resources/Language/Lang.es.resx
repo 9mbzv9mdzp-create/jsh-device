@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="btn_running" xml:space="preserve">
+    <value>Correr</value>
+  </data>
+  <data name="btn_stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="btn_config" xml:space="preserve">
+    <value>Config</value>
+  </data>
+  <data name="通信设置|PLC" xml:space="preserve">
+    <value>Configuración de comunicación|PLC</value>
+  </data>
+  <data name="系统设置" xml:space="preserve">
+    <value>Configuración del sistema</value>
+  </data>
+  <data name="系统名称:" xml:space="preserve">
+    <value>Nombre del sistema:</value>
+  </data>
+  <data name="菜单列表:" xml:space="preserve">
+    <value>Lista de menú:</value>
+  </data>
+  <data name="自动注销(分钟):" xml:space="preserve">
+    <value>Cierre de sesión automático (minutos):</value>
+  </data>
+  <data name="WCS地址:" xml:space="preserve">
+    <value>Dirección WCS:</value>
+  </data>
+  <data name="FMS地址:" xml:space="preserve">
+    <value>Dirección FMS:</value>
+  </data>
+  <data name="用户管理" xml:space="preserve">
+    <value>Gestión de usuarios</value>
+  </data>
+  <data name="角色管理" xml:space="preserve">
+    <value>gestión de roles</value>
+  </data>
+  <data name="用户ID" xml:space="preserve">
+    <value>ID de usuario</value>
+  </data>
+  <data name="用户名" xml:space="preserve">
+    <value>nombre de usuario</value>
+  </data>
+  <data name="win_title" xml:space="preserve">
+    <value>Sistema de control de computadora host JSH</value>
+  </data>
+  <data name="数据库|数据库配置" xml:space="preserve">
+    <value>Base de datos|Configuración de base de datos</value>
+  </data>
+  <data name="数据库类型" xml:space="preserve">
+    <value>Tipo de base de datos</value>
+  </data>
+  <data name="IP地址" xml:space="preserve">
+    <value>dirección IP</value>
+  </data>
+  <data name="实例名" xml:space="preserve">
+    <value>Nombre de instancia</value>
+  </data>
+  <data name="端口" xml:space="preserve">
+    <value>puerto</value>
+  </data>
+  <data name="密码" xml:space="preserve">
+    <value>contraseña</value>
+  </data>
+  <data name="GenerateTime" xml:space="preserve">
+    <value>tiempo de generacion</value>
+  </data>
+  <data name="VersionNo" xml:space="preserve">
+    <value>número de versión</value>
+  </data>
+  <data name="TotalSpace" xml:space="preserve">
+    <value>espacio en disco</value>
+  </data>
+  <data name="UsedSpace" xml:space="preserve">
+    <value>Ya usado</value>
+  </data>
+  <data name="AvailableSpace" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="DatabaseUsage" xml:space="preserve">
+    <value>Uso de la base de datos</value>
+  </data>
+  <data name="注销" xml:space="preserve">
+    <value>Finalizar la sesión</value>
+  </data>
+  <data name="搜索" xml:space="preserve">
+    <value>buscar</value>
+  </data>
+  <data name="流程消息提示" xml:space="preserve">
+    <value>Mensaje de proceso</value>
+  </data>
+  <data name="流程错误提示" xml:space="preserve">
+    <value>Mensaje de error de proceso</value>
+  </data>
+  <data name="生产统计" xml:space="preserve">
+    <value>estadísticas de producción</value>
+  </data>
+  <data name="PLC报警信息" xml:space="preserve">
+    <value>Información de alarma del PLC</value>
+  </data>
+  <data name="日志" xml:space="preserve">
+    <value>registro</value>
+  </data>
+  <data name="数据" xml:space="preserve">
+    <value>datos</value>
+  </data>
+  <data name="托盘条码:" xml:space="preserve">
+    <value>Código de barras del palet:</value>
+  </data>
+  <data name="重扫" xml:space="preserve">
+    <value>Escanear de nuevo</value>
+  </data>
+  <data name="清除" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="机器人夹爪" xml:space="preserve">
+    <value>pinza robótica</value>
+  </data>
+  <data name="复测盘" xml:space="preserve">
+    <value>Tablero de nueva prueba</value>
+  </data>
+  <data name="拆盘1" xml:space="preserve">
+    <value>Desmantelar 1</value>
+  </data>
+  <data name="拆盘2" xml:space="preserve">
+    <value>Disco dividido 2</value>
+  </data>
+  <data name="OK拉带" xml:space="preserve">
+    <value>OK cordón</value>
+  </data>
+  <data name="OK缓存位" xml:space="preserve">
+    <value>OK bit de caché</value>
+  </data>
+  <data name="复测缓存位" xml:space="preserve">
+    <value>Volver a probar el bit de caché</value>
+  </data>
+  <data name="E99拉带" xml:space="preserve">
+    <value>cordón E99</value>
+  </data>
+  <data name="NG拉带" xml:space="preserve">
+    <value>cordón NG</value>
+  </data>
+  <data name="上位机启动" xml:space="preserve">
+    <value>Se inicia el ordenador host</value>
+  </data>
+  <data name="托盘扫码完成" xml:space="preserve">
+    <value>Escaneo de paletas completado</value>
+  </data>
+  <data name="电芯扫码完成" xml:space="preserve">
+    <value>Escaneo del núcleo de la batería completado</value>
+  </data>
+  <data name="允许上爪" xml:space="preserve">
+    <value>Se permite arañar</value>
+  </data>
+  <data name="允许下爪" xml:space="preserve">
+    <value>Se permiten garras inferiores</value>
+  </data>
+  <data name="自动" xml:space="preserve">
+    <value>automático</value>
+  </data>
+  <data name="报警" xml:space="preserve">
+    <value>Llame a la policía</value>
+  </data>
+  <data name="上爪1" xml:space="preserve">
+    <value>Garra superior 1</value>
+  </data>
+  <data name="下爪1" xml:space="preserve">
+    <value>Garra inferior 1</value>
+  </data>
+  <data name="上爪2" xml:space="preserve">
+    <value>Garra superior 2</value>
+  </data>
+  <data name="下爪2" xml:space="preserve">
+    <value>Garra inferior 2</value>
+  </data>
+  <data name="托盘1请求扫码" xml:space="preserve">
+    <value>La bandeja 1 solicita el código de escaneo</value>
+  </data>
+  <data name="托盘1拆盘完成" xml:space="preserve">
+    <value>El palet 1 está desmontado.</value>
+  </data>
+  <data name="托盘2请求扫码" xml:space="preserve">
+    <value>La bandeja 2 solicita escanear el código</value>
+  </data>
+  <data name="托盘2拆盘完成" xml:space="preserve">
+    <value>El palet 2 está desmontado.</value>
+  </data>
+  <data name="复测盘请求扫码" xml:space="preserve">
+    <value>Volver a probar el código de escaneo de solicitud de disco</value>
+  </data>
+  <data name="复测盘组盘完成" xml:space="preserve">
+    <value>Se completó el ensamblaje del disco de nueva prueba</value>
+  </data>
+  <data name="CurrentShiftStr" xml:space="preserve">
+    <value>Cambio:</value>
+  </data>
+  <data name="白班" xml:space="preserve">
+    <value>turno de día</value>
+  </data>
+  <data name="夜班" xml:space="preserve">
+    <value>turno de noche</value>
+  </data>
+  <data name="PLC-&gt;PC 信号" xml:space="preserve">
+    <value>PLC-&gt;señal de PC</value>
+  </data>
+  <data name="PC-&gt;PLC 信号" xml:space="preserve">
+    <value>PC-&gt;señal PLC</value>
+  </data>
+  <data name="生产数量:" xml:space="preserve">
+    <value>Cantidad de producción:</value>
+  </data>
+  <data name="不良数量:" xml:space="preserve">
+    <value>Mala cantidad:</value>
+  </data>
+  <data name="运行时长:" xml:space="preserve">
+    <value>Tiempo de ejecución:</value>
+  </data>
+  <data name="近一分钟生产数量" xml:space="preserve">
+    <value>Cantidad de producción en el último minuto</value>
+  </data>
+  <data name="组盘1" xml:space="preserve">
+    <value>Disco de grupo 1</value>
+  </data>
+  <data name="组盘2" xml:space="preserve">
+    <value>Disco de grupo 2</value>
+  </data>
+  <data name="电芯扫码位" xml:space="preserve">
+    <value>Posición de escaneo del núcleo de la batería</value>
+  </data>
+  <data name="抓取位" xml:space="preserve">
+    <value>agarrar un poco</value>
+  </data>
+  <data name="登 录" xml:space="preserve">
+    <value>Acceso</value>
+  </data>
+  <data name="密 码:" xml:space="preserve">
+    <value>contraseña:</value>
+  </data>
+  <data name="账 号:" xml:space="preserve">
+    <value>cuenta:</value>
+  </data>
+  <data name="登录方式:" xml:space="preserve">
+    <value>Acceso:</value>
+  </data>
+  <data name="账号密码" xml:space="preserve">
+    <value>Contraseña de cuenta</value>
+  </data>
+  <data name="刷卡" xml:space="preserve">
+    <value>tarjeta magnética</value>
+  </data>
+  <data name="卡 号: " xml:space="preserve">
+    <value>número de tarjeta:</value>
+  </data>
+  <data name="拆盘机器人" xml:space="preserve">
+    <value>Robot que divide discos</value>
+  </data>
+  <data name="组盘机器人" xml:space="preserve">
+    <value>Robot de montaje de discos</value>
+  </data>
+  <data name="设置" xml:space="preserve">
+    <value>configuración</value>
+  </data>
+</root>

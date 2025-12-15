@@ -100,6 +100,7 @@
                                         <ComboBoxItem Tag="zh-CN">中文(Chinese)</ComboBoxItem>
                                         <ComboBoxItem Tag="en">English</ComboBoxItem>
                                         <ComboBoxItem Tag="de-DE">Deutsch</ComboBoxItem>
+                                        <ComboBoxItem Tag="es">España</ComboBoxItem>
                                     </ComboBox>
                                 </Grid>
                                 

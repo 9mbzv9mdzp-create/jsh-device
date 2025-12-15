@@ -124,7 +124,7 @@
     <value>Stoppen</value>
   </data>
   <data name="btn_config" xml:space="preserve">
-    <value>Konfig</value>
+    <value>Konfig1</value>
   </data>
   <data name="通信设置|PLC" xml:space="preserve">
     <value>Kommunikationseinstellungen | Plc</value>
@@ -308,5 +308,74 @@
   </data>
   <data name="复测盘组盘完成" xml:space="preserve">
     <value>Die RE-Test-Disk-Gruppierung ist abgeschlossen</value>
+  </data>
+  <data name="CurrentShiftStr" xml:space="preserve">
+    <value>班次:</value>
+  </data>
+  <data name="白班" xml:space="preserve">
+    <value>白班</value>
+  </data>
+  <data name="夜班" xml:space="preserve">
+    <value>夜班</value>
+  </data>
+  <data name="PLC-&gt;PC 信号" xml:space="preserve">
+    <value>PLC-&gt;PC 信号</value>
+  </data>
+  <data name="PC-&gt;PLC 信号" xml:space="preserve">
+    <value>PC-&gt;PLC 信号</value>
+  </data>
+  <data name="生产数量:" xml:space="preserve">
+    <value>生产数量:</value>
+  </data>
+  <data name="不良数量:" xml:space="preserve">
+    <value>不良数量:</value>
+  </data>
+  <data name="运行时长:" xml:space="preserve">
+    <value>运行时长:</value>
+  </data>
+  <data name="近一分钟生产数量" xml:space="preserve">
+    <value>近一分钟生产数量</value>
+  </data>
+  <data name="组盘1" xml:space="preserve">
+    <value>组盘1</value>
+  </data>
+  <data name="组盘2" xml:space="preserve">
+    <value>组盘2</value>
+  </data>
+  <data name="电芯扫码位" xml:space="preserve">
+    <value>电芯扫码位</value>
+  </data>
+  <data name="抓取位" xml:space="preserve">
+    <value>抓取位</value>
+  </data>
+  <data name="登 录" xml:space="preserve">
+    <value>登 录</value>
+  </data>
+  <data name="密 码:" xml:space="preserve">
+    <value>密 码:</value>
+  </data>
+  <data name="账 号:" xml:space="preserve">
+    <value>账 号:</value>
+  </data>
+  <data name="登录方式:" xml:space="preserve">
+    <value>登录方式:</value>
+  </data>
+  <data name="账号密码" xml:space="preserve">
+    <value>账号密码</value>
+  </data>
+  <data name="刷卡" xml:space="preserve">
+    <value>刷卡</value>
+  </data>
+  <data name="卡 号: " xml:space="preserve">
+    <value>卡 号: </value>
+  </data>
+  <data name="拆盘机器人" xml:space="preserve">
+    <value>拆盘机器人</value>
+  </data>
+  <data name="组盘机器人" xml:space="preserve">
+    <value>组盘机器人</value>
+  </data>
+  <data name="设置" xml:space="preserve">
+    <value>设置</value>
   </data>
 </root>

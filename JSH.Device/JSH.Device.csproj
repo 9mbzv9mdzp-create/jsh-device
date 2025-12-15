@@ -298,15 +298,15 @@
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Resources\Language\Lang1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Lang.resx</DependentUpon>
+    </Compile>
     <Compile Include="SysEventArgs\OnConfigChangedEventArgs.cs" />
     <Compile Include="GlobalPara.cs" />
     <Compile Include="LocalDbSetWindow.xaml.cs">
       <DependentUpon>LocalDbSetWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Resources\Language\Lang.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
     <Compile Include="SysEventArgs\OnOCVLoopImpSelfCheckEventArgs.cs" />
     <Compile Include="System\SystemConfig.cs" />
@@ -611,12 +611,15 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Include="Resources\Language\Lang.de.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.de.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
     <EmbeddedResource Include="Resources\Language\Lang.en.resx" />
+    <EmbeddedResource Include="Resources\Language\Lang.es.resx" />
     <EmbeddedResource Include="Resources\Language\Lang.resx">
       <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Lang.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+      <LastGenOutput>Lang1.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Language\Lang.zh.resx">
       <SubType>Designer</SubType>
