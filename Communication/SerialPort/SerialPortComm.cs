@@ -3,6 +3,7 @@ using Communication.Configs;
 using Communication.DataAnnotations;
 using System;
 using System.IO.Ports;
+using System.Linq;
 using Utility;
 
 namespace Communication.SerialPortm
@@ -80,16 +81,20 @@ namespace Communication.SerialPortm
                     return new ResultFormat() { IsSuccess = false, Message = "未连接，请先建立连接！" };
                 }
                 string info = string.Empty;
+                var buffer = new byte[2048];
                 if (Config.ReadType == 1)
                 {
-
                     info = sp.ReadLine();
                 }
-                else
+                else if (Config.ReadType == 2)
                 {
                     info = sp.ReadExisting();
                 }
-                return new ResultFormat() { IsSuccess = true, Result = info, Message = $"读取成功！" };
+                else
+                {
+                    sp.Read(buffer, 0, buffer.Length);
+                }
+                return new ResultFormat() { IsSuccess = true, Results = buffer, Result = info, Message = $"读取成功！" };
             }
             catch (Exception ex)
             {
@@ -110,9 +115,16 @@ namespace Communication.SerialPortm
                 { 
                      sp.Write(wf.Address);
                 }
+                else if (Config.WriteType == 2)
+                {
+                    sp.WriteLine(wf.Address);
+                }
                 else
                 {
-                     sp.WriteLine(wf.Address);
+                    var sendData = wf.Address.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => Convert.ToByte(s, 16))
+                        .ToArray();
+                    sp.Write(sendData, 0, sendData.Length);
                 }
                 return new Result() { IsSuccess = true, Message = $"写入成功！值: {wf.Address}！" };
             }
