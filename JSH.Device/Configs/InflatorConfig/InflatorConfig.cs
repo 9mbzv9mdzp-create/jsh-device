@@ -1,4 +1,6 @@
 ﻿using Communication.Configs;
+using Communication.DataAnnotations;
+using DataBase.Entity;
 using JSH.Device.Tools.PropertyGird;
 using System;
 using System.Collections.Generic;
@@ -14,11 +16,9 @@ namespace JSH.Device.Configs.InflatorConfig
         #region 通信设置
         [Category("通信设置|PLC")]
         [DisplayName("PLC通信配置")]
-        [BindID]
         public SiemensConfig PLCConfig { get; set; }
         [Category("通信设置|PLC")]
         [DisplayName("PLC类型配置")]
-        [BindID]
         public int PlcBindId { get; set; }
 
         [Category("通信设置|托盘读码器")]
@@ -262,5 +262,40 @@ namespace JSH.Device.Configs.InflatorConfig
         [DisplayName("当日NG报警次数")]
         public int DayNGCount { get; set; } = 3;
         #endregion
+
+        [DisplayName("泄露率计算公式")]
+        [CalculateConfig(typeof(wcs_inflator_test))]
+        public string LeakageRate { get; set; }
+        [Category("工艺设置|工艺配置")]
+        public List<InflatorProcessConfig> InflatorProcessConfigs { get; set; } = new List<InflatorProcessConfig>();
+    }
+    
+    public class InflatorProcessConfig
+    {
+        [DisplayName("启用")]
+        public bool Enable { get; set; }
+        [DisplayName("工艺名称")]
+        public string ProcessName { get; set; }
+        [DisplayName("工艺步骤")] 
+        public List<InflatorStepConfig> StepConfigs { get; set; } = new List<InflatorStepConfig>();
+    }
+
+    public class InflatorStepConfig
+    {
+        [DisplayName("启用")]
+        public bool Enable { get; set; }
+        [DisplayName("阶段名称")]
+        public string StepName { get; set; }
+        [DisplayName("压力值")]
+        public int Press { get; set; } = 100;
+        [DisplayName("压力上限")]
+        public int PressMax { get; set; } = 0;
+        [DisplayName("压力下限")]
+        public int PressMin { get; set; } = 0;
+        [DisplayName("压力补偿值")]
+        public int PreeOffset { get; set; }
+        [DisplayName("充/放时间")]
+        public int PressTime { get; set; } = 300;
+  
     }
 }

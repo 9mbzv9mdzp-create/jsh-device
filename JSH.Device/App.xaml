@@ -12,7 +12,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
-                <ui:ControlsDictionary /> 
+                <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
             <SolidColorBrush x:Key="BackColor"  Color="#FF0E2F8E"/> 

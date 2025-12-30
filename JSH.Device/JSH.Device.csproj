@@ -338,6 +338,7 @@
     <Compile Include="Tools\MQTT\MQTTDeviceAlarm.cs" />
     <Compile Include="Tools\MsaGrr\MsaAlgorithm.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\BindIDAttribute.cs" />
+    <Compile Include="Tools\PropertyGird\Attributes\CalculateConfigAttribute.cs" />
     <Compile Include="Tools\PropertyGird\Attributes\ComboBoxBySPAttribute.cs" />
     <Compile Include="Tools\PropertyGird\ClassPropertyGirdFactory.cs" />
     <Compile Include="Tools\PropertyGird\Collections.xaml.cs">
@@ -380,6 +381,9 @@
     </Compile>
     <Compile Include="View\InternalView\AddUserView.xaml.cs">
       <DependentUpon>AddUserView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\CalculateConfigView.xaml.cs">
+      <DependentUpon>CalculateConfigView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\InternalView\DataTabeView.xaml.cs">
       <DependentUpon>DataTabeView.xaml</DependentUpon>
@@ -519,6 +523,10 @@
     <Page Include="View\InternalView\AddUserView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\InternalView\CalculateConfigView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\InternalView\DataTabeView.xaml">
       <SubType>Designer</SubType>

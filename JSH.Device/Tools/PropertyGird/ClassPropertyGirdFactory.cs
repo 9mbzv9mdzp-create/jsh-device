@@ -30,6 +30,12 @@ namespace JSH.Device.Tools.PropertyGird
 {
     public class ClassPropertyGirdFactory : PropertyGridControlFactory
     {
+        static ResourceDictionary[] _mahAppsResources = new[]
+        {
+            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") },
+            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") },
+            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") }
+        };
         public static bool IsCustomClass(Type type)
         {
             // 判断是否为类，并且不是内置的基元类型、字符串、枚举或委托
@@ -54,6 +60,7 @@ namespace JSH.Device.Tools.PropertyGird
             var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
             var btnAttr = pi.PropertyInfo.GetCustomAttribute<ButtonAttribute>();
             var cmbSp = pi.PropertyInfo.GetCustomAttribute<ComboBoxBySPAttribute>();
+            var calAtt = pi.PropertyInfo.GetCustomAttribute<CalculateConfigAttribute>();
             if (pi.ActualPropertyType.IsAbstract)
             {
                 ComboBox ci = new ComboBox();
@@ -171,11 +178,53 @@ namespace JSH.Device.Tools.PropertyGird
 
                 dp.SetValue(TextBoxHelper.UseFloatingWatermarkProperty, true);
 
-                dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") });
-                dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") });
-                dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") });
+                dp.Resources.MergedDictionaries.Add(_mahAppsResources[0]);
+                dp.Resources.MergedDictionaries.Add(_mahAppsResources[1]);
+                dp.Resources.MergedDictionaries.Add(_mahAppsResources[2]);
+                
+                
 
                 return dp;
+            }
+            if(calAtt != null)
+            {
+                StackPanel sp = new StackPanel();
+                sp.Orientation = Orientation.Vertical;
+                Button btnClick = new Button();
+                TextBlock tb = new TextBlock();
+                tb.Text = pi.GetValue()?.ToString();
+                tb.Foreground = Brushes.White;
+                btnClick.Content = pi.DisplayName+"编辑";
+                sp.Children.Add(btnClick);
+                sp.Children.Add(tb);
+
+                btnClick.Click += (s, e) =>
+                {
+                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        Window window = new Window();
+                        window.Title = $"编辑[{pi.DisplayName}]公式"; 
+                        CalculateConfigView dtv = new CalculateConfigView(calAtt.TargetType, pi.GetValue()?.ToString());
+                        window.Content = dtv;
+                        window.ShowDialog();
+                        var fm = dtv.FinalFormula;
+                        if (string.IsNullOrWhiteSpace(fm))
+                            return;
+                        try
+                        { 
+                            FormulaEngine.CalculateValue(fm, Activator.CreateInstance(calAtt.TargetType), out string errmsg);
+                            if (errmsg != string.Empty) 
+                                throw new Exception(errmsg);
+                            pi.SetValue(dtv.FinalFormula);
+                        }
+                        catch (Exception ex)
+                        {
+                            var dialog = MessageBox.Show($"[{dtv.FinalFormula}]\r\n公式演算错误，请重新配置后，进行演算。错误原因:{ex.Message}");
+                        }
+                       
+                    }));
+                }; 
+                return sp;
             }
             else if(btnAttr != null)
             {
