@@ -108,74 +108,104 @@ namespace Communication.TCP
                     Message = GetReuslt("未建立连接").Message
                 };
             }
-
-            if (!CheckPingTimeout(out var resultCheck))
+            int retry = 0;
+            while (retry < 3)
             {
-                return new ResultFormat(resultCheck);
+                try
+                {
+                    if (!CheckPingTimeout(out var resultCheck))
+                    {
+                        return new ResultFormat(resultCheck);
+                    }
+
+                    int bytesRead = socket.Receive(buffer);
+
+                    string dataReceived = string.Empty;
+
+                    switch (Config.EncodingType)
+                    {
+                        case EncodingType.ASCII:
+                            dataReceived = Encoding.ASCII.GetString(buffer);
+                            break;
+                        case EncodingType.Default:
+                            dataReceived = Encoding.Default.GetString(buffer);
+                            break;
+                        case EncodingType.UTF8:
+                            dataReceived = Encoding.UTF8.GetString(buffer);
+                            break;
+                        default:
+                            dataReceived = Encoding.Default.GetString(buffer);
+                            break;
+                    }
+                     
+                    return new ResultFormat()
+                    {
+                        Result = dataReceived,
+                        IsSuccess = true,
+                    };
+                }
+                catch (Exception)
+                {
+                    Connect();
+                    retry++;
+                    if (retry >= 3)
+                        throw;
+
+                }
             }
-
-            int bytesRead = socket.Receive(buffer); 
-
-            string dataReceived = string.Empty;
-
-            switch (Config.EncodingType)
-            {
-                case EncodingType.ASCII:
-                    dataReceived = Encoding.ASCII.GetString(buffer);
-                    break;
-                case EncodingType.Default:
-                    dataReceived = Encoding.Default.GetString(buffer);
-                    break;
-                case EncodingType.UTF8:
-                    dataReceived = Encoding.UTF8.GetString(buffer);
-                    break;
-                default:
-                    dataReceived = Encoding.Default.GetString(buffer);
-                    break;
-            }
-   
-      
-            return new ResultFormat()
-            {
-                Result = dataReceived,
-                IsSuccess = true,
-            }; 
+            return new ResultFormat() { IsSuccess = false, Message = "读取超时！" };
         }
         public override Result Write(string value) => Write(new WriteFormat() { Address = value });
         public override Result Write(WriteFormat wf)
         {
-            if (socket == null)
+            int retry = 0;
+            while (retry < 3)
             {
-                return GetReuslt("未建立连接", false);
-            }
+                try
+                {
+                    if (socket == null)
+                    {
+                        return GetReuslt("未建立连接", false);
+                    }
 
-            if (!CheckPingTimeout(out var resultCheck))
-            {
-                return resultCheck;
-            }
+                    if (!CheckPingTimeout(out var resultCheck))
+                    {
+                        return resultCheck;
+                    }
 
-            byte[] bytes =null; 
-            switch (Config.EncodingType)
-            {
-                case EncodingType.ASCII:
-                    bytes = Encoding.ASCII.GetBytes(wf.Address);
-                    break;
-                case EncodingType.Default:
-                    bytes = Encoding.Default.GetBytes(wf.Address);
-                    break;
-                case EncodingType.UTF8:
-                    bytes = Encoding.UTF8.GetBytes(wf.Address);
-                    break;
-                default:
-                    bytes = Encoding.Default.GetBytes(wf.Address);
-                    break;
+                    byte[] bytes = null;
+                    switch (Config.EncodingType)
+                    {
+                        case EncodingType.ASCII:
+                            bytes = Encoding.ASCII.GetBytes(wf.Address);
+                            break;
+                        case EncodingType.Default:
+                            bytes = Encoding.Default.GetBytes(wf.Address);
+                            break;
+                        case EncodingType.UTF8:
+                            bytes = Encoding.UTF8.GetBytes(wf.Address);
+                            break;
+                        default:
+                            bytes = Encoding.Default.GetBytes(wf.Address);
+                            break;
+                    }
+                    if (Config.AutoLinefeed)
+                    {
+                        bytes = SpliceTwoByteArray(bytes, new byte[] { 0x0A });
+                    }
+                    socket.Send(bytes, 0, bytes.Length, SocketFlags.None);
+                    return new Result() { Message = "写入成功", IsSuccess = true };
+                }
+                catch (Exception)
+                {
+                    Connect();
+                    retry++;
+                    if (retry >= 3)
+                        throw;
+
+                }
             }
-            if (Config.AutoLinefeed)
-            {
-                bytes = SpliceTwoByteArray(bytes, new byte[] { 0x0A });
-            }
-            socket.Send(bytes, 0, bytes.Length, SocketFlags.None);
-            return new Result() { Message = "写入成功", IsSuccess = true }; 
+            return new Result() { IsSuccess = false, Message = "写入超时！" };
         }
         public static byte[] SpliceTwoByteArray(byte[] bytes1, byte[] bytes2)
         {

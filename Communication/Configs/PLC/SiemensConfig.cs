@@ -10,8 +10,8 @@ namespace Communication.Configs
     public class SiemensConfig : PLCConfig
     {
         [LDisplayName("西门子PLC类型")]
-        [LDescription("S1200=1,S300=2,S400=3,S1500=4,S200Smart=5,S200=6")]
-        public HslCommunication.Profinet.Siemens.SiemensPLCS SiemensPLCS { get; set; }
+        [LDescription("S7200=0,S7200Smart=2,S7300=10,S7400=20,S71200=30,S71500=40")]
+        public S7.Net.CpuType SiemensCPU { get; set; }
         public byte Slot { get; set; }
         public byte Rack { get; set; }
 

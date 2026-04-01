@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -17,21 +18,48 @@ namespace Utility.Extensions
 
     public static class ObjectComparer
     {
-        public static List<PropertyDifference> CompareObjects<T>(T oldObj, T newObj, string parentPath = "")
+        public static List<PropertyDifference> CompareObjects<T>( T oldObj, T newObj, string parentPath = "")
         {
             var differences = new List<PropertyDifference>();
 
-            if (oldObj == null || newObj == null) return differences;
+            if (oldObj == null || newObj == null)
+                return differences;
 
-            PropertyInfo[] properties = oldObj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            var type = oldObj.GetType();
 
-            foreach (PropertyInfo property in properties)
+            // ⭐ 集合处理
+            if (IsCollectionType(type))
+            {
+                var oldList = ((System.Collections.IEnumerable)oldObj).Cast<object>().ToList();
+                var newList = ((System.Collections.IEnumerable)newObj).Cast<object>().ToList();
+
+                int count = Math.Min(oldList.Count, newList.Count);
+
+                for (int i = 0; i < count; i++)
+                {
+                    var itemPath = $"{parentPath}[{i}]";
+
+                    differences.AddRange(
+                        CompareObjects(oldList[i], newList[i], itemPath)
+                    );
+                }
+
+                return differences;
+            }
+
+            // ⭐ 普通对象处理
+            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+
+            foreach (var property in properties)
             {
                 if (!property.CanRead || property.GetIndexParameters().Length > 0)
                     continue;
 
-                object oldValue = property.GetValue(oldObj);
-                object newValue = property.GetValue(newObj);
+                var oldValue = property.GetValue(oldObj);
+                var newValue = property.GetValue(newObj);
+
+                var display = property.GetCustomAttribute<DisplayNameAttribute>();
+                string displayName = display?.DisplayName ?? property.Name;
 
                 string currentPath = string.IsNullOrEmpty(parentPath)
                     ? property.Name
@@ -41,13 +69,12 @@ namespace Utility.Extensions
                 {
                     if (!Equals(oldValue, newValue))
                     {
-                        var display = property.GetCustomAttribute<System.ComponentModel.DisplayNameAttribute>();
-                         
-
                         differences.Add(new PropertyDifference
                         {
-                            PropertyName =  (string.IsNullOrWhiteSpace(parentPath)? "" :( parentPath + "-")) 
-                                            + (display == null ? property.Name : display.DisplayName),
+                            PropertyName = string.IsNullOrEmpty(parentPath)
+                                ? displayName
+                                : $"{parentPath}-{displayName}",
+
                             OldValue = oldValue,
                             NewValue = newValue,
                             Path = currentPath
@@ -56,17 +83,18 @@ namespace Utility.Extensions
                 }
                 else
                 {
-                    var display = property.GetCustomAttribute<System.ComponentModel.DisplayNameAttribute>();
-                    var nestedDifferences = (List<PropertyDifference>)typeof(ObjectComparer)
-                        .GetMethod("CompareObjects")
-                        .MakeGenericMethod(property.PropertyType)
-                        .Invoke(null, new[] { oldValue, newValue, currentPath });
-
-                    differences.AddRange(nestedDifferences);
+                    differences.AddRange(
+                        CompareObjects(oldValue, newValue, currentPath)
+                    );
                 }
             }
 
             return differences;
+        }
+        private static bool IsCollectionType(Type type)
+        {
+            return typeof(System.Collections.IEnumerable).IsAssignableFrom(type)
+                   && type != typeof(string);
         }
 
         private static bool IsSimpleType(Type type)

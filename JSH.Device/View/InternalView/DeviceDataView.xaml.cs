@@ -73,31 +73,51 @@ namespace JSH.Device.View.InternalView
                 TabItemDisplay();
                 isallselect = 0;
                 isallAlarmselect = 0;
+
+                SetDPSet( StartTestTimeDP); 
+                SetDPSet(EndTestTimeDP); 
             };
+        }
+
+        private void SetDPSet(MahApps.Metro.Controls.DateTimePicker dtp )
+        {
+            dtp.Resources.MergedDictionaries.Add(Tools.PropertyGird.ClassPropertyGirdFactory._mahAppsResources[0]);
+            dtp.Resources.MergedDictionaries.Add(Tools.PropertyGird.ClassPropertyGirdFactory._mahAppsResources[1]);
+            dtp.Resources.MergedDictionaries.Add(Tools.PropertyGird.ClassPropertyGirdFactory._mahAppsResources[2]);
+
+            dtp.IsClockVisible = false;
+            dtp.SelectedDateFormat = DatePickerFormat.Long;
+            dtp.PickerVisibility = MahApps.Metro.Controls.TimePartVisibility.All;
+            dtp.HandVisibility = MahApps.Metro.Controls.TimePartVisibility.All;
+            dtp.SelectedTimeFormat = MahApps.Metro.Controls.TimePickerFormat.Long;
+            dtp.Culture = new System.Globalization.CultureInfo("zh-CN");
+            dtp.DisplayDate = DateTime.Now; 
         }
         #region UI事件 
         #region TestData
         private void SearchTestData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+            var startTime = StartTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss") ;
+            var endTime = EndTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss") ;
+            var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             if (Data.DeviceId == 17)//组盘
-                s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 43)//拆盘
-                s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 118)//容量组盘
-                s = GlobalPara.BaseDA.GetDTCapastackingH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTCapastackingH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 119)//容量分选
-                s = GlobalPara.BaseDA.GetDTSortH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTSortH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 120)//OCV分选
-                s = GlobalPara.BaseDA.GetDTOCVSortH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTOCVSortH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 121)//容量拆盘
-                s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 122)//面扫校验
-                s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 233)//自动OCV
-                s = GlobalPara.BaseDA.GetDTAutoOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTAutoOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             else if (Data.DeviceId == 33)
-                s = GlobalPara.BaseDA.GetDTPNNailALRestrictH(TrayCodeTb.Text, BattCodeTb.Text, StartTestTimeDP.Text, EndTestTimeDP.Text);
+                s = GlobalPara.BaseDA.GetDTPNNailALRestrictH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
             Data.Dt = s;
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)

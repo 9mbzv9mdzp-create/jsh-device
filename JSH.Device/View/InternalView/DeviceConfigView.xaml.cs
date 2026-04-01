@@ -56,36 +56,42 @@ namespace JSH.Device.View.InternalView
                     ShowError("加载失败,传入空的配置对象");
                     return;
                 }
+          
+                data.Config = JsonHelper.ReadJson<ConfigBase>(data.FilePath);
                 Data = data; 
 
             };
             Unloaded += (s, e) =>
             {
                 try
-                { 
-                    if (JsonHelper.CheckSameObject(Data.Config,Data.FilePath))
+                {
+                    if (JsonHelper.CheckSameObject(Data.Config, Data.FilePath))
                     {
                         GlobalPara.ShowSnackbar("提示", "参数未做更改", false);
                         return;
                     }
-                    string userInfo = string.Empty;
-                    var old = JsonHelper.ReadJson<ConfigBase>(Data.FilePath);
-                    var diffs= Utility.Extensions.ObjectComparer.CompareObjects(old, Data.Config);
-
-                    StringBuilder sb = new StringBuilder();
-                    foreach (var difference in diffs)
+                    var dialog = MessageBox.Show("请确认保存", "提示", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    if (dialog == MessageBoxResult.Yes)
                     {
-                        sb.AppendLine($"操作内容：修改了[{difference.PropertyName}]--修改前:[{difference.OldValue}] 修改后:[{difference.NewValue}]");
+                        string userInfo = string.Empty;
+                        var old = JsonHelper.ReadJson<ConfigBase>(Data.FilePath);
+                        var diffs = Utility.Extensions.ObjectComparer.CompareObjects(old, Data.Config);
+
+                        StringBuilder sb = new StringBuilder();
+                        foreach (var difference in diffs)
+                        {
+                            sb.AppendLine($"操作内容：修改了[{difference.PropertyName}]--修改前:[{difference.OldValue}] 修改后:[{difference.NewValue}]");
+                        }
+                        BackConfig(Data.FilePath);
+                        JsonHelper.WriteJson(Data.Config, Data.FilePath);
+                        GlobalPara.ShowSnackbar("提示", $"保存参数成功\r\n{sb}", true);
+                        //当配置文件保存成功后，通知所有的订阅者
+                        GlobalPara.EventManager.Fire(this, OnConfigChangedEventArgs.Create(Data.Config));
                     }
-                    BackConfig(Data.FilePath); 
-                    JsonHelper.WriteJson(Data.Config, Data.FilePath);
-                    GlobalPara.ShowSnackbar("提示", $"保存参数成功\r\n{sb}", true);
-                    //当配置文件保存成功后，通知所有的订阅者
-                    GlobalPara.EventManager.Fire(this, OnConfigChangedEventArgs.Create(Data.Config));
                 }
                 catch (Exception ex)
                 {
-                    GlobalPara.ShowSnackbar("提示", $"保存参数失败{ex.GetExceptionString()}", false); 
+                    GlobalPara.ShowSnackbar("提示", $"保存参数失败{ex.GetExceptionString()}", false);
                 }
             };
         }

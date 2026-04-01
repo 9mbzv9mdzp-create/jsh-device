@@ -1,4 +1,5 @@
-﻿using Utility.Event;
+﻿using System;
+using Utility.Event;
 
 namespace Communication
 {
@@ -18,6 +19,11 @@ namespace Communication
         /// <see cref="Communication.ErrorCode"/>
         /// </summary>
         public int ErrorCode { get; set; } = Communication.ErrorCode.SUCCESS;
+
+        internal static Result Fail(string v)
+        =>new Result() { IsSuccess = false, Message = v }; 
+        internal static Result Success(string v)
+        =>new Result() { IsSuccess = true, Message = v };
     }
     public static class ResultC
     {

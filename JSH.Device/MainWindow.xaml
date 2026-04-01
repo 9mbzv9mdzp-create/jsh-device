@@ -110,7 +110,7 @@
                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
 
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"  Orientation="Horizontal">
-
+                                <Button x:Name="BtnMain" Click="BtnMain_Click">主界面</Button>
                                 <TextBlock x:Name="TbRole" Visibility="{Binding InternalIsLogin,Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock.Text>
                                         <MultiBinding StringFormat="{}{0}{1}">

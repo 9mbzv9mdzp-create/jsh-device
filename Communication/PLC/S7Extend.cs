@@ -1,0 +1,504 @@
+﻿using Newtonsoft.Json.Linq;
+using S7.Net;
+using System;
+using System.Linq;
+using Utility.Extensions;
+
+namespace Communication.PLC
+{
+
+    internal struct DBAddress
+    {
+        public bool success;
+        public int dbNumber;
+        public int address;
+        public int bitNumber;
+        public string msg;
+
+        public void Init()
+        {
+            success = false;
+            dbNumber = 0;
+            address = 0;
+            bitNumber = -1;
+            msg = "未解析！";
+        }
+    }
+    public static class S7Extend
+    {
+        #region 读取
+        /// <summary>
+        /// 读取布尔类型,
+        /// 目前支持地址例： DB30.0.0  和V5000.0
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">目前支持地址例： DB30.0.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<bool> ReadBool(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<bool>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Bit, 1, (byte)(da.bitNumber == -1 ? 0 : da.bitNumber)) ?? false;
+            return new Result<bool>() { Content = value != null && (bool)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        /// <summary>
+        /// 读取布尔类型,目前支持地址例： DB30.0.0  和V5000.0,
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0.0  和V5000.0</param>
+        /// <param name="length">读取的总长度</param>
+        /// <returns></returns>
+        public static Result<bool[]> ReadBool(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<bool[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Bit, length, (byte)(da.bitNumber == -1 ? 0 : da.bitNumber));
+            return new Result<bool[]>() { Content = GetArrayByLength<bool>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+
+        /// <summary>
+        /// 读取Word数值,目前支持地址例： DB30.0  和V5000.0
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<short> ReadInt16(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<short>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Word, 1) ?? 0;
+            return new Result<short>() { Content = (short)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        /// <summary>
+        /// 读取Word数值数组,目前支持地址例： DB30.0  和V5000.0，根据长度往下顺延进行读取
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<short[]> ReadInt16(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<short[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Word, length);
+            return new Result<short[]>() { Content = GetArrayByLength<short>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取DWord数值数组,目前支持地址例： DB30.0  和V5000.0
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<int> ReadInt32(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<int>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.DWord, 1) ?? 0;
+            return new Result<int>() { Content = (int)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        /// <summary>
+        /// 读取DWord数值数组,目前支持地址例： DB30.0  和V5000.0，根据长度往下顺延进行读取
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<int[]> ReadInt32(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<int[]>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.DWord, length);
+            return new Result<int[]>() { Content = GetArrayByLength<int>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取Byte数值数组,目前支持地址例： DB30.0  和V5000.0，
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<byte> ReadByte(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<byte>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Byte, 1) ?? 0;
+            return new Result<byte>() { Content = (byte)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        /// <summary>
+        /// 读取Byte数值数组,目前支持地址例： DB30.0  和V5000.0，根据长度往下顺延进行读取
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<byte[]> ReadByte(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<byte[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Byte, length);
+            return new Result<byte[]>() { Content = GetArrayByLength<byte>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取S7String数值数组,目前支持地址例： DB30.0  和V5000.0，
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<string> ReadString(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<string>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.S7String, 1) ?? string.Empty;
+            return new Result<string>() { Content = (string)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        /// <summary>
+        /// 读取S7String数值数组,目前支持地址例： DB30.0  和V5000.0，根据长度往下顺延进行读取
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<string[]> ReadString(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<string[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.S7String, length);
+            return new Result<string[]>() { Content = GetArrayByLength<string>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取DWord数值数组,目前支持地址例： DB30.0  和V5000.0，
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<int> ReadInt64(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<int>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.DWord, 1) ?? 0;
+            return new Result<int>() { Content = (int)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        public static Result<int[]> ReadInt64(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<int[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.DWord, length);
+            return new Result<int[]>() { Content = GetArrayByLength<int>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取Real数值数组,目前支持地址例： DB30.0  和V5000.0，
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<float> ReadFloat(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<float>() { IsSuccess = false, Message = da.msg };
+            }
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Real, 1) ?? 0f;
+            return new Result<float>() { Content = (int)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        public static Result<float[]> ReadFloat(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<float[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Real, length);
+            return new Result<float[]>() { Content = GetArrayByLength<float>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+        /// <summary>
+        /// 读取LReal数值数组,目前支持地址例： DB30.0  和V5000.0，
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例： DB30.0  和V5000.0</param>
+        /// <returns></returns>
+        public static Result<double> ReadDouble(this Plc plc, string address)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<double>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.LReal, 1) ?? 0d;
+            return new Result<double>() { Content = (double)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
+
+        }
+        public static Result<double[]> ReadDouble(this Plc plc, string address, int length)
+        {
+
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return new Result<double[]>() { IsSuccess = false, Message = da.msg };
+            }
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.LReal, length);
+            return new Result<double[]>() { Content = GetArrayByLength<double>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
+
+        }
+
+        #endregion
+        #region 写入
+
+        /// <summary>
+        /// 写入单个值；如果地址带有位（例：DB30.0.0 V7000.0），会自动将写入的值转换为bool->[1为true|0为false],同时也支持true和false
+        /// </summary>
+        /// <returns></returns>
+        public static Result Write<T>(this Plc plc, string address, T value)
+        {
+            if (value == null)
+                return Result.Fail("写入数据为空");
+
+            var da = GetDb(address);
+            if (!da.success)
+                return Result.Fail(da.msg);
+
+            object writeValue = value;
+
+            if (da.bitNumber != -1)
+            {
+                writeValue = ConvertToBool(value);
+            }
+            return WriteInternal(plc, address, writeValue, value.ToString());
+        }
+        /// <summary>
+        /// 写入数组，按照地址顺延，数组长度写入；如果地址带有位（例：DB30.0.0 V7000.0），会自动将写入的值转换为bool->[1为true|0为false],同时也支持true和false
+        /// </summary>
+        public static Result Write<T>(this Plc plc, string address, T[] values)
+        {
+            if (values == null || values.Length == 0)
+                return Result.Fail("写入数据为空");
+
+            var da = GetDb(address);
+            if (!da.success)
+                return Result.Fail(da.msg);
+
+            object writeValue = values;
+            if (da.bitNumber != -1)
+            {
+                var boolValues = new bool[values.Length];
+                for (int i = 0; i < values.Length; i++)
+                {
+                    boolValues[i] = ConvertToBool(values[i]);
+                }
+                writeValue = boolValues;
+            }
+
+            return WriteInternal(plc, address, writeValue, string.Join(",", values));
+        }
+
+        private static Result WriteInternal(Plc plc, string address, object writeValue, string displayValue)
+        {
+            if (plc == null)
+                return Result.Fail("PLC 实例为空");
+
+            if (string.IsNullOrWhiteSpace(address))
+                return Result.Fail("地址为空");
+
+            try
+            {
+                var da = GetDb(address);
+                if (!da.success)
+                    return Result.Fail(da.msg);
+
+                plc.Write(DataType.DataBlock, da.dbNumber, da.address, writeValue, da.bitNumber);
+                return Result.Success($"写入成功：{address} -> [{displayValue}]");
+            }
+            catch (PlcException plcex)
+            {
+                if (plcex.Message.Contains("not connected"))
+                {
+                    return Result.Fail(
+                        $"PLC连接异常：请检查PLC CPU型号 {plc.CPU}_{plcex.Message}"
+                    );
+                }
+                return Result.Fail($"PLC连接异常：{plcex.Message}");
+            }
+        }
+
+        #endregion
+        private static DBAddress GetDb(string input)
+        {
+            DBAddress result = new DBAddress()
+            {
+                success = false,
+                dbNumber = 0,
+                address = 0,
+                bitNumber = -1,
+                msg = "未解析！"
+            };
+
+            if (string.IsNullOrEmpty(input))
+                return result;
+
+            switch (input.Substring(0, 2))
+            {
+                case "DB":
+                    //DB30.0
+                    var dbStr = input.Split('.');
+                    if (dbStr.Length < 2)
+                    {
+                        result.msg = $"传入错误的地址`{input}`";
+                        return result;
+                    }
+
+                    result.dbNumber = int.Parse(dbStr[0].Substring(2));//30
+                    result.address = int.Parse(dbStr[1]);//0
+                    //DB2.0.0
+                    if (dbStr.Length > 2)
+                    {
+                        result.bitNumber = int.Parse(dbStr[2]);//0
+                        if (result.bitNumber > 7)
+                        {
+                            result.msg = $"`{input}`_`{result.bitNumber}`字节长度最多0-7";
+                            return result;
+                        }
+                    }
+                    result.success = true;
+                    result.msg = $"解析地址成功`{input}`";
+                    return result;
+                case "VW":
+                    return Get200SmartDB(input);
+                default:
+                    switch (input.Substring(0, 1))
+                    {
+                        case "V":
+                            return Get200SmartDB(input);
+                        default:
+                            result.msg = $"`{input}`不支持的地址！";
+                            return result;
+                    }
+            }
+
+        }
+        private static DBAddress Get200SmartDB(string input)
+        {
+            DBAddress result = new DBAddress();
+            result.Init();
+
+            var strs = input.Split('.');
+            if (strs.Length > 1)
+            {
+                result.address = strs[0].ToIntNotNumber();
+                result.bitNumber = int.Parse(strs[1]);
+                if (result.bitNumber > 7)
+                {
+                    result.msg = $"`{input}`_`{result.bitNumber}`字节长度最多0-7";
+                    return result;
+                }
+            }
+            else
+            {
+                result.address = input.ToIntNotNumber();
+            }
+            result.dbNumber = 1;//200 smart 的起始DB映射就是1
+
+            result.success = true;
+            result.msg = $"地址解析成功`{input}`";
+            return result;
+        }
+
+        private static bool ConvertToBool<T>(T value)
+        {
+            if (value == null)
+                return false;
+
+            if (value is bool b)
+                return b;
+
+            if (value is int i)
+                return i != 0;
+
+            if (value is short s)
+                return s != 0;
+
+            if (value is byte by)
+                return by != 0;
+
+            if (value is string str)
+                return str == "1" || str.Equals("true", StringComparison.OrdinalIgnoreCase);
+
+            try
+            {
+                return Convert.ToBoolean(value);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        private static T[] GetArrayByLength<T>(object value, int length)
+        {
+            if (length <= 0) { length = 1; }
+            if (value == null) return new T[length];
+            if (length == 1 && !value.GetType().IsArray) { return new T[1] { (T)value }; }
+            if (value.GetType().IsArray) { return ((T[])value).Select(a => (T)a).ToArray(); }
+            return new T[length];
+        }
+
+    }
+}

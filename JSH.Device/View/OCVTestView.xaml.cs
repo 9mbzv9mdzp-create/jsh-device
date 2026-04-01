@@ -38,8 +38,11 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web.UI.WebControls;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Utility;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
@@ -47,6 +50,7 @@ using static JSH.Device.Configs.OCVConfig.AutoOCVConfig;
 using static JSH.Device.Configs.OCVConfig.OCVConfigBase;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
 using static System.Windows.Forms.AxHost;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace JSH.Device.View
 {
@@ -467,7 +471,7 @@ namespace JSH.Device.View
                     houseCode = Config.LineCode,
                     locationCode = Config.DeviceType,
                     errorCode = sTate,
-                    errorMessage = string.Join(":", AlarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray())
+                    errorMessage = string.Join(":", AlarmStr.Select(a => a .AlarmTime + ":" + a.AlarmInfo).ToArray())
                 });
                 AlarmCount = 0;
             }
@@ -764,9 +768,19 @@ namespace JSH.Device.View
             GetChannelNgData();
             //GetChannelNgOneData();
 
+            var timeTick = new DispatcherTimer()
+            {
+                Interval = TimeSpan.FromDays(1),
+            };
+            timeTick.Tick += async (ts, te) =>
+            {
+                await Task.Run(() =>
+                { 
+                    GlobalPara.BaseDA.ClearOCVH();
+                });
+            };
+            timeTick.Start();
 
-
-            GlobalPara.BaseDA.ClearOCVH(); 
             SwitchboardCount = Config.SwitchboardCount;
             TrayCode = Config.Traycode;
             TestMode = Config.EnableMes && Config.EnableFMS ? "联机模式" : !Config.EnableMes && Config.EnableFMS ? "联机手动模式" : !Config.EnableMes && !Config.EnableFMS ? "本地模式" : "未知模式";
@@ -989,6 +1003,79 @@ namespace JSH.Device.View
             }
 
         }
+       
+        private string ScanShowWindow()
+        { 
+            string cardNo = null; 
+            Window window = new Window
+            {
+                Title = "PLC 登录刷卡",
+                Width = 400,
+                Height = 200,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                WindowStyle = WindowStyle.SingleBorderWindow,
+                ResizeMode = ResizeMode.NoResize,
+                Topmost = true // 置顶
+            };
+             
+            Grid grid = new Grid();
+            window.Content = grid;
+            grid.Margin = new Thickness(20);
+             
+            System.Windows.Controls.TextBox txtCard = new System.Windows.Controls.TextBox
+            {
+                FontSize = 16,
+                IsReadOnly = true,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Height = 45,
+                Text = "请刷卡..."
+            };
+            grid.Children.Add(txtCard);
+            window.Loaded += (s, e) => txtCard.Focus();
+
+            DispatcherTimer timer = new DispatcherTimer();
+            string inputBuffer = "";
+            DispatcherTimer inputTimer = new DispatcherTimer();
+            inputTimer.Interval = TimeSpan.FromMilliseconds(200);
+            inputTimer.Tick += (s, e) =>
+            {
+                inputTimer.Stop();
+                if (!string.IsNullOrWhiteSpace(inputBuffer))
+                {
+                    cardNo = inputBuffer.Trim();
+                    txtCard.Text = $"卡号：{cardNo}";
+                    timer.Stop();
+                    window.DialogResult = true;
+                    window.Close();
+                }
+            };
+
+            txtCard.TextChanged += (s, e) =>
+            {
+                inputBuffer = txtCard.Text.Trim();
+                inputTimer.Stop();
+                inputTimer.Start();
+            };
+             
+            int timeout = 15; 
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += (s, e) =>
+            {
+                timeout--;
+                window.Title = $"请刷卡 ({timeout}秒后自动关闭)";
+                if (timeout <= 0)
+                {
+                    timer.Stop();
+                    window.DialogResult = false;
+                    window.Close();
+                }
+            };
+            timer.Start();
+
+            window.ShowDialog();
+            return cardNo;
+        }
         
         void Main()
         {
@@ -1016,7 +1103,7 @@ namespace JSH.Device.View
                             commTrayScan.Init();
                             ScanStep = 1;
                             ShowMsg($"托盘扫码枪开始扫码");
-                            commTrayScan.Run();
+                            //commTrayScan.Run();
                         }
                         else
                             ShowMsg(msg);
@@ -1024,9 +1111,9 @@ namespace JSH.Device.View
                 }
                 if (ScanStep == 1)
                 {
-                    if (commTrayScan.ReadEnd)
+                    //if (commTrayScan.ReadEnd)
                     {
-                        var code = commTrayScan.Barcode;
+                        var code = commTrayScan.ReadCode();
                         if (!string.IsNullOrWhiteSpace(code) && !code.Contains("NOREAD") && !code.ToUpper().Contains("NG"))
                         {
                             ShowMsg($"获取托盘条码成功[{code}]");
@@ -3209,11 +3296,11 @@ namespace JSH.Device.View
                 Config.NextNowChannelNgLjCountDateTime = new DateTime(
                     now.Year,
                     now.Month,
-                    now.Day+1,
+                    now.Day,
                     Config.NowChannelNgLjCountDateTime.Hours,
                     Config.NowChannelNgLjCountDateTime.Minutes,
                     0
-                    );
+                    ).AddDays(1);
                 WriteConfig(config);
             }
             

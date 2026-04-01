@@ -311,6 +311,8 @@
     <Compile Include="SysEventArgs\OnOCVLoopImpSelfCheckEventArgs.cs" />
     <Compile Include="System\SystemConfig.cs" />
     <Compile Include="Tools\GetUsersFromTom.cs" />
+    <Compile Include="Tools\Helper\FTSApiHelper.cs" />
+    <Compile Include="Tools\Helper\Models\FTSVO.cs" />
     <Compile Include="Tools\MsaGrr\CalcMsaFun.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
     <Compile Include="Tools\MsaGrr\GrrDataModel.cs" />

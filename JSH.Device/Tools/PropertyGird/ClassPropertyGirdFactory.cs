@@ -30,7 +30,7 @@ namespace JSH.Device.Tools.PropertyGird
 {
     public class ClassPropertyGirdFactory : PropertyGridControlFactory
     {
-        static ResourceDictionary[] _mahAppsResources = new[]
+        public  static ResourceDictionary[] _mahAppsResources = new[]
         {
             new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") },
             new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") },

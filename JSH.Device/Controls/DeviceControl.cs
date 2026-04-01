@@ -89,84 +89,93 @@ namespace JSH.Device.Controls
 
     public abstract class DeviceControl : VMControl
     {
+
+        private bool isFirstLoad = true;
+
         public DeviceControl() : base()
         {
             if (InDesignMode) return;
-            Task.Run(async () =>
+
+            Loaded += (s, e) =>
             {
+                if (!isFirstLoad)
+                    return;
+                isFirstLoad = false; 
 
-                while (true)
+                new Thread(() =>
                 {
-                    try
+                    while (true)
                     {
-                        BackWork();
-                        await Task.Delay(5000);
-                    }
-                    catch (SqlSugar.SqlSugarException) { }
-                    catch (Exception ex)
-                    {
-                        ShowError($"数据处理错误:{ex.GetExceptionString()}");
-                        await Task.Delay(5000);
-                    }
+                        try
+                        {
+                            BackWork();
+                            Thread.Sleep(5000);
+                        }
+                        catch (SqlSugar.SqlSugarException) { }
+                        catch (Exception ex)
+                        {
+                            ShowError($"数据处理错误:{ex.GetExceptionString()}");
+                            Thread.Sleep(5000);
+                        }
 
-                }
-            });
-            Task.Run(async () =>
-            {
-
-                while (true)
+                    }
+                }).Start();
+                Task.Run(async () =>
                 {
-                    try
-                    {
-                        BackWorkT();
-                        await Task.Delay(1000);
-                    }
-                    catch (SqlSugar.SqlSugarException) { }
-                    catch (Exception ex)
-                    {
-                        ShowError($"温度读取错误:{ex.GetExceptionString()}");
-                        await Task.Delay(5000);
-                    }
 
-                }
-            });
-            Task.Run(async () =>
-            {
-                while (true)
+                    while (true)
+                    {
+                        try
+                        {
+                            BackWorkT();
+                            await Task.Delay(1000);
+                        }
+                        catch (SqlSugar.SqlSugarException) { }
+                        catch (Exception ex)
+                        {
+                            ShowError($"温度读取错误:{ex.GetExceptionString()}");
+                            await Task.Delay(5000);
+                        }
+
+                    }
+                });
+                Task.Run(async () =>
                 {
-                    try
+                    while (true)
                     {
-                        UploadWCS();
-                        await Task.Delay(3000);
+                        try
+                        {
+                            UploadWCS();
+                            await Task.Delay(3000);
+                        }
+                        catch (Exception ex)
+                        {
+                            ShowError($"上传WCS数据处理错误:{ex.GetExceptionString()}");
+                            await Task.Delay(5000);
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        ShowError($"上传WCS数据处理错误:{ex.GetExceptionString()}");
-                        await Task.Delay(5000);
-                    }
-                }
-            });
-            Task.Run(async () =>
-            {
-                while (true)
+                });
+                Task.Run(async () =>
                 {
-                    try
+                    while (true)
                     {
-                        BackWorkYield();
-                        await Task.Delay(5000);
+                        try
+                        {
+                            BackWorkYield();
+                            await Task.Delay(5000);
+                        }
+                        catch (Exception ex)
+                        {
+                            ShowError($"读取数据优率处理错误:{ex.GetExceptionString()}");
+                            await Task.Delay(5000);
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        ShowError($"读取数据优率处理错误:{ex.GetExceptionString()}");
-                        await Task.Delay(5000);
-                    }
-                }
-            });
+                });
+                 
+                GlobalPara.EventManager.Subscribe(OnConfigChangedEventArgs.EventID, OnEvnet);
+                GlobalPara.EventManager.Subscribe(OnOCVLoopImpSelfCheckEventArgs.EventID, OnEvnet);
 
-          
-            GlobalPara.EventManager.Subscribe(OnConfigChangedEventArgs.EventID, OnEvnet);
-            GlobalPara.EventManager.Subscribe(OnOCVLoopImpSelfCheckEventArgs.EventID, OnEvnet);
-
+            };
          
         }
 

@@ -74,7 +74,7 @@ namespace Communication.Configs
                 case DBType.SqlServer:
                     return string.Format("server={0}; uid={1}; pwd={2};database={3}", tag.DbIp, tag.DbUserName, tag.DbPassWord, tag.DbName);
                 case DBType.MySql:
-                    return $"Server={tag.DbIp};Port={tag.DbPort};Database={tag.DbName};Uid={tag.DbUserName};Pwd={tag.DbPassWord};Pooling=true;Min Pool Size=10;Max Pool Size=1500;Connection Timeout=5; ";
+                    return $"Server={tag.DbIp};Port={tag.DbPort};Database={tag.DbName};Uid={tag.DbUserName};Pwd={tag.DbPassWord};Pooling=true;Min Pool Size=10;Max Pool Size=1500;Connection Timeout=5;SSLMode=None;";
             }
             throw new Exception($"错误的数据库类型{tag.DbType}");
         }

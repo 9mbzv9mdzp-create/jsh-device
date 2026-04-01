@@ -292,11 +292,17 @@ namespace JSH.Device
 
         private void Nv_SelectionChanged(NavigationView sender, RoutedEventArgs args)
         {
-            if (!IsLogin && sender.SelectedItem.TargetPageTag != "1")
+            if (noLogin)
             {
-                CachePageTag = sender.SelectedItem.TargetPageTag;
+                ShowSnackbarEvent("提示", "无登录查看", false);
+                noLogin = false;
+                CachePageTag = sender.SelectedItem.TargetPageTag; 
+            }
+            else if (!IsLogin && sender.SelectedItem.TargetPageTag != "1"  )
+            {
+                CachePageTag = sender.SelectedItem.TargetPageTag; 
                 ShowSnackbarEvent("提示", "请先登录", false);
-                Nv.Navigate("1");
+                Nv.Navigate("1"); 
             }
             Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, false);
         }
@@ -304,6 +310,13 @@ namespace JSH.Device
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
             OnLogin?.Invoke(IsLogin = false);
+        }
+        bool noLogin = false;
+        private void BtnMain_Click(object sender, RoutedEventArgs e)
+        {
+            //这里传入 对应界面的Tag值
+            noLogin = true;
+            Navigate("5");
         }
     }
 }
