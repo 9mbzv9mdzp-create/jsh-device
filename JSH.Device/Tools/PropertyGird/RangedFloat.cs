@@ -12,20 +12,24 @@ namespace JSH.Device.Tools.PropertyGird
     [System.Serializable]
     public class RangedFloat
     {
-        public float minValue;
-        public float maxValue;
+        private float minValue;
+        private float maxValue;
+
+        public float MinValue { get => minValue; set => minValue = value; }
+        public float MaxValue { get => maxValue; set => maxValue = value; }
+
         public RangedFloat()
         {
-            this.minValue = 0;
-            this.maxValue = 0;
+            this.MinValue = 0;
+            this.MaxValue = 0;
         }
         public RangedFloat(float minValue, float maxValue)
         {
-            this.minValue = minValue;
-            this.maxValue = maxValue;
+            this.MinValue = minValue;
+            this.MaxValue = maxValue;
         }
 
         /// <summary> 判断进入的值是否在区间内 </summary>
-        public bool IsInRange(float value) => value >= minValue && value <= maxValue;
+        public bool IsInRange(float value) => value >= MinValue && value <= MaxValue;
     }
 }

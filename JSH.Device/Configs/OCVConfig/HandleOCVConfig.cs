@@ -52,22 +52,22 @@ namespace JSH.Device.Configs.OCVConfig
 
         [Category("参数设置|上下限")]
         [DisplayName("极柱电压最小最大值(Vm)")]
-        public RangedFloat VMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+        public RangedFloat VMinMax { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
         [Category("参数设置|上下限")]
         [DisplayName("正极壳体最小最大值(Vm)")]
-        public RangedFloat PVMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+        public RangedFloat PVMinMax { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
         [Category("参数设置|上下限")]
         [DisplayName("负极壳体最小最大值(Vm)")]
-        public RangedFloat NVMinMax { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+        public RangedFloat NVMinMax { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
         [Category("参数设置|上下限")]
         [DisplayName("内阻最小最大值(mΩ)")]
-        public RangedFloat IMinMax { get; set; } = new RangedFloat() { maxValue = 0.6f, minValue = 1.5f };
+        public RangedFloat IMinMax { get; set; } = new RangedFloat() { MaxValue = 0.6f, MinValue = 1.5f };
         [Category("参数设置|上下限")]
         [DisplayName("电池温度最小最大值(℃)")]
-        public RangedFloat CellTMinMax { get; set; } = new RangedFloat() { maxValue = 20f, minValue = 30.5f };
+        public RangedFloat CellTMinMax { get; set; } = new RangedFloat() { MaxValue = 20f, MinValue = 30.5f };
 
         [Category("参数设置|校准清零")]
         [DisplayName("左右探针校准块条码")]

@@ -385,8 +385,8 @@ namespace JSH.Device.Tools.PropertyGird
                 }
                 else
                 {
-                    t1.Text = rf.minValue.ToString();
-                    t2.Text = rf.maxValue.ToString();
+                    t1.Text = rf.MinValue.ToString();
+                    t2.Text = rf.MaxValue.ToString();
                 }
 
 
@@ -398,7 +398,7 @@ namespace JSH.Device.Tools.PropertyGird
                     {
                         v1 = v2 - 0.1f;
                     }
-                    rf.minValue = v1;
+                    rf.MinValue = v1;
                     t1.Text = v1.ToString();
                     pi.PropertyInfo.SetValue(pi.BaseValue, rf);
                 };
@@ -410,7 +410,7 @@ namespace JSH.Device.Tools.PropertyGird
                     {
                         v2 = v1 + 0.1f;
                     }
-                    rf.maxValue = v2;
+                    rf.MaxValue = v2;
                     t2.Text = v2.ToString();
                     pi.PropertyInfo.SetValue(pi.BaseValue, rf);
                 };

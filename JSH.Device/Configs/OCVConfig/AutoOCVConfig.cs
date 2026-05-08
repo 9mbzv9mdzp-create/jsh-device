@@ -125,25 +125,25 @@ namespace JSH.Device.Configs.OCVConfig
             public string Operation { get; set; }
             [Category("参数设置|OCV上下限")]
             [DisplayName("极柱电压最小最大值(V)")]
-            public RangedFloat VMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+            public RangedFloat VMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
             [Category("参数设置|OCV上下限")]
             [DisplayName("正极壳体最小最大值(V)")]
-            public RangedFloat PVMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+            public RangedFloat PVMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
             [Category("参数设置|OCV上下限")]
             [DisplayName("负极壳体最小最大值(V)")]
-            public RangedFloat NVMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 3200, minValue = 2000 };
+            public RangedFloat NVMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 3200, MinValue = 2000 };
 
             [Category("参数设置|OCV上下限")]
             [DisplayName("内阻最小最大值(mΩ)")]
-            public RangedFloat IMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 0.6f, minValue = 1.5f };
+            public RangedFloat IMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 0.6f, MinValue = 1.5f };
             [Category("参数设置|OCV上下限")]
             [DisplayName("电池温度最小最大值(℃)")]
-            public RangedFloat CellTMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 20f, minValue = 30.5f };
+            public RangedFloat CellTMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 20f, MinValue = 30.5f };
             [Category("参数设置|OCV上下限")]
             [DisplayName("环境温度最小最大值(℃)")]
-            public RangedFloat EnvCellTMinMaxOCV { get; set; } = new RangedFloat() { maxValue = 20f, minValue = 30.5f };
+            public RangedFloat EnvCellTMinMaxOCV { get; set; } = new RangedFloat() { MaxValue = 20f, MinValue = 30.5f };
 
         }
 
