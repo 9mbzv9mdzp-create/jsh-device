@@ -150,7 +150,7 @@
                         </Grid>
                     </ui:TitleBar.Header>
                     <ui:TitleBar.Icon>
-                        <ui:ImageIcon  Source="pack://application:,,,/Resources/白底.png" />
+                        <ui:ImageIcon  Source="pack://application:,,,/Resources/精实反白的logo.png" />
                     </ui:TitleBar.Icon>
                  
                 </ui:TitleBar>

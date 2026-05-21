@@ -656,6 +656,7 @@
     <Content Include="Lib\Wpf.Ui.Abstractions.dll" />
     <Content Include="Lib\Wpf.Ui.DependencyInjection.dll" />
     <Content Include="Lib\Wpf.Ui.dll" />
+    <Resource Include="Resources\精实反白的logo.png" />
     <Resource Include="Resources\tb7.ico" />
     <Resource Include="Resources\Component\资源 17.png" />
     <Resource Include="Resources\Component\资源 16.png" />
