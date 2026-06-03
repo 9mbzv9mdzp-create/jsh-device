@@ -5,6 +5,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -50,6 +51,24 @@ namespace JSH.Device.View.InternalView
             targetType = data;
             Loaded += DataTabeView_Loaded;
             Unloaded += DataTabeView_Unloaded;
+            DG.AutoGeneratingColumn += DG_AutoGeneratingColumn;
+        }
+
+        private void DG_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            var prop = e.PropertyDescriptor as PropertyDescriptor;
+            var displayNameAttr = prop.Attributes
+                .OfType<DisplayNameAttribute>()
+                .FirstOrDefault();
+
+            if (displayNameAttr != null)
+            {
+                e.Column.Header = displayNameAttr.DisplayName;
+            }
+            else
+            {
+                e.Column.Header = prop.Name;
+            }
         }
 
         private void DataTabeView_Unloaded(object sender, RoutedEventArgs e)
