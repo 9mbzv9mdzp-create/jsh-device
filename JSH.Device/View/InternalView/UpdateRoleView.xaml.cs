@@ -57,38 +57,33 @@ namespace JSH.Device.View.InternalView
             txtsrName.Text = role.srName;
             txtsrBriefIntroduction.Text = role.srBriefIntroduction;
             ComsrJurisdiction.SelectedIndex = int.Parse(role.srJurisdiction) - 1;
-            if (!string.IsNullOrEmpty(role.srRoleDetail))
-            { 
-                var rs = JsonConvert.DeserializeObject<List<UserRole>>(role.srRoleDetail);
-                if (rs != null && rs.Any())
+        
+            var rs = string.IsNullOrEmpty(role.srRoleDetail)
+                ? new List<UserRole>() : JsonConvert.DeserializeObject<List<UserRole>>(role.srRoleDetail); 
+            var allRoles = AddRoleView.GetAllViewRoles();
+            if (allRoles.Count != rs.Count)
+            {
+                //筛选出，已保存权限中已经废除的权限
+                var codeTemp = rs.Select(a => a.RoleCode)
+                                 .Except(allRoles.Select(a => a.RoleCode));
+                foreach (var item in codeTemp)
                 {
-                    var allRoles = AddRoleView.GetAllViewRoles();
-                    if(allRoles.Count != rs.Count)
+                    var exCode = rs.FirstOrDefault(a => a.RoleCode == item);
+                    if (exCode != null)
                     {
-                        //筛选出，已保存权限中已经废除的权限
-                        var codeTemp = allRoles.Select(a => a.RoleCode).Except(rs.Select(a=> a.RoleCode));
-                        foreach (var item in codeTemp)
-                        {
-                            var exCode = rs.FirstOrDefault(a => a.RoleCode == item);
-                            if (exCode!= null)
-                            {
-                                rs.Remove(exCode);
-                            }
-                        }
-                        //添加已经保存权限中未添加的权限
-                        foreach (var item in allRoles)
-                        {
-                            if (!rs.Any(a=> a.RoleCode == item.RoleCode))
-                            {
-                                rs.Add(item);
-                            }
-                          
-                        } 
+                        rs.Remove(exCode);
                     }
-                    Roles = rs;
+                }
+                //添加已经保存权限中未添加的权限
+                foreach (var item in allRoles)
+                {
+                    if (!rs.Any(a => a.RoleCode == item.RoleCode))
+                    {
+                        rs.Add(item);
+                    } 
                 }
             }
-     
+            Roles = rs;
         }
         private void UpdateButton_Click(object sender, RoutedEventArgs e)
         {
