@@ -2,6 +2,7 @@
 using Communication.Configs;
 using Communication.DataAnnotations;
 using JSH.Device.Tools.PropertyGird;
+using JSH.Device.View;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,11 +21,12 @@ namespace JSH.Device.Configs.OCVConfig
         [Category("通信设置|COM口")]
         [DisplayName("电池温度表-COM")]
         public SerialConfig CellTemperatureCOM { get; set; }
-  
+
 
         #endregion
 
-      
+
+        [PropertyTools.DataAnnotations.Role("这个是手动OCV的权限")]
         [Category("通信设置|LAN口表")]
         [DisplayName("电压表通讯")]
         public TCPClientConfig VoltaMeterConfig { get; set; }
@@ -98,5 +100,7 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("MES上传参数")]
         public MessPara MessPara { get; set; }
         #endregion
+
+        public override Type ViewType => typeof(HandleOVCView);
     }
 }

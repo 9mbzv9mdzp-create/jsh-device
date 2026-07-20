@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using JSH.Device.View.InternalView;
+using JSH.Device.View;
 namespace JSH.Device.Configs
 
 {
@@ -50,6 +51,15 @@ namespace JSH.Device.Configs
         [Browsable(false )] 
         public string NightShiftInsertTime { get; set; }//记录夜班的 插入时间
 
+        /// <summary>
+        /// 权限根据页面显示状态进行隔离,
+        /// 继承的Config 重写Type，比如这个是OCV专用的Config
+        /// <code> 
+        ///     //这个属于OCV的Config 
+        ///     public override Type ViewType { get => typeof(OCVTestView); } 
+        /// </code>
+        /// </summary>
+        public virtual Type ViewType { get;   }
         public void OpenDataTable(Type type)
         {
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>

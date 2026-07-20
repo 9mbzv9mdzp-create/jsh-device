@@ -97,10 +97,16 @@ namespace JSH.Device.View.InternalView
                 return new List<UserRole>();
             }
             List<UserRole> allRole = new List<UserRole>();
+            List<Type> loseViewTypes = new List<Type>();
             foreach (var item in main.Nv.MenuItems)
             {
                 if (!(item is NavigationViewItem nvi))
                     continue;
+                if (nvi.Visibility == Visibility.Collapsed)
+                {
+                    loseViewTypes.Add(nvi.TargetPageType);
+                    continue;
+                }
                 var target = GlobalPara.Config.MenuList.Split(',').Where(a => a == nvi.TargetPageTag).FirstOrDefault();
                 if (target == null)
                     continue;
@@ -115,11 +121,11 @@ namespace JSH.Device.View.InternalView
             if (App.Resolve(typeof(SettingsView)) is SettingsView sv)
                 CollectRecursive(sv, allRole);
 
-            GetRoleProperties<ConfigBase>(allRole);
+            GetRoleProperties<ConfigBase>(allRole, loseViewTypes);
 
             return allRole;
         }
-        public static List<UserRole> GetRoleProperties<TBase>(List<UserRole> result)
+        public static List<UserRole> GetRoleProperties<TBase>(List<UserRole> result, List<Type> loseViewTypes)
         {
             var baseType = typeof(TBase);
             var assembly = baseType.Assembly;
@@ -132,6 +138,13 @@ namespace JSH.Device.View.InternalView
 
             foreach (var type in derivedTypes)
             {
+                if (!type.IsAbstract)
+                {
+                    var instance = Activator.CreateInstance(type);
+                    var vt = type.GetProperty(nameof(ConfigBase.ViewType)).GetValue(instance); 
+                    if (loseViewTypes.Contains(vt))
+                        continue;
+                }
                 foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
                 {
                     var roleAttr = prop.GetCustomAttribute<RoleAttribute>();

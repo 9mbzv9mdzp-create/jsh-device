@@ -3,6 +3,7 @@ using Communication.Configs;
 using Communication.DataAnnotations;
 using DataBase.Entity;
 using JSH.Device.Tools.PropertyGird;
+using JSH.Device.View;
 using JSH.Device.View.InternalView;
 using PropertyTools.DataAnnotations;
 using System;
@@ -355,6 +356,11 @@ namespace JSH.Device.Configs.OCVConfig
         [DisplayName("48通道补偿")]
         public float Offset48 { get; set; }
         #endregion
+
+        /// <summary>
+        /// 这个属于OCV的Config
+        /// </summary>
+        public override Type ViewType { get => typeof(OCVTestView); }
 
         public string this[string name]
         {
