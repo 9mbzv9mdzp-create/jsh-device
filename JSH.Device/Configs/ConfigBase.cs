@@ -59,6 +59,7 @@ namespace JSH.Device.Configs
         ///     public override Type ViewType { get => typeof(OCVTestView); } 
         /// </code>
         /// </summary>
+        [System.ComponentModel.Browsable(false)]
         public virtual Type ViewType { get;   }
         public void OpenDataTable(Type type)
         {
