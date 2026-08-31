@@ -1,29 +1,36 @@
 ﻿using Communication;
 using Communication.Base;
 using Communication.Configs;
+using Confluent.Kafka;
 using DataBase.Entity;
 using DocumentFormat.OpenXml;
+using JSH.Device.Caches;
 using JSH.Device.Configs;
 using JSH.Device.SysEventArgs;
 using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.ScannerBase;
+using JSH.Device.View.InternalView;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web.Caching;
 using System.Windows;
+using System.Windows.Controls;
 using Utility;
 using Utility.Event;
 using Utility.Extensions;
 using Wpf.Ui.Controls;
 using static JSH.Device.View.HandleOVCView;
 using ConfigBase = JSH.Device.Configs.ConfigBase;
+using MenuItem = System.Windows.Controls.MenuItem;
 
 namespace JSH.Device.Controls
 {
@@ -95,13 +102,58 @@ namespace JSH.Device.Controls
         public DeviceControl() : base()
         {
             if (InDesignMode) return;
-
+          
             Loaded += (s, e) =>
             {
                 if (!isFirstLoad)
                     return;
-                isFirstLoad = false; 
+                isFirstLoad = false;
+                if (DeviceCache != null)
+                {
+                    CachePath = $"{Directory.GetCurrentDirectory()}\\{DeviceCache.GetType().Name}.json";
 
+                    
+                    if (this.Content is Grid grid)
+                    {
+                        var contextMenu = new ContextMenu();
+                        this.PropertyChanged += (pcs, pce) =>
+                        {
+                            if (pce.PropertyName == nameof(IsRunning))
+                            {
+                                contextMenu.IsEnabled = !IsRunning;
+                            }
+                        };
+                        var menuItem1 = new MenuItem { Header = "打开缓存数据" };
+                        var menuItem2 = new MenuItem { Header = "编辑缓存数据" };
+                      
+                        menuItem1.Click += (ms, me) =>
+                        {
+                            CacheDataView cacheDataView = new CacheDataView();
+                            cacheDataView.Data = new CacheDataViewData()
+                            {
+                                Cache = JsonHelper.ReadJson(CachePath,DeviceCache.GetType()) as CacheBase,
+                                Path = CachePath,
+                                CanSave = false
+                            }; 
+                            cacheDataView.ShowDialog();
+                
+                        };
+                        menuItem2.Click += (ms, me) =>
+                        {
+                            CacheDataView cacheDataView = new CacheDataView();
+                            cacheDataView.Data = new CacheDataViewData()
+                            {
+                                Cache = JsonHelper.ReadJson(CachePath, DeviceCache.GetType()) as CacheBase,
+                                Path = CachePath,
+                                CanSave = true
+                            };
+                            cacheDataView.ShowDialog();
+                        };
+                        contextMenu.Items.Add(menuItem1);
+                        contextMenu.Items.Add(menuItem2);
+                        grid.ContextMenu = contextMenu;
+                    }
+                }
                 new Thread(() =>
                 {
                     while (true)
@@ -313,6 +365,20 @@ namespace JSH.Device.Controls
         public virtual ObservableCollection<SignalItem> SystemToPC { get => systemToPC; set => SetProperty(ref systemToPC, value); }
         public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
         public abstract string ConfigPath { get; }
+
+        public string CachePath { get; private set; }
+
+        /// <summary>
+        /// 继承的单机需要重写这个
+        /// <code>
+        /// 
+        ///  public override CacheBase DeviceCache => prCache;
+        ///  
+        ///  private PalletRobotCache prCache;
+        ///      
+        /// </code>
+        /// </summary>
+        public virtual CacheBase DeviceCache { get; }
         /// <summary>
         /// 运行时间
         /// </summary>
@@ -552,11 +618,16 @@ namespace JSH.Device.Controls
             if (current == null || startTime == null) return false;
             return current >= startTime && (string.IsNullOrWhiteSpace(insterTime) || DateTime.Now.ToString("yyyy-MM-dd") != DateTime.Parse(insterTime).ToString("yyyy-MM-dd"));
 
-        }
+        } 
 
         protected void WriteConfig(ConfigBase config)
         {
             JsonHelper.WriteJson(config, ConfigPath);
+        }
+
+        protected void WriteCache()
+        {
+            JsonHelper.WriteJson(DeviceCache, CachePath);
         }
 
         /// <summary>

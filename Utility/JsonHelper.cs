@@ -94,6 +94,39 @@ namespace Utility
             var json = JsonConvert.DeserializeObject<T>(txt, Setting);
             return json;
         }
+
+        public static object ReadJson(string path, Type type, bool autoWrite = true)
+        {
+            if (!File.Exists(path))
+            {
+                if (!autoWrite)
+                {
+                    throw new Exception($"未找到对应路径文件,path'{path}'");
+                }
+                else
+                {
+                    // 判断是否为集合类型
+                    var elementType = GetCollectionElementType(type);
+                    if (elementType != null)
+                    {
+                        // 创建空List
+                        var listType = typeof(List<>).MakeGenericType(elementType);
+                        var obj = Activator.CreateInstance(listType);
+                        WriteJson(obj, path);
+                    }
+                    else
+                    {
+                        // 创建实例
+                        var target = Activator.CreateInstance(type);
+                        WriteJson(target, path);
+                    }
+                }
+            }
+
+            var txt = File.ReadAllText(path);
+            var json = JsonConvert.DeserializeObject(txt, type, Setting);
+            return json;
+        }
         /// <summary>
         /// 判断该类型是否继承了<see cref="System.Collections.IList "/>
         /// </summary>

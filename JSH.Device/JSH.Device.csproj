@@ -280,6 +280,8 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Caches\CacheBase.cs" />
+    <Compile Include="Caches\PalletRobotCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\FullScanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
@@ -383,6 +385,9 @@
     </Compile>
     <Compile Include="View\InternalView\AddUserView.xaml.cs">
       <DependentUpon>AddUserView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\InternalView\CacheDataView.xaml.cs">
+      <DependentUpon>CacheDataView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\InternalView\CalculateConfigView.xaml.cs">
       <DependentUpon>CalculateConfigView.xaml</DependentUpon>
@@ -525,6 +530,10 @@
     <Page Include="View\InternalView\AddUserView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\InternalView\CacheDataView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\InternalView\CalculateConfigView.xaml">
       <SubType>Designer</SubType>

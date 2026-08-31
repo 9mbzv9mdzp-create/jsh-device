@@ -186,7 +186,7 @@ namespace JSH.Device.Tools.PropertyGird
 
                 return dp;
             }
-            if(calAtt != null)
+            if (calAtt != null)
             {
                 StackPanel sp = new StackPanel();
                 sp.Orientation = Orientation.Vertical;
@@ -194,7 +194,7 @@ namespace JSH.Device.Tools.PropertyGird
                 TextBlock tb = new TextBlock();
                 tb.Text = pi.GetValue()?.ToString();
                 tb.Foreground = Brushes.White;
-                btnClick.Content = pi.DisplayName+"编辑";
+                btnClick.Content = pi.DisplayName + "编辑";
                 sp.Children.Add(btnClick);
                 sp.Children.Add(tb);
 
@@ -203,7 +203,7 @@ namespace JSH.Device.Tools.PropertyGird
                     Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                     {
                         Window window = new Window();
-                        window.Title = $"编辑[{pi.DisplayName}]公式"; 
+                        window.Title = $"编辑[{pi.DisplayName}]公式";
                         CalculateConfigView dtv = new CalculateConfigView(calAtt.TargetType, pi.GetValue()?.ToString());
                         window.Content = dtv;
                         window.ShowDialog();
@@ -211,9 +211,9 @@ namespace JSH.Device.Tools.PropertyGird
                         if (string.IsNullOrWhiteSpace(fm))
                             return;
                         try
-                        { 
+                        {
                             FormulaEngine.CalculateValue(fm, Activator.CreateInstance(calAtt.TargetType), out string errmsg);
-                            if (errmsg != string.Empty) 
+                            if (errmsg != string.Empty)
                                 throw new Exception(errmsg);
                             pi.SetValue(dtv.FinalFormula);
                         }
@@ -221,15 +221,15 @@ namespace JSH.Device.Tools.PropertyGird
                         {
                             var dialog = MessageBox.Show($"[{dtv.FinalFormula}]\r\n公式演算错误，请重新配置后，进行演算。错误原因:{ex.Message}");
                         }
-                       
+
                     }));
-                }; 
+                };
                 return sp;
             }
-            else if(btnAttr != null)
+            else if (btnAttr != null)
             {
                 Button btnClick = new Button();
-               if(btnAttr   != null && btnAttr is ButtonAttribute ba)
+                if (btnAttr != null && btnAttr is ButtonAttribute ba)
                 {
                     MethodInfo mif = null;
                     var baseType = pi.BaseValue.GetType();
@@ -255,7 +255,7 @@ namespace JSH.Device.Tools.PropertyGird
                                 member = prop;
                             }
                         }
-                     
+
                     }
                     btnClick.Content = ba.Name;
                     btnClick.Click += (s, e) =>
@@ -272,9 +272,9 @@ namespace JSH.Device.Tools.PropertyGird
                                 btnClick.IsEnabled = false;
                             }));
                             var result = mif.Invoke(pi.BaseValue, btnAttr.TargetType == null ? null : new object[] { btnAttr.TargetType });
-                            if(result == null)
+                            if (result == null)
                             {
-                              
+
                             }
                             else if (result.GetType() == typeof(bool))
                             {
@@ -303,7 +303,7 @@ namespace JSH.Device.Tools.PropertyGird
                                     else
                                     {
                                         MessageBox.Show($"目前只对字符串类型进行赋值,目标类型'{result}'");
-                                    } 
+                                    }
                                 }
 
                             }
@@ -318,23 +318,24 @@ namespace JSH.Device.Tools.PropertyGird
 
                 }
             }
-            else if(cmbSp != null)
+            else if (cmbSp != null)
             {
-                var names = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.FullName.StartsWith("JSH.Device") )
-                    .SelectMany(a => {
-                    try
+                var names = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.FullName.StartsWith("JSH.Device"))
+                    .SelectMany(a =>
                     {
-                        return a.GetTypes();
-                    }
-                    catch
-                    {
-                        return Array.Empty<Type>();
-                    }
-                })
+                        try
+                        {
+                            return a.GetTypes();
+                        }
+                        catch
+                        {
+                            return Array.Empty<Type>();
+                        }
+                    })
                 .Where(t => cmbSp.TargetType.IsAssignableFrom(t) && t != cmbSp.TargetType)
                 .Select(t => t.FullName ?? t.Name)
                 .Distinct()
-                .ToList(); 
+                .ToList();
                 string[] items = new string[names.Count];
 
                 for (int i = 0; i < names.Count; i++)
@@ -342,9 +343,9 @@ namespace JSH.Device.Tools.PropertyGird
                     var item = names[i];
                     var type = Type.GetType(item);
                     var disName = type.GetAttribute<DisplayNameAttribute>();
-                    var fullName = $"{(disName == null? item : disName.DisplayName)  }_{item }";
-                    items[i] = fullName; 
-                } 
+                    var fullName = $"{(disName == null ? item : disName.DisplayName)}_{item}";
+                    items[i] = fullName;
+                }
 
                 return CreateComboBox(pi, items);
             }
@@ -542,11 +543,48 @@ namespace JSH.Device.Tools.PropertyGird
                 };
                 return combo;
             }
-            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
+            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)) || pi.ActualPropertyType.IsArray)
             {
-                Collections collections = new Collections((IList)pi.GetValueInstance(), pi.DisplayName, pi);
+                var value = pi.GetValueInstance();
 
-                return collections;
+                // 确保值是IList类型（数组也实现了IList）
+                if (value is IList list)
+                {
+                    Collections collections = new Collections(list, pi.DisplayName, pi, (newData) =>
+                    {
+                        // 更新原始属性
+                        pi.SetValue(newData);
+                    });
+
+                    return collections;
+                }
+                else
+                {
+                    // 如果值为null，创建一个空数组或List
+                    var elementType = pi.ActualPropertyType.IsArray
+                        ? pi.ActualPropertyType.GetElementType()
+                        : pi.ActualPropertyType.GetGenericArguments()[0];
+
+                    IList newList;
+                    if (pi.ActualPropertyType.IsArray)
+                    {
+                        newList = Array.CreateInstance(elementType, 0);
+                    }
+                    else
+                    {
+                        var listType = typeof(List<>).MakeGenericType(elementType);
+                        newList = (IList)Activator.CreateInstance(listType);
+                    }
+
+                    pi.SetValue(newList);
+
+                    Collections collections = new Collections(newList, pi.DisplayName, pi, (newData) =>
+                    {
+                        pi.SetValue(newData);
+                    });
+
+                    return collections;
+                }
             }
             return base.CreateControl(pi, options);
             #endregion
@@ -607,7 +645,17 @@ namespace JSH.Device.Tools.PropertyGird
             var value = pi.GetValue();
             if(value == null)
             {
-                value = Activator.CreateInstance(pi.ActualPropertyType);
+                if (pi.ActualPropertyType.IsArray)
+                {
+                    // 获取数组元素类型
+                    var elementType = pi.ActualPropertyType.GetElementType();
+                    // 创建空数组（长度为0）
+                    value = Array.CreateInstance(elementType, 0);
+                }
+                else
+                {
+                    value = Activator.CreateInstance(pi.ActualPropertyType);
+                }
                 SetValue(pi,value); 
             }
             return value;

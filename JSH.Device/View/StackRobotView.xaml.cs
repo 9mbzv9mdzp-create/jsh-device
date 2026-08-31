@@ -1,30 +1,29 @@
-﻿using JSH.Device.Controls;
+﻿using Communication;
+using Communication.Base;
+using Communication.Configs;
+using Communication.PLC;
+using Communication.SerialPortm;
+using DataBase.Entity;
+using Helper;
+using JSH.Device.Caches;
+using JSH.Device.Configs.RobotConfig;
+using JSH.Device.Controls;
+using JSH.Device.Tools.Helper.Models;
+using JSH.Device.Tools.ScannerBase;
+using Newtonsoft.Json;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.IO.Ports;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using JSH.Device.Configs.RobotConfig;
-using System.IO;
 using Utility;
-using System.Collections.ObjectModel;
-using Wpf.Ui.Controls;
-using Communication.Base;
-using Communication;
 using Utility.Extensions;
-using DataBase.Entity;
-using Communication.PLC;
-using JSH.Device.Tools.ScannerBase;
-using SqlSugar;
-using Communication.Configs;
-using Helper;
-using Newtonsoft.Json;
-using JSH.Device.Tools.Helper.Models;
-using Communication.SerialPortm;
-using System.IO.Ports; 
-using System.Text.Json.Nodes;
-using Newtonsoft.Json.Linq;
+using Wpf.Ui.Controls;
 namespace JSH.Device.View
 {
     /// <summary>
@@ -33,6 +32,8 @@ namespace JSH.Device.View
     public partial class StackRobotView : DeviceControl
     {
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_StackRobot.json";
+        public override CacheBase DeviceCache => prCache;
+        private PalletRobotCache prCache = new PalletRobotCache();
         #region 字段 
 
         private StackRobotConfig config;
@@ -245,7 +246,11 @@ namespace JSH.Device.View
             });
         }
         protected override bool SelfCheck()
-        {
+        { 
+            prCache = JsonHelper.ReadJson<PalletRobotCache>(CachePath);
+            UIDataShow();
+
+
             if (!ConnectSerial(ref commUPS, Config.UPSCOMConfig)) return false;
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
             if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
@@ -261,6 +266,7 @@ namespace JSH.Device.View
 
         protected override bool Stop()
         {
+            return true;
             commUPS?.Disconnect();
             commPLC?.Write(new WriteFormat() { Address = "DB501.0", Value = 0 });
             commPLC?.Disconnect();
@@ -281,6 +287,7 @@ namespace JSH.Device.View
 
         protected override void Run()
         {
+             
             Task.Delay(100);
             if (!ReadPLC())
             {

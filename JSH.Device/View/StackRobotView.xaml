@@ -29,7 +29,8 @@
 
             <RowDefinition Height="Auto"></RowDefinition>
         </Grid.RowDefinitions>
-
+        
+        
 
         <Image x:Name="ImageTitle" VerticalAlignment="Top" Source="/Resources/机械风格3.png"/>
         <!--标题显示-->
