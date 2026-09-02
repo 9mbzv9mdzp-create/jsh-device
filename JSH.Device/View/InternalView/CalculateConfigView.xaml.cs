@@ -1,6 +1,7 @@
 ﻿using Communication;
 using DocumentFormat.OpenXml.Bibliography;
 using JSH.Device.Controls;
+using JSH.Device.ViewModel;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;

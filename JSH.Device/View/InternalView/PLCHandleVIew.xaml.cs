@@ -2,6 +2,7 @@
 using Communication.PLC;
 using DataBase.Entity;
 using JSH.Device.Controls;
+using JSH.Device.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

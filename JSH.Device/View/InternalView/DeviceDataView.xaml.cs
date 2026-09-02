@@ -30,6 +30,7 @@ using SqlSugar;
 using JSH.Device.Configs.OCVConfig;
 using System.ComponentModel;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
+using JSH.Device.ViewModel;
 
 namespace JSH.Device.View.InternalView
 {

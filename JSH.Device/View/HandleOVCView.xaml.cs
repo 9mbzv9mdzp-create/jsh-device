@@ -48,12 +48,7 @@ namespace JSH.Device.View
      
         public override string ConfigPath => Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
         public static string HandleConfigPath => Directory.GetCurrentDirectory() + @"\JSH_HandleOVC.json";
-        public class AlarmData
-        {
-            public int ID { get; set; }
-            public string AlarmInfo { get; set; }
-            public DateTime AlarmTime { get; set; }
-        }
+     
         public class ClearData
         { 
             public string Result { get; set; } 

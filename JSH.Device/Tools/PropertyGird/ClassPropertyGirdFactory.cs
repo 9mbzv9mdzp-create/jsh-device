@@ -1,10 +1,8 @@
-﻿using Communication;
-using Communication.DataAnnotations;
+﻿using Communication.DataAnnotations;
 using DocumentFormat.OpenXml.Spreadsheet;
-using JSH.Device.Controls;
-using JSH.Device.View.InternalView;
 using MahApps.Metro.Controls;
 using PropertyTools.Wpf;
+using Sygole.RfidReader;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,14 +11,10 @@ using System.Globalization;
 using System.IO.Ports;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Data; 
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Data;
 using Utility.Extensions;
 using static Utility.Utility;
 using ColumnDefinition = System.Windows.Controls.ColumnDefinition;
@@ -30,11 +24,14 @@ namespace JSH.Device.Tools.PropertyGird
 {
     public class ClassPropertyGirdFactory : PropertyGridControlFactory
     {
-        public  static ResourceDictionary[] _mahAppsResources = new[]
+        public static ResourceDictionary[] _mahAppsResources = new[]
         {
-            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") },
-            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") },
-            new ResourceDictionary { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") }
+
+             new ResourceDictionary{Source =new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml")},
+             new ResourceDictionary{Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") },
+             new ResourceDictionary{Source =new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") }
+
+
         };
         public static bool IsCustomClass(Type type)
         {
@@ -48,19 +45,20 @@ namespace JSH.Device.Tools.PropertyGird
         }
         public override FrameworkElement CreateControl(PropertyItem pi, PropertyControlFactoryOptions options)
         {
-            var fe = InternalCreateControl(pi,options);
-           
+            var fe = InternalCreateControl(pi, options);
+
             return fe;// base.CreateControl(pi, options);
         }
         private FrameworkElement InternalCreateControl(PropertyItem pi, PropertyControlFactoryOptions options)
         {
             #region Code
+
             var serial = pi.PropertyInfo.GetCustomAttribute<SerialAttribute>();
             var combBinds = pi.PropertyInfo.GetCustomAttribute<CombBindsAttribute>();
             var bindId = pi.PropertyInfo.GetCustomAttribute<BindIDAttribute>();
             var btnAttr = pi.PropertyInfo.GetCustomAttribute<ButtonAttribute>();
             var cmbSp = pi.PropertyInfo.GetCustomAttribute<ComboBoxBySPAttribute>();
-            var calAtt = pi.PropertyInfo.GetCustomAttribute<CalculateConfigAttribute>();
+            var dcAttr = pi.PropertyInfo.GetCustomAttribute<DoubleCheckAttribute>();
             if (pi.ActualPropertyType.IsAbstract)
             {
                 ComboBox ci = new ComboBox();
@@ -178,53 +176,13 @@ namespace JSH.Device.Tools.PropertyGird
 
                 dp.SetValue(TextBoxHelper.UseFloatingWatermarkProperty, true);
 
+                //dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml") });
+                //dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml") });
+                //dp.Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri("pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml") });
                 dp.Resources.MergedDictionaries.Add(_mahAppsResources[0]);
                 dp.Resources.MergedDictionaries.Add(_mahAppsResources[1]);
                 dp.Resources.MergedDictionaries.Add(_mahAppsResources[2]);
-                
-                
-
                 return dp;
-            }
-            if (calAtt != null)
-            {
-                StackPanel sp = new StackPanel();
-                sp.Orientation = Orientation.Vertical;
-                Button btnClick = new Button();
-                TextBlock tb = new TextBlock();
-                tb.Text = pi.GetValue()?.ToString();
-                tb.Foreground = Brushes.White;
-                btnClick.Content = pi.DisplayName + "编辑";
-                sp.Children.Add(btnClick);
-                sp.Children.Add(tb);
-
-                btnClick.Click += (s, e) =>
-                {
-                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        Window window = new Window();
-                        window.Title = $"编辑[{pi.DisplayName}]公式";
-                        CalculateConfigView dtv = new CalculateConfigView(calAtt.TargetType, pi.GetValue()?.ToString());
-                        window.Content = dtv;
-                        window.ShowDialog();
-                        var fm = dtv.FinalFormula;
-                        if (string.IsNullOrWhiteSpace(fm))
-                            return;
-                        try
-                        {
-                            FormulaEngine.CalculateValue(fm, Activator.CreateInstance(calAtt.TargetType), out string errmsg);
-                            if (errmsg != string.Empty)
-                                throw new Exception(errmsg);
-                            pi.SetValue(dtv.FinalFormula);
-                        }
-                        catch (Exception ex)
-                        {
-                            var dialog = MessageBox.Show($"[{dtv.FinalFormula}]\r\n公式演算错误，请重新配置后，进行演算。错误原因:{ex.Message}");
-                        }
-
-                    }));
-                };
-                return sp;
             }
             else if (btnAttr != null)
             {
@@ -321,8 +279,7 @@ namespace JSH.Device.Tools.PropertyGird
             else if (cmbSp != null)
             {
                 var names = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.FullName.StartsWith("JSH.Device"))
-                    .SelectMany(a =>
-                    {
+                    .SelectMany(a => {
                         try
                         {
                             return a.GetTypes();
@@ -343,7 +300,8 @@ namespace JSH.Device.Tools.PropertyGird
                     var item = names[i];
                     var type = Type.GetType(item);
                     var disName = type.GetAttribute<DisplayNameAttribute>();
-                    var fullName = $"{(disName == null ? item : disName.DisplayName)}_{item}";
+                    //var fullName = $"{(disName == null? item : disName.DisplayName)  }_{item }";
+                    var fullName = $"{(disName == null ? item : disName.DisplayName)}";
                     items[i] = fullName;
                 }
 
@@ -543,7 +501,7 @@ namespace JSH.Device.Tools.PropertyGird
                 };
                 return combo;
             }
-            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)) || pi.ActualPropertyType.IsArray)
+            else if (pi.Is(typeof(ICollection)) || pi.Is(typeof(ICollection<>)))
             {
                 var value = pi.GetValueInstance();
 
@@ -586,16 +544,83 @@ namespace JSH.Device.Tools.PropertyGird
                     return collections;
                 }
             }
-            return base.CreateControl(pi, options);
+            else if (pi.Is(typeof(Enum)))
+            {
+                var enumType = pi.ActualPropertyType;
+                var values = Enum.GetValues(enumType);
+                var currentValue = pi.PropertyInfo.GetValue(pi.BaseValue);
+
+                var combo = new ComboBox
+                {
+                    IsReadOnly = pi.IsReadOnly,
+                };
+
+                int selectedIndex = -1;
+                int i = 0;
+                foreach (var value in values)
+                {
+                    var enumName = Enum.GetName(enumType, value);
+                    var displayText = GlobalPara.LanguageManager[$"{enumName}"] ?? enumName;
+                    var item = new ComboBoxItem
+                    {
+                        Content = displayText,
+                        Tag = value
+                    };
+                    combo.Items.Add(item);
+                    if (Equals(value, currentValue))
+                        selectedIndex = i;
+                    i++;
+                }
+
+                if (selectedIndex >= 0 && selectedIndex < combo.Items.Count)
+                    combo.SelectedIndex = selectedIndex;
+
+                combo.SelectionChanged += (s, e) =>
+                {
+                    if (combo.SelectedItem is ComboBoxItem ci)
+                    {
+                        pi.PropertyInfo.SetValue(pi.BaseValue, ci.Tag);
+                    }
+                };
+                combo.Resources.MergedDictionaries.Add(_mahAppsResources[0]);
+                combo.Resources.MergedDictionaries.Add(_mahAppsResources[1]);
+                combo.Resources.MergedDictionaries.Add(_mahAppsResources[2]);
+                return combo;
+            }
+            var resultControl = base.CreateControl(pi, options);
+            if (dcAttr != null)
+            {
+                if (resultControl is CheckBox cb)
+                {
+
+                    cb.Click += (s, e) =>
+                    {
+                        var cbIsChecked = cb.IsChecked ?? false;
+                        var boxMsg = cbIsChecked ? "确定启动补偿值" : "取消启动补偿值";
+                        var cbMsgbxResult = MessageBox.Show(boxMsg, "提示", MessageBoxButton.OKCancel);
+                        if (cbMsgbxResult == MessageBoxResult.OK)
+                        {
+                            cb.IsChecked = cbIsChecked;
+                        }
+                        else
+                        {
+                            cb.IsChecked = !cbIsChecked;
+                        }
+
+                    };
+                }
+
+            }
+            return resultControl;
             #endregion
         }
-         
-        private FrameworkElement CreateComboBox(PropertyItem pi , object[] items)
+
+        private FrameworkElement CreateComboBox(PropertyItem pi, object[] items)
         {
             var combo = new ComboBox
             {
                 IsReadOnly = true,
-               
+
             };
             combo.ItemsSource = items;// ;
             var value = pi.PropertyInfo.GetValue(pi.BaseValue)?.ToString();
@@ -617,7 +642,7 @@ namespace JSH.Device.Tools.PropertyGird
             else
             {
                 combo.SelectedIndex = 0;
-                if(value == null)
+                if (value == null)
                 {
                     pi.PropertyInfo.SetValue(pi.BaseValue, combo.SelectedItem);
                 }
@@ -653,8 +678,8 @@ namespace JSH.Device.Tools.PropertyGird
                     value = Array.CreateInstance(elementType, 0);
                 }
                 else
-                {
-                    value = Activator.CreateInstance(pi.ActualPropertyType);
+            {
+                value = Activator.CreateInstance(pi.ActualPropertyType);
                 }
                 SetValue(pi,value); 
             }

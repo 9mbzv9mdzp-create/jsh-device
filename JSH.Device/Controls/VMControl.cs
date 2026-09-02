@@ -1,5 +1,6 @@
 ﻿using Communication.Interface;
 using JSH.Device.View;
+using JSH.Device.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,29 +16,7 @@ using System.Windows.Media;
 
 namespace JSH.Device.Controls
 {
-    public class ViewModelBase: INotifyPropertyChanged
-    {
-        public event PropertyChangedEventHandler PropertyChanged;
-        /// <summary>
-        /// 用于区分是否在编辑界面
-        /// </summary>  
-        public bool InDesignMode => (bool)DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue;
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-        protected virtual bool SetProperty<T>(ref T member, T value, [CallerMemberName] string propertyName = null)
-        {
-            if (EqualityComparer<T>.Default.Equals(member, value))
-            {
-                return false;
-            }
-
-            member = value;
-            OnPropertyChanged(propertyName);
-            return true;
-        }
-    }
+   
     public abstract class VMControl : UserControl, INotifyPropertyChanged, ILog
     {
         public string this[string name]
@@ -166,31 +145,5 @@ namespace JSH.Device.Controls
 
     }
 
-    public class RelayCommand : ICommand
-    {
-        private readonly Action<object> _execute;
-        private readonly Func<object, bool> _canExecute;
 
-        public RelayCommand(Action<object> execute, Func<object, bool> canExecute = null)
-        {
-            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
-            _canExecute = canExecute;
-        }
-
-        public event EventHandler CanExecuteChanged
-        {
-            add { CommandManager.RequerySuggested += value; }
-            remove { CommandManager.RequerySuggested -= value; }
-        }
-
-        public bool CanExecute(object parameter)
-        {
-            return _canExecute == null || _canExecute(parameter);
-        }
-
-        public void Execute(object parameter)
-        {
-            _execute(parameter);
-        }
-    }
 }

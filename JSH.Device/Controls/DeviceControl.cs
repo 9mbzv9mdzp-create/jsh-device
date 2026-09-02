@@ -11,6 +11,7 @@ using JSH.Device.Tools.Helper.Models;
 using JSH.Device.Tools.Kafka;
 using JSH.Device.Tools.ScannerBase;
 using JSH.Device.View.InternalView;
+using JSH.Device.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -105,6 +106,7 @@ namespace JSH.Device.Controls
           
             Loaded += (s, e) =>
             {
+                return;
                 if (!isFirstLoad)
                     return;
                 isFirstLoad = false;

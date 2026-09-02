@@ -1,6 +1,7 @@
 ﻿using Communication;
 using Communication.Configs;
 using JSH.Device.Controls;
+using JSH.Device.ViewModel;
 using PropertyTools.DataAnnotations;
 using System;
 using System.Collections.Generic;

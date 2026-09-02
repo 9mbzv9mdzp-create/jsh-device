@@ -99,6 +99,7 @@
   <ItemGroup>
     <Compile Include="DAL\BaseDataAccess.cs" />
     <Compile Include="DAL\CATLMesDataAccess.cs" />
+    <Compile Include="DAL\OcvDataAccess.cs" />
     <Compile Include="Entity\sys_catl_user_from.cs" />
     <Compile Include="Entity\wcs_autoocv_clear.cs" />
     <Compile Include="Entity\wcs_autoocv_master.cs" />
