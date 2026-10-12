@@ -16,6 +16,8 @@ namespace DataBase.Entity
         private string resultStr = "校验中";
         private SolidColorBrush resultColor = Brushes.White;
 
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
+
         public int Id { get; set; }
         /// <summary>
         /// 托盘条码
@@ -130,6 +132,9 @@ namespace DataBase.Entity
 
     public class wcs_fullscan_data_h
     {
+
+
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
 
 
         public int Id { get; set; }

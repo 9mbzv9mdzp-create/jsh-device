@@ -4,10 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using SqlSugar;
+
 namespace DataBase.Entity
 {
     public class wcs_autoocv_msatest_h
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         public string TrayCode { get; set; }
         public string BatteryCode { get; set; }

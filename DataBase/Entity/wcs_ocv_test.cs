@@ -11,6 +11,7 @@ namespace DataBase.Entity
 {
     public class wcs_ocv_test
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         public int BatteryType { get;set; }
         /// <summary>
@@ -117,6 +118,7 @@ namespace DataBase.Entity
 
     public class wcs_ocv_test_h
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         public int BatteryType { get; set; }
 

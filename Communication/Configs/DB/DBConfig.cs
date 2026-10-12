@@ -75,6 +75,13 @@ namespace Communication.Configs
                     return string.Format("server={0}; uid={1}; pwd={2};database={3}", tag.DbIp, tag.DbUserName, tag.DbPassWord, tag.DbName);
                 case DBType.MySql:
                     return $"Server={tag.DbIp};Port={tag.DbPort};Database={tag.DbName};Uid={tag.DbUserName};Pwd={tag.DbPassWord};Pooling=true;Min Pool Size=10;Max Pool Size=1500;Connection Timeout=5;SSLMode=None;";
+                case DBType.Sqllite:
+                    var file = tag.DbName;
+                    if (string.IsNullOrWhiteSpace(file)) file = "jsh_device.db";
+                    if (!file.EndsWith(".db", StringComparison.OrdinalIgnoreCase)) file += ".db";
+                    if (!System.IO.Path.IsPathRooted(file))
+                        file = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, file);
+                    return $"Data Source={file};Version=3;";
             }
             throw new Exception($"错误的数据库类型{tag.DbType}");
         }

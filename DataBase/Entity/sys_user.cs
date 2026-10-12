@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using SqlSugar;
+
 namespace DataBase.Entity
 {
     public class sys_user
@@ -11,6 +13,7 @@ namespace DataBase.Entity
         /// <summary>
         /// 用户ID
         /// </summary>
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         /// <summary>
         /// 用户卡号

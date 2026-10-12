@@ -1,4 +1,6 @@
-﻿namespace  DataBase.Entity
+﻿using SqlSugar;
+
+namespace  DataBase.Entity
 {
     /// <summary>
     /// 通信类型
@@ -19,6 +21,7 @@
         /// <summary> 
         /// 关联编号
         /// </summary>
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int Id { get; set; }
      
         /// <summary>

@@ -21,9 +21,31 @@ namespace DataBase.DAL
         {
 
         }
+        /// <summary>
+        /// SQLite 专属配置构造
+        /// </summary>
+        public BaseDataAccess(SqliteConfig config) : base(config)
+        {
+
+        }
 
         public string GetDatabaseUsage()
         {
+            // SQLite 为本地文件库，直接按数据库文件大小计算（MySQL 的 information_schema 在 SQLite 不存在）
+            if (Config.DbType == Communication.Configs.DBType.Sqllite)
+            {
+                var dbPath = Config.DbName;
+                if (string.IsNullOrWhiteSpace(dbPath)) return "0 MB";
+                if (!System.IO.Path.IsPathRooted(dbPath))
+                {
+                    dbPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dbPath);
+                }
+                var fi = new System.IO.FileInfo(dbPath);
+                if (!fi.Exists) return "0 MB";
+                double mb = fi.Length / 1024.0 / 1024.0;
+                return mb >= 1024 ? $"{mb / 1024:0.00} G" : $"{mb:0.00} MB";
+            }
+
             string sql = $@"
             SELECT 
                 CASE 
@@ -2656,6 +2678,52 @@ namespace DataBase.DAL
         {
             return Db.Queryable<sys_user>().ToList();
         }
+
+        #region PLC DB块信号配置（SignalConfig）
+
+        /// <summary>
+        /// 查询全部信号配置
+        /// </summary>
+        public List<SignalConfig> GetSignalConfigs()
+        {
+            return Db.Queryable<SignalConfig>()
+                .OrderBy(c => c.DbNumber).OrderBy(c => c.ByteOffset)
+                .ToList();
+        }
+
+        /// <summary>
+        /// 按设备与方向查询启用的信号配置（事件驱动监控器的数据源）
+        /// </summary>
+        /// <param name="deviceName">设备标识</param>
+        /// <param name="direction">方向：1=PC→PLC，2=PLC→PC（传0查询全部方向）</param>
+        public List<SignalConfig> GetSignalConfigs(string deviceName, int direction)
+        {
+            var query = Db.Queryable<SignalConfig>()
+                .Where(c => c.Enabled)
+                .WhereIF(!string.IsNullOrWhiteSpace(deviceName), c => c.DeviceName == deviceName)
+                .WhereIF(direction == 1 || direction == 2, c => c.Direction == direction)
+                .OrderBy(c => c.DbNumber).OrderBy(c => c.ByteOffset);
+            return query.ToList();
+        }
+
+        /// <summary>
+        /// 新增/更新信号配置（存在ID则更新，否则插入）
+        /// </summary>
+        public bool SaveSignalConfig(SignalConfig config)
+        {
+            if (config == null) return false;
+            return config.ID > 0
+                ? Db.Updateable(config).ExecuteCommand() > 0
+                : Db.Insertable(config).ExecuteCommand() > 0;
+        }
+
+        /// <summary>删除信号配置</summary>
+        public bool DeleteSignalConfig(int id)
+        {
+            return Db.Deleteable<SignalConfig>().Where(c => c.ID == id).ExecuteCommand() > 0;
+        }
+
+        #endregion
     }
 }
     

@@ -4,10 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using SqlSugar;
+
 namespace DataBase.Entity
 {
     public class wcs_ocv_master
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         public int MasterType { get; set; }
         /// <summary>
@@ -47,6 +50,7 @@ namespace DataBase.Entity
     }
     public class wcs_ocv_master_h
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         public int MasterType { get; set; }
         public int ChannelNo { get; set; }

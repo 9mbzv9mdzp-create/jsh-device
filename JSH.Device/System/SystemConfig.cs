@@ -16,16 +16,11 @@ namespace JSH.Device
         /// </summary>
         public int OperationTimeout { get; set; } = 3;
         /// <summary>
-        /// wcs数据库配置
+        /// 本地数据库配置（SQLite 专属，数据库文件 jsh_device.db 位于程序运行目录，首次启动自动创建）
         /// </summary>
-        public DBConfig LocalDBConfig { get; set; } = new Communication.Configs.DBConfig()
+        public SqliteConfig SqliteDBConfig { get; set; } = new SqliteConfig()
         {
-            DbIp = "127.0.0.1",
-            DbName = "jsh_device",
-            DbPort = 3306,
-            DbPassWord = "root",
-            DbUserName = "root",
-            DbType = Communication.Configs.DBType.MySql,
+            DbFilePath = "jsh_device.db",
         };
         /// <summary>
         /// 菜单显示

@@ -4,10 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using SqlSugar;
+
 namespace DataBase.Entity
 {
     public class wcs_break_test
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
         /// <summary>
         /// 托盘类型：（1：拆盘1、2：拆盘2、3:复测盘）

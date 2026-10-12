@@ -14,6 +14,12 @@ namespace DataBase.DAL
         public CATLMesDataAccess(DBConfig config) : base(config)
         {
         }
+        /// <summary>
+        /// SQLite 专属配置构造
+        /// </summary>
+        public CATLMesDataAccess(SqliteConfig config) : base(config)
+        {
+        }
 
         /// <summary>
         /// 获取mesconfig整表数据

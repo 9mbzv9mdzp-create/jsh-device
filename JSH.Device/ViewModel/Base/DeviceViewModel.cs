@@ -1,6 +1,7 @@
 ﻿using Communication.Base;
 using Communication.Configs;
 using Communication;
+using Communication.PLC;
 using ControlzEx.Standard;
 using DataBase.DAL;
 using JSH.Device.Caches;
@@ -150,7 +151,7 @@ namespace JSH.Device.ViewModel
         protected abstract bool Stop();
         private void Init()
         {
-            DA = CreateInstance<DataAccess>(new object[] { GlobalPara.Config.LocalDBConfig });
+            DA = CreateInstance<DataAccess>(new object[] { GlobalPara.Config.SqliteDBConfig });
             ConfigData = CreateInstance<Config>();
             CacheData = CreateInstance<Cache>();
             ConfigPath = $"{Directory.GetCurrentDirectory()}\\Config_{ConfigData.GetType().Name}.json";
@@ -408,6 +409,76 @@ namespace JSH.Device.ViewModel
             ShowMsg($"{config}{msg} ");
             return true;
         }
+
+        #region 信号事件驱动监控（通用：DeviceViewModel / PCtoPLC / PLCtoPC / SystemToPC）
+
+        /// <summary>
+        /// 创建 PLC 信号监控器（事件驱动，替代轮询式信号处理）
+        /// <para>内部按 DB 块分组合并读取、检测值变化后触发事件，业务通过 AddListener 手动创建监听</para>
+        /// </summary>
+        /// <param name="plc">已连接的 PLC 通信对象</param>
+        protected SignalMonitor CreateSignalMonitor(PLCBase plc)
+        {
+            return new SignalMonitor(plc);
+        }
+
+        /// <summary>
+        /// 通用信号点监控绑定：从数据库加载 DB 块信号配置 → 手动创建事件监听
+        /// <para>
+        /// 信号变化时：先回调自定义处理（后台线程），再自动同步 SignalItem.Value（自动切回 UI 线程），
+        /// PCtoPLC / PLCtoPC / SystemToPC 三类信号点集合均可用同一方法绑定。
+        /// </para>
+        /// </summary>
+        /// <param name="monitor">信号监控器（<see cref="CreateSignalMonitor"/> 创建）</param>
+        /// <param name="items">UI 信号点集合（PCtoPLC / PLCtoPC / SystemToPC）</param>
+        /// <param name="deviceName">设备标识（与 SignalConfig.DeviceName 匹配，空串查询全部）</param>
+        /// <param name="direction">方向：1=PC→PLC，2=PLC→PC</param>
+        /// <param name="signalHandler">自定义信号变化处理（可选，后台线程调用）</param>
+        /// <returns>绑定的信号点数量</returns>
+        protected int BindSignalMonitor(SignalMonitor monitor, ObservableCollection<SignalItem> items,
+            string deviceName, int direction, Action<SignalChangedEventArgs> signalHandler = null)
+        {
+            if (monitor == null || items == null) return 0;
+
+            var configs = DA.GetSignalConfigs(deviceName, direction);
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+
+            foreach (var c in configs)
+            {
+                var point = new SignalPoint
+                {
+                    Id = c.ID,
+                    Name = c.SignalName,
+                    DeviceName = c.DeviceName,
+                    Direction = c.Direction,
+                    DbNumber = c.DbNumber,
+                    ByteOffset = c.ByteOffset,
+                    BitOffset = c.BitOffset,
+                    DataType = (AddressType)c.DataType,
+                    Length = c.Length,
+                    SignalItemId = c.SignalItemId,
+                    Unit = c.Unit
+                };
+                var item = c.SignalItemId > 0 ? items.FirstOrDefault(i => i.Id == c.SignalItemId) : null;
+
+                monitor.AddListener(point, (s, e) =>
+                {
+                    signalHandler?.Invoke(e);
+
+                    if (item == null) return;
+                    var text = e.NewValue == null ? "" : e.NewValue.ToString();
+                    if (!string.IsNullOrEmpty(point.Unit)) text += $" {point.Unit}";
+
+                    if (dispatcher != null && !dispatcher.CheckAccess())
+                        dispatcher.BeginInvoke(new Action(() => item.Value = text));
+                    else
+                        item.Value = text;
+                });
+            }
+            return configs.Count;
+        }
+
+        #endregion
      
 
 

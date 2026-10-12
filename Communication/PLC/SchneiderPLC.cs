@@ -2,10 +2,13 @@
 using Communication.DataAnnotations;
 using NModbus;
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading.Tasks;
-using Utility.Extensions;
 
 namespace Communication.PLC
 {
@@ -16,642 +19,945 @@ namespace Communication.PLC
         private byte _slaveId;
         private IModbusMaster _modbusMaster;
         private readonly ModbusFactory factory = new ModbusFactory();
+        /// <summary>
+        /// NModbus 的 IModbusMaster 不是线程安全的，上位机多线程轮询/写入时共用同一连接，
+        /// 必须串行化所有连接与读写操作
+        /// </summary>
         private readonly object _lock = new object();
         private new ModelbusConfig Config => base.Config as ModelbusConfig;
+
         public SchneiderPLC() { }
         public SchneiderPLC(ModelbusConfig config) : base(config)
         {
 
         }
+
+        /// <summary>
+        /// 覆盖基类的 ICMP Ping 检查：Modbus 链路以真实的 TCP 连接状态为准，
+        /// 避免设备禁用 ICMP 时被误判为网络不通
+        /// </summary>
+        protected override bool TryPing() => tcpClient != null && tcpClient.Connected;
+
         public override Result Connect()
         {
-            try
+            lock (_lock)
             {
-                _slaveId = Config.Station;
-                tcpClient?.Close();
-                tcpClient?.Dispose();
-                if (Config.ConnectTimeOut < 1000)
+                try
                 {
-                    Config.ConnectTimeOut = 1000;
+                    _slaveId = Config.Station;
+                    tcpClient?.Close();
+                    tcpClient?.Dispose();
+                    if (Config.ConnectTimeOut < 1000)
+                    {
+                        Config.ConnectTimeOut = 1000;
+                    }
+                    tcpClient = new TcpClient()
+                    {
+                        SendTimeout = Config.ConnectTimeOut,
+                        ReceiveTimeout = Config.ReceiveTimeOut,
+                    };
+                    var connectTask = Task.Run(() => tcpClient.Connect(Config.IP, Config.Port));
+                    if (!connectTask.Wait(Config.ConnectTimeOut))
+                    {
+                        tcpClient?.Dispose();
+                        tcpClient = null;
+                        return GetReuslt($"{Config.IP}:{Config.Port}，连接超时，请检查网络,[{Config.ConnectTimeOut}]", false);
+                    }
+                    _modbusMaster = factory.CreateMaster(tcpClient);
+                    return GetReuslt($"{Config.IP}:{Config.Port}，连接成功!", true);
                 }
-                tcpClient = new TcpClient()
+                catch (Exception ex)
                 {
-                    SendTimeout = Config.ConnectTimeOut,
-                    ReceiveTimeout = Config.ReceiveTimeOut,
-                };
-                var connectTask = Task.Run(() => tcpClient.Connect(Config.IP, Config.Port));
-                if (!connectTask.Wait(Config.ConnectTimeOut))
-                {
-                    return GetReuslt($"{Config.IP}:{Config.Port}，连接超时，请检查网络,[{Config.ConnectTimeOut}]", false);
+                    tcpClient?.Dispose();
+                    tcpClient = null;
+                    return GetReuslt($"{Config.IP}:{Config.Port}，连接失败:{ex.Message}", false);
                 }
-                _modbusMaster = factory.CreateMaster(tcpClient);
-                return GetReuslt($"{Config.IP}:{Config.Port}，连接成功!", true);
-            }
-            catch (Exception ex)
-            {
-                return GetReuslt($"{Config.IP}:{Config.Port}，连接失败:{ex.Message}", false);
             }
         }
 
         public override Result Disconnect()
         {
-            try
+            lock (_lock)
             {
-                _modbusMaster?.Dispose();
-                tcpClient?.Dispose();
-            }
-            catch (Exception)
-            {
+                try
+                {
+                    _modbusMaster?.Dispose();
+                    tcpClient?.Dispose();
+                }
+                catch (Exception)
+                {
 
-            }
-            finally
-            {
-                _modbusMaster = null;
-                tcpClient = null;
-            }
+                }
+                finally
+                {
+                    _modbusMaster = null;
+                    tcpClient = null;
+                }
 
-            return GetReuslt($"{Config.IP}:{Config.Port}断开连接");
+                return GetReuslt($"{Config.IP}:{Config.Port}断开连接");
+            }
         }
 
         public override ResultFormat Read(ReadFormat fb)
         {
-            if (fb == null)
+            lock (_lock)
             {
-                return new ResultFormat()
+                if (fb == null)
                 {
-                    IsSuccess = false,
-                    Message = $"{DeviceName}: 传入空的读取格式"
-                };
-            }
-            if (!CheckPingTimeout(out var result))
-            {
-                return new ResultFormat(result);
-            }
+                    return new ResultFormat()
+                    {
+                        IsSuccess = false,
+                        Message = $"{DeviceName}: 传入空的读取格式",
+                        ErrorCode = ErrorCode.CONFIG_ERROR
+                    };
+                }
 
-            ushort length = fb.Length == 0 ? (ushort)1 : fb.Length;
-
-            try
-            {
-                switch (fb.TypeCode)
+                // 未连接（或连接已断开）时自动连接，断线自愈
+                if (tcpClient == null || !CheckPingTimeout(out _))
                 {
-                    case AddressType.Boolean:
-                        return ReadBoolean(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.Byte:
+                    var connectResult = Connect();
+                    if (!connectResult.IsSuccess)
+                    {
                         return new ResultFormat()
                         {
-                            TypeCode = fb.TypeCode,
-                            Message = "不支持的类型 Byte",
-                            IsSuccess = false
+                            IsSuccess = false,
+                            Message = connectResult.Message,
+                            ErrorCode = ErrorCode.SYSTEM_ERROR
                         };
-                    case AddressType.Int16:
-                        return ReadInt16(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.UInt16:
-                        return ReadUInt16(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.Int32:
-                        return ReadInt32(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.UInt32:
-                        return ReadUInt32(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.Int64:
-                        return ReadInt64(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.UInt64:
-                        return ReadUInt64(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.Double:
-                        return ReadDouble(fb.Address.CastTo<ushort>(0), length);
-                    case AddressType.String:
-                        return ReadString(fb.Address.CastTo<ushort>(0), length);
-                    default:
-                        return new ResultFormat()
+                    }
+                }
+
+                if (!TryParseAddress(fb.Address, out ushort address, out string addrError))
+                {
+                    return new ResultFormat()
+                    {
+                        IsSuccess = false,
+                        Message = addrError,
+                        ErrorCode = ErrorCode.CONFIG_ERROR
+                    };
+                }
+
+                ushort length = fb.Length == 0 ? (ushort)1 : fb.Length;
+
+                var limitCheck = ValidateLength(fb.TypeCode, length, false);
+                if (limitCheck != null)
+                {
+                    return new ResultFormat(limitCheck);
+                }
+
+                for (int retry = 0; retry < 3; retry++)
+                {
+                    try
+                    {
+                        switch (fb.TypeCode)
                         {
-                            Message = "不支持的类型",
-                            IsSuccess = false
-                        };
+                            case AddressType.Boolean:
+                                var bools = ReadBoolCore(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)bools[0] : (object)false, length > 1 ? bools : null, "读取成功", true);
+                            case AddressType.Byte:
+                                return new ResultFormat()
+                                {
+                                    TypeCode = fb.TypeCode,
+                                    Message = "不支持的类型 Byte",
+                                    IsSuccess = false,
+                                    ErrorCode = ErrorCode.CONFIG_ERROR
+                                };
+                            case AddressType.Int16:
+                                var int16s = ReadInt16Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)int16s[0] : (object)(short)0, length > 1 ? int16s : null, "读取成功", true);
+                            case AddressType.UInt16:
+                                var uint16s = ReadUInt16Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)uint16s[0] : (object)(ushort)0, length > 1 ? uint16s : null, "读取成功", true);
+                            case AddressType.Int32:
+                                var int32s = ReadInt32Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)int32s[0] : (object)0, length > 1 ? int32s : null, "读取成功", true);
+                            case AddressType.UInt32:
+                                var uint32s = ReadUInt32Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)uint32s[0] : (object)0u, length > 1 ? uint32s : null, "读取成功", true);
+                            case AddressType.Int64:
+                                var int64s = ReadInt64Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)int64s[0] : (object)0L, length > 1 ? int64s : null, "读取成功", true);
+                            case AddressType.UInt64:
+                                var uint64s = ReadUInt64Core(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)uint64s[0] : (object)0UL, length > 1 ? uint64s : null, "读取成功", true);
+                            case AddressType.Single:
+                                var singles = ReadSingleCore(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)singles[0] : (object)0f, length > 1 ? singles : null, "读取成功", true);
+                            case AddressType.Double:
+                                var doubles = ReadDoubleCore(address, length);
+                                return BuildReadResult(fb, length == 1 ? (object)doubles[0] : (object)0d, length > 1 ? doubles : null, "读取成功", true);
+                            case AddressType.String:
+                                var str = ReadStringCore(address, length);
+                                return BuildReadResult(fb, str, null, "读取成功", true);
+                            default:
+                                return new ResultFormat()
+                                {
+                                    Message = "不支持的类型",
+                                    IsSuccess = false,
+                                    ErrorCode = ErrorCode.CONFIG_ERROR
+                                };
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        var reconnect = Connect();
+                        if (!reconnect.IsSuccess || retry >= 2)
+                        {
+                            return new ResultFormat()
+                            {
+                                IsSuccess = false,
+                                Message = $"{DeviceName}读取[{fb.Address}]失败:{ex.Message}",
+                                ErrorCode = ErrorCode.SYSTEM_ERROR
+                            };
+                        }
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                return new ResultFormat()
-                {
-                    IsSuccess = false,
-                    Message = $"{DeviceName}: 读取失败 - {ex.Message}"
-                };
+                return new ResultFormat() { IsSuccess = false, Message = $"{DeviceName}读取[{fb.Address}]超时！", ErrorCode = ErrorCode.SYSTEM_ERROR };
             }
         }
-
-        private ResultFormat ReadBoolean(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                bool[] values = _modbusMaster.ReadCoils(_slaveId, address, length);
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.Boolean,
-                    Result = length == 1 ? values[0] : false,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadInt16(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
-                short[] values = registers.Select(r => (short)r).ToArray();
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.Int16,
-                    Result = length == 1 ? values[0] : (short)0,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadUInt16(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] values = _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.UInt16,
-                    Result = length == 1 ? values[0] : (ushort)0,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadInt32(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 2));
-                int[] values = new int[length];
-                for (int i = 0; i < length; i++)
-                {
-                    values[i] = (registers[i * 2] << 16) | registers[i * 2 + 1];
-                }
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.Int32,
-                    Result = length == 1 ? values[0] : 0,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadUInt32(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 2));
-                uint[] values = new uint[length];
-                for (int i = 0; i < length; i++)
-                {
-                    values[i] = (uint)((registers[i * 2] << 16) | registers[i * 2 + 1]);
-                }
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.UInt32,
-                    Result = length == 1 ? values[0] : 0u,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadInt64(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
-                long[] values = new long[length];
-                for (int i = 0; i < length; i++)
-                {
-                    values[i] = ((long)registers[i * 4] << 48) |
-                               ((long)registers[i * 4 + 1] << 32) |
-                               ((long)registers[i * 4 + 2] << 16) |
-                               registers[i * 4 + 3];
-                }
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.Int64,
-                    Result = length == 1 ? values[0] : 0L,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadUInt64(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
-                ulong[] values = new ulong[length];
-                for (int i = 0; i < length; i++)
-                {
-                    values[i] = ((ulong)registers[i * 4] << 48) |
-                               ((ulong)registers[i * 4 + 1] << 32) |
-                               ((ulong)registers[i * 4 + 2] << 16) |
-                               registers[i * 4 + 3];
-                }
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.UInt64,
-                    Result = length == 1 ? values[0] : 0uL,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadDouble(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
-                double[] values = new double[length];
-                for (int i = 0; i < length; i++)
-                {
-                    byte[] bytes = new byte[8];
-                    Buffer.BlockCopy(registers, i * 4 * 2, bytes, 0, 8);
-                    values[i] = BitConverter.ToDouble(bytes, 0);
-                }
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.Double,
-                    Result = length == 1 ? values[0] : 0.0,
-                    Results = length > 1 ? values : null,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-        private ResultFormat ReadString(ushort address, ushort length)
-        {
-            //lock (_lock)
-            {
-                ushort[] registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
-                byte[] bytes = new byte[registers.Length * 2];
-                Buffer.BlockCopy(registers, 0, bytes, 0, bytes.Length);
-                string value = System.Text.Encoding.ASCII.GetString(bytes).TrimEnd('\0');
-                return new ResultFormat()
-                {
-                    TypeCode = AddressType.String,
-                    Result = value,
-                    Message = "读取成功",
-                    IsSuccess = true
-                };
-            }
-        }
-
-
 
         public override Result Write(WriteFormat wf)
         {
-            if (wf == null)
+            lock (_lock)
             {
-                return new Result()
+                if (wf == null)
                 {
-                    IsSuccess = false,
-                    Message = $"{DeviceName}:传入空的写入格式"
-                };
-            }
+                    return new Result()
+                    {
+                        IsSuccess = false,
+                        Message = $"{DeviceName}:传入空的写入格式",
+                        ErrorCode = ErrorCode.CONFIG_ERROR
+                    };
+                }
 
-            if (!CheckPingTimeout(out var result))
-            {
-                return new ResultFormat(result);
-            }
-
-            try
-            {
-                switch (wf.TypeCode)
+                // 未连接（或连接已断开）时自动连接，断线自愈
+                if (tcpClient == null || !CheckPingTimeout(out _))
                 {
-                    case AddressType.Boolean:
-                        return WriteBoolean(wf);
-                    case AddressType.Byte:
+                    var connectResult = Connect();
+                    if (!connectResult.IsSuccess)
+                    {
                         return new Result()
                         {
                             IsSuccess = false,
-                            Message = "不支持的类型 Byte"
+                            Message = connectResult.Message,
+                            ErrorCode = ErrorCode.SYSTEM_ERROR
                         };
-                    case AddressType.Int16:
-                        return WriteInt16(wf);
-                    case AddressType.UInt16:
-                        return WriteUInt16(wf);
-                    case AddressType.Int32:
-                        return WriteInt32(wf);
-                    case AddressType.UInt32:
-                        return WriteUInt32(wf);
-                    case AddressType.Int64:
-                        return WriteInt64(wf);
-                    case AddressType.UInt64:
-                        return WriteUInt64(wf);
-                    case AddressType.Single:
-                        return WriteSingle(wf);
-                    case AddressType.Double:
-                        return WriteDouble(wf);
-                    case AddressType.String:
-                        return WriteString(wf);
-                    default:
-                        return new Result()
+                    }
+                }
+
+                if (!TryParseAddress(wf.Address, out ushort address, out string addrError))
+                {
+                    return Fail(addrError);
+                }
+
+                ushort wlength = wf.Length == 0 ? (ushort)1 : wf.Length;
+
+                var limitCheck = ValidateLength(wf.TypeCode, wlength, true);
+                if (limitCheck != null)
+                {
+                    return limitCheck;
+                }
+
+                for (int retry = 0; retry < 3; retry++)
+                {
+                    try
+                    {
+                        Result or;
+                        switch (wf.TypeCode)
                         {
-                            IsSuccess = false,
-                            Message = "错误的类型!"
-                        };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new Result()
-                {
-                    IsSuccess = false,
-                    Message = $"{DeviceName}:写入失败 - {ex.Message}"
-                };
-            }
-        }
+                            case AddressType.Boolean:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var boolValues = ConvertBoolValues(wf.Values);
+                                    if (boolValues.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(bool), boolValues,
+                                        () => { _modbusMaster.WriteMultipleCoils(_slaveId, address, boolValues); return Result.Success("写入成功"); },
+                                        () => ReadBoolCore(address, (ushort)boolValues.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertBool(wf.Value, out bool boolValue))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, boolValue, null,
+                                        () => { _modbusMaster.WriteSingleCoil(_slaveId, address, boolValue); return Result.Success("写入成功"); },
+                                        () => ReadBoolCore(address, 1));
+                                }
+                                break;
 
-        private Result WriteBoolean(WriteFormat wf)
-        {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    bool[] values = wf.Values.OfType<bool>().ToArray();
-                    _modbusMaster.WriteMultipleCoils(_slaveId, wf.Address.CastTo<ushort>(0), values);
-                }
-                else
-                {
-                    _modbusMaster.WriteSingleCoil(_slaveId, wf.Address.CastTo<ushort>(0), (bool)wf.Value);
-                }
-                return GetResult("写入成功", true);
-            }
-        }
+                            case AddressType.Byte:
+                                or = new Result()
+                                {
+                                    IsSuccess = false,
+                                    Message = "不支持的类型 Byte",
+                                    ErrorCode = ErrorCode.CONFIG_ERROR
+                                };
+                                break;
 
-        private Result WriteInt16(WriteFormat wf)
-        {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    short[] values = wf.Values.OfType<short>().ToArray();
-                    ushort[] registers = values.Select(v => (ushort)v).ToArray();
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    _modbusMaster.WriteSingleRegister(_slaveId, wf.Address.CastTo<ushort>(0), (ushort)(short)wf.Value);
-                }
-                return GetResult("写入成功", true);
-            }
-        }
+                            case AddressType.Int16:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var int16Values = ConvertValues<short>(wf.Values);
+                                    if (int16Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regs16 = new ushort[int16Values.Length];
+                                    for (int i = 0; i < int16Values.Length; i++)
+                                    {
+                                        regs16[i] = unchecked((ushort)int16Values[i]);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(short), int16Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regs16); return Result.Success("写入成功"); },
+                                        () => ReadInt16Core(address, (ushort)int16Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out short int16Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, int16Value, null,
+                                        () => { _modbusMaster.WriteSingleRegister(_slaveId, address, unchecked((ushort)int16Value)); return Result.Success("写入成功"); },
+                                        () => ReadInt16Core(address, 1));
+                                }
+                                break;
 
-        private Result WriteUInt16(WriteFormat wf)
-        {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    ushort[] values = wf.Values.OfType<ushort>().ToArray();
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), values);
-                }
-                else
-                {
-                    _modbusMaster.WriteSingleRegister(_slaveId, wf.Address.CastTo<ushort>(0), (ushort)wf.Value);
-                }
-                return GetResult("写入成功", true);
-            }
-        }
+                            case AddressType.UInt16:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var uint16Values = ConvertValues<ushort>(wf.Values);
+                                    if (uint16Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(ushort), uint16Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, uint16Values); return Result.Success("写入成功"); },
+                                        () => ReadUInt16Core(address, (ushort)uint16Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out ushort uint16Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, uint16Value, null,
+                                        () => { _modbusMaster.WriteSingleRegister(_slaveId, address, uint16Value); return Result.Success("写入成功"); },
+                                        () => ReadUInt16Core(address, 1));
+                                }
+                                break;
 
-        private Result WriteInt32(WriteFormat wf)
-        {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    int[] values = wf.Values.OfType<int>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 2];
-                    for (int i = 0; i < values.Length; i++)
-                    {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 2] = BitConverter.ToUInt16(bytes, 2); // 高16位
-                        registers[i * 2 + 1] = BitConverter.ToUInt16(bytes, 0); // 低16位
+                            case AddressType.Int32:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var int32Values = ConvertValues<int>(wf.Values);
+                                    if (int32Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regs32 = new ushort[int32Values.Length * 2];
+                                    for (int i = 0; i < int32Values.Length; i++)
+                                    {
+                                        uint u = unchecked((uint)int32Values[i]);
+                                        regs32[i * 2] = (ushort)(u >> 16);
+                                        regs32[i * 2 + 1] = (ushort)(u & 0xFFFF);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(int), int32Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regs32); return Result.Success("写入成功"); },
+                                        () => ReadInt32Core(address, (ushort)int32Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out int int32Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    uint u32 = unchecked((uint)int32Value);
+                                    or = WriteWithCheck(wf.Address, int32Value, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)(u32 >> 16), (ushort)(u32 & 0xFFFF) }); return Result.Success("写入成功"); },
+                                        () => ReadInt32Core(address, 1));
+                                }
+                                break;
+
+                            case AddressType.UInt32:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var uint32Values = ConvertValues<uint>(wf.Values);
+                                    if (uint32Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regsU32 = new ushort[uint32Values.Length * 2];
+                                    for (int i = 0; i < uint32Values.Length; i++)
+                                    {
+                                        regsU32[i * 2] = (ushort)(uint32Values[i] >> 16);
+                                        regsU32[i * 2 + 1] = (ushort)(uint32Values[i] & 0xFFFF);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(uint), uint32Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regsU32); return Result.Success("写入成功"); },
+                                        () => ReadUInt32Core(address, (ushort)uint32Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out uint uint32Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, uint32Value, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)(uint32Value >> 16), (ushort)(uint32Value & 0xFFFF) }); return Result.Success("写入成功"); },
+                                        () => ReadUInt32Core(address, 1));
+                                }
+                                break;
+
+                            case AddressType.Int64:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var int64Values = ConvertValues<long>(wf.Values);
+                                    if (int64Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regs64 = new ushort[int64Values.Length * 4];
+                                    for (int i = 0; i < int64Values.Length; i++)
+                                    {
+                                        ulong u = unchecked((ulong)int64Values[i]);
+                                        regs64[i * 4] = (ushort)(u >> 48);
+                                        regs64[i * 4 + 1] = (ushort)((u >> 32) & 0xFFFF);
+                                        regs64[i * 4 + 2] = (ushort)((u >> 16) & 0xFFFF);
+                                        regs64[i * 4 + 3] = (ushort)(u & 0xFFFF);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(long), int64Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regs64); return Result.Success("写入成功"); },
+                                        () => ReadInt64Core(address, (ushort)int64Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out long int64Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    ulong u64 = unchecked((ulong)int64Value);
+                                    or = WriteWithCheck(wf.Address, int64Value, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)(u64 >> 48), (ushort)((u64 >> 32) & 0xFFFF), (ushort)((u64 >> 16) & 0xFFFF), (ushort)(u64 & 0xFFFF) }); return Result.Success("写入成功"); },
+                                        () => ReadInt64Core(address, 1));
+                                }
+                                break;
+
+                            case AddressType.UInt64:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var uint64Values = ConvertValues<ulong>(wf.Values);
+                                    if (uint64Values.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regsU64 = new ushort[uint64Values.Length * 4];
+                                    for (int i = 0; i < uint64Values.Length; i++)
+                                    {
+                                        regsU64[i * 4] = (ushort)(uint64Values[i] >> 48);
+                                        regsU64[i * 4 + 1] = (ushort)((uint64Values[i] >> 32) & 0xFFFF);
+                                        regsU64[i * 4 + 2] = (ushort)((uint64Values[i] >> 16) & 0xFFFF);
+                                        regsU64[i * 4 + 3] = (ushort)(uint64Values[i] & 0xFFFF);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(ulong), uint64Values,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regsU64); return Result.Success("写入成功"); },
+                                        () => ReadUInt64Core(address, (ushort)uint64Values.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out ulong uint64Value))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    or = WriteWithCheck(wf.Address, uint64Value, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)(uint64Value >> 48), (ushort)((uint64Value >> 32) & 0xFFFF), (ushort)((uint64Value >> 16) & 0xFFFF), (ushort)(uint64Value & 0xFFFF) }); return Result.Success("写入成功"); },
+                                        () => ReadUInt64Core(address, 1));
+                                }
+                                break;
+
+                            case AddressType.Single:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var floatValues = ConvertValues<float>(wf.Values);
+                                    if (floatValues.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regsF = new ushort[floatValues.Length * 2];
+                                    for (int i = 0; i < floatValues.Length; i++)
+                                    {
+                                        byte[] fb = BitConverter.GetBytes(floatValues[i]);
+                                        regsF[i * 2] = (ushort)((fb[3] << 8) | fb[2]);
+                                        regsF[i * 2 + 1] = (ushort)((fb[1] << 8) | fb[0]);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(float), floatValues,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regsF); return Result.Success("写入成功"); },
+                                        () => ReadSingleCore(address, (ushort)floatValues.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out float floatValue))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    byte[] fb = BitConverter.GetBytes(floatValue);
+                                    or = WriteWithCheck(wf.Address, floatValue, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)((fb[3] << 8) | fb[2]), (ushort)((fb[1] << 8) | fb[0]) }); return Result.Success("写入成功"); },
+                                        () => ReadSingleCore(address, 1));
+                                }
+                                break;
+
+                            case AddressType.Double:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var doubleValues = ConvertValues<double>(wf.Values);
+                                    if (doubleValues.Length == 0)
+                                    {
+                                        or = Fail($"[{wf.Address}]写入数组转换失败");
+                                        break;
+                                    }
+                                    var regsD = new ushort[doubleValues.Length * 4];
+                                    for (int i = 0; i < doubleValues.Length; i++)
+                                    {
+                                        byte[] db = BitConverter.GetBytes(doubleValues[i]);
+                                        regsD[i * 4] = (ushort)((db[7] << 8) | db[6]);
+                                        regsD[i * 4 + 1] = (ushort)((db[5] << 8) | db[4]);
+                                        regsD[i * 4 + 2] = (ushort)((db[3] << 8) | db[2]);
+                                        regsD[i * 4 + 3] = (ushort)((db[1] << 8) | db[0]);
+                                    }
+                                    or = WriteWithCheck(wf.Address, default(double), doubleValues,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, regsD); return Result.Success("写入成功"); },
+                                        () => ReadDoubleCore(address, (ushort)doubleValues.Length));
+                                }
+                                else
+                                {
+                                    if (!TryConvertValue(wf.Value, out double doubleValue))
+                                    {
+                                        or = Fail($"[{wf.Value}]转换错误");
+                                        break;
+                                    }
+                                    byte[] db = BitConverter.GetBytes(doubleValue);
+                                    or = WriteWithCheck(wf.Address, doubleValue, null,
+                                        () => { _modbusMaster.WriteMultipleRegisters(_slaveId, address, new ushort[] { (ushort)((db[7] << 8) | db[6]), (ushort)((db[5] << 8) | db[4]), (ushort)((db[3] << 8) | db[2]), (ushort)((db[1] << 8) | db[0]) }); return Result.Success("写入成功"); },
+                                        () => ReadDoubleCore(address, 1));
+                                }
+                                break;
+
+                            case AddressType.String:
+                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
+                                {
+                                    var strValues = wf.Values.Cast<object>().Select(x => x?.ToString()).ToArray();
+                                    var joined = string.Join(",", strValues);
+                                    byte[] sbytes = Encoding.ASCII.GetBytes(joined);
+                                    or = WriteStringWithCheck(wf.Address, address, joined, sbytes);
+                                }
+                                else
+                                {
+                                    if (wf.Value == null)
+                                    {
+                                        or = Fail("写入数据为空");
+                                        break;
+                                    }
+                                    var strValue = wf.Value.ToString();
+                                    byte[] sbytes = Encoding.ASCII.GetBytes(strValue);
+                                    or = WriteStringWithCheck(wf.Address, address, strValue, sbytes);
+                                }
+                                break;
+
+                            default:
+                                or = new Result() { IsSuccess = false, Message = "错误的类型!", ErrorCode = ErrorCode.CONFIG_ERROR };
+                                break;
+                        }
+                        return GetReuslt(or.Message, or.IsSuccess);
                     }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    int value = (int)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort high = BitConverter.ToUInt16(bytes, 2);
-                    ushort low = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), new ushort[] { high, low });
-                }
-                return GetResult("写入成功", true);
-            }
-        }
-
-        private Result WriteUInt32(WriteFormat wf)
-        {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    uint[] values = wf.Values.OfType<uint>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 2];
-                    for (int i = 0; i < values.Length; i++)
+                    catch (Exception ex)
                     {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 2] = BitConverter.ToUInt16(bytes, 2); // 高16位
-                        registers[i * 2 + 1] = BitConverter.ToUInt16(bytes, 0); // 低16位
+                        var reconnect = Connect();
+                        if (!reconnect.IsSuccess || retry >= 2)
+                        {
+                            return new Result()
+                            {
+                                IsSuccess = false,
+                                Message = $"{DeviceName}写入[{wf.Address}]失败:{ex.Message}",
+                                ErrorCode = ErrorCode.SYSTEM_ERROR
+                            };
+                        }
                     }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
                 }
-                else
-                {
-                    uint value = (uint)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort high = BitConverter.ToUInt16(bytes, 2);
-                    ushort low = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), new ushort[] { high, low });
-                }
-                return GetResult("写入成功", true);
+                return new Result() { IsSuccess = false, Message = $"{DeviceName}写入[{wf.Address}]超时！", ErrorCode = ErrorCode.SYSTEM_ERROR };
             }
         }
 
-        private Result WriteInt64(WriteFormat wf)
+        #region 读取核心
+
+        private bool[] ReadBoolCore(ushort address, ushort length)
         {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    long[] values = wf.Values.OfType<long>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 4];
-                    for (int i = 0; i < values.Length; i++)
-                    {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 4] = BitConverter.ToUInt16(bytes, 6);
-                        registers[i * 4 + 1] = BitConverter.ToUInt16(bytes, 4);
-                        registers[i * 4 + 2] = BitConverter.ToUInt16(bytes, 2);
-                        registers[i * 4 + 3] = BitConverter.ToUInt16(bytes, 0);
-                    }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    long value = (long)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort[] registers = new ushort[4];
-                    registers[0] = BitConverter.ToUInt16(bytes, 6);
-                    registers[1] = BitConverter.ToUInt16(bytes, 4);
-                    registers[2] = BitConverter.ToUInt16(bytes, 2);
-                    registers[3] = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                return GetResult("写入成功", true);
-            }
+            return _modbusMaster.ReadCoils(_slaveId, address, length);
         }
 
-        private Result WriteUInt64(WriteFormat wf)
+        private short[] ReadInt16Core(ushort address, ushort length)
         {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    ulong[] values = wf.Values.OfType<ulong>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 4];
-                    for (int i = 0; i < values.Length; i++)
-                    {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 4] = BitConverter.ToUInt16(bytes, 6);
-                        registers[i * 4 + 1] = BitConverter.ToUInt16(bytes, 4);
-                        registers[i * 4 + 2] = BitConverter.ToUInt16(bytes, 2);
-                        registers[i * 4 + 3] = BitConverter.ToUInt16(bytes, 0);
-                    }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    ulong value = (ulong)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort[] registers = new ushort[4];
-                    registers[0] = BitConverter.ToUInt16(bytes, 6);
-                    registers[1] = BitConverter.ToUInt16(bytes, 4);
-                    registers[2] = BitConverter.ToUInt16(bytes, 2);
-                    registers[3] = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                return GetResult("写入成功", true);
-            }
+            return _modbusMaster.ReadHoldingRegisters(_slaveId, address, length)
+                .Select(r => unchecked((short)r)).ToArray();
         }
 
-        private Result WriteSingle(WriteFormat wf)
+        private ushort[] ReadUInt16Core(ushort address, ushort length)
         {
-            //lock (_lock)
-            {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    float[] values = wf.Values.OfType<float>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 2];
-                    for (int i = 0; i < values.Length; i++)
-                    {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 2] = BitConverter.ToUInt16(bytes, 2);
-                        registers[i * 2 + 1] = BitConverter.ToUInt16(bytes, 0);
-                    }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    float value = (float)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort high = BitConverter.ToUInt16(bytes, 2);
-                    ushort low = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), new ushort[] { high, low });
-                }
-                return GetResult("写入成功", true);
-            }
+            return _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
         }
 
-        private Result WriteDouble(WriteFormat wf)
+        private int[] ReadInt32Core(ushort address, ushort length)
         {
-            //lock (_lock)
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 2));
+            var values = new int[length];
+            for (int i = 0; i < length; i++)
             {
-                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                {
-                    double[] values = wf.Values.OfType<double>().ToArray();
-                    ushort[] registers = new ushort[values.Length * 4];
-                    for (int i = 0; i < values.Length; i++)
-                    {
-                        byte[] bytes = BitConverter.GetBytes(values[i]);
-                        registers[i * 4] = BitConverter.ToUInt16(bytes, 6);
-                        registers[i * 4 + 1] = BitConverter.ToUInt16(bytes, 4);
-                        registers[i * 4 + 2] = BitConverter.ToUInt16(bytes, 2);
-                        registers[i * 4 + 3] = BitConverter.ToUInt16(bytes, 0);
-                    }
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                else
-                {
-                    double value = (double)wf.Value;
-                    byte[] bytes = BitConverter.GetBytes(value);
-                    ushort[] registers = new ushort[4];
-                    registers[0] = BitConverter.ToUInt16(bytes, 6);
-                    registers[1] = BitConverter.ToUInt16(bytes, 4);
-                    registers[2] = BitConverter.ToUInt16(bytes, 2);
-                    registers[3] = BitConverter.ToUInt16(bytes, 0);
-                    _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
-                }
-                return GetResult("写入成功", true);
+                values[i] = (registers[i * 2] << 16) | registers[i * 2 + 1];
             }
+            return values;
         }
 
-        private Result WriteString(WriteFormat wf)
+        private uint[] ReadUInt32Core(ushort address, ushort length)
         {
-            //lock (_lock)
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 2));
+            var values = new uint[length];
+            for (int i = 0; i < length; i++)
             {
-                string text = (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                    ? string.Join("", wf.Values.OfType<string>())
-                    : (string)wf.Value;
+                values[i] = unchecked((uint)((registers[i * 2] << 16) | registers[i * 2 + 1]));
+            }
+            return values;
+        }
 
-                // 确保字符串长度为偶数
-                if (text.Length % 2 != 0)
-                {
-                    text += " ";
-                }
+        private long[] ReadInt64Core(ushort address, ushort length)
+        {
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
+            var values = new long[length];
+            for (int i = 0; i < length; i++)
+            {
+                values[i] = ((long)registers[i * 4] << 48) |
+                           ((long)registers[i * 4 + 1] << 32) |
+                           ((long)registers[i * 4 + 2] << 16) |
+                           registers[i * 4 + 3];
+            }
+            return values;
+        }
 
-                byte[] bytes = System.Text.Encoding.ASCII.GetBytes(text);
-                ushort[] registers = new ushort[bytes.Length / 2];
-                Buffer.BlockCopy(bytes, 0, registers, 0, bytes.Length);
-                _modbusMaster.WriteMultipleRegisters(_slaveId, wf.Address.CastTo<ushort>(0), registers);
+        private ulong[] ReadUInt64Core(ushort address, ushort length)
+        {
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
+            var values = new ulong[length];
+            for (int i = 0; i < length; i++)
+            {
+                values[i] = ((ulong)registers[i * 4] << 48) |
+                           ((ulong)registers[i * 4 + 1] << 32) |
+                           ((ulong)registers[i * 4 + 2] << 16) |
+                           registers[i * 4 + 3];
+            }
+            return values;
+        }
 
-                return GetResult("写入成功", true);
+        private float[] ReadSingleCore(ushort address, ushort length)
+        {
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 2));
+            var values = new float[length];
+            for (int i = 0; i < length; i++)
+            {
+                int bits = (registers[i * 2] << 16) | registers[i * 2 + 1];
+                values[i] = BitConverter.ToSingle(BitConverter.GetBytes(bits), 0);
+            }
+            return values;
+        }
+
+        private double[] ReadDoubleCore(ushort address, ushort length)
+        {
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)(length * 4));
+            var values = new double[length];
+            for (int i = 0; i < length; i++)
+            {
+                long bits = ((long)registers[i * 4] << 48) |
+                           ((long)registers[i * 4 + 1] << 32) |
+                           ((long)registers[i * 4 + 2] << 16) |
+                           registers[i * 4 + 3];
+                values[i] = BitConverter.ToDouble(BitConverter.GetBytes(bits), 0);
+            }
+            return values;
+        }
+
+        /// <summary>
+        /// 读取字符串：按 Modbus 标准约定每个寄存器两个字符、高字节在前
+        /// </summary>
+        private string ReadStringCore(ushort address, ushort length)
+        {
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
+            var chars = new char[registers.Length * 2];
+            for (int i = 0; i < registers.Length; i++)
+            {
+                chars[i * 2] = (char)((registers[i] >> 8) & 0xFF);
+                chars[i * 2 + 1] = (char)(registers[i] & 0xFF);
+            }
+            return new string(chars).TrimEnd('\0');
+        }
+
+        #endregion
+
+        #region 字符串写入与校验
+
+        private Result WriteStringWithCheck(string displayAddress, ushort address, string value, byte[] bytes)
+        {
+            // 确保字节数为偶数（原逻辑：奇数补空格）
+            int byteCount = bytes.Length;
+            if (byteCount % 2 != 0)
+            {
+                byteCount++;
+            }
+            int regCount = byteCount / 2;
+            if (regCount == 0)
+            {
+                return Fail("字符串为空");
             }
 
+            return WriteWithCheck(displayAddress, value, null,
+                () => { WriteStringCore(address, bytes); return Result.Success("写入成功"); },
+                () => new string[] { ReadStringCore(address, (ushort)regCount) });
         }
-        private Result GetResult(string message, bool isSuccess, int errorCode = 0)
+
+        /// <summary>
+        /// 写入字符串：按 Modbus 标准约定每个寄存器两个字符、高字节在前
+        /// </summary>
+        private void WriteStringCore(ushort address, byte[] bytes)
         {
-            return new Result()
+            int byteCount = bytes.Length % 2 == 0 ? bytes.Length : bytes.Length + 1;
+            int regCount = byteCount / 2;
+            var registers = new ushort[regCount];
+            for (int i = 0; i < regCount; i++)
             {
-                IsSuccess = isSuccess,
+                byte hi = bytes.Length > i * 2 ? bytes[i * 2] : (byte)' ';
+                byte lo = bytes.Length > i * 2 + 1 ? bytes[i * 2 + 1] : (byte)' ';
+                registers[i] = (ushort)((hi << 8) | lo);
+            }
+            _modbusMaster.WriteMultipleRegisters(_slaveId, address, registers);
+        }
+
+        #endregion
+
+        #region 私有辅助
+
+        private static ResultFormat BuildReadResult(ReadFormat fb, object result, IList results, string message, bool isSuccess)
+        {
+            return new ResultFormat()
+            {
+                TypeCode = fb.TypeCode,
+                Result = result,
+                Results = results,
                 Message = message,
-                ErrorCode = errorCode
+                IsSuccess = isSuccess,
+                ErrorCode = isSuccess ? ErrorCode.SUCCESS : ErrorCode.SYSTEM_ERROR
             };
         }
+
+        private static Result Fail(string msg) => new Result() { IsSuccess = false, Message = msg, ErrorCode = ErrorCode.SYSTEM_ERROR };
+
+        private static bool TryParseAddress(string address, out ushort result, out string error)
+        {
+            result = 0;
+            error = null;
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                error = "地址为空";
+                return false;
+            }
+            if (!ushort.TryParse(address, out result))
+            {
+                error = $"地址`{address}`不是合法的Modbus寄存器地址(0-65535)";
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 校验单次读写占用的寄存器/线圈数量，避免超出 Modbus 协议单帧上限
+        /// </summary>
+        private static Result ValidateLength(AddressType type, ushort length, bool isWrite)
+        {
+            int count;
+            switch (type)
+            {
+                case AddressType.Boolean:
+                    count = length;
+                    break;
+                case AddressType.Int16:
+                case AddressType.UInt16:
+                case AddressType.String:
+                    count = length;
+                    break;
+                case AddressType.Int32:
+                case AddressType.UInt32:
+                case AddressType.Single:
+                    count = length * 2;
+                    break;
+                case AddressType.Int64:
+                case AddressType.UInt64:
+                case AddressType.Double:
+                    count = length * 4;
+                    break;
+                default:
+                    return null;
+            }
+
+            int limit = isWrite ? 123 : 125;
+            if (type == AddressType.Boolean)
+            {
+                limit = isWrite ? 1968 : 2000;
+            }
+            if (count > limit)
+            {
+                return new Result()
+                {
+                    IsSuccess = false,
+                    ErrorCode = ErrorCode.CONFIG_ERROR,
+                    Message = $"单次{(isWrite ? "写入" : "读取")}的{(type == AddressType.Boolean ? "线圈" : "寄存器")}数[{count}]超过Modbus限制[{limit}]，请减小Length"
+                };
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 把写入集合元素统一转换为目标类型（容忍 int/string 等源类型，避免 OfType 静默过滤导致写空数组）
+        /// </summary>
+        private static T[] ConvertValues<T>(IList values) where T : struct
+        {
+            var list = new List<T>();
+            if (values == null) return list.ToArray();
+            foreach (var v in values)
+            {
+                if (TryConvertValue(v, out T t)) list.Add(t);
+            }
+            return list.ToArray();
+        }
+
+        private static bool TryConvertValue<T>(object value, out T result) where T : struct
+        {
+            result = default(T);
+            if (value == null) return false;
+            if (value is T)
+            {
+                result = (T)value;
+                return true;
+            }
+            try
+            {
+                result = (T)Convert.ChangeType(value, typeof(T), CultureInfo.InvariantCulture);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool[] ConvertBoolValues(IList values)
+        {
+            var list = new List<bool>();
+            if (values == null) return list.ToArray();
+            foreach (var v in values)
+            {
+                if (TryConvertBool(v, out bool b)) list.Add(b);
+            }
+            return list.ToArray();
+        }
+
+        private static bool TryConvertBool(object value, out bool result)
+        {
+            result = false;
+            if (value == null) return false;
+            if (value is bool)
+            {
+                result = (bool)value;
+                return true;
+            }
+            if (value is string str)
+            {
+                if (bool.TryParse(str, out result)) return true;
+                if (str == "1") { result = true; return true; }
+                if (str == "0") { result = false; return true; }
+                return false;
+            }
+            try
+            {
+                result = Convert.ToInt32(value, CultureInfo.InvariantCulture) != 0;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 写入后回读校验，不一致时重复写入（Config.CheckWrite 开启时生效，适用于所有写入类型）
+        /// </summary>
+        private Result WriteWithCheck<T>(string address, T single, T[] values, Func<Result> write, Func<T[]> readBack)
+            where T : IEquatable<T>
+        {
+            Result or = write();
+            if (!Config.CheckWrite || !or.IsSuccess) return or;
+
+            int maxRetry = Math.Max(1, Config.RewriteCount);
+            int retried = 0;
+            bool ok = ValuesEqual(readBack(), single, values);
+            while (!ok && retried < maxRetry)
+            {
+                retried++;
+                or = write();
+                ok = ValuesEqual(readBack(), single, values);
+            }
+            if (!ok)
+            {
+                return new Result()
+                {
+                    IsSuccess = false,
+                    ErrorCode = ErrorCode.SYSTEM_ERROR,
+                    Message = $"写入值与读取值不一致，地址[{address}]，重复写入{retried}次后仍失败"
+                };
+            }
+            return or;
+        }
+
+        private static bool ValuesEqual<T>(T[] readed, T single, T[] values) where T : IEquatable<T>
+        {
+            if (readed == null || readed.Length == 0) return false;
+            if (values != null && values.Length > 0)
+            {
+                if (readed.Length < values.Length) return false;
+                for (int i = 0; i < values.Length; i++)
+                {
+                    if (!readed[i].Equals(values[i])) return false;
+                }
+                return true;
+            }
+            return readed[0].Equals(single);
+        }
+
+        #endregion
     }
-
-
-
 }

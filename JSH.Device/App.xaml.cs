@@ -15,6 +15,7 @@ using Wpf.Ui.Abstractions;
 using Wpf.Ui.DependencyInjection;
 using Wpf.Ui;
 using DataBase.DAL;
+using DataBase.Core;
 using JSH.Device.Controls;
 using System.Reflection;
 using Communication.Interface;
@@ -33,6 +34,25 @@ namespace JSH.Device
     /// </summary>
     public partial class App : Application
     {
+        static App()
+        {
+            // SQLite 库文件不存在被自动创建（含建表）后弹窗提示
+            // 注意：回调可能不在 UI 线程，弹窗需切回 UI 线程
+            GetDBBase.SqliteDbCreated += (s, e) =>
+            {
+                var msg = $"未检测到本地数据库文件，已自动创建并初始化表结构：\r\n{e.FilePath}";
+                var app = Application.Current;
+                if (app != null && !app.Dispatcher.CheckAccess())
+                {
+                    app.Dispatcher.Invoke(new Action(() => MessageBox.Show(msg, "数据库初始化", MessageBoxButton.OK, MessageBoxImage.Information)));
+                }
+                else
+                {
+                    MessageBox.Show(msg, "数据库初始化", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            };
+        }
+
         private static readonly IHost _host = Host.CreateDefaultBuilder()
         .ConfigureAppConfiguration(c =>
         {
@@ -42,7 +62,7 @@ namespace JSH.Device
             (_1, services) =>
             {
 
-                var localDBConfig = GlobalPara.Config.LocalDBConfig;
+                var localDBConfig = GlobalPara.Config.SqliteDBConfig;
 
                 //数据库单例注入
                 _ = services.AddSingleton(_ => new BaseDataAccess(localDBConfig));

@@ -5,11 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using SqlSugar;
+
 namespace DataBase.Entity
 {
     public class wcs_inflator_test
     {
-        public int ID {  get; set; }
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
+        public int ID { get; set; }
         public int Floor { get; set; }
         public int TestType { get; set; }
         public string  TrayCode { get; set; }

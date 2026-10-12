@@ -72,7 +72,7 @@ namespace JSH.Device
 
         private void BtnTest_Click(object sender, RoutedEventArgs e)
         {
-            GlobalPara.BaseDA.SetConnStr(SystemConfig.LocalDBConfig);
+            GlobalPara.BaseDA.SetConnStr(SystemConfig.SqliteDBConfig);
             var result = GlobalPara.BaseDA.TestConnected();
             MessageBox.Show($"连接{result.IsSuccess.GetBoolString()},{result.Message}");
         }
