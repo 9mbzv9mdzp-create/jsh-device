@@ -1,5 +1,6 @@
 ﻿using S7.Net;
 using System;
+using System.Text;
 using Utility.Extensions;
 
 namespace Communication.PLC
@@ -492,6 +493,77 @@ namespace Communication.PLC
                 }
                 return Result.Fail($"PLC连接异常：{plcex.Message}");
             }
+        }
+
+        /// <summary>
+        /// 以 GB2312(代码页936) 编码写入 S7 String[n] 格式字符串，适配 S7-1200/1500 中文 PLC。
+        /// <para>帧格式：[最大长度 maxLength][实际已用长度][GB2312字节数据]，尾部补0x00；
+        /// PLC 侧需声明 String[maxLength]，两者必须一致</para>
+        /// </summary>
+        /// <param name="plc"></param>
+        /// <param name="address">地址例：DB30.0</param>
+        /// <param name="value">要写入的字符串（中文按 GB2312 编码，一个汉字2字节）</param>
+        /// <param name="maxLength">PLC 侧 String[n] 的 n（字节数，不是字符数）</param>
+        public static Result WriteStringGb2312(this Plc plc, string address, string value, int maxLength)
+        {
+            if (maxLength <= 0)
+            {
+                return Result.Fail("maxLength 必须大于0，且与PLC侧String[n]的n一致");
+            }
+            if (plc == null)
+            {
+                return Result.Fail("PLC 实例为空");
+            }
+            var da = GetDb(address);
+            if (!da.success)
+            {
+                return Result.Fail(da.msg);
+            }
+
+            try
+            {
+                value = value ?? string.Empty;
+                // 组 S7 String 帧并以字节数组写入（不走 S7.Net 的 S7String 编码，避免中文被转成 ASCII 丢码）
+                var buffer = BuildS7StringGb2312Bytes(value, maxLength);
+                plc.Write(DataType.DataBlock, da.dbNumber, da.address, buffer);
+                return Result.Success($"写入GB2312字符串成功:{address} -> [{value}]({buffer[1]}字节,最大{maxLength})");
+            }
+            catch (PlcException plcex)
+            {
+                if (plcex.Message.Contains("not connected"))
+                {
+                    return Result.Fail($"PLC连接异常：请检查PLC CPU型号 {plc.CPU}_{plcex.Message}");
+                }
+                return Result.Fail($"PLC连接异常：{plcex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return Result.Fail($"写入GB2312字符串异常:{ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 组 S7 String[n] 帧：[最大长度][实际已用长度][GB2312字节数据]，尾部补0x00。
+        /// 公开供上层（SiemensPLC）组帧后自行写入/回读校验
+        /// </summary>
+        /// <param name="value">字符串</param>
+        /// <param name="maxLength">PLC 侧 String[n] 的 n（字节数）</param>
+        public static byte[] BuildS7StringGb2312Bytes(string value, int maxLength)
+        {
+            value = value ?? string.Empty;
+            // GB2312 编码：中文1字=2字节
+            byte[] bytes = Encoding.GetEncoding("GB2312").GetBytes(value);
+            if (bytes.Length > maxLength)
+            {
+                // 按字节截断，防止越界；超长时可能切断汉字，调用方需控制长度
+                Array.Resize(ref bytes, maxLength);
+            }
+
+            var buffer = new byte[2 + maxLength];
+            buffer[0] = (byte)maxLength;
+            buffer[1] = (byte)bytes.Length;
+            Array.Copy(bytes, 0, buffer, 2, bytes.Length);
+            return buffer;
         }
 
         #endregion

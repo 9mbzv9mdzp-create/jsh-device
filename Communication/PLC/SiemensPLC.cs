@@ -536,27 +536,8 @@ namespace Communication.PLC
                                 }
                                 break;
 
-                            case AddressType.String:
-                                if (wf.Length > 0 && wf.Values != null && wf.Values.Count > 0)
-                                {
-                                    var strValues = wf.Values.Cast<object>().Select(x => x?.ToString()).ToArray();
-                                    var joined = string.Join(",", strValues);
-                                    or = WriteWithCheck(wf.Address, joined, null,
-                                        () => s7.Write<string>(wf.Address, joined),
-                                        () => new string[] { s7.ReadString(wf.Address).Content });
-                                }
-                                else
-                                {
-                                    if (wf.Value == null)
-                                    {
-                                        or = Fail("写入数据为空");
-                                        break;
-                                    }
-                                    var strValue = wf.Value.ToString();
-                                    or = WriteWithCheck(wf.Address, strValue, null,
-                                        () => s7.Write<string>(wf.Address, strValue),
-                                        () => new string[] { s7.ReadString(wf.Address).Content });
-                                }
+                            case AddressType.String: 
+                                or = s7.WriteStringGb2312(wf.Address, wf.Value.ToString(), wf.Length);
                                 break;
 
                             default:
