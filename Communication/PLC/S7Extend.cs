@@ -80,7 +80,7 @@ namespace Communication.PLC
             {
                 return new Result<short>() { IsSuccess = false, Message = da.msg };
             }
-            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Word, 1) ?? (short)0;
+            object value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Int, 1) ?? (short)0; 
             return new Result<short>() { Content = (short)value, IsSuccess = true, Message = $"读取`{address}`成功:`{value}`" };
 
         }
@@ -98,7 +98,7 @@ namespace Communication.PLC
             {
                 return new Result<short[]>() { IsSuccess = false, Message = da.msg };
             }
-            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Word, length);
+            var value = plc.Read(DataType.DataBlock, da.dbNumber, da.address, VarType.Int, length); 
             return new Result<short[]>() { Content = GetArrayByLength<short>(value, length), IsSuccess = true, Message = $"读取`{address}`成功:`{string.Join(",", value)}`" };
 
         }
