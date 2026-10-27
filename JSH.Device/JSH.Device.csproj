@@ -28,6 +28,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -666,6 +667,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="jsh_device.sql" />
+    <EmbeddedResource Include="Lib\e_sqlite3.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
     <Content Include="Lib\MySql.Data.dll" />
     <Content Include="Lib\NModbus4.dll" />
     <Content Include="Lib\PropertyTools.dll" />

@@ -98,7 +98,10 @@ namespace JSH.Device
                     try
                     {
                         config = JsonHelper.ReadJson<SystemConfig>(ConfigPath, true);
-                        LanguageManager.ChangeLanguage( new System.Globalization.CultureInfo( config.LangSelected));
+                        if (!string.IsNullOrWhiteSpace(config.LangSelected))
+                        {
+                            LanguageManager.ChangeLanguage(new System.Globalization.CultureInfo(config.LangSelected));
+                        }
                     }
                     catch (Exception ex)
                     {
