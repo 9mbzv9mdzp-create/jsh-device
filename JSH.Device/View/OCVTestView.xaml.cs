@@ -145,7 +145,7 @@ namespace JSH.Device.View
         private bool backMaster = false;
         private int RetestCount = 0;
 
-        int vNg = 0;int rNg = 0;
+        int vNg = 0; int rNg = 0;
 
         //电池参数
         private CellFloat cellFloat;
@@ -279,7 +279,7 @@ namespace JSH.Device.View
         public int Handlechannel
         {
             get => handlechannel;
-            set => SetProperty(ref handlechannel,value);
+            set => SetProperty(ref handlechannel, value);
         }
         /// <summary>
         /// 测试数据
@@ -316,7 +316,7 @@ namespace JSH.Device.View
         /// <summary>
         /// 测试类型(电池测试，校准测试，清零测试)
         /// </summary>
-        public string TestType { get => testType; set => SetProperty(ref testType, value); } 
+        public string TestType { get => testType; set => SetProperty(ref testType, value); }
         /// <summary>
         /// 需要校准
         /// </summary>
@@ -383,7 +383,7 @@ namespace JSH.Device.View
         /// <summary>
         /// 上传的调度FMS状态
         /// </summary>
-        public int  PlcStatus { get; set; }
+        public int PlcStatus { get; set; }
         /// <summary>
         /// 从调度FMS获取工序
         /// </summary>
@@ -391,7 +391,7 @@ namespace JSH.Device.View
 
         private string checkConfigPath = @"\\10.121.172.53\gx\ocvconfig.json";
 
-        public class ocvcheckConfig 
+        public class ocvcheckConfig
         {
             public string SwitchboardOneCOM { get; set; }
             public string SwitchboardTwoCOM { get; set; }
@@ -413,7 +413,7 @@ namespace JSH.Device.View
 
             Loaded += (s, e) =>
             {
-                
+
                 Config = JsonHelper.ReadJson<AutoOCVConfig>(ConfigPath, true);
                 Config.CurrentShift = CurrentShift;
                 DeviceId = Config.DeviceId;
@@ -471,11 +471,11 @@ namespace JSH.Device.View
                     houseCode = Config.LineCode,
                     locationCode = Config.DeviceType,
                     errorCode = sTate,
-                    errorMessage = string.Join(":", AlarmStr.Select(a => a .AlarmTime + ":" + a.AlarmInfo).ToArray())
+                    errorMessage = string.Join(":", AlarmStr.Select(a => a.AlarmTime + ":" + a.AlarmInfo).ToArray())
                 });
                 AlarmCount = 0;
             }
-            if (!PLCReqClear&&!PLCReqMaster&&!PLCReqOutTray&&!PLCReqScan&&!PLCReqTest&&!PLCReqCellTemp)
+            if (!PLCReqClear && !PLCReqMaster && !PLCReqOutTray && !PLCReqScan && !PLCReqTest && !PLCReqCellTemp)
             {
                 TemperaturesSelfCheck();
             }
@@ -492,20 +492,20 @@ namespace JSH.Device.View
         {
             if (!GlobalPara.Config.MenuList.Split(',').Contains("16")) return;
             if (Config == null || Config.PLCConfig == null) return;
-            var result =  GlobalPara.FMSApi.postDeviceStatus(new Tools.Helper.Models.ZD_DeviceStatus()
+            var result = GlobalPara.FMSApi.postDeviceStatus(new Tools.Helper.Models.ZD_DeviceStatus()
             {
                 systemCode = Config.DeviceType,
                 houseCode = Config.LineCode,
                 locationCode = Config.DeviceType,
-                deviceStatus =PlcStatus.ToString(),
+                deviceStatus = PlcStatus.ToString(),
                 statusType = "0",
                 parameters = new ZD_StatusBody()
                 {
-                    containerCode = PlcStatus ==2 ? "" : TrayCode,
+                    containerCode = PlcStatus == 2 ? "" : TrayCode,
                     processCode = PlcStatus == 2 ? "" : FmsProcessCode,
                 }
             });
-            if(result.statusCode != 0)
+            if (result.statusCode != 0)
             {
                 ShowError($"与调度FMS链接失败，请检查与FMS的连接");
                 BtnStop_Click(BtnStop, null);
@@ -520,13 +520,13 @@ namespace JSH.Device.View
             if (!checkIp()) return false;
 
             if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
-            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false; 
+            if (!ConnectRFIDScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commNVMeter, Config.VoltaNMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commPVMeter, Config.VoltaPMeterConfig)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commRMeter, Config.ResistanceMeterConfig)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false; 
+            if (!ConnectDevice<TCPClientComm>(ref commCellTMeter, Config.CellTemperatureCOM)) return false;
             if (!ConnectDevice<TCPClientComm>(ref commSwitchboardOne, Config.SwitchboardOneCOM)) return false;
-            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardTwo, Config.SwitchboardTwoCOM)) return false; 
+            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardTwo, Config.SwitchboardTwoCOM)) return false;
             if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
             commRMeter.Write(":FUNC RV\r\n");
             commRMeter.Write(":RES:RANG 3m\r\n");
@@ -549,16 +549,16 @@ namespace JSH.Device.View
 
             //ShowMsg("调零功能关闭下发指令成功！");
             if (!ConnectMeter(commPVMeter, 4, $":READ?")) return false;
-            if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false; 
+            if (!ConnectMeter(commNVMeter, 5, $":READ?")) return false;
             commPLC.Write(new WriteFormat() { Address = "DB151.12", Value = 1 });
             commPLC.Write(new WriteFormat() { Address = "DB151.54", Value = Config.NeedleCountLife, TypeCode = AddressType.Int32 });
             TestMode = Config.EnableMes && Config.EnableFMS ? "联机模式" : !Config.EnableMes && Config.EnableFMS ? "联机手动模式" : !Config.EnableMes && !Config.EnableFMS ? "本地模式" : "未知模式";
             if (TestMode.Contains("未知模式"))
             {
                 ShowError($"当前模式勾选错误，自检失败！请到【配置】-【参数设置】查看");
-                return false; 
+                return false;
             }
-            if(Config.EnableMes)
+            if (Config.EnableMes)
             {
                 SystemToPC.SetSignalStatus(1, 1);
             }
@@ -576,8 +576,8 @@ namespace JSH.Device.View
             ShowMsg("自检成功！");
             return true;
         }
- 
-         
+
+
         private bool checkIp()
         {
             var check = JsonHelper.ReadJson<ocvcheckConfig>(checkConfigPath, false);
@@ -615,7 +615,7 @@ namespace JSH.Device.View
         }
 
         protected override bool Stop()
-        { 
+        {
             //ctsBattYield?.Cancel();
             //ctsBattYield?.Dispose();
             //ctsBattYield = null;
@@ -642,7 +642,7 @@ namespace JSH.Device.View
 
         protected override CcsData Up_GetUploadData(CStatusUploadConfig type)
         {
-            var cd  = base.Up_GetUploadData(type);
+            var cd = base.Up_GetUploadData(type);
             dynamic deviceData = null;
             switch (type.TopicType)
             {
@@ -651,7 +651,7 @@ namespace JSH.Device.View
                     {
                         //下面根据协议自己去添加 字段 
                         deviceStatus = 0,//状态code：0-手动、1-运行、2-报警、3-待堵料
-                        VoltageOptimalRate = 0, 
+                        VoltageOptimalRate = 0,
                     };
                     break;
                 case KafkaTopicType.ccs_setting_data_topic:
@@ -727,10 +727,10 @@ namespace JSH.Device.View
             SystemToPC = new ObservableCollection<SignalItem>()
             {
                  new SignalItem { Id =1, Title = "MES", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
-                 new SignalItem { Id =2, Title = "内阻表", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2}, 
+                 new SignalItem { Id =2, Title = "内阻表", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =4, Title = "正极壳压", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =5, Title = "负极壳压", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
-                 new SignalItem { Id =6, Title = "PLC", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2}, 
+                 new SignalItem { Id =6, Title = "PLC", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =8, Title = "电池温度仪", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
                  new SignalItem { Id =9, Title = "切换板", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0 ,SignalType =2},
             };
@@ -746,7 +746,7 @@ namespace JSH.Device.View
             Config = JsonHelper.ReadJson<AutoOCVConfig>(ConfigPath, true);
             fmsandmesConfig = Config.fmsandmesConfig;
             FormulaConfig = Config.OCVConfigs;
-            var data = FormulaConfig.First();
+            var data = FormulaConfig.FirstOrDefault() ?? new AutoOCVConfig.FormulaConfig();
             cellFloat = new CellFloat()
             {
                 VMinMax = data.VMinMaxOCV,
@@ -775,7 +775,7 @@ namespace JSH.Device.View
             timeTick.Tick += async (ts, te) =>
             {
                 await Task.Run(() =>
-                { 
+                {
                     GlobalPara.BaseDA.ClearOCVH();
                 });
             };
@@ -800,7 +800,7 @@ namespace JSH.Device.View
 
             //只会在初始化阶段实例化构造函数，在启用的情况下，开启定时进行同步：
             //  首次实例化自动调用一次，后面都会根据配置的间隔时间进行调用
-            new GetUsersFromTom(config.EnableSyncUserRole, config.TimeToGetUserRole); 
+            new GetUsersFromTom(config.EnableSyncUserRole, config.TimeToGetUserRole);
         }
         #region 设备连接 
         private bool ConnectMeter(CommunicationBase comm, int signalId, string cmd)
@@ -919,7 +919,7 @@ namespace JSH.Device.View
             PLCAlarm = plcValues[4] == 3;
             PLCReqClear = plcValues[8] == 1;
             PLCReqMaster = plcValues[9] == 1;
-            if(PLCAlarm)
+            if (PLCAlarm)
             {
                 PlcStatus = plcValues[4];
             }
@@ -931,7 +931,7 @@ namespace JSH.Device.View
             PLCNeedleCount = int.Parse(commPLC.Read(new ReadFormat() { Address = "DB150.80", Length = 1, TypeCode = AddressType.Int32 }).Result.ToString());
             NeedleCount = PLCNeedleCount;
             for (int i = 1; i <= plcValues.Length; i++)
-            { 
+            {
                 PLCtoPC.SetSignalStatus(i, plcValues[i - 1]);
                 if (PLCAlarm)
                 {
@@ -941,7 +941,7 @@ namespace JSH.Device.View
             #region 刷卡逻辑
             string plcName = commPLC.Config.DeviceName;
             var PLCReqCrad = commPLC.Read(new ReadFormat() { Address = "DB153.0", Length = 1, TypeCode = AddressType.Int16 }).Result.CastTo(0) == 1;
-            if(PLCReqCrad)
+            if (PLCReqCrad)
             {
                 var readPlcCrad = commPLC.Read(new ReadFormat() { Address = "DB153.2", Length = 15, TypeCode = AddressType.Byte }).Results.OfType<byte>().ToArray();
                 var cn = Encoding.ASCII.GetString(readPlcCrad).Replace("\0", "");
@@ -958,7 +958,8 @@ namespace JSH.Device.View
                         case 4: conveterLevel = 15; break;
                         case 5: conveterLevel = 31; break;
                         default: conveterLevel = 31; break;
-                    };
+                    }
+                    ;
                     commPLC.Write(new WriteFormat() { Address = "DB153.50", Value = 1 });
                     commPLC.Write(new WriteFormat() { Address = "DB153.52", Value = conveterLevel });
                     var bytes = Encoding.ASCII.GetBytes(workNum);
@@ -980,21 +981,21 @@ namespace JSH.Device.View
             }
             var pcValues = readPcToPlcResult.Results.OfType<short>().ToArray();
             for (int i = 1; i <= pcValues.Length; i++)
-            { 
+            {
                 PCtoPLC.SetSignalStatus(i, pcValues[i - 1]);
             }
-            commPLC.Write(new WriteFormat() { Address = "DB151.14", Value = 1 }); 
+            commPLC.Write(new WriteFormat() { Address = "DB151.14", Value = 1 });
             return true;
-        } 
-         private (bool success, string workNum, int level) GetLevel(string cardNum)
+        }
+        private (bool success, string workNum, int level) GetLevel(string cardNum)
         {
             var user = GlobalPara.BaseDA.GetUser_suCardNum(cardNum);
             if (user != null)
             {
                 var level = GlobalPara.BaseDA.GetRole(user.suSRID).srJurisdiction;
                 ShowMsg($"[{cardNum}]获取成功，工号[{user.suAccountNum}] 等级[{level}]");
-                return (true, user.suAccountNum,level.CastTo(0));
-                
+                return (true, user.suAccountNum, level.CastTo(0));
+
             }
             else
             {
@@ -1003,10 +1004,10 @@ namespace JSH.Device.View
             }
 
         }
-       
+
         private string ScanShowWindow()
-        { 
-            string cardNo = null; 
+        {
+            string cardNo = null;
             Window window = new Window
             {
                 Title = "PLC 登录刷卡",
@@ -1017,11 +1018,11 @@ namespace JSH.Device.View
                 ResizeMode = ResizeMode.NoResize,
                 Topmost = true // 置顶
             };
-             
+
             Grid grid = new Grid();
             window.Content = grid;
             grid.Margin = new Thickness(20);
-             
+
             System.Windows.Controls.TextBox txtCard = new System.Windows.Controls.TextBox
             {
                 FontSize = 16,
@@ -1057,8 +1058,8 @@ namespace JSH.Device.View
                 inputTimer.Stop();
                 inputTimer.Start();
             };
-             
-            int timeout = 15; 
+
+            int timeout = 15;
             timer.Interval = TimeSpan.FromSeconds(1);
             timer.Tick += (s, e) =>
             {
@@ -1076,7 +1077,7 @@ namespace JSH.Device.View
             window.ShowDialog();
             return cardNo;
         }
-        
+
         void Main()
         {
             #region 请求扫码
@@ -1123,7 +1124,7 @@ namespace JSH.Device.View
                             commPVMeter.Write($":VOLT:DC:NULL?\r\n");
                             commNVMeter.Write($":VOLT:DC:NULL?\r\n");
                             Thread.Sleep(50);
-                            int.TryParse(commPVMeter.Read().Split(new[] { "\r\n"},StringSplitOptions.None)[0], out int PVisClear);
+                            int.TryParse(commPVMeter.Read().Split(new[] { "\r\n" }, StringSplitOptions.None)[0], out int PVisClear);
                             int.TryParse(commNVMeter.Read().Split(new[] { "\r\n" }, StringSplitOptions.None)[0], out int NVisClear);
                             if (PVisClear == 1)
                             {
@@ -1156,7 +1157,7 @@ namespace JSH.Device.View
                     {
                         TrayType = 2;
                         SetPage(TrayType);
-                        for (int i=0;i<MasterData.Count;i++) 
+                        for (int i = 0; i < MasterData.Count; i++)
                         {
                             var item = MasterData[i];
                             SetMasterData(new wcs_autoocv_master
@@ -1200,7 +1201,7 @@ namespace JSH.Device.View
                     }
                     else
                     {
-                        if (DateTime.Now.TimeOfDay >=new TimeSpan(10, 0, 0) && DateTime.Now.TimeOfDay >= new TimeSpan(22, 0, 0)) 
+                        if (DateTime.Now.TimeOfDay >= new TimeSpan(10, 0, 0) && DateTime.Now.TimeOfDay >= new TimeSpan(22, 0, 0))
                         {
                             if (NeedMaster)
                             {
@@ -1262,14 +1263,14 @@ namespace JSH.Device.View
                                     if (string.IsNullOrEmpty(MesInterFaceName))
                                     {
 
-                                        ShowError($"获取托盘信息FMS接口失败:"+result.statusMessage);
+                                        ShowError($"获取托盘信息FMS接口失败:" + result.statusMessage);
                                         ScanStep = 6;
                                     }
-                                    ShowMsg($"托盘[{TrayCode}]调度获取电芯工序编号成功,{result.processCode+"+"+ FmsDeviceType + "+" + MesInterFaceName}");
+                                    ShowMsg($"托盘[{TrayCode}]调度获取电芯工序编号成功,{result.processCode + "+" + FmsDeviceType + "+" + MesInterFaceName}");
                                     //调用mes接口，校验电芯工序
                                     var cellOperation = MESGetCurrentProcessLotResult();
                                     //判断数组中的所有元素是否包含起码一个，如果有则返回true
-                                    if (cellOperation.Any(s=>s.Contains(FmsDeviceType)))
+                                    if (cellOperation.Any(s => s.Contains(FmsDeviceType)))
                                     {
                                         ShowMsg($"托盘[{TrayCode}]MES获取电芯工序编号成功,与调度对比一致成功！,{result.processCode + "+" + FmsDeviceType + "+" + MesInterFaceName + "+" + string.Join(",", cellOperation)}");
                                     }
@@ -1339,7 +1340,7 @@ namespace JSH.Device.View
                                     {
                                         ShowMsg($"调度获取电芯规格与本地不一致！");
                                         ScanStep = 6;
-                                    }    
+                                    }
                                 }
                             }
                         }
@@ -1411,7 +1412,7 @@ namespace JSH.Device.View
                             else
                                 ShowError($"清零盘写入盘类型至PLC失败");
                             break;
-                    } 
+                    }
                 }
                 if (ScanStep == 5)
                 {
@@ -1576,7 +1577,7 @@ namespace JSH.Device.View
                                         ShowError($"通道[{channel}]电池放反报警，请人工处理");
                                         //Stop();
                                         //IsRunning = false;
-                                        BtnStop_Click(BtnStop,null);
+                                        BtnStop_Click(BtnStop, null);
                                     }
                                     if (keya > v)
                                     {
@@ -1744,7 +1745,7 @@ namespace JSH.Device.View
                                         //    return;
                                         //}
                                         ShowError($"通道[{channel}]重测[{Config.CellNGRepCount}]次后NG，请人工处理");
-                                       
+
                                         commPLC.Write(new WriteFormat() { Address = "DB151.16", Value = 1 });
                                         return;
                                     }
@@ -1763,7 +1764,7 @@ namespace JSH.Device.View
                                 });
                                 SetOCVData(test);
                             }
-                            else 
+                            else
                             {
                                 ShowError($"通道切换失败[{channel}]");
                                 BtnStop_Click(BtnStop, null);
@@ -1839,7 +1840,7 @@ namespace JSH.Device.View
                     }
                     if (StartTestStep == 99)
                     {
-                        if (UploadTestData( ))
+                        if (UploadTestData())
                         {
                             StartTestStep = 100;
                             ShowMsg($"测试结束，上传MES成功");
@@ -1925,7 +1926,7 @@ namespace JSH.Device.View
             else { StartTestStep = 0; }
             #endregion
             #region 请求出盘
-            if (PLCReqOutTray||PLCReqErrorOutTray)
+            if (PLCReqOutTray || PLCReqErrorOutTray)
             {
                 if (EndTestStep == 0)
                 {
@@ -1952,7 +1953,7 @@ namespace JSH.Device.View
                 if (EndTestStep == 100)
                 {
                     if (commPLC.Write(new WriteFormat() { Address = "DB151.2", Value = 1 }).IsSuccess)
-                    { 
+                    {
                         TrayCode = Config.Traycode = "";
                         WriteConfig(Config);
                         OCVData = GlobalPara.BaseDA.ClearOcvTest(Config.ChannelCount);
@@ -1968,9 +1969,9 @@ namespace JSH.Device.View
 
             if (PLCReqClear)
             {
-                if (StartClearStep==0)
+                if (StartClearStep == 0)
                 {
-                    int ClearNGCount = 0; 
+                    int ClearNGCount = 0;
                     ShowMsg("设备开始计算清零值");
                     for (int i = 0; i < Config.ChannelCount; i++)
                     {
@@ -1990,7 +1991,7 @@ namespace JSH.Device.View
                             {
                                 ShowMsg($"通道[{channel}]测试值[{testValue}]");
                                 testClear.Result = "OK";
-                                testClear.TestValue = testValue; 
+                                testClear.TestValue = testValue;
                                 ShowMsg($"通道[{channel}开始清零]");
                                 commRMeter.Write($":ADJ:ZERO:MULT? {channel}\r\n");
                                 Thread.Sleep(1500);
@@ -2012,7 +2013,7 @@ namespace JSH.Device.View
                         else { ShowError($"通道切换失败[{channel}]"); }
                     }
                     if (ClearNGCount > 0)
-                    { 
+                    {
                         commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                         StartClearStep = 99;
                     }
@@ -2062,7 +2063,7 @@ namespace JSH.Device.View
                         //SaveClearExcelFile(ClearData);
                         ShowMsg("清零测试成功，开始容值、阻抗自检测试！");
                         if (!TestImpAndCap())
-                        { 
+                        {
                             ShowError("容值/阻抗检测失败 停机报警！");
                             commPLC.Write(new WriteFormat { Address = "DB151.16", Value = 1 });
                             return;
@@ -2094,7 +2095,7 @@ namespace JSH.Device.View
                     {
                         systemCode = Config.DeviceType,
                         houseCode = Config.LineCode,
-                        deviceCode = Config.DeviceType+"QL",
+                        deviceCode = Config.DeviceType + "QL",
                         moveType = 0,
                         containerCode = Config.ClearTrayCode
                     });
@@ -2109,7 +2110,7 @@ namespace JSH.Device.View
                         StartClearStep = 102;
                     }
                 }
-                if(StartClearStep == 101)
+                if (StartClearStep == 101)
                 {
                     if (commPLC.Write(new WriteFormat() { Address = "DB151.8", Value = 1 }).IsSuccess)
                     {
@@ -2138,17 +2139,17 @@ namespace JSH.Device.View
             #region 请求校准
             if (PLCReqMaster)
             {
-                if (StartMasterStep==0)
+                if (StartMasterStep == 0)
                 {
                     int MasterNGCount = 0;
                     int MasterOKCount = 0;
                     int NGMasterReTest = 0;
                     ShowMsg($"校准模式");
-                    
+
                     for (int a = 0; a < Config.MasterCheckCount; a++)
                     {
                         MasterOKCount = 0;
-                        ShowMsg($"第{(a+1)}遍Master测试开始测试。");
+                        ShowMsg($"第{(a + 1)}遍Master测试开始测试。");
                         for (int i = 0; i < Config.ChannelCount; i++)
                         {
                             int channel = i + 1;
@@ -2177,7 +2178,7 @@ namespace JSH.Device.View
                         }
 
                         GlobalPara.BaseDA.AddOCVMasterH(MasterData);
-                        
+
                         if (MasterOKCount == Config.ChannelCount)
                         {
                             ShowMsg("设备校准成功，允许测试");
@@ -2193,18 +2194,18 @@ namespace JSH.Device.View
                             StartMasterStep = 99;
                         }
                         SaveMasterExcelFile(MasterData);
-                        if(a < Config.MasterCheckCount - 1) { MasterData = GlobalPara.BaseDA.ClearMasterTest(Config.ChannelCount);}
-                        
+                        if (a < Config.MasterCheckCount - 1) { MasterData = GlobalPara.BaseDA.ClearMasterTest(Config.ChannelCount); }
+
 
                         if (StartMasterStep == 99) break;
                     }
-                       
+
                 }
-                if (StartMasterStep==99)
+                if (StartMasterStep == 99)
                 {
                     ShowError("设备校准失败，请人工检修");
                 }
-                if (StartMasterStep==100)
+                if (StartMasterStep == 100)
                 {
                     if (Config.EnableMes)
                     {
@@ -2215,11 +2216,11 @@ namespace JSH.Device.View
                             {
                                 systemCode = Config.DeviceType,
                                 houseCode = Config.LineCode,
-                                deviceCode = Config.DeviceType+"JZ",
+                                deviceCode = Config.DeviceType + "JZ",
                                 moveType = 0,
                                 containerCode = Config.MasterTrayCode
                             });
-                            if (result.statusCode==0) 
+                            if (result.statusCode == 0)
                             {
                                 MasterData = GlobalPara.BaseDA.ClearMasterTest(Config.ChannelCount);
                                 StartMasterStep = 101;
@@ -2229,7 +2230,7 @@ namespace JSH.Device.View
                             {
                                 ShowError($"校准工装出盘失败!{result.statusMessage}");
                                 StartMasterStep = 102;
-                            }     
+                            }
                         }
                         else
                         {
@@ -2242,7 +2243,7 @@ namespace JSH.Device.View
                         StartMasterStep = 101;
                     }
                 }
-                if(StartMasterStep == 101)
+                if (StartMasterStep == 101)
                 {
                     backMaster = true; vNg = 0; rNg = 0;
                     if (commPLC.Write(new WriteFormat() { Address = "DB151.8", Value = 1 }).IsSuccess)
@@ -2311,11 +2312,11 @@ namespace JSH.Device.View
                     string responseNV = commNVMeter.Read();
                     string responseR = commRMeter.Read();
 
-                    float.TryParse(responsePV, out  valuePV);
-                    float.TryParse(responseNV, out  valueNV);
+                    float.TryParse(responsePV, out valuePV);
+                    float.TryParse(responseNV, out valueNV);
 
                     var result = responseR.Split(',');
-                    if(result.Length >= 2)
+                    if (result.Length >= 2)
                     {
                         float.TryParse(result[0], out valueR);
                         float.TryParse(result[1], out valueV);
@@ -2325,8 +2326,8 @@ namespace JSH.Device.View
                         ShowError($"读取内阻表数据失败，解析内阻表数据长度为{result.Length}");
                         valueR = 0f; valueV = 0f;
                     }
-                    
-                    if(valueNV != 0f && valueR != 0f && valueV != 0f)
+
+                    if (valueNV != 0f && valueR != 0f && valueV != 0f)
                     {
                         break;
                     }
@@ -2345,11 +2346,11 @@ namespace JSH.Device.View
             catch (Exception ex)
             {
                 ShowError($"读取通道_{channel}电池数据异常,信息：{ex.Message}");
-                return new float[] {0f,0f,0f,0f};
+                return new float[] { 0f, 0f, 0f, 0f };
             }
         }
 
-        
+
         private float ReadV(CommunicationBase comm)
         {
             try
@@ -2488,9 +2489,9 @@ namespace JSH.Device.View
 
                 ShowError($"读取环境温度异常{ex.Message}");
             }
-            
 
-        } 
+
+        }
         /// <summary>
         /// 读取电池温度
         /// </summary>
@@ -2533,7 +2534,7 @@ namespace JSH.Device.View
             {
                 ShowError($"读取电池温度异常{ex.Message}");
             }
-          
+
         }
         /// <summary>
         /// 获取温度
@@ -2541,7 +2542,7 @@ namespace JSH.Device.View
         /// <param name="hexData"></param>
         /// <param name="type"></param>
         /// <returns></returns>
-        private List<double> GetTemperatures(string hexData,int type)
+        private List<double> GetTemperatures(string hexData, int type)
         {
             string[] hexBytes = hexData.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             byte[] bytes = hexBytes.Select(h => Convert.ToByte(h, 16)).ToArray();
@@ -2557,10 +2558,10 @@ namespace JSH.Device.View
         private void TemperaturesSelfCheck()
         {
             var temperatures = GetTemperatures(strT, 1);
-            if (temperatures.Max()-temperatures.Min() > Config.TemperaturesNGMax)
+            if (temperatures.Max() - temperatures.Min() > Config.TemperaturesNGMax)
             {
                 commPLC.Write(new WriteFormat() { Address = "DB151.16", Value = 1 });
-                ShowError($"温度差值[{temperatures.Max() - temperatures.Min()}]超出范围[{Config.TemperaturesNGMax}]"); 
+                ShowError($"温度差值[{temperatures.Max() - temperatures.Min()}]超出范围[{Config.TemperaturesNGMax}]");
             }
         }
         #endregion
@@ -2589,7 +2590,7 @@ namespace JSH.Device.View
                 for (int j = 0; j < Config.ChannelCount; j++)
                 {
                     int channel = j + 1;
-                    var test = new wcs_autoocv_test() { ChannelNo = channel, BatteryCode = OCVData[j].BatteryCode ,ID= OCVData[j].ID, CellTemperature = OCVData[j].CellTemperature, TrayCode = TrayCode };
+                    var test = new wcs_autoocv_test() { ChannelNo = channel, BatteryCode = OCVData[j].BatteryCode, ID = OCVData[j].ID, CellTemperature = OCVData[j].CellTemperature, TrayCode = TrayCode };
                     if (SetChannelDPJ(channel))
                     {
                         var value = ReadVI(channel);
@@ -2624,7 +2625,7 @@ namespace JSH.Device.View
                             }
                         }
                         if (Config.ResistanceMeterConfig.Enanble)
-                        { 
+                        {
                             float r = value[2];
                             if (Config.EnableOffset && r > 0)
                             {
@@ -2661,7 +2662,7 @@ namespace JSH.Device.View
                             }
                         }
                         if (Config.CellTemperatureCOM.Enanble)
-                        { 
+                        {
                             if (!cellFloat.CellTMinMax.IsInRange(test.CellTemperature))
                             {
                                 test.Result += "电池温度NG,";
@@ -2676,7 +2677,7 @@ namespace JSH.Device.View
                         test.EnvTemperature = EnvTemperature;
                         test.TestTime = DateTime.Now;
                         if (test.Result == "OK")
-                            ShowMsg($"通道[{j +1}]测试OK");
+                            ShowMsg($"通道[{j + 1}]测试OK");
                         else
                             ShowError($"通道[{j + 1}]测试NG");
                         SetOCVData(test);
@@ -2711,11 +2712,11 @@ namespace JSH.Device.View
                 for (int i = 0; i < Config.ChannelCount; i++)
                 {
                     int channel = i + 1;
-                    var test = new wcs_autoocv_test() 
-                    { 
+                    var test = new wcs_autoocv_test()
+                    {
                         ChannelNo = channel,
                         BatteryCode = OCVData[i].BatteryCode,
-                        ID = OCVData[i].ID, 
+                        ID = OCVData[i].ID,
                         CellTemperature = OCVData[i].CellTemperature,
                         TrayCode = TrayCode,
                     };
@@ -2757,8 +2758,8 @@ namespace JSH.Device.View
                         });
                         SetOCVData(test);
                     }
-                    else 
-                    { 
+                    else
+                    {
                         ShowError($"通道切换失败[{channel}]");
                         return false;
                     }
@@ -2835,8 +2836,8 @@ namespace JSH.Device.View
             {
                 ShowError("通道切换异常！");
                 return false;
-            } 
-        } 
+            }
+        }
         /// <summary>
         /// 切换板计数
         /// </summary>
@@ -2982,7 +2983,7 @@ namespace JSH.Device.View
                 }
             }
         }
-        private void SaveImpAndCapFile(float pv,float nv)
+        private void SaveImpAndCapFile(float pv, float nv)
         {
             string dirPath = $"d:/data/OCV/容值阻抗自检数据/{DateTime.Now:yyyy}年/{DateTime.Now:MM}月/{DateTime.Now:dd}日/";
             Directory.CreateDirectory(dirPath);
@@ -3017,14 +3018,14 @@ namespace JSH.Device.View
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                MasterData[data.ID-1] = data;
+                MasterData[data.ID - 1] = data;
             });
         }
         private void SetClearData(wcs_autoocv_clear data)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                ClearData[data.ID-1] = data;
+                ClearData[data.ID - 1] = data;
             });
         }
         #endregion
@@ -3042,7 +3043,7 @@ namespace JSH.Device.View
                 {
                     var ResisYield = 100.0 - Math.Round(data.Count(x => (x.Result?.ToString() ?? "").Contains("内阻")) * 100.0 / count, 3);
                     var VoltYield = 100.0 - Math.Round(data.Count(x => (x.Result?.ToString() ?? "").Contains("电压")) * 100.0 / count, 3);
-                     var PVoltYield = 100.0 - Math.Round(data.Count(x => (x.Result?.ToString() ?? "").Contains("正极壳压")) * 100.0 / count, 3);
+                    var PVoltYield = 100.0 - Math.Round(data.Count(x => (x.Result?.ToString() ?? "").Contains("正极壳压")) * 100.0 / count, 3);
                     var NVoltYield = 100.0 - Math.Round(data.Count(x => (x.Result?.ToString() ?? "").Contains("负极壳压")) * 100.0 / count, 3);
                     if (Config.VQuality > VoltYield)
                     {
@@ -3070,11 +3071,11 @@ namespace JSH.Device.View
                     return;
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 ShowError($"获取数据异常,{ex.Message}");
             }
-            
+
         }
 
         #endregion
@@ -3096,8 +3097,8 @@ namespace JSH.Device.View
                 return;
             }
 
-            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardOne, Config.SwitchboardOneCOM)) return ;
-            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardTwo, Config.SwitchboardTwoCOM)) return ;
+            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardOne, Config.SwitchboardOneCOM)) return;
+            if (!ConnectDevice<TCPClientComm>(ref commSwitchboardTwo, Config.SwitchboardTwoCOM)) return;
             if (SetChannelDPJ(Handlechannel))
             {
                 ShowMsg($"通道[{Handlechannel}]手动切换成功");
@@ -3106,7 +3107,7 @@ namespace JSH.Device.View
             {
                 ShowMsg($"通道[{Handlechannel}]手动切换失败");
             }
-            
+
         }
         private void BtnData_Click(object sender, RoutedEventArgs e)
         {
@@ -3116,9 +3117,9 @@ namespace JSH.Device.View
                 Dt2 = GlobalPara.BaseDA.GetDTAutoOcvMasterH("", ""),
                 Dt3 = GlobalPara.BaseDA.GetDTAlarmH(Config.DeviceId, "", "", ""),
                 Dt4 = GlobalPara.BaseDA.GetDTAutoOcvClearH("", ""),
-                Dt5 = GlobalPara.BaseDA.GetDTAutoOcvTestMSAH("",""),
+                Dt5 = GlobalPara.BaseDA.GetDTAutoOcvTestMSAH("", ""),
                 DeviceId = Config.DeviceId
-            }) ;
+            });
         }
         private void BtnConfig_Click(object sender, RoutedEventArgs e)
         {
@@ -3168,8 +3169,8 @@ namespace JSH.Device.View
                 }
             }
             var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
-            if (config.EnableFMS) 
-            { 
+            if (config.EnableFMS)
+            {
                 if (config.EnableMaster1 && CheckInTime(currentTime, config.MasterTime1, config.MasterTimeInsertTime1))
                 {
                     ShowMsg($"到达预定时间'{config.MasterTime1}',执行清零1");
@@ -3192,7 +3193,7 @@ namespace JSH.Device.View
                         {
                             ShowError($"{Config.DeviceType}清零工装预约失败，信息：{result1.statusMessage},请检查");
                             return;
-                        }                   
+                        }
                     }
                     else
                     {
@@ -3226,7 +3227,7 @@ namespace JSH.Device.View
                         ShowMsg("已经在要校准1,本次呼叫取消");
                     }
                 }
-                
+
             }
 
             if (config.EnableFMS)
@@ -3303,7 +3304,7 @@ namespace JSH.Device.View
                     ).AddDays(1);
                 WriteConfig(config);
             }
-            
+
             base.BackWork();
         }
         public void GetMaster()
@@ -3397,8 +3398,8 @@ namespace JSH.Device.View
                         continue;
                     sfcandoperation.Add(sfcs[i], soperation[i]);
                 }
-                
-                   return soperation;
+
+                return soperation;
             }
             else
             {
@@ -3422,14 +3423,14 @@ namespace JSH.Device.View
                 float[] NVlist = OCVData.Select(x => x.NegativePoleV).ToArray();
                 string[] battCode = OCVData.Select(x => x.BatteryCode).ToArray();
 
-                var countR = OCVData.Where(x => !string.IsNullOrEmpty(x.BatteryCode) && x.Result=="0").Count();
-                if (countR>0)
+                var countR = OCVData.Where(x => !string.IsNullOrEmpty(x.BatteryCode) && x.Result == "0").Count();
+                if (countR > 0)
                 {
                     ShowError($"托盘[{TrayCode}]收数失败，存在电芯未测试情况,请人工排查！或初始化重新测试。");
                     return false;
                 }
 
-                var result = mes.testOCVmiDataCollectForProcessLotForEach(battCode,TrayCode, MesInterFaceName, out cellcodes, out int code, out string msg, out testlist, Vlist, Rlist, Tlist, NVlist);
+                var result = mes.testOCVmiDataCollectForProcessLotForEach(battCode, TrayCode, MesInterFaceName, out cellcodes, out int code, out string msg, out testlist, Vlist, Rlist, Tlist, NVlist);
                 if (result == ResultOption.接口返回成功)
                 {
                     bool isUpLoad = fmsandmesConfig.Where(x => x.MESCode == MesInterFaceName).First().isMK;
@@ -3526,7 +3527,7 @@ namespace JSH.Device.View
             {
                 ChannelNGCount[item.ChannelNo - 1] = item.Count;
             }
-            
+
         }
 
         public void GetChannelNgOneData()
@@ -3628,7 +3629,7 @@ namespace JSH.Device.View
 
                 throw;
             }
-           
+
         }
 
         private void ApplyToolJz_Click(object sender, RoutedEventArgs e)
@@ -3643,7 +3644,7 @@ namespace JSH.Device.View
                 systemCode = Config.DeviceType,
                 houseCode = Config.LineCode,
                 locationCode = Config.DeviceType + "JZ",
-                toolType = Config.DeviceType == "OCV2"? $"OCV2校准工装": $"OCV1校准工装",
+                toolType = Config.DeviceType == "OCV2" ? $"OCV2校准工装" : $"OCV1校准工装",
             });
             if (result.statusCode == 0)
             {
@@ -3686,10 +3687,10 @@ namespace JSH.Device.View
     public class CellFloat
     {
         public RangedFloat VMinMax { get; set; }
-        public RangedFloat PVMinMax { get; set; } 
+        public RangedFloat PVMinMax { get; set; }
         public RangedFloat NVMinMax { get; set; }
-        public RangedFloat IMinMax{ get; set; } 
-        public RangedFloat CellTMinMax { get; set; } 
-        public RangedFloat EnvCellTMinMax{ get; set; }
+        public RangedFloat IMinMax { get; set; }
+        public RangedFloat CellTMinMax { get; set; }
+        public RangedFloat EnvCellTMinMax { get; set; }
     }
 }

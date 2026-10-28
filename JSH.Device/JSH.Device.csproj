@@ -656,6 +656,7 @@
     <EmbeddedResource Include="Resources\Language\Lang.zh.resx">
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <None Include="Lib\jsh_device.db" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -755,6 +756,8 @@
     <Error Condition="!Exists('..\packages\librdkafka.redist.2.11.1\build\librdkafka.redist.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\librdkafka.redist.2.11.1\build\librdkafka.redist.props'))" />
   </Target>
   <PropertyGroup>
-    <PostBuildEvent>IF NOT EXIST "$(TargetDir)e_sqlite3.dll" COPY /Y "$(ProjectDir)Lib\e_sqlite3.dll" "$(TargetDir)"</PostBuildEvent>
+    <PostBuildEvent>IF NOT EXIST "$(TargetDir)e_sqlite3.dll" COPY /Y "$(ProjectDir)Lib\e_sqlite3.dll" "$(TargetDir)"
+
+IF NOT EXIST "$(TargetDir)jsh_device.db" COPY /Y "$(ProjectDir)Lib\jsh_device.db" "$(TargetDir)"</PostBuildEvent>
   </PropertyGroup>
 </Project>

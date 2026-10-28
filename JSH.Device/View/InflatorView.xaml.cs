@@ -224,10 +224,10 @@ namespace JSH.Device.View
 
         protected override bool SelfCheck()
         {
-            //if(!ConnectSerial(ref commUPS,Config.UPSCOMConfig))return false;
-            //if (!ConnectDevice<SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;        
-            //if (!ConnectScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
-            //if (!ConnectScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
+            //if (!ConnectSerial(ref commUPS, Config.UPSCOMConfig)) return false;
+            if (!ConnectDevice<Communication.PLC.SiemensPLC>(ref commPLC, Config.PLCConfig)) return false;
+            if (!ConnectScan(ref commTrayScan, Config.TraycodeReaderConfig)) return false;
+            if (!ConnectScan(ref commTrayScanTwo, Config.TraycodeTwoReaderConfig)) return false;
             ShowMsg("自检成功");
             return true;
         }
@@ -391,7 +391,7 @@ namespace JSH.Device.View
         /// <returns></returns>
         private bool ReadPLC()
         {
-            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "DB150", Length = 28, TypeCode = AddressType.Int16 });
+            var readPlcToPcResult = commPLC.Read(new ReadFormat() { Address = "DB150.0", Length = 29, TypeCode = AddressType.Int16 });
             if (!readPlcToPcResult.IsSuccess)
             {
                 ShowError($"读取PLC->PC失败，{readPlcToPcResult.Message}");
@@ -426,7 +426,7 @@ namespace JSH.Device.View
                 PLCtoPC.SetSignalStatus(id, plcValues[i - 1]);
             }
 
-            var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "DB151", Length = 31, TypeCode = AddressType.Int16 });
+            var readPcToPlcResult = commPLC.Read(new ReadFormat() { Address = "DB151.0", Length = 31, TypeCode = AddressType.Int16 });
             if (!readPcToPlcResult.IsSuccess)
             {
                 ShowError($"读取PC-> PLC失败，{readPlcToPcResult.Message}");
