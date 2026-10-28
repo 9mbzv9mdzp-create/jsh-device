@@ -65,7 +65,7 @@ namespace JSH.Device.View.InternalView
             {
                 //筛选出，已保存权限中已经废除的权限
                 var codeTemp = rs.Select(a => a.RoleCode)
-                                 .Except(allRoles.Select(a => a.RoleCode));
+                                 .Except(allRoles.Select(a => a.RoleCode)).ToList();
                 foreach (var item in codeTemp)
                 {
                     var exCode = rs.FirstOrDefault(a => a.RoleCode == item);
