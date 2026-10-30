@@ -25,6 +25,8 @@ namespace JSH.Device.ViewModel
 {
     public class ConstraintMachineVM : DeviceViewModel<ConstraintMachineDataAccess, ConstraintMachineConfig, ConstraintMachineCache>
     {
+        public bool PlcAuto2 { get; set; }
+        public bool PlcInAlarm2 { get; set; }
         /// <summary>两把托盘扫码枪(索引0=一层,1=二层)</summary>
         private readonly Scanner[] commTrayScan = new Scanner[2];
         private CommunicationBase commPLC;
@@ -165,52 +167,125 @@ namespace JSH.Device.ViewModel
                 {
                     CacheData.trayScanStep[0] = 0;
                 }
-                
+
             });
             MOAddListener(8, (s, e) =>
             {
                 PLCtoPC.SetSignalStatus(5, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
-                     
+
                     OutTray(0);
                 }
                 else
                 {
                     CacheData.outTrayStep[0] = 0;
                 }
-                
+
             });
-            MOAddListener(178, (s, e) =>
+
+            MO.AddListener(new SignalPoint
             {
-                PLCtoPC.SetSignalStatus(10, Convert.ToInt16(e.NewValue));
-                if (Convert.ToInt16(e.NewValue) == 1)
+                DbNumber = 150,
+                ByteOffset = 172,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(7, Convert.ToInt16(e.NewValue));
+                PlcInAlarm2 = Convert.ToInt16(e.NewValue) > 0;
+            });
+            MO.AddListener(new SignalPoint
+            {
+                DbNumber = 150,
+                ByteOffset = 174,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(8, Convert.ToInt16(e.NewValue));
+                PlcAuto2 = Convert.ToInt16(e.NewValue) == 1;
+            });
+
+            MO.AddListener(new SignalPoint
+            {
+                DbNumber = 150,
+                ByteOffset = 178,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                if (PlcAuto2 && !PlcInAlarm2)
                 {
-                    TrayScan(1);
-                    if (CacheData.trayScanStep[1] == 1)
+                    try
+                    {
+                        PLCtoPC.SetSignalStatus(10, Convert.ToInt16(e.NewValue));
+                        if (Convert.ToInt16(e.NewValue) == 1)
+                        {
+                            TrayScan(1);
+                            if (CacheData.trayScanStep[1] == 1)
+                            {
+                                e.IsFinished = false;
+                            }
+                        }
+                        else
+                        {
+                            CacheData.trayScanStep[1] = 0;
+                        }
+                    }
+                    catch (Exception)
                     {
                         e.IsFinished = false;
+                        throw;
+                    }
+                    finally
+                    {
+                        WriteCache();
                     }
                 }
                 else
                 {
-                    CacheData.trayScanStep[1] = 0;
+                    e.IsFinished = false;
                 }
                 
+
             });
-            MOAddListener(180, (s, e) =>
+
+            MO.AddListener(new SignalPoint
             {
-                PLCtoPC.SetSignalStatus(11, Convert.ToInt16(e.NewValue));
-                if (Convert.ToInt16(e.NewValue) == 1)
+                DbNumber = 150,
+                ByteOffset = 180,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                if (PlcAuto2 && !PlcInAlarm2)
                 {
-                    
-                    OutTray(1);
+                    try
+                    {
+                        PLCtoPC.SetSignalStatus(11, Convert.ToInt16(e.NewValue));
+                        if (Convert.ToInt16(e.NewValue) == 1)
+                        {
+
+                            OutTray(1);
+                        }
+                        else
+                        {
+                            CacheData.outTrayStep[1] = 0;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        e.IsFinished = false;
+                        throw;
+                    }
+                    finally
+                    {
+                        WriteCache();
+                    }
                 }
                 else
                 {
-                    CacheData.outTrayStep[1] = 0;
+                    e.IsFinished = false;
                 }
-                
+               
+
             });
             MO.Start();
         }
@@ -345,7 +420,7 @@ namespace JSH.Device.ViewModel
 
                     }
                 }));
-               
+
 
 
                 // MySQL：通道电芯批量入库(已存在则更新，缺失则补建)
@@ -610,11 +685,11 @@ namespace JSH.Device.ViewModel
             }
             var v1 = readL1.Results.OfType<short>().ToArray();
             // [0]报警 [1]自动 [2]初始化 [3]请求扫码 [4]请求出盘
-            
+
             PLCtoPC.SetSignalStatus(1, v1[0] > 0 ? 1 : 0);
             PLCtoPC.SetSignalStatus(2, v1[1]);
             PLCtoPC.SetSignalStatus(3, v1[2]);
-            
+
 
             // 一层烟感 DBW26
             var readL1Smoke = commPLC.Read(new ReadFormat() { Address = "DB150.26", Length = 2, TypeCode = AddressType.Int16 });
@@ -639,10 +714,10 @@ namespace JSH.Device.ViewModel
             }
             var v2 = readL2.Results.OfType<short>().ToArray();
 
-            PLCtoPC.SetSignalStatus(7, v2[0] > 0 ? 1 : 0);
-            PLCtoPC.SetSignalStatus(8, v2[1]);
+            //PLCtoPC.SetSignalStatus(7, v2[0] > 0 ? 1 : 0);
+            //PLCtoPC.SetSignalStatus(8, v2[1]);
             PLCtoPC.SetSignalStatus(9, v2[2]);
-           
+
 
             // 二层烟感 DBW198
             var readL2Smoke = commPLC.Read(new ReadFormat() { Address = "DB150.198", Length = 2, TypeCode = AddressType.Int16 });
