@@ -107,7 +107,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   
                 <!--左侧：一层加拘束托盘工位(纵向1列32通道)-->
                 <Grid Grid.Column="0" Margin="5">
                     <Image Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <myc:TrayVM  x:Name="Tray1" DeviceList="{Binding CacheData.TrayCell1}" ColCount="1"  TrayCode="{Binding CacheData.TrayCode1}"  TrayTitle="一层"  TitleFontSize="14" IsTray="True" IsClear="False" Margin="5" />
+                    <myc:Tray  x:Name="Tray1" DeviceList="{Binding CacheData.TrayCell1}" ColCount="1"  TrayCode="{Binding CacheData.TrayCode1}"  TrayTitle="一层"  TitleFontSize="14" IsTray="True" IsClear="False" Margin="5" />
                 </Grid>
 
                 <!--中间：Float值显示区(一层拘束压力/行程/轴位/轴压，二层轴位/轴压)-->
@@ -261,7 +261,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   
                 <!--右侧：二层解拘束托盘工位(纵向1列32通道)-->
                 <Grid Grid.Column="2" Margin="5">
                     <Image Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <myc:TrayVM   x:Name="Tray2" DeviceList="{Binding CacheData.TrayCell2}" ColCount="1"  TrayCode="{Binding CacheData.TrayCode2}"  TrayTitle="二层" TitleFontSize="14" IsTray="True" IsClear="False" Margin="5" />
+                    <myc:Tray   x:Name="Tray2" DeviceList="{Binding CacheData.TrayCell2}" ColCount="1"  TrayCode="{Binding CacheData.TrayCode2}"  TrayTitle="二层" TitleFontSize="14" IsTray="True" IsClear="False" Margin="5" />
                 </Grid>
             </Grid>
 

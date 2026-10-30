@@ -27,7 +27,6 @@ using System.Data;
 using ClosedXML.Excel;
 using Microsoft.Win32;
 using SqlSugar;
-using JSH.Device.Configs.OCVConfig;
 using System.ComponentModel;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 using JSH.Device.ViewModel;
@@ -43,12 +42,32 @@ namespace JSH.Device.View.InternalView
         private DataTable dt4;
         private DataTable dt5;
         public int DeviceId;
+        /// <summary>
+        /// 生产数据
+        /// </summary>
         public DataTable Dt { get => dt; set => SetProperty(ref dt, value); }
+        /// <summary>
+        /// 校准数据
+        /// </summary>
         public DataTable Dt2 { get => dt2; set => SetProperty(ref dt2, value); }
+        /// <summary>
+        /// 历史报警
+        /// </summary>
         public DataTable Dt3 { get => dt3; set => SetProperty(ref dt3, value); }
+        /// <summary>
+        /// 清零数据
+        /// </summary>
         public DataTable Dt4 { get => dt4; set => SetProperty(ref dt4, value); }
+        /// <summary>
+        /// MSA数据
+        /// </summary>
         public DataTable Dt5 { get => dt5; set => SetProperty(ref dt5, value); }
 
+        public Func<string, string, string, string, DataTable> DtFunc;
+        public Func<string, string, DataTable> DtFunc2;
+        public Func<int, string, string, string, DataTable> DtFunc3;
+        public Func<string, string, DataTable> DtFunc4;
+        public Func<string, string, DataTable> DtFunc5;
 
     }
     /// <summary>
@@ -75,12 +94,12 @@ namespace JSH.Device.View.InternalView
                 isallselect = 0;
                 isallAlarmselect = 0;
 
-                SetDPSet( StartTestTimeDP); 
-                SetDPSet(EndTestTimeDP); 
+                SetDPSet(StartTestTimeDP);
+                SetDPSet(EndTestTimeDP);
             };
         }
 
-        private void SetDPSet(MahApps.Metro.Controls.DateTimePicker dtp )
+        private void SetDPSet(MahApps.Metro.Controls.DateTimePicker dtp)
         {
             dtp.Resources.MergedDictionaries.Add(Tools.PropertyGird.ClassPropertyGirdFactory._mahAppsResources[0]);
             dtp.Resources.MergedDictionaries.Add(Tools.PropertyGird.ClassPropertyGirdFactory._mahAppsResources[1]);
@@ -92,34 +111,20 @@ namespace JSH.Device.View.InternalView
             dtp.HandVisibility = MahApps.Metro.Controls.TimePartVisibility.All;
             dtp.SelectedTimeFormat = MahApps.Metro.Controls.TimePickerFormat.Long;
             dtp.Culture = new System.Globalization.CultureInfo("zh-CN");
-            dtp.DisplayDate = DateTime.Now; 
+            dtp.DisplayDate = DateTime.Now;
         }
         #region UI事件 
         #region TestData
         private void SearchTestData(object sender, RoutedEventArgs e)
         {
-            var startTime = StartTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss") ;
-            var endTime = EndTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss") ;
-            var s = GlobalPara.BaseDA.GetDTOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            if (Data.DeviceId == 17)//组盘
-                s = GlobalPara.BaseDA.GetDTstackingH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 43)//拆盘
-                s = GlobalPara.BaseDA.GetDTBreakH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 118)//容量组盘
-                s = GlobalPara.BaseDA.GetDTCapastackingH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 119)//容量分选
-                s = GlobalPara.BaseDA.GetDTSortH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 120)//OCV分选
-                s = GlobalPara.BaseDA.GetDTOCVSortH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 121)//容量拆盘
-                s = GlobalPara.BaseDA.GetDTCapaBreakH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 122)//面扫校验
-                s = GlobalPara.BaseDA.GetFullscanDataH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 233)//自动OCV
-                s = GlobalPara.BaseDA.GetDTAutoOcvTestH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            else if (Data.DeviceId == 33)
-                s = GlobalPara.BaseDA.GetDTPNNailALRestrictH(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
-            Data.Dt = s;
+            if (Data.DtFunc == null)
+            {
+                return;
+            }
+            var startTime = StartTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss");
+            var endTime = EndTestTimeDP.SelectedDateTime?.ToString("yyyy-MM-dd HH:mm:ss");
+            Data.Dt = Data.DtFunc(TrayCodeTb.Text, BattCodeTb.Text, startTime, endTime);
+             
         }
         private void ReUpLoadTestData(object sender, RoutedEventArgs e)
         {
@@ -207,10 +212,7 @@ namespace JSH.Device.View.InternalView
         #region MasterData
         private void SearchMasterData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
-            if (Data.DeviceId == 233)//自动OCV
-                GlobalPara.BaseDA.GetDTAutoOcvMasterH(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
-            Data.Dt2 = s;
+            Data.Dt2 = Data.DtFunc2(StartMasterTimeDP.Text, EndMasterTimeDP.Text);
         }
         private void MasterCheckBox_Checked(object sender, RoutedEventArgs e)
         {
@@ -258,8 +260,8 @@ namespace JSH.Device.View.InternalView
         #region AlarmData
         private void SearchAlarmData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAlarmH(Data.DeviceId, AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
-            Data.Dt3 = s;
+            
+            Data.Dt3 = Data.DtFunc3(Data.DeviceId, AlarmTb.Text, StartAlarmTimeDP.Text, EndAlarmTimeDP.Text);
         }
         private void AlarmCheckBox_Checked(object sender, RoutedEventArgs e)
         {
@@ -325,8 +327,8 @@ namespace JSH.Device.View.InternalView
         #region ClearData
         private void SearchClearData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAutoOcvClearH(StartClearTimeDP.Text, EndClearTimeDP.Text);
-            Data.Dt4 = s;
+             
+            Data.Dt4 = data.DtFunc4(StartClearTimeDP.Text, EndClearTimeDP.Text);
         }
         private void ClearCheckBox_Checked(object sender, RoutedEventArgs e)
         {
@@ -392,8 +394,8 @@ namespace JSH.Device.View.InternalView
         }
         private void SearchMSAData(object sender, RoutedEventArgs e)
         {
-            var s = GlobalPara.BaseDA.GetDTAutoOcvTestMSAH(StartClearTimeDP.Text, EndClearTimeDP.Text);
-            Data.Dt5 = s;
+             
+            Data.Dt5 = Data.DtFunc5(StartClearTimeDP.Text, EndClearTimeDP.Text); ;
         }
         private void ReUpLoadMSA(object sender, RoutedEventArgs e)
         {
@@ -512,58 +514,30 @@ namespace JSH.Device.View.InternalView
         }
         void ReUpLoad(List<DataRow> dataRows)
         {
-            List<CollectData> datas = new List<CollectData>();
-            foreach (DataRow row in dataRows)
-            {
-                if (Data.DeviceId == 0)
-                {
-                    datas.Add(new CollectData()
-                    {
-                        CellCode = row["电芯编码"].ToString(),
-                        Data = new CellData()
-                        {
-                            CellTemperature = float.Parse(row["电池温度"].ToString()),
-                            Channel = int.Parse(row["通道号"].ToString()),
-                            NegativePoleV = float.Parse(row["负极壳电压"].ToString()),
-                            PositivePoleV = float.Parse(row["正极壳电压"].ToString()),
-                            Resistance = float.Parse(row["电阻"].ToString()),
-                            TestTime = row["测试时间"].ToString(),
-                            Voltage = float.Parse(row["极柱电压"].ToString()),
-                        }
-                    });
-                }
-            }
-            try
-            {
-                var mesReuslt = "";
-                if (Data.DeviceId == 0)
-                {
-                    mesReuslt = HandleOVCView.mes.UploadOCVMES(new UploadOCVData()
-                    {
-                        Datas = datas,
-                        Para = JsonHelper.ReadJson<HandleOCVConfig>(HandleOVCView.HandleConfigPath).MessPara,
-                    });
-                }
-                else if (Data.DeviceId == 2)
-                {
+             
+            //try
+            //{
+            //    var mesReuslt = "";
+            //    if (Data.DeviceId == 1)
+            //    {
 
-                }
-                else
-                {
+            //    }
+            //    else
+            //    {
 
-                }
-                GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt, false);
-                ShowError("上传MES结果：" + mesReuslt);
-            }
-            catch (Exception ex)
-            {
-                GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message, false);
-                ShowError("上传MES失败：" + ex.Message);
-            }
+            //    }
+            //    GlobalPara.ShowSnackbar("提示", "上传MES结果：" + mesReuslt, false);
+            //    ShowError("上传MES结果：" + mesReuslt);
+            //}
+            //catch (Exception ex)
+            //{
+            //    GlobalPara.ShowSnackbar("提示", "上传MES失败：" + ex.Message, false);
+            //    ShowError("上传MES失败：" + ex.Message);
+            //}
         }
         void ReUpLoadMSA(List<DataRow> dataRows)
         {
-            List<CollectData> datas = new List<CollectData>();
+            
         }
         #endregion
 

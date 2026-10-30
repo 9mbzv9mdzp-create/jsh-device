@@ -12,6 +12,7 @@ using JSH.Device.Caches;
 using JSH.Device.Configs.ConstraintMachineConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.ScannerBase;
+using JSH.Device.View.InternalView;
 using Microsoft.Xaml.Behaviors.Layout;
 using System;
 using System.Collections.Generic;
@@ -244,7 +245,7 @@ namespace JSH.Device.ViewModel
                 {
                     e.IsFinished = false;
                 }
-                
+
 
             });
 
@@ -284,17 +285,14 @@ namespace JSH.Device.ViewModel
                 {
                     e.IsFinished = false;
                 }
-               
+
 
             });
             MO.Start();
         }
 
         /// <summary>
-        /// 托盘(layer+1)扫码：扫码→(在线)设备进站获取电芯数据及状态→本地模式生成32通道电芯(写MySQL)→回复扫码响应
-        /// 扫码结果：1=满盘 2=空盘 3=扫码NG 4=异常排 5=工装(本地模式生成电芯=满盘)
-        /// 步次：0初始化扫码 1等待扫码枪 3在线模式调用进站API(/ecs/api/equip/enter) 2回复PLC
-        /// 进站API调用失败立即停止当前动作(不回复PLC)，下次Run()循环重试，成功后才继续
+        ///扫码
         /// </summary>
         private void TrayScan(int i)
         {
@@ -451,13 +449,7 @@ namespace JSH.Device.ViewModel
         }
 
         /// <summary>
-        /// 托盘(layer+1)出盘：汇总32通道电芯→读PLC Float→逐电芯写测试数据表→构建拘束结果上传请求→清通道
-        ///          →(在线)拘束机结果上传(/api/fms/rm/upload)→设备出站(/ecs/api/equip/out)→回复出盘响应
-        /// 允许出盘：1=OK 2=NG
-        /// 阶段A: 测试数据归档+清通道/缓存(仅执行一次，outDbDone标记)
-        /// 阶段B: 在线模式调用拘束机结果上传，失败立即停止(不回复PLC)，下次Run()重试(outUploadOk标记)
-        /// 阶段C: 上传成功后调用设备出站，失败立即停止，下次Run()重试
-        /// 全部成功后才回复PLC允许出盘；托盘条码为空等异常直接回复NG
+        /// 出盘
         /// </summary>
         private void OutTray(int i)
         {
@@ -714,8 +706,6 @@ namespace JSH.Device.ViewModel
             }
             var v2 = readL2.Results.OfType<short>().ToArray();
 
-            //PLCtoPC.SetSignalStatus(7, v2[0] > 0 ? 1 : 0);
-            //PLCtoPC.SetSignalStatus(8, v2[1]);
             PLCtoPC.SetSignalStatus(9, v2[2]);
 
 
@@ -744,6 +734,21 @@ namespace JSH.Device.ViewModel
         {
             for (int i = 0; i < defs.Length && i < list.Count; i++)
                 list[i].Value = ReadFloat(defs[i].addr);
+        }
+        /// <summary>
+        /// 数据页面相关
+        /// </summary>
+        /// <returns></returns>
+        protected override DeviceData SelectData()
+        {
+            var data = new DeviceData { DeviceId = ConfigData.DeviceId };
+            data.DtFunc = (s1, s2, s3, s4) =>
+            {
+                return DA?.GetDTConstraintTest(s1, s2, s3, s4);
+
+            };
+            data.Dt = data.DtFunc("", "", "", "");
+            return data;
         }
     }
 }

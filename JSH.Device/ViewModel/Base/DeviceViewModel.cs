@@ -22,8 +22,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Utility;
-using static JSH.Device.View.HandleOVCView;
+using Utility; 
 using ConfigBase = JSH.Device.Configs.ConfigBase;
 using Utility.Extensions;
 
@@ -250,6 +249,9 @@ namespace JSH.Device.ViewModel
             RunTask();
             IsRunning = true;
         }
+        /// <summary>
+        /// 开始运行执行的逻辑 默认是轮询的方式执行Run里面的逻辑
+        /// </summary>
         public virtual void RunTask()
         {
             
@@ -306,10 +308,10 @@ namespace JSH.Device.ViewModel
         }
 
         protected void BtnData(object sender)
-        {
-
+        { 
+            GlobalPara.NavigateViewPara("11", SelectData());
         }
-
+        protected abstract DeviceData SelectData();
         #endregion
         [AutoRunTask(1000, false)]
         protected virtual void BackWork() { }

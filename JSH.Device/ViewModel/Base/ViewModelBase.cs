@@ -48,7 +48,7 @@ namespace JSH.Device.ViewModel
             ScanAndStartTasks();
             if (string.IsNullOrWhiteSpace(LogName))
                 LogName = ToString();
-
+            Log += App.WriteDeviceLog;
         }
         public event Action<object, LogEventArgs> Log;
         #region 日志处理

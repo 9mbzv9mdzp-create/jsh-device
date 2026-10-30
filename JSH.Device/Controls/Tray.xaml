@@ -62,7 +62,7 @@
                 <Border x:Name="BorderTray" Grid.Row="1" Grid.Column="0" Background="Transparent"  Margin="3" CornerRadius="5">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Foreground="White" Grid.Column="0"  VerticalAlignment="Center"    Margin="3" FontSize="{StaticResource GlobalFontSize}" Text="{Binding [托盘条码:],Source={x:Static local2:GlobalPara.LanguageManager}}"></TextBlock>
-                        <TextBox x:Name="TbTrayCode" Grid.Column="1" MinWidth="125" MaxWidth="190" Text="X1L01A00000" IsReadOnly="True" FontSize="{StaticResource GlobalFontSize}"></TextBox>
+                        <TextBox x:Name="TbTrayCode" Grid.Column="1" MinWidth="125" MaxWidth="190" Text="" IsReadOnly="True" FontSize="{StaticResource GlobalFontSize}"></TextBox>
                         <Button x:Name="BtRescan" Grid.Column="2" Margin="5 0 0 0" HorizontalAlignment="Right" Content="{Binding [重扫],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource GlobalFontSize}"></Button>
                     </StackPanel>
                 </Border>
@@ -77,9 +77,61 @@
                 </Border>
             </Grid>
 
-            <Grid x:Name="GirdMain" Grid.Row="3" Margin="5">
-
-            </Grid>
+            <UniformGrid x:Name="GirdMain" Grid.Row="3" Margin="5">
+                <ItemsControl ItemsSource="{Binding DeviceList, RelativeSource={RelativeSource AncestorType={x:Type local:Tray}}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding ColCount, RelativeSource={RelativeSource AncestorType={x:Type local:Tray}}}"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="2" BorderBrush="Black" BorderThickness="1" >
+                                <Border.ToolTip>
+                                    <TextBlock TextWrapping="Wrap">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                                                <Binding Path="State"/>
+                                                <Binding Path="Code"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </Border.ToolTip>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="0">
+                                                <Setter Property="Background" Value="White"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="1">
+                                                <Setter Property="Background" Value="Lime"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="2">
+                                                <Setter Property="Background" Value="Orange"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="3">
+                                                <Setter Property="Background" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="4">
+                                                <Setter Property="Background" Value="Purple"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="5">
+                                                <Setter Property="Background" Value="Red"/>
+                                            </DataTrigger>
+                                            
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Text="{Binding ChannelNo}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="9" Visibility="Collapsed" TextWrapping="Wrap" Text="{Binding Code}"></TextBlock>
+                                </StackPanel>
+                                
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </UniformGrid>
         </Grid>
     </Grid>
 </UserControl>

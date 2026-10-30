@@ -1,5 +1,4 @@
 ﻿using JSH.Device.Configs;
-using JSH.Device.Configs.OCVConfig;
 using JSH.Device.Controls;
 using JSH.Device.Properties;
 using JSH.Device.SysEventArgs;
@@ -28,10 +27,7 @@ namespace JSH.Device.View.InternalView
 {
     public class DeviceConfigData
     {
-        public ConfigBase Config { get; set; } = new HandleOCVConfig()
-        {
-             BatteryCodeLength = 10,
-        };
+        public ConfigBase Config { get; set; } 
         public string FilePath { get; set; }
     }
     /// <summary>

@@ -286,25 +286,12 @@
     <Compile Include="Caches\PalletRobotCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
-    <Compile Include="Configs\FullScanConfig\FullscanConfig.cs" />
-    <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
-    <Compile Include="Configs\OCVConfig\AgingfurnaceConfig.cs" />
-    <Compile Include="Configs\OCVConfig\AutoOCVConfig.cs" />
-    <Compile Include="Configs\OCVConfig\HandleOCVConfig.cs" />
-    <Compile Include="Configs\OCVConfig\OCVConfigBase.cs" />
-    <Compile Include="Configs\PNNailALRestrictConfig\PNNailALRestrictConfig.cs" />
-    <Compile Include="Configs\RobotConfig\BreakRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\GradeRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\OCVSortRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\PickRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\SortRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\StackRobotConfig.cs" />
-    <Compile Include="Configs\RobotConfig\SwapTrayConfig.cs" />
+    <Compile Include="Controls\IAutoInjectInstance.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\TrayVM.xaml.cs">
-      <DependentUpon>TrayVM.xaml</DependentUpon>
+    <Compile Include="Controls\Tray.xaml.cs">
+      <DependentUpon>Tray.xaml</DependentUpon>
     </Compile>
     <Compile Include="Resources\Language\Lang1.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -363,39 +350,14 @@
     <Compile Include="ViewModel\Base\DeviceViewModel.cs" />
     <Compile Include="ViewModel\Base\ViewModelBase.cs" />
     <Compile Include="ViewModel\ConstraintMachineVM.cs" />
-    <Compile Include="ViewModel\OcvViewModel.cs" />
-    <Compile Include="View\AutoOcvTestView.xaml.cs">
-      <DependentUpon>AutoOcvTestView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\BreakRobotView.xaml.cs">
-      <DependentUpon>BreakRobotView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\CapacityBreakRobotView.xaml.cs">
-      <DependentUpon>CapacityBreakRobotView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\CapacityStackRobotView.xaml.cs">
-      <DependentUpon>CapacityStackRobotView.xaml</DependentUpon>
-    </Compile>
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="View\FullScanView.xaml.cs">
-      <DependentUpon>FullScanView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\GradeView.xaml.cs">
-      <DependentUpon>GradeView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\HandleOVCView.xaml.cs">
-      <DependentUpon>HandleOVCView.xaml</DependentUpon>
-    </Compile>
     <Compile Include="View\HomeView.xaml.cs">
       <DependentUpon>HomeView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\InflatorView.xaml.cs">
-      <DependentUpon>InflatorView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\InternalView\AddRoleView.xaml.cs">
       <DependentUpon>AddRoleView.xaml</DependentUpon>
@@ -433,45 +395,14 @@
     <Compile Include="View\InternalView\UpdateUserView.xaml.cs">
       <DependentUpon>UpdateUserView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="View\OCVSortView.xaml.cs">
-      <DependentUpon>OCVSortView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\OCVTestView.xaml.cs">
-      <DependentUpon>OCVTestView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\PickRobotView.xaml.cs">
-      <DependentUpon>PickRobotView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml.cs">
-      <DependentUpon>PlugUnplugNailAndAddLiftRestrictView.xaml</DependentUpon>
-    </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\Show3DView.xaml.cs">
-      <DependentUpon>Show3DView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\SortView.xaml.cs">
-      <DependentUpon>SortView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\StackRobotView.xaml.cs">
-      <DependentUpon>StackRobotView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\SwapTrayView.xaml.cs">
-      <DependentUpon>SwapTrayView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\Temp2View.xaml.cs">
-      <DependentUpon>Temp2View.xaml</DependentUpon>
     </Compile>
     <Page Include="Controls\Tag.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\Tray.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Controls\TrayVM.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -487,14 +418,10 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Controls\DeviceControl.cs" />
     <Compile Include="Controls\ElementAdorner\ElementAdorner.cs" />
     <Compile Include="Controls\ElementAdorner\ThumbAngle.cs" />
     <Compile Include="Controls\ElementAdorner\UIElementMove.cs" />
     <Compile Include="Controls\ElementAdorner\WPFExtensions.cs" />
-    <Compile Include="Controls\Tray.xaml.cs">
-      <DependentUpon>Tray.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Controls\UnityApp.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -508,22 +435,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="View\AutoOcvTestView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="View\BreakRobotView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\CapacityBreakRobotView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="View\CapacityStackRobotView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="ExcpetionWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -532,25 +443,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="View\FullScanView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\GradeView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\HandleOVCView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="View\HomeView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\InflatorView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\InternalView\AddRoleView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -600,43 +495,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="View\OCVSortView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="View\OCVTestView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\PickRobotView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>XamlIntelliSenseFileGenerator</Generator>
-    </Page>
-    <Page Include="View\PlugUnplugNailAndAddLiftRestrictView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="View\SettingsView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\Show3DView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\SortView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="View\StackRobotView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\SwapTrayView.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\Temp2View.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

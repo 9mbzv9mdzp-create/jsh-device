@@ -33,7 +33,9 @@ namespace JSH.Device
     /// App.xaml 的交互逻辑
     /// </summary>
     public partial class App : Application
-    {
+    { 
+        public static void WriteDeviceLog(object sender, LogEventArgs e)
+            => ((App)Current).LogInstance_Log(sender, e);
         static App()
         {
             // SQLite 库文件不存在被自动创建（含建表）后弹窗提示
@@ -80,7 +82,7 @@ namespace JSH.Device
 
 
                 //自动注入所有单机
-                services.AddTypesSingleton(typeof(DeviceControl));
+                //services.AddTypesSingleton(typeof(DeviceControl));
 
 
                 //对直接派生子类进行实例注入
@@ -158,11 +160,11 @@ namespace JSH.Device
             });
 
 
-            Assembly.GetExecutingAssembly().GetTypes()
-              .Where(t => t.IsClass && !t.IsAbstract && typeof(DeviceControl).IsAssignableFrom(t))
-              .Select(type => _host.Services.GetService(type))
-              .Where(instance => instance != null).Cast<DeviceControl>()
-              .ToList().ForEach(instance => instance.Log += LogInstance_Log);
+            //Assembly.GetExecutingAssembly().GetTypes()
+            //  .Where(t => t.IsClass && !t.IsAbstract && typeof(DeviceControl).IsAssignableFrom(t))
+            //  .Select(type => _host.Services.GetService(type))
+            //  .Where(instance => instance != null).Cast<DeviceControl>()
+            //  .ToList().ForEach(instance => instance.Log += LogInstance_Log);
             HttpHelper2.Instance.Log += LogInstance_Log;
             GlobalPara.LogOperation += LogOperationEvent;
 

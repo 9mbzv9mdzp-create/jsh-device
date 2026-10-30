@@ -5,7 +5,6 @@ using Communication.PLC;
 using DataBase.DAL;
 using DataBase.Entity;
 using JSH.Device.Caches;
-using JSH.Device.Configs.RobotConfig;
 using JSH.Device.Controls;
 using JSH.Device.Tools.ScannerBase;
 using JSH.Device.ViewModel;
