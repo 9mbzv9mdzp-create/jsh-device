@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JSH.Device.Controls;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,7 +19,7 @@ namespace JSH.Device.View
     /// <summary>
     /// AutoOcvTestView.xaml 的交互逻辑
     /// </summary>
-    public partial class AutoOcvTestView : UserControl
+    public partial class AutoOcvTestView : UserControl, IAutoInjectInstance
     {
         public AutoOcvTestView()
         {

@@ -104,6 +104,7 @@
   <ItemGroup>
     <Compile Include="DAL\BaseDataAccess.cs" />
     <Compile Include="DAL\CATLMesDataAccess.cs" />
+    <Compile Include="DAL\ConstraintMachineDataAccess.cs" />
     <Compile Include="DAL\OcvDataAccess.cs" />
     <Compile Include="Entity\sys_catl_user_from.cs" />
     <Compile Include="Entity\wcs_autoocv_clear.cs" />
@@ -120,6 +121,7 @@
     <Compile Include="Entity\wcs_break_test.cs" />
     <Compile Include="Entity\wcs_capacitybreak_test.cs" />
     <Compile Include="Entity\wcs_capacitystacking_test.cs" />
+    <Compile Include="Entity\wcs_constraint_test.cs" />
     <Compile Include="Entity\wcs_device_config_detail.cs" />
     <Compile Include="Entity\wcs_device_production_log.cs" />
     <Compile Include="Entity\wcs_fullscan_data.cs" />

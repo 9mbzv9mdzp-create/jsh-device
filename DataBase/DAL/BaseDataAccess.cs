@@ -1301,6 +1301,23 @@ namespace DataBase.DAL
                 }).Where(x => x.ChannelNo == StackingTest.ChannelNo & x.TrayType == StackingTest.TrayType).ExecuteCommand() > 0;
         }
         /// <summary>
+        /// 添加组盘
+        /// </summary>
+        /// <param name="StackingTest"></param>
+        /// <returns></returns>
+        public bool AddCapacitystackingTest(wcs_capacitystacking_test StackingTest)
+        {
+            return Db.Insertable<wcs_capacitystacking_test>(new wcs_capacitystacking_test
+            {
+                BatteryCode = StackingTest.BatteryCode,
+                ChannelNo = StackingTest.ChannelNo,
+                Result = StackingTest.Result,
+                TestTime = StackingTest.TestTime,
+                TrayCode = StackingTest.TrayCode,
+                TrayType = StackingTest.TrayType
+            }).ExecuteCommand() > 0;
+        }
+        /// <summary>
         /// 添加单个电芯条码
         /// </summary>
         /// <param name="type"></param>

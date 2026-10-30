@@ -76,8 +76,9 @@
                         <ui:NavigationViewItem Content="OCV分选机"    TargetPageTag="9" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVSortView}" Cursor="Hand"/>
                         <ui:NavigationViewItem Content="OCV"    TargetPageTag="15" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVTestView}" Cursor="Hand"/>
 
+                        <ui:NavigationViewItem Content="拘束机"    TargetPageTag="16" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:ConstraintMachineView}" Cursor="Hand"/>
 
-
+                       
                         <!--隐藏内容-->
               
                         <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>

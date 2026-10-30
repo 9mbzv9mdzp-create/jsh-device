@@ -1,5 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\librdkafka.redist.2.11.1\build\librdkafka.redist.props" Condition="Exists('..\packages\librdkafka.redist.2.11.1\build\librdkafka.redist.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -282,9 +281,11 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Caches\CacheBase.cs" />
+    <Compile Include="Caches\ConstraintMachineCache.cs" />
     <Compile Include="Caches\OcvCache.cs" />
     <Compile Include="Caches\PalletRobotCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
+    <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
     <Compile Include="Configs\FullScanConfig\FullscanConfig.cs" />
     <Compile Include="Configs\InflatorConfig\InflatorConfig.cs" />
     <Compile Include="Configs\OCVConfig\AgingfurnaceConfig.cs" />
@@ -301,6 +302,9 @@
     <Compile Include="Configs\RobotConfig\SwapTrayConfig.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\TrayVM.xaml.cs">
+      <DependentUpon>TrayVM.xaml</DependentUpon>
     </Compile>
     <Compile Include="Resources\Language\Lang1.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -358,6 +362,7 @@
     <Compile Include="Tools\ScannerBase\Scanner.cs" />
     <Compile Include="ViewModel\Base\DeviceViewModel.cs" />
     <Compile Include="ViewModel\Base\ViewModelBase.cs" />
+    <Compile Include="ViewModel\ConstraintMachineVM.cs" />
     <Compile Include="ViewModel\OcvViewModel.cs" />
     <Compile Include="View\AutoOcvTestView.xaml.cs">
       <DependentUpon>AutoOcvTestView.xaml</DependentUpon>
@@ -373,6 +378,9 @@
     </Compile>
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\ConstraintMachineView.xaml.cs">
+      <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\FullScanView.xaml.cs">
       <DependentUpon>FullScanView.xaml</DependentUpon>
@@ -463,6 +471,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Controls\TrayVM.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="LocalDbSetWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -515,6 +527,10 @@
     <Page Include="ExcpetionWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\ConstraintMachineView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="View\FullScanView.xaml">
       <Generator>MSBuild:Compile</Generator>

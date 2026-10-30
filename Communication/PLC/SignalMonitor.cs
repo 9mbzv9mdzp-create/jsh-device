@@ -22,6 +22,11 @@ namespace Communication.PLC
         /// <summary>是否首次读取（初始值同步，业务可按需处理）</summary>
         public bool IsFirst { get; }
 
+        /// <summary>
+        /// 是否完全处理这一次触发
+        /// </summary>
+        public bool IsFinished { get; set; } = true;
+
         public SignalChangedEventArgs(SignalPoint point, object newValue, object oldValue, bool isFirst)
         {
             Point = point;
@@ -298,7 +303,12 @@ namespace Communication.PLC
 
             try
             {
-                handler(this, new SignalChangedEventArgs(point, value, old, old == null));
+                var temp = new SignalChangedEventArgs(point, value, old, old == null);
+                handler(this, temp);
+                if(!temp.IsFinished)
+                {
+                    point.LastValue = old;
+                }
             }
             catch (Exception ex)
             {

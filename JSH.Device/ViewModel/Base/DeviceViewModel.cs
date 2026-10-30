@@ -41,13 +41,13 @@ namespace JSH.Device.ViewModel
         where Cache : CacheBase, new()
     {
 
-        public DeviceViewModel():base()
+        public DeviceViewModel() : base()
         {
             if (InDesignMode)
                 return;
             Init();
-            RegisterEvent();    
-        } 
+            RegisterEvent();
+        }
         private bool isFirstLoad = true;
         private string currentShiftStr;
         private string shiftStr;
@@ -64,11 +64,14 @@ namespace JSH.Device.ViewModel
         private Shifts currentShift;
         private ObservableCollection<AlarmData> alarmStr = new ObservableCollection<AlarmData>();
         private bool plcInAlarm;
-        private int deviceId; 
-        public DataAccess DA { get;private set; }
-        public Config ConfigData { get;private set; }   
-        public Cache CacheData { get;private set; }
-  
+        private int deviceId;
+        public DataAccess DA { get; private set; }
+        private Config configData;
+        public Config ConfigData { get => configData; private set => SetProperty(ref configData, value); }
+
+        private Cache cacheData;
+        public Cache CacheData { get => cacheData; private set => SetProperty(ref cacheData, value); }
+
         public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); } }
         public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
         /// <summary>
@@ -91,8 +94,11 @@ namespace JSH.Device.ViewModel
         public double GoodCount { get => goodCount; set => SetProperty(ref goodCount, value); }
         public double BadCount { get => badCount; set => SetProperty(ref badCount, value); }
         public int LastDayCount { get => lastDayCount; set => SetProperty(ref lastDayCount, value); }
-        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value);}
+        public bool PlcInAlarm { get => plcInAlarm; set => SetProperty(ref plcInAlarm, value); }
         public int DeviceId { get => deviceId; set => SetProperty(ref deviceId, value); }
+
+        public bool plcAuto;
+        public bool PlcAuto { get => plcAuto; set => SetProperty(ref plcAuto, value); }
         public Shifts CurrentShift
         {
             get => currentShift; set
@@ -102,7 +108,7 @@ namespace JSH.Device.ViewModel
                 CurrentShiftStr = value.ToString();
                 ShiftStr = value.ToString();
             }
-        } 
+        }
         public string CurrentShiftStr
         {
             get => currentShiftStr;
@@ -156,6 +162,8 @@ namespace JSH.Device.ViewModel
             CacheData = CreateInstance<Cache>();
             ConfigPath = $"{Directory.GetCurrentDirectory()}\\Config_{ConfigData.GetType().Name}.json";
             CachePath = $"{Directory.GetCurrentDirectory()}\\Cache_{CacheData.GetType().Name}.json";
+            ConfigData = JsonHelper.ReadJson<Config>(ConfigPath, true);
+            CacheData = JsonHelper.ReadJson<Cache>(CachePath, true);
         }
         protected void CreateConfigInDesignMode()
         {
@@ -181,7 +189,7 @@ namespace JSH.Device.ViewModel
         private void Load(object sender)
         {
             ConfigData = JsonHelper.ReadJson<Config>(ConfigPath, true);
-            CacheData = JsonHelper.ReadJson<Cache>(CachePath, true);    
+            CacheData = JsonHelper.ReadJson<Cache>(CachePath, true);
         }
         private void FirstLoad(object sender)
         {
@@ -239,6 +247,12 @@ namespace JSH.Device.ViewModel
                 return;
             }
             CTS = new CancellationTokenSource();
+            RunTask();
+            IsRunning = true;
+        }
+        public virtual void RunTask()
+        {
+            
             var token = CTS.Token;
             Task.Run(async () =>
             {
@@ -246,7 +260,7 @@ namespace JSH.Device.ViewModel
                 {
                     try
                     {
-                        Run(); 
+                        Run();
                         await Task.Delay(800, token);
                     }
                     catch (SqlSugar.SqlSugarException) { }
@@ -257,12 +271,10 @@ namespace JSH.Device.ViewModel
                         Stop();
                         IsRunning = false;
                         break;
-                    } 
+                    }
                 }
             }, token);
-            IsRunning = true;
         }
-
         protected void BtnStop(object sender)
         {
             if (!IsRunning)
@@ -299,9 +311,9 @@ namespace JSH.Device.ViewModel
         }
 
         #endregion
-        [AutoRunTask(1000,false)]
-        protected virtual void BackWork(){ }
-    
+        [AutoRunTask(1000, false)]
+        protected virtual void BackWork() { }
+
         protected void WriteCache()
         {
             JsonHelper.WriteJson(CacheData, CachePath);
@@ -315,12 +327,16 @@ namespace JSH.Device.ViewModel
         [AutoRunTask(10000)]
         protected void AutoSwitchShifts()
         {
-            var config = ConfigData; 
+            var config = ConfigData;
+            if (config == null)
+            {
+                return;
+            }
             var currentTime = new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, 0);
             if (CheckInTime(currentTime, config.DayShift, config.DayShiftInsertTime))
             {
                 //当前时间和换班设置的时间一致 ，并且已经插入的时间不为空 或 当前日期不和插入日期一致，才进入
-                GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString()); 
+                GlobalPara.BaseDA.InsertUploadOutput(config.DayShift.ToString());
                 config.CurrentShift = CurrentShift = Shifts.夜班;
                 config.DayShiftInsertTime = DateTime.Now.ToString("yyyy-MM-dd");
                 WriteConfig();
@@ -337,7 +353,7 @@ namespace JSH.Device.ViewModel
         }
         [AutoRunTask(5000)]
         protected void UpdateProductionInfo()
-        { 
+        {
             var time = Math.Round((DateTime.Now - recordTime).TotalHours, 1);
             var good = GlobalPara.BaseDA.GetProductionCount(DeviceId, 1);
             var bad = GlobalPara.BaseDA.GetProductionCount(DeviceId, 0);
@@ -345,7 +361,7 @@ namespace JSH.Device.ViewModel
             PPM = ppm;
             GoodCount = good;
             BadCount = bad;
-            RunDuration = time < 0.1 ? 0.1 : time; 
+            RunDuration = time < 0.1 ? 0.1 : time;
         }
         protected bool CheckInTime(string current, string startTime, string insterTime)
         {
@@ -479,17 +495,74 @@ namespace JSH.Device.ViewModel
         }
 
         #endregion
-     
-
-
-        private T CreateInstance<T>( object[] objs = null)
+        public SignalMonitor MO { get; private set; }
+        public void InitMO(PLCBase plc)
         {
-            var t =typeof(T);
+            MO = CreateSignalMonitor(plc);
+
+           
+        }
+        /// <summary>
+        /// 手动创建事件监听：注册信号点变化回调
+        /// </summary>
+        /// <param name="point">信号点（可由数据库 SignalConfig 映射生成）</param>
+        /// <param name="handler">信号变化处理回调（首次读取也会触发，IsFirst=true）</param>
+        public void MOAddListener(SignalPoint point, Action<object, SignalChangedEventArgs> handler)
+        {
+            if (MO == null)
+            {
+                throw new Exception("MO未初始化");
+            }
+            MO.AddListener(point, (s, e) =>
+            {
+                if (plcAuto && !plcInAlarm)
+                {
+                    try
+                    {
+                        handler(s, e);
+                    }
+                    catch (Exception)
+                    {
+                        e.IsFinished = false;
+                        throw;
+                    }
+                    finally
+                    {
+                        WriteCache();
+                    }
+                }
+                else
+                {
+                    e.IsFinished = false;
+                }
+            });
+        }
+        /// <summary>
+        /// 手动创建事件监听：注册信号点变化回调
+        /// </summary>
+        /// <param name="ByteOffset"></param>
+        /// <param name="handler"></param>
+        /// <param name="DbNumber"></param>
+        /// <param name="DataType"></param>
+        public void MOAddListener(int ByteOffset, Action<object, SignalChangedEventArgs> handler, int DbNumber = 150, AddressType DataType = AddressType.Int16)
+        {
+            MOAddListener(new SignalPoint
+            {
+                DbNumber = DbNumber,
+                ByteOffset = ByteOffset,
+                DataType = DataType,
+            }, handler);
+        }
+
+
+        private T CreateInstance<T>(object[] objs = null)
+        {
+            var t = typeof(T);
             if (t.IsAbstract)
             {
                 throw new InvalidOperationException($"类型 {typeof(T).Name} 是抽象类，不允许使用");
             }
-           return (T)Utility.Utility.Reflection.CreateObjectShortName(t, t.Name, objs);
+            return (T)Utility.Utility.Reflection.CreateObjectShortName(t, t.Name, objs);
         }
     }
     public class AlarmData
