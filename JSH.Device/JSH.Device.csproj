@@ -288,6 +288,7 @@
     <Compile Include="Caches\SortingMachineCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
+    <Compile Include="Configs\GradingMachineConfig\GradingMachineConfig.cs" />
     <Compile Include="Configs\SortingMachineConfig.cs" />
     <Compile Include="Controls\IAutoInjectInstance.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
@@ -356,6 +357,8 @@
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ViewModel\GradingMachineVM.cs" />
+    <Compile Include="ViewModel\OcvViewModel.cs" />
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
     </Compile>
