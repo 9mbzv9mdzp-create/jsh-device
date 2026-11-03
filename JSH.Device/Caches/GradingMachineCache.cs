@@ -1,3 +1,4 @@
+using DataBase.Entity;
 using JSH.Device.Controls;
 using JSH.Device.ViewModel;
 using System.Collections.ObjectModel;

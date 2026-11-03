@@ -358,7 +358,7 @@
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="ViewModel\GradingMachineVM.cs" />
-    <Compile Include="ViewModel\OcvViewModel.cs" />
+    <Compile Include="ViewModel\SortingMachineVM.cs" />
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
     </Compile>

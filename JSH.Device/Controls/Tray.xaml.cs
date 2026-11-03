@@ -31,14 +31,14 @@ namespace JSH.Device.Controls
         #region xaml属性
 
 
-        
+
         public static readonly DependencyProperty ColCountProperty =
        DependencyProperty.Register(
        "ColCount",
        typeof(int),
        typeof(Tray),
        new PropertyMetadata(0, OnColCountChanged));
-        
+
 
         public static readonly DependencyProperty TrayTitleProperty =
         DependencyProperty.Register(
@@ -81,13 +81,13 @@ namespace JSH.Device.Controls
         typeof(Tray),
         new PropertyMetadata("", TrayCodeChanged));
 
-       
+
         public int ColCount
         {
             get { return (int)GetValue(ColCountProperty); }
             set { SetValue(ColCountProperty, value); }
         }
-      
+
         public string TrayTitle
         {
             get { return (string)GetValue(TrayTitleProperty); }
@@ -118,7 +118,7 @@ namespace JSH.Device.Controls
             get { return (string)GetValue(TrayCodeProperty); }
             set { SetValue(TrayCodeProperty, value); }
         }
-  
+
         private static void OnClearItemCountChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((Tray)d).UpdateComBox();
@@ -132,12 +132,12 @@ namespace JSH.Device.Controls
         {
             ((Tray)d).BorderTray.Visibility = (bool)e.NewValue ? Visibility.Visible : Visibility.Collapsed;
         }
- 
+
         private static void OnColCountChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            
+
         }
-        
+
         private static void OnTrayTitleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((Tray)d).TbTitle.Text = (string)e.NewValue;
@@ -151,16 +151,16 @@ namespace JSH.Device.Controls
             ((Tray)d).TbTrayCode.Text = (string)e.NewValue;
         }
         // 可绑定依赖属性
-        public ObservableCollection<CellDataModel> DeviceList
+        public IEnumerable<CellDataModel> DeviceList
         {
-            get => (ObservableCollection<CellDataModel>)GetValue(DeviceListProperty);
+            get => (IEnumerable<CellDataModel>)GetValue(DeviceListProperty);
             set => SetValue(DeviceListProperty, value);
         }
 
         public static readonly DependencyProperty DeviceListProperty =
             DependencyProperty.Register(
                 "DeviceList",
-                typeof(ObservableCollection<CellDataModel>),
+                typeof(IEnumerable<CellDataModel>),
                 typeof(Tray),
                 new PropertyMetadata(null, OnDeviceListChanged));
 
@@ -174,7 +174,7 @@ namespace JSH.Device.Controls
 
         public event Action<object, RoutedEventArgs> OnRescanClick;
 
-    
+
 
         private void UpdateComBox()
         {
@@ -187,7 +187,7 @@ namespace JSH.Device.Controls
             }
         }
 
-        
+
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
@@ -201,11 +201,18 @@ namespace JSH.Device.Controls
             DataGridDetail.ItemsSource = DeviceList.Select(a => new
             {
                 通道号 = a.ChannelNo,
-                条码 = a.Code,
-                状态 = a.State
+                条码 = a.BatteryCode,
+                状态 = a.Result
             }).ToList();
         }
 
-        
+        private void BtClear_Click(object sender, RoutedEventArgs e)
+        {
+            if (ComNum.SelectedItem != null)
+            {
+                (ComNum.SelectedItem as CellDataModel).BatteryCode = "";
+                (ComNum.SelectedItem as CellDataModel).Result = "0";
+            }
+        }
     }
 }

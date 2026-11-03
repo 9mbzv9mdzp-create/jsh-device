@@ -3,6 +3,7 @@ using Communication.Base;
 using Communication.Configs;
 using Communication.PLC;
 using DataBase.DAL;
+using DataBase.Entity;
 using JSH.Device.Caches;
 using JSH.Device.Configs.GradingMachineConfig;
 using JSH.Device.Controls;
@@ -377,7 +378,7 @@ namespace JSH.Device.ViewModel
             }
             if (CacheData.preCellScanStep == 2)
             {
-                var codes = CacheData.PreCells.Select(c => c.Code).ToArray();
+                var codes = CacheData.PreCells.Select(c => c.BatteryCode).ToArray();
                 // TODO: MES校验电芯条码(不通过写响应3)
                 if (!MesCheckCells(codes, out string ngMsg))
                 {
@@ -450,7 +451,7 @@ namespace JSH.Device.ViewModel
             }
             if (CacheData.postCellScanStep[group] == 2)
             {
-                var codes = cells.Select(c => c.Code).ToArray();
+                var codes = cells.Select(c => c.BatteryCode).ToArray();
                 // TODO: MES校验
                 if (!MesCheckCells(codes, out string ngMsg))
                 {
@@ -465,8 +466,8 @@ namespace JSH.Device.ViewModel
                 for (int ch = 0; ch < 6; ch++)
                 {
                     short level = QueryGradingLevel(codes[ch]); // TODO: MES查询档位
-                    str += $"[{codes[ch]}:{level}] ,"; 
-                    WritePlc2(levelBase + ch * 2, level); 
+                    str += $"[{codes[ch]}:{level}] ,";
+                    WritePlc2(levelBase + ch * 2, level);
                 }
                 WritePlc2(respAddr, 1);
                 PCtoPLC.SetSignalStatus(sigResp, 1);
@@ -492,7 +493,7 @@ namespace JSH.Device.ViewModel
 
                     ShowMsg($"{name}响应OK(扫码位->抓取位{group + 1})");
                     WritePlc2(POST_CELL_MOVE_RESP_BASE + group * 2, 1);
-                    PCtoPLC.SetSignalStatus(sigResp, 1); 
+                    PCtoPLC.SetSignalStatus(sigResp, 1);
                 }
                 catch (Exception ex)
                 {
@@ -616,12 +617,12 @@ namespace JSH.Device.ViewModel
                 }
                 var grab = grabNo == 1 ? CacheData.GrabCells1 : CacheData.GrabCells2;
                 int cellIdx = grabNo == 1 ? reqValue - 701 : reqValue - 707; // 0-5
-                if (grab.Count > cellIdx && !string.IsNullOrEmpty(grab[cellIdx].Code))
+                if (grab.Count > cellIdx && !string.IsNullOrEmpty(grab[cellIdx].BatteryCode))
                 {
-                    string code = grab[cellIdx].Code;
-                    int state = grab[cellIdx].State;
+                    string code = grab[cellIdx].BatteryCode;
+                    string state = grab[cellIdx].Result;
                     SetCell(CacheData.ClawCells, cellIdx, code, state);
-                    SetCell(grab, cellIdx, "", 0);
+                    SetCell(grab, cellIdx, "", "0");
                     WritePlc2(GRIP_ON_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPONRESP_BASE + i, 1);
                     ShowMsg($"{name}响应OK[{code}](抓取位{grabNo}第{cellIdx + 1}格)");
@@ -652,8 +653,8 @@ namespace JSH.Device.ViewModel
             if (CacheData.gripOffStep[i] != 0) return;
             try
             {
-                string code = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].Code : "";
-                int cellState = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].State : 0;
+                string code = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].BatteryCode : "";
+                string cellState = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].Result : "0";
                 if (string.IsNullOrEmpty(code))
                 {
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
@@ -665,7 +666,7 @@ namespace JSH.Device.ViewModel
                 // NG拉带: 排出,不写托盘
                 if (reqValue >= GRIPOFF_NG_MIN && reqValue <= GRIPOFF_NG_MAX)
                 {
-                    SetCell(CacheData.ClawCells, i, "", 0);
+                    SetCell(CacheData.ClawCells, i, "", "0");
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
                     ShowMsg($"{name}排NG拉带[{code}]");
@@ -693,9 +694,9 @@ namespace JSH.Device.ViewModel
                     return;
                 }
                 SetCell(tray.Cells, target, code, cellState);
-                SetCell(CacheData.ClawCells, i, "", 0);
+                SetCell(CacheData.ClawCells, i, "", "0");
                 // 写托盘电芯数据块, 通知PLC该托盘该格位的电芯状态
-                WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, cellState);
+                WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, Convert.ToInt32(cellState));
                 WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
                 PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
                 ShowMsg($"{name}响应OK[{code}]->托盘{trayIdx + 1}第{target + 1}格");
@@ -709,14 +710,14 @@ namespace JSH.Device.ViewModel
         }
 
         /// <summary>设置集合中某格电芯(UI线程)</summary>
-        private void SetCell(ObservableCollection<CellDataModel> cells, int index, string code, int state)
+        private void SetCell(ObservableCollection<CellDataModel> cells, int index, string code, string state)
         {
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (cells.Count > index)
                 {
-                    cells[index].Code = code;
-                    cells[index].State = state;
+                    cells[index].BatteryCode = code;
+                    cells[index].Result = state;
                 }
             }));
             WriteCache();
@@ -730,10 +731,10 @@ namespace JSH.Device.ViewModel
                 int count = Math.Min(source.Count, dest.Count);
                 for (int k = 0; k < count; k++)
                 {
-                    dest[k].Code = source[k].Code;
-                    dest[k].State = source[k].State;
-                    source[k].Code = "";
-                    source[k].State = 0;
+                    dest[k].BatteryCode = source[k].BatteryCode;
+                    dest[k].Result = source[k].Result;
+                    source[k].BatteryCode = "";
+                    source[k].Result = "0";
                 }
             }));
             WriteCache();
@@ -743,7 +744,7 @@ namespace JSH.Device.ViewModel
         private int FirstEmptyCell(TrayInfo tray)
         {
             for (int k = 0; k < tray.Cells.Count; k++)
-                if (string.IsNullOrEmpty(tray.Cells[k].Code)) return k;
+                if (string.IsNullOrEmpty(tray.Cells[k].BatteryCode)) return k;
             return -1;
         }
         #endregion
@@ -885,8 +886,8 @@ namespace JSH.Device.ViewModel
             {
                 for (int i = 0; i < codes.Length && i < cells.Count; i++)
                 {
-                    cells[i].Code = codes[i];
-                    cells[i].State = 1;
+                    cells[i].BatteryCode = codes[i];
+                    cells[i].Result = "1";
                 }
             }));
             WriteCache();
@@ -913,8 +914,8 @@ namespace JSH.Device.ViewModel
                 if (CacheData.Trays.Count > i)
                     foreach (var cell in CacheData.Trays[i].Cells)
                     {
-                        cell.Code = "";
-                        cell.State = 0;
+                        cell.BatteryCode = "";
+                        cell.Result = "0";
                     }
             }));
             WriteCache();
@@ -923,14 +924,14 @@ namespace JSH.Device.ViewModel
         /// <summary>
         /// 写入托盘中某个电芯(入盘/移位时按实际业务调用，如CellMove处理中)
         /// </summary>
-        private void SetTrayCell(int trayIndex, int cellIndex, string code, int state)
+        private void SetTrayCell(int trayIndex, int cellIndex, string code, string state)
         {
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (CacheData.Trays.Count > trayIndex && CacheData.Trays[trayIndex].Cells.Count > cellIndex)
                 {
-                    CacheData.Trays[trayIndex].Cells[cellIndex].Code = code;
-                    CacheData.Trays[trayIndex].Cells[cellIndex].State = state;
+                    CacheData.Trays[trayIndex].Cells[cellIndex].BatteryCode = code;
+                    CacheData.Trays[trayIndex].Cells[cellIndex].Result = state;
                 }
             }));
             WriteCache();
@@ -1022,7 +1023,7 @@ namespace JSH.Device.ViewModel
             if (cells.Count >= count) return;
             cells.Clear();
             for (int i = 1; i <= count; i++)
-                cells.Add(new CellDataModel { ChannelNo = i, Code = "", State = 0 });
+                cells.Add(new CellDataModel { ChannelNo = i, BatteryCode = "", Result = "0" });
         }
         #endregion
     }

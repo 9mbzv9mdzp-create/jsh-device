@@ -395,9 +395,9 @@ namespace JSH.Device.ViewModel
 
                             CacheData.TrayCell1.Add(new CellDataModel
                             {
-                                Code = item?.BatteryCode ?? "",
+                                BatteryCode = item?.BatteryCode ?? "",
                                 ChannelNo = item.ChannelNo,
-                                State = Convert.ToInt32(item?.Result ?? "0")
+                                Result = item?.Result ?? "0"
                             });
                         }
 
@@ -410,9 +410,9 @@ namespace JSH.Device.ViewModel
                         {
                             CacheData.TrayCell2.Add(new CellDataModel
                             {
-                                Code = item?.BatteryCode ?? "",
+                                BatteryCode = item?.BatteryCode ?? "",
                                 ChannelNo = item.ChannelNo,
-                                State = Convert.ToInt32(item?.Result ?? "0")
+                                Result = item?.Result ?? "0"
                             });
                         }
 
@@ -520,16 +520,16 @@ namespace JSH.Device.ViewModel
                         {
                             foreach (var item in CacheData.TrayCell1)
                             {
-                                item.Code = "";
-                                item.State = 0;
+                                item.BatteryCode = "";
+                                item.Result = "0";
                             }
                         }
                         else
                         {
                             foreach (var item in CacheData.TrayCell2)
                             {
-                                item.Code = "";
-                                item.State = 0;
+                                item.BatteryCode = "";
+                                item.Result = "0";
                             }
 
                         }
