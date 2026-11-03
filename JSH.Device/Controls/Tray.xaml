@@ -69,9 +69,10 @@
 
                 <Border x:Name="BorderClear" Grid.Row="1" Grid.Column="1" Background="Transparent"  Margin="3" CornerRadius="5">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <ComboBox x:Name="ComNum" MinWidth="125" MaxWidth="190" Grid.Column="0" FontSize="{StaticResource GlobalFontSize}">
+                        <ComboBox x:Name="ComNum" ItemsSource="{Binding DeviceList, RelativeSource={RelativeSource AncestorType={x:Type local:Tray}}}" SelectedValuePath="ChannelNo"
+    DisplayMemberPath="BatteryCode" MinWidth="125" MaxWidth="190" Grid.Column="0" FontSize="{StaticResource GlobalFontSize}">
                         </ComboBox>
-                        <Button x:Name="BtClear" Grid.Column="1" Margin="5 0 0 0" HorizontalAlignment="Right" Content="{Binding [清除],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource GlobalFontSize}"></Button>
+                        <Button x:Name="BtClear" Click="BtClear_Click" Grid.Column="1" Margin="5 0 0 0" HorizontalAlignment="Right" Content="{Binding [清除],Source={x:Static local2:GlobalPara.LanguageManager}}" FontSize="{StaticResource GlobalFontSize}"></Button>
                     </StackPanel>
 
                 </Border>
@@ -91,8 +92,8 @@
                                     <TextBlock TextWrapping="Wrap">
                                         <TextBlock.Text>
                                             <MultiBinding StringFormat="{}{0}&#x0a;{1}">
-                                                <Binding Path="State"/>
-                                                <Binding Path="Code"/>
+                                                <Binding Path="Result"/>
+                                                <Binding Path="BatteryCode"/>
                                             </MultiBinding>
                                         </TextBlock.Text>
                                     </TextBlock>
@@ -100,22 +101,22 @@
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding State}" Value="0">
+                                            <DataTrigger Binding="{Binding Result}" Value="0">
                                                 <Setter Property="Background" Value="White"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="1">
+                                            <DataTrigger Binding="{Binding Result}" Value="1">
                                                 <Setter Property="Background" Value="Lime"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="2">
+                                            <DataTrigger Binding="{Binding Result}" Value="2">
                                                 <Setter Property="Background" Value="Orange"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="3">
+                                            <DataTrigger Binding="{Binding Result}" Value="3">
                                                 <Setter Property="Background" Value="Red"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="4">
+                                            <DataTrigger Binding="{Binding Result}" Value="4">
                                                 <Setter Property="Background" Value="Purple"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="5">
+                                            <DataTrigger Binding="{Binding Result}" Value="5">
                                                 <Setter Property="Background" Value="Red"/>
                                             </DataTrigger>
                                             
@@ -124,7 +125,7 @@
                                 </Border.Style>
                                 <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Text="{Binding ChannelNo}"></TextBlock>
-                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="9" Visibility="Collapsed" TextWrapping="Wrap" Text="{Binding Code}"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="9" Visibility="Collapsed" TextWrapping="Wrap" Text="{Binding BatteryCode}"></TextBlock>
                                 </StackPanel>
                                 
                             </Border>

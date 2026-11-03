@@ -1,4 +1,5 @@
-﻿using JSH.Device.Controls;
+﻿using DataBase.Entity;
+using JSH.Device.Controls;
 using JSH.Device.Tools.ScannerBase;
 using JSH.Device.ViewModel;
 using System;
