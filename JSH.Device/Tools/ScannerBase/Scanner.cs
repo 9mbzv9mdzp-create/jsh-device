@@ -16,7 +16,6 @@ namespace JSH.Device.Tools.ScannerBase
 {
     public class Scanner : BarcodeReader
     {
-        public int Status { get; set; }
         protected TCPClientComm tcc;
         public new TCPClientConfig Config => base.Config as TCPClientConfig;
         public override bool IsConnected { get => tcc!= null && tcc.IsConnected; protected set => base.IsConnected = value; }

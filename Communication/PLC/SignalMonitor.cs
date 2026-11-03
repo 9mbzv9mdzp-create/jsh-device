@@ -298,26 +298,21 @@ namespace Communication.PLC
             var changed = !Equals(old, value);
             if (!changed) return;
 
-            var handlers = _listeners.Where(l => ReferenceEquals(l.Key, point)).Select(x=>x.Value).ToList();
-            if (handlers == null || !handlers.Any()) return;
+            var handler = _listeners.FirstOrDefault(l => ReferenceEquals(l.Key, point)).Value;
+            if (handler == null) return;
 
             try
-            { 
-                foreach (var handler in handlers)
+            {
+                var temp = new SignalChangedEventArgs(point, value, old, old == null);
+                handler(this, temp);
+                if(!temp.IsFinished)
                 {
-                    var temp = new SignalChangedEventArgs(point, value, old, old == null);
-                    handler(this, temp);
-                    if (!temp.IsFinished)
-                    {
-                        point.LastValue = old;
-                    }
+                    point.LastValue = old;
                 }
-                
             }
             catch (Exception ex)
             {
                 OnReadError($"信号[{point.Name}]事件处理异常：{ex.Message}");
-                throw ex;
             }
         }
 

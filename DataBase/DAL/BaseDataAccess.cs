@@ -1280,9 +1280,9 @@ namespace DataBase.DAL
         /// </summary>
         /// <param name="TrayType"></param>
         /// <returns></returns>
-        public ObservableCollection<wcs_capacitystacking_test> GetCapaStackingTest(int TrayType, int ChannelNo)
+        public List<wcs_capacitystacking_test> GetCapaStackingTest(int TrayType, int ChannelNo)
         {
-            return new ObservableCollection<wcs_capacitystacking_test>(Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList());
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
         /// 修改单条组盘数据
@@ -1367,7 +1367,7 @@ namespace DataBase.DAL
         /// 清除条码
         /// </summary>
         /// <param name="type">托盘1、2</param>
-        public ObservableCollection<wcs_capacitystacking_test> ClearCapaSTackTest(int type, int ChannelNo)
+        public List<wcs_capacitystacking_test> ClearCapaSTackTest(int type, int ChannelNo)
         {
             Db.Updateable<wcs_capacitystacking_test>().SetColumns(it => new wcs_capacitystacking_test
             {
@@ -1376,7 +1376,7 @@ namespace DataBase.DAL
                 Result = "0",
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
-            return new ObservableCollection<wcs_capacitystacking_test>(Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList());
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
         /// 清除电芯条码 添加托盘条码
@@ -1402,7 +1402,7 @@ namespace DataBase.DAL
         /// <param name="channel"></param>
         /// <param name="count"></param>
         /// <returns></returns>
-        public ObservableCollection<wcs_capacitystacking_test> ClearOneCapaStackTest(int type, int channel, int count)
+        public List<wcs_capacitystacking_test> ClearOneCapaStackTest(int type, int channel, int count)
         {
             Db.Updateable<wcs_capacitystacking_test>().SetColumns(it => new wcs_capacitystacking_test
             {
@@ -1411,7 +1411,7 @@ namespace DataBase.DAL
                 Result = "0",
                 TestTime = DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
-            return new ObservableCollection<wcs_capacitystacking_test>( Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList());
+            return Db.Queryable<wcs_capacitystacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
         }
 
         #endregion

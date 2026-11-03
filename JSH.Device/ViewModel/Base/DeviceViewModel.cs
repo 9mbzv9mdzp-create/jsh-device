@@ -22,7 +22,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Utility;
+using Utility; 
 using ConfigBase = JSH.Device.Configs.ConfigBase;
 using Utility.Extensions;
 
@@ -254,7 +254,7 @@ namespace JSH.Device.ViewModel
         /// </summary>
         public virtual void RunTask()
         {
-
+            
             var token = CTS.Token;
             Task.Run(async () =>
             {
@@ -308,7 +308,7 @@ namespace JSH.Device.ViewModel
         }
 
         protected void BtnData(object sender)
-        {
+        { 
             GlobalPara.NavigateViewPara("11", SelectData());
         }
         protected abstract DeviceData SelectData();
@@ -502,7 +502,7 @@ namespace JSH.Device.ViewModel
         {
             MO = CreateSignalMonitor(plc);
 
-
+           
         }
         /// <summary>
         /// 手动创建事件监听：注册信号点变化回调
@@ -517,30 +517,26 @@ namespace JSH.Device.ViewModel
             }
             MO.AddListener(point, (s, e) =>
             {
-                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                if (plcAuto && !plcInAlarm)
                 {
-                    if (plcAuto && !plcInAlarm)
+                    try
                     {
-                        try
-                        {
-                            handler(s, e);
-                        }
-                        catch (Exception ex)
-                        {
-                            e.IsFinished = false;
-                            ShowError(ex.ToString());
-                            throw;
-                        }
-                        finally
-                        {
-                            WriteCache();
-                        }
+                        handler(s, e);
                     }
-                    else
+                    catch (Exception)
                     {
                         e.IsFinished = false;
+                        throw;
                     }
-                })).Wait();
+                    finally
+                    {
+                        WriteCache();
+                    }
+                }
+                else
+                {
+                    e.IsFinished = false;
+                }
             });
         }
         /// <summary>
