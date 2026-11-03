@@ -67,7 +67,7 @@
                         
                         <ui:NavigationViewItem Content="拘束机"    TargetPageTag="16" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:ConstraintMachineView}" Cursor="Hand"/>
 
-                       
+                        <ui:NavigationViewItem Content="分档机" TargetPageTag="17" Icon="{ui:SymbolIcon DualScreenHeader20}"  TargetPageType="{x:Type view:GradingMachineView}" Cursor="Hand"/>
                         <!--隐藏内容-->
               
                         <ui:NavigationViewItem Visibility="Hidden"   Content="手动控制PLC"     TargetPageTag="10"  TargetPageType="{x:Type view2:PLCHandleVIew}"/>

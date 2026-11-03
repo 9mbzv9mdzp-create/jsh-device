@@ -282,10 +282,12 @@
     </ApplicationDefinition>
     <Compile Include="Caches\CacheBase.cs" />
     <Compile Include="Caches\ConstraintMachineCache.cs" />
+    <Compile Include="Caches\GradingMachineCache.cs" />
     <Compile Include="Caches\OcvCache.cs" />
     <Compile Include="Caches\PalletRobotCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
+    <Compile Include="Configs\GradingMachineConfig\GradingMachineConfig.cs" />
     <Compile Include="Controls\IAutoInjectInstance.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
@@ -353,8 +355,12 @@
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ViewModel\GradingMachineVM.cs" />
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\GradingMachineView.xaml.cs">
+      <DependentUpon>GradingMachineView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\HomeView.xaml.cs">
       <DependentUpon>HomeView.xaml</DependentUpon>
@@ -440,6 +446,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\ConstraintMachineView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\GradingMachineView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

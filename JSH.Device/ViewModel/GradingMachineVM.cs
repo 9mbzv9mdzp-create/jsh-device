@@ -1,0 +1,1029 @@
+using Communication;
+using Communication.Base;
+using Communication.Configs;
+using Communication.PLC;
+using DataBase.DAL;
+using JSH.Device.Caches;
+using JSH.Device.Configs.GradingMachineConfig;
+using JSH.Device.Controls;
+using JSH.Device.Tools.ScannerBase;
+using JSH.Device.View.InternalView;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using Wpf.Ui.Controls;
+
+namespace JSH.Device.ViewModel
+{
+    /// <summary>
+    /// 分档机上位机(骨架)
+    /// 设备：分档前(PLC1)+分档后(PLC2)双PLC，共用一个视图
+    /// 读码器：分档前3把电芯枪(每把2电芯=6)；分档后6把电芯枪(2组x3把)+12把托盘枪
+    /// 交互：DB150(PLC→PC) / DB151(PC→PLC) 请求-响应握手，响应码最后写入
+    /// 点位：
+    ///   PLC1 读 DB150: DBW0报警 DBW2自动 DBW4心跳 DBW10电芯扫码请求
+    ///   PLC1 写 DB151: DBW0软件启动 DBW4心跳 DBW10电芯响应(1OK/2扫码NG/3MES校验NG) DBW12~22通道1-6档位(101-112)
+    ///   PLC2 读 DB150: DBW0报警 DBW2自动 DBW4心跳 DBW10/24电芯1/2扫码请求 DBW40/42电芯1/2移位请求
+    ///                  DBW50~72托盘1-12扫码请求 DBW80~102托盘1-12出盘请求
+    ///                  DBW120~130上爪1-6请求(值701-706=抓取位1第1-6格 707-712=抓取位2第1-6格) DBW160~170下爪1-6请求(值750-774=NG拉带 1001-1199托盘1...3201-3399托盘12)
+    ///   PLC2 写 DB151: 与读区同址响应(扫码响应1OK/2扫码NG/3MES校验NG，托盘响应1OK/2扫码NG/3异常排，移位/上爪/下爪1OK/2NG)
+    ///                  DBW200起托盘电芯数据块(每托盘200字节, 值=电芯状态)
+    /// </summary>
+    public class GradingMachineVM : DeviceViewModel<GradingMachineDataAccess, GradingMachineConfig, GradingMachineCache>
+    {
+        #region PLC点位定义
+        // ===== 分档前 PLC1 DB150(读) =====
+        private const int PRE_ALARM = 0;
+        private const int PRE_AUTO = 2;
+        private const int PRE_CELL_SCAN_REQ = 10;
+        // ===== 分档前 PLC1 DB151(写) =====
+        private const int PRE_SOFT_START = 0;
+        private const int PRE_HEART_BEAT = 4;
+        private const int PRE_CELL_SCAN_RESP = 10;
+        private const int PRE_LEVEL_BASE = 12;      // 通道1-6档位 DBW12~22
+
+        // ===== 分档后 PLC2 DB150(读) =====
+        private const int POST_ALARM = 0;
+        private const int POST_AUTO = 2;
+        private const int POST_CELL1_SCAN_REQ = 10;
+        private const int POST_CELL2_SCAN_REQ = 24;
+        private const int POST_CELL1_MOVE_REQ = 40;
+        private const int POST_CELL2_MOVE_REQ = 42;
+        private const int POST_TRAY_SCAN_REQ_BASE = 50;  // 托盘1-12扫码请求 DBW50~72
+        private const int POST_TRAY_OUT_REQ_BASE = 80;   // 托盘1-12出盘请求 DBW80~102
+        private const int GRIP_ON_REQ_BASE = 120;        // 上爪1-6请求 DBW120~130(值: 0无请求 701-734来料拉带)
+        private const int GRIP_OFF_REQ_BASE = 160;       // 下爪1-6请求 DBW160~170(值: 750-774=NG拉带 1001-1199托盘1 ... 3201-3399托盘12)
+        // ===== 分档后 PLC2 DB151(写) =====
+        private const int POST_SOFT_START = 0;
+        private const int POST_HEART_BEAT = 4;
+        private const int POST_CELL_SCAN_RESP_BASE = 10; // 组0=10 组1=24
+        private const int POST_CELL_LEVEL_BASE0 = 12;    // 组1通道档位 DBW12~22
+        private const int POST_CELL_LEVEL_BASE1 = 26;    // 组2通道档位 DBW26~36
+        private const int POST_CELL_MOVE_RESP_BASE = 40; // 组0=40 组1=42
+        private const int POST_TRAY_SCAN_RESP_BASE = 50;
+        private const int POST_TRAY_OUT_RESP_BASE = 80;
+        private const int GRIP_ON_RESP_BASE = 120;       // 上爪1-6响应 DBW120~130(1OK/2NG)
+        private const int GRIP_OFF_RESP_BASE = 160;      // 下爪1-6响应 DBW160~170(1OK/2NG)
+        // 托盘电芯数据块: 托盘1 DBW200起, 每托盘200字节(100字), 值=电芯状态(0无/1OK/2复测1/3复测2/4NG1/5NG2)
+        private const int TRAY_BLOCK_BASE = 200;
+        private const int TRAY_BLOCK_SIZE = 200;
+        // 下爪请求NG拉带值范围
+        private const int GRIPOFF_NG_MIN = 750;
+        private const int GRIPOFF_NG_MAX = 774;
+        #endregion
+
+        #region 界面信号Id定义
+        private const int SIG_PRE_ALARM = 1, SIG_PRE_AUTO = 2, SIG_PRE_CELLREQ = 3;
+        private const int SIG_POST_ALARM = 4, SIG_POST_AUTO = 5, SIG_POST_CELL1REQ = 6, SIG_POST_CELL2REQ = 7,
+                          SIG_POST_MOVE1REQ = 8, SIG_POST_MOVE2REQ = 9;
+        private const int SIG_TRAYSCANREQ_BASE = 10; // 10..21
+        private const int SIG_TRAYOUTREQ_BASE = 22;  // 22..33
+        private const int SIG_GRIPONREQ_BASE = 34;   // 34..39 上爪请求
+        private const int SIG_GRIPOFFREQ_BASE = 40;  // 40..45 下爪请求
+
+        private const int SIGW_PRE_SOFTSTART = 1, SIGW_PRE_CELLRESP = 2;
+        private const int SIGW_POST_SOFTSTART = 3, SIGW_POST_CELL1RESP = 4, SIGW_POST_CELL2RESP = 5,
+                          SIGW_POST_MOVE1RESP = 6, SIGW_POST_MOVE2RESP = 7;
+        private const int SIGW_TRAYSCANRESP_BASE = 8;  // 8..19
+        private const int SIGW_TRAYOUTRESP_BASE = 20;  // 20..31
+        private const int SIGW_GRIPONRESP_BASE = 32;   // 32..37 上爪响应
+        private const int SIGW_GRIPOFFRESP_BASE = 38;  // 38..43 下爪响应
+        #endregion
+
+        /// <summary>分档前PLC</summary>
+        private CommunicationBase commPLC1;
+        /// <summary>分档后PLC</summary>
+        private CommunicationBase commPLC2;
+        /// <summary>分档后PLC的信号监控器(基类MO只绑定分档前PLC)</summary>
+        public SignalMonitor MO2 { get; private set; }
+        public bool PlcAuto2 { get; set; }
+        public bool PlcInAlarm2 { get; set; }
+
+        /// <summary>分档前电芯读码器(3把)</summary>
+        private readonly Scanner[] preCellScanners = new Scanner[3];
+        /// <summary>分档后电芯读码器(6把，组1=0-2，组2=3-5)</summary>
+        private readonly Scanner[] postCellScanners = new Scanner[6];
+        /// <summary>分档后托盘读码器(12把)</summary>
+        private readonly Scanner[] trayScanners = new Scanner[12];
+
+        private short heartBeat;
+
+        public GradingMachineVM() : base()
+        {
+            Initialzation();
+        }
+
+        #region 框架模板方法
+        protected override bool SelfCheck()
+        {
+            // 两台PLC
+            if (ConfigData.PLCConfig.Enanble)
+                if (!ConnectDevice<SiemensPLC>(ref commPLC1, ConfigData.PLCConfig)) return false;
+            if (ConfigData.PLCConfig2.Enanble)
+                if (!ConnectDevice<SiemensPLC>(ref commPLC2, ConfigData.PLCConfig2)) return false;
+            if (commPLC1 is PLCBase pb1) InitMO(pb1);
+            if (commPLC2 is PLCBase pb2) MO2 = CreateSignalMonitor(pb2);
+
+            // 21把读码器(3+6+12)
+            if (!ConnectScanners(preCellScanners, ConfigData.GetPreCellScannerConfigs(), "分档前电芯")) return false;
+            if (!ConnectScanners(postCellScanners, ConfigData.GetPostCellScannerConfigs(), "分档后电芯")) return false;
+            if (!ConnectScanners(trayScanners, ConfigData.GetTrayScannerConfigs(), "分档后托盘")) return false;
+
+            SystemToPC.SetSignalStatus(2, 1);
+            SystemToPC.SetSignalStatus(1, ConfigData.OfflineMode ? 1 : 0);
+            // 软件启动：两台PLC都写1(上位机持续写1，PLC持续清零——Run()中每周期重写)
+            WritePlc1(PRE_SOFT_START, 1);
+            WritePlc2(POST_SOFT_START, 1);
+            PCtoPLC.SetSignalStatus(SIGW_PRE_SOFTSTART, 1);
+            PCtoPLC.SetSignalStatus(SIGW_POST_SOFTSTART, 1);
+            ShowMsg("自检成功！");
+            return true;
+        }
+
+        public override void RunTask()
+        {
+            base.RunTask();
+            RegisterPlc1Listeners();
+            RegisterPlc2Listeners();
+            MO?.Start();
+            MO2?.Start();
+        }
+
+        /// <summary>
+        /// 主循环(基类800ms轮询)：心跳+软件启动保活
+        /// </summary>
+        protected override void Run()
+        {
+            // 心跳 0/1 翻转(需求2Hz，骨架用主循环节拍；如需严格2Hz可单独开定时器)
+            heartBeat = (short)(heartBeat == 0 ? 1 : 0);
+            WritePlc1(PRE_HEART_BEAT, heartBeat);
+            WritePlc2(POST_HEART_BEAT, heartBeat);
+            // 软件启动保活：PLC会持续清零，上位机需持续写1
+            WritePlc1(PRE_SOFT_START, 1);
+            WritePlc2(POST_SOFT_START, 1);
+        }
+
+        protected override bool Stop()
+        {
+            MO?.Stop();
+            MO?.ClearListeners();
+            MO2?.Stop();
+            MO2?.ClearListeners();
+
+            WritePlc1(PRE_SOFT_START, 0);
+            WritePlc2(POST_SOFT_START, 0);
+            commPLC1?.Disconnect();
+            commPLC2?.Disconnect();
+            foreach (var s in preCellScanners) s?.Disconnection();
+            foreach (var s in postCellScanners) s?.Disconnection();
+            foreach (var s in trayScanners) s?.Disconnection();
+
+            //CacheData.preCellScanStep = 0;
+            //for (int i = 0; i < 2; i++) { CacheData.postCellScanStep[i] = 0; CacheData.postCellMoveStep[i] = 0; }
+            //for (int i = 0; i < 12; i++) { CacheData.trayScanStep[i] = 0; CacheData.trayOutStep[i] = 0; }
+
+            WriteCache();
+            SystemToPC.SetAllStatus(0);
+            PLCtoPC.SetAllStatus(0);
+            PCtoPLC.SetAllStatus(0);
+            cahceMsg.Clear();
+            ShowError("停止运行！");
+            return true;
+        }
+
+        protected override DeviceData SelectData()
+        {
+            var data = new DeviceData { DeviceId = ConfigData.DeviceId };
+            data.DtFunc = (s1, s2, s3, s4) =>
+            {
+                return DA?.GetDTGrading(s1, s2, s3, s4);
+
+            };
+            data.Dt = data.DtFunc("", "", "", "");
+            return data;
+        }
+        #endregion
+
+        #region 信号监听注册
+        /// <summary>分档前(PLC1)监听：走基类MOAddListener(自带PlcAuto/PlcInAlarm守卫+自动WriteCache)</summary>
+        private void RegisterPlc1Listeners()
+        {
+            if (MO == null) return;
+            MO.AddListener(new SignalPoint { DbNumber = 150, ByteOffset = PRE_ALARM, DataType = AddressType.Int16 }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_PRE_ALARM, Convert.ToInt16(e.NewValue));
+                PlcInAlarm = Convert.ToInt16(e.NewValue) > 0;
+            });
+            MO.AddListener(new SignalPoint { DbNumber = 150, ByteOffset = PRE_AUTO, DataType = AddressType.Int16 }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_PRE_AUTO, Convert.ToInt16(e.NewValue));
+                PlcAuto = Convert.ToInt16(e.NewValue) == 1;
+            });
+            MOAddListener(PRE_CELL_SCAN_REQ, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_PRE_CELLREQ, Convert.ToInt16(e.NewValue));
+                if (Convert.ToInt16(e.NewValue) == 1)
+                {
+                    PreCellScan();
+                    if (CacheData.preCellScanStep == 1) e.IsFinished = false; // 扫码中：下轮重触发推进状态机
+                }
+                else CacheData.preCellScanStep = 0;
+            });
+        }
+
+        /// <summary>分档后(PLC2)监听：MO2无基类包装，守卫与WriteCache在MO2AddListener中手写</summary>
+        private void RegisterPlc2Listeners()
+        {
+            if (MO2 == null) return;
+            MO2.AddListener(new SignalPoint { DbNumber = 150, ByteOffset = POST_ALARM, DataType = AddressType.Int16 }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_ALARM, Convert.ToInt16(e.NewValue));
+                PlcInAlarm2 = Convert.ToInt16(e.NewValue) > 0;
+            });
+            MO2.AddListener(new SignalPoint { DbNumber = 150, ByteOffset = POST_AUTO, DataType = AddressType.Int16 }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_AUTO, Convert.ToInt16(e.NewValue));
+                PlcAuto2 = Convert.ToInt16(e.NewValue) == 1;
+            });
+            // 两组电芯扫码请求
+            MO2AddListener(POST_CELL1_SCAN_REQ, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_CELL1REQ, Convert.ToInt16(e.NewValue));
+                if (Convert.ToInt16(e.NewValue) == 1)
+                {
+                    PostCellScan(0);
+                    if (CacheData.postCellScanStep[0] == 1) e.IsFinished = false;
+                }
+                else CacheData.postCellScanStep[0] = 0;
+            });
+            MO2AddListener(POST_CELL2_SCAN_REQ, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_CELL2REQ, Convert.ToInt16(e.NewValue));
+                if (Convert.ToInt16(e.NewValue) == 1)
+                {
+                    PostCellScan(1);
+                    if (CacheData.postCellScanStep[1] == 1) e.IsFinished = false;
+                }
+                else CacheData.postCellScanStep[1] = 0;
+            });
+            // 两组电芯移位请求
+            MO2AddListener(POST_CELL1_MOVE_REQ, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_MOVE1REQ, Convert.ToInt16(e.NewValue));
+                if (Convert.ToInt16(e.NewValue) == 1) CellMove(0);
+                else CacheData.postCellMoveStep[0] = 0;
+            });
+            MO2AddListener(POST_CELL2_MOVE_REQ, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(SIG_POST_MOVE2REQ, Convert.ToInt16(e.NewValue));
+                if (Convert.ToInt16(e.NewValue) == 1) CellMove(1);
+                else CacheData.postCellMoveStep[1] = 0;
+            });
+            // 12托盘扫码请求 + 12出盘请求
+            for (int i = 0; i < 12; i++)
+            {
+                int idx = i;
+                MO2AddListener(POST_TRAY_SCAN_REQ_BASE + idx * 2, (s, e) =>
+                {
+                    PLCtoPC.SetSignalStatus(SIG_TRAYSCANREQ_BASE + idx, Convert.ToInt16(e.NewValue));
+                    if (Convert.ToInt16(e.NewValue) == 1)
+                    {
+                        TrayScan(idx);
+                        if (CacheData.trayScanStep[idx] == 1) e.IsFinished = false;
+                    }
+                    else CacheData.trayScanStep[idx] = 0;
+                });
+                MO2AddListener(POST_TRAY_OUT_REQ_BASE + idx * 2, (s, e) =>
+                {
+                    PLCtoPC.SetSignalStatus(SIG_TRAYOUTREQ_BASE + idx, Convert.ToInt16(e.NewValue));
+                    if (Convert.ToInt16(e.NewValue) == 1) TrayOut(idx);
+                    else CacheData.trayOutStep[idx] = 0;
+                });
+            }
+            // 上爪请求1-6 / 下爪请求1-6(请求值非0即触发)
+            for (int i = 0; i < 6; i++)
+            {
+                int idx = i;
+                MO2AddListener(GRIP_ON_REQ_BASE + idx * 2, (s, e) =>
+                {
+                    PLCtoPC.SetSignalStatus(SIG_GRIPONREQ_BASE + idx, Convert.ToInt16(e.NewValue));
+                    if (Convert.ToInt16(e.NewValue) != 0) GripOn(idx, Convert.ToInt16(e.NewValue));
+                    else CacheData.gripOnStep[idx] = 0;
+                });
+                MO2AddListener(GRIP_OFF_REQ_BASE + idx * 2, (s, e) =>
+                {
+                    PLCtoPC.SetSignalStatus(SIG_GRIPOFFREQ_BASE + idx, Convert.ToInt16(e.NewValue));
+                    if (Convert.ToInt16(e.NewValue) != 0) GripOff(idx, Convert.ToInt16(e.NewValue));
+                    else CacheData.gripOffStep[idx] = 0;
+                });
+            }
+        }
+
+        /// <summary>
+        /// 第二台PLC的监听包装：复制基类MOAddListener的守卫逻辑(自动模式且无报警才执行，异常置IsFinished=false重试)
+        /// </summary>
+        private void MO2AddListener(int byteOffset, Action<object, SignalChangedEventArgs> handler)
+        {
+            MO2.AddListener(new SignalPoint { DbNumber = 150, ByteOffset = byteOffset, DataType = AddressType.Int16 }, (s, e) =>
+            {
+                if (PlcAuto2 && !PlcInAlarm2)
+                {
+                    try { handler(s, e); }
+                    catch (Exception) { e.IsFinished = false; throw; }
+                    finally { WriteCache(); }
+                }
+                else { e.IsFinished = false; }
+            });
+        }
+        #endregion
+
+        #region 分档前业务：电芯扫码(1请求→3把枪→6电芯)
+        /// <summary>
+        /// 分档前电芯扫码状态机：0启动扫码 1等待收齐 2MES校验+写档位/响应 9已响应(NG)
+        /// </summary>
+        private void PreCellScan()
+        {
+            if (CacheData.preCellScanStep == 0)
+            {
+                if (ConfigData.OfflineMode)
+                {
+                    var codes = Enumerable.Range(1, 6).Select(i => $"PRE{DateTime.Now:HHmmss}{i}").ToArray();
+                    UpdateCells(CacheData.PreCells, codes);
+                    CacheData.preCellScanStep = 2;
+                    ShowMsg($"分档前本地模式生成6个电芯条码");
+                }
+                else
+                {
+                    CacheData.preCellScanStep = 1;
+                    StartScanners(preCellScanners, "分档前电芯");
+                }
+            }
+            if (CacheData.preCellScanStep == 1)
+            {
+                if (!preCellScanners.Where(s => s != null).All(s => s.ReadEnd))
+                    return; // 未收齐，等下次重触发
+                var codes = CollectCellCodes(preCellScanners);
+                if (codes == null)
+                {
+                    ShowError("分档前电芯扫码NG");
+                    WritePlc1(PRE_CELL_SCAN_RESP, 2); // 2=扫码NG
+                    PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 2);
+                    CacheData.preCellScanStep = 9;
+                    return;
+                }
+                UpdateCells(CacheData.PreCells, codes);
+                CacheData.preCellScanStep = 2;
+            }
+            if (CacheData.preCellScanStep == 2)
+            {
+                var codes = CacheData.PreCells.Select(c => c.Code).ToArray();
+                // TODO: MES校验电芯条码(不通过写响应3)
+                if (!MesCheckCells(codes, out string ngMsg))
+                {
+                    ShowError($"分档前MES校验NG:{ngMsg}");
+                    WritePlc1(PRE_CELL_SCAN_RESP, 3);
+                    PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 3);
+                    CacheData.preCellScanStep = 9;
+                    return;
+                }
+
+                string str = "";
+                // 先写6通道档位(101-112档)，再写响应=握手提交
+                for (int ch = 0; ch < 6; ch++)
+                {
+                    short level = QueryGradingLevel(codes[ch]); // TODO: MES查询档位
+                    str += $"[{codes[ch]}:{level}] ,";
+                    WritePlc1(PRE_LEVEL_BASE + ch * 2, level);
+                }
+
+                ShowMsg($"分档前电芯扫码响应OK，档位已下发:{str}");
+                CacheData.preCellScanStep = 9;
+                WritePlc1(PRE_CELL_SCAN_RESP, 1);
+                PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 1);
+            }
+        }
+        #endregion
+
+        #region 分档后业务：电芯扫码/移位、托盘扫码/出盘
+        /// <summary>
+        /// 分档后电芯扫码状态机(group: 0=电芯1组/枪0-2, 1=电芯2组/枪3-5)
+        /// </summary>
+        private void PostCellScan(int group)
+        {
+            string name = group == 0 ? "分档后电芯1" : "分档后电芯2";
+            var guns = postCellScanners.Skip(group * 3).Take(3).ToArray();
+            var cells = group == 0 ? CacheData.PostCells1 : CacheData.PostCells2;
+            int respAddr = POST_CELL_SCAN_RESP_BASE + group * 14;      // 组0=10 组1=24
+            int levelBase = group == 0 ? POST_CELL_LEVEL_BASE0 : POST_CELL_LEVEL_BASE1;
+            int sigResp = group == 0 ? SIGW_POST_CELL1RESP : SIGW_POST_CELL2RESP;
+
+            if (CacheData.postCellScanStep[group] == 0)
+            {
+                if (ConfigData.OfflineMode)
+                {
+                    var codes = Enumerable.Range(1, 6).Select(i => $"POST{group + 1}_{DateTime.Now:HHmmss}{i}").ToArray();
+                    UpdateCells(cells, codes);
+                    CacheData.postCellScanStep[group] = 2;
+                    ShowMsg($"{name}本地模式生成6个电芯条码");
+                }
+                else
+                {
+                    CacheData.postCellScanStep[group] = 1;
+                    StartScanners(guns, name);
+                }
+            }
+            if (CacheData.postCellScanStep[group] == 1)
+            {
+                if (!guns.Where(s => s != null).All(s => s.ReadEnd)) return;
+                var codes = CollectCellCodes(guns);
+                if (codes == null)
+                {
+                    ShowError($"{name}扫码NG");
+                    WritePlc2(respAddr, 2);
+                    PCtoPLC.SetSignalStatus(sigResp, 2);
+                    CacheData.postCellScanStep[group] = 9;
+                    return;
+                }
+                UpdateCells(cells, codes);
+                CacheData.postCellScanStep[group] = 2;
+            }
+            if (CacheData.postCellScanStep[group] == 2)
+            {
+                var codes = cells.Select(c => c.Code).ToArray();
+                // TODO: MES校验
+                if (!MesCheckCells(codes, out string ngMsg))
+                {
+                    ShowError($"{name}MES校验NG:{ngMsg}");
+                    WritePlc2(respAddr, 3);
+                    PCtoPLC.SetSignalStatus(sigResp, 3);
+                    CacheData.postCellScanStep[group] = 9;
+                    return;
+                }
+
+                string str = "";
+                for (int ch = 0; ch < 6; ch++)
+                {
+                    short level = QueryGradingLevel(codes[ch]); // TODO: MES查询档位
+                    str += $"[{codes[ch]}:{level}] ,"; 
+                    WritePlc2(levelBase + ch * 2, level); 
+                }
+                WritePlc2(respAddr, 1);
+                PCtoPLC.SetSignalStatus(sigResp, 1);
+                ShowMsg($"{name}扫码响应OK，档位已下发:{str}");
+                CacheData.postCellScanStep[group] = 9;
+            }
+        }
+
+        /// <summary>
+        /// 电芯移位(group: 0/1)——TODO按实际工艺补充数据处理
+        /// </summary>
+        private void CellMove(int group)
+        {
+            string name = group == 0 ? "电芯1移位" : "电芯2移位";
+            int sigResp = group == 0 ? SIGW_POST_MOVE1RESP : SIGW_POST_MOVE2RESP;
+            if (CacheData.postCellMoveStep[group] == 0)
+            {
+                try
+                {
+                    // 移位: 扫码位条码整组转移到抓取位
+                    TransferCells(group == 0 ? CacheData.PostCells1 : CacheData.PostCells2,
+                                  group == 0 ? CacheData.GrabCells1 : CacheData.GrabCells2);
+
+                    ShowMsg($"{name}响应OK(扫码位->抓取位{group + 1})");
+                    WritePlc2(POST_CELL_MOVE_RESP_BASE + group * 2, 1);
+                    PCtoPLC.SetSignalStatus(sigResp, 1); 
+                }
+                catch (Exception ex)
+                {
+                    ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
+                    return; // 步次不进，重试
+                }
+                CacheData.postCellMoveStep[group] = 1;
+            }
+        }
+
+        /// <summary>
+        /// 托盘扫码状态机(i: 0-11)：0启动 1等待 收齐后写响应(1OK/2扫码NG/3异常排)
+        /// </summary>
+        private void TrayScan(int i)
+        {
+            string name = $"托盘{i + 1}扫码";
+            if (CacheData.trayScanStep[i] == 0)
+            {
+                if (ConfigData.OfflineMode)
+                {
+                    var code = $"TRAY{i + 1}_{DateTime.Now:HHmmss}";
+                    SetTrayCode(i, code, 1);
+                    ShowMsg($"{name}本地模式获取条码[{code}]");
+                    WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 1);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 1);
+                    CacheData.trayScanStep[i] = 2;
+                    return;
+                }
+                if (trayScanners[i] != null)
+                {
+                    CacheData.trayScanStep[i] = 1;
+                    StartScanners(new[] { trayScanners[i] }, name);
+                }
+                else
+                {
+                    ShowError($"{name}读码器未连接");
+                    WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 2);
+                    CacheData.trayScanStep[i] = 9;
+                }
+            }
+            if (CacheData.trayScanStep[i] == 1)
+            {
+                var sc = trayScanners[i];
+                if (sc == null || !sc.ReadEnd) return;
+                var code = sc.Barcode ?? "";
+                if (IsValidCode(code))
+                {
+                    SetTrayCode(i, code, 1);
+                    ShowMsg($"{name}获取条码成功[{code}]");
+                    WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 1);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 1);
+                }
+                else
+                {
+                    ShowError($"{name}获取条码失败[{code}]");
+                    SetTrayCode(i, code, 4);
+                    WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 2);
+                }
+                CacheData.trayScanStep[i] = 2;
+            }
+        }
+
+        /// <summary>
+        /// 托盘出盘(i: 0-11)：校验条码→出盘数据处理→响应(1OK/2扫码NG/3异常排)
+        /// </summary>
+        private void TrayOut(int i)
+        {
+            string name = $"托盘{i + 1}出盘";
+            if (CacheData.trayOutStep[i] == 0)
+            {
+                string code = CacheData.Trays.Count > i ? CacheData.Trays[i].TrayCode : "";
+                if (string.IsNullOrWhiteSpace(code))
+                {
+                    ShowError($"{name}:当前托盘条码为空，异常排出！");
+                    WritePlc2(POST_TRAY_OUT_RESP_BASE + i * 2, 3);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYOUTRESP_BASE + i, 3);
+                    CacheData.trayOutStep[i] = 1;
+                    return;
+                }
+                try
+                {
+                    // TODO: 出盘数据处理(分档结果入库/TrayCode电芯绑定上传MES)，失败return下次重试
+                    WritePlc2(POST_TRAY_OUT_RESP_BASE + i * 2, 1);
+                    PCtoPLC.SetSignalStatus(SIGW_TRAYOUTRESP_BASE + i, 1);
+                    ShowMsg($"{name}响应OK[{code}]");
+                    SetTrayCode(i, "", 0);
+                    ResetTrayCells(i);
+                }
+                catch (Exception ex)
+                {
+                    ShowError($"{name}出盘数据处理失败:{ex.Message}，下次触发重试");
+                    return;
+                }
+                CacheData.trayOutStep[i] = 1;
+            }
+        }
+
+        /// <summary>
+        /// 上爪(i: 0-5)：抓取位电芯转移到机器人夹爪
+        /// reqValue: 701-706=抓取位1第1-6格, 707-712=抓取位2第1-6格
+        /// 响应(DB151 DBW120+2i): 1OK 2NG
+        /// </summary>
+        private void GripOn(int i, int reqValue)
+        {
+            string name = $"上爪{i + 1}";
+            if (CacheData.gripOnStep[i] != 0) return;
+            try
+            {
+                // 解码来源: 701-706=抓取位1, 707-712=抓取位2
+                int grabNo = reqValue >= 701 && reqValue <= 706 ? 1
+                           : reqValue >= 707 && reqValue <= 712 ? 2 : 0;
+                if (grabNo == 0)
+                {
+                    WritePlc2(GRIP_ON_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPONRESP_BASE + i, 2);
+                    ShowError($"{name}响应NG:请求值{reqValue}非法(701-706=抓取位1 707-712=抓取位2)");
+                    CacheData.gripOnStep[i] = 1;
+                    return;
+                }
+                var grab = grabNo == 1 ? CacheData.GrabCells1 : CacheData.GrabCells2;
+                int cellIdx = grabNo == 1 ? reqValue - 701 : reqValue - 707; // 0-5
+                if (grab.Count > cellIdx && !string.IsNullOrEmpty(grab[cellIdx].Code))
+                {
+                    string code = grab[cellIdx].Code;
+                    int state = grab[cellIdx].State;
+                    SetCell(CacheData.ClawCells, cellIdx, code, state);
+                    SetCell(grab, cellIdx, "", 0);
+                    WritePlc2(GRIP_ON_RESP_BASE + i * 2, 1);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPONRESP_BASE + i, 1);
+                    ShowMsg($"{name}响应OK[{code}](抓取位{grabNo}第{cellIdx + 1}格)");
+                }
+                else
+                {
+                    WritePlc2(GRIP_ON_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPONRESP_BASE + i, 2);
+                    ShowError($"{name}响应NG:抓取位{grabNo}第{cellIdx + 1}格无电芯");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
+                return; // 步次不进，重试
+            }
+            CacheData.gripOnStep[i] = 1;
+        }
+
+        /// <summary>
+        /// 下爪(i: 0-5)：夹爪第i+1格电芯转移到托盘(或NG拉带排出)
+        /// reqValue: 750-774=NG拉带; 1001-1199托盘1 / 1201-1399托盘2 ... 3201-3399托盘12(低3位=格位号1-199)
+        /// 响应(DB151 DBW160+2i): 1OK 2NG，同时写托盘电芯数据块(DBW200+托盘号*200+格位*2)
+        /// </summary>
+        private void GripOff(int i, int reqValue)
+        {
+            string name = $"下爪{i + 1}";
+            if (CacheData.gripOffStep[i] != 0) return;
+            try
+            {
+                string code = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].Code : "";
+                int cellState = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].State : 0;
+                if (string.IsNullOrEmpty(code))
+                {
+                    WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
+                    ShowError($"{name}响应NG:夹爪第{i + 1}格无电芯");
+                    CacheData.gripOffStep[i] = 1;
+                    return;
+                }
+                // NG拉带: 排出,不写托盘
+                if (reqValue >= GRIPOFF_NG_MIN && reqValue <= GRIPOFF_NG_MAX)
+                {
+                    SetCell(CacheData.ClawCells, i, "", 0);
+                    WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
+                    ShowMsg($"{name}排NG拉带[{code}]");
+                    CacheData.gripOffStep[i] = 1;
+                    return;
+                }
+                int trayIdx = (reqValue - 1001) / 200;   // 0..11
+                int pos = (reqValue - 1001) % 200;       // 0起格位
+                if (reqValue < 1001 || trayIdx > 11)
+                {
+                    WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
+                    ShowError($"{name}响应NG:目标值{reqValue}非法");
+                    CacheData.gripOffStep[i] = 1;
+                    return;
+                }
+                var tray = CacheData.Trays[trayIdx];
+                int target = pos < tray.Cells.Count ? pos : FirstEmptyCell(tray);
+                if (target < 0)
+                {
+                    WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
+                    PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
+                    ShowError($"{name}响应NG:托盘{trayIdx + 1}已满");
+                    CacheData.gripOffStep[i] = 1;
+                    return;
+                }
+                SetCell(tray.Cells, target, code, cellState);
+                SetCell(CacheData.ClawCells, i, "", 0);
+                // 写托盘电芯数据块, 通知PLC该托盘该格位的电芯状态
+                WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, cellState);
+                WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
+                PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
+                ShowMsg($"{name}响应OK[{code}]->托盘{trayIdx + 1}第{target + 1}格");
+            }
+            catch (Exception ex)
+            {
+                ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
+                return;
+            }
+            CacheData.gripOffStep[i] = 1;
+        }
+
+        /// <summary>设置集合中某格电芯(UI线程)</summary>
+        private void SetCell(ObservableCollection<CellDataModel> cells, int index, string code, int state)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (cells.Count > index)
+                {
+                    cells[index].Code = code;
+                    cells[index].State = state;
+                }
+            }));
+            WriteCache();
+        }
+
+        /// <summary>整组转移: source内容搬到dest并清空source(移位用)</summary>
+        private void TransferCells(ObservableCollection<CellDataModel> source, ObservableCollection<CellDataModel> dest)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                int count = Math.Min(source.Count, dest.Count);
+                for (int k = 0; k < count; k++)
+                {
+                    dest[k].Code = source[k].Code;
+                    dest[k].State = source[k].State;
+                    source[k].Code = "";
+                    source[k].State = 0;
+                }
+            }));
+            WriteCache();
+        }
+
+        /// <summary>托盘第一个空格位索引, 满返回-1</summary>
+        private int FirstEmptyCell(TrayInfo tray)
+        {
+            for (int k = 0; k < tray.Cells.Count; k++)
+                if (string.IsNullOrEmpty(tray.Cells[k].Code)) return k;
+            return -1;
+        }
+        #endregion
+
+        #region 读码器工具方法
+        private bool ConnectScanners(Scanner[] scanners, TCPClientConfig[] configs, string groupName)
+        {
+            for (int i = 0; i < scanners.Length && i < configs.Length; i++)
+            {
+                var cfg = configs[i];
+                if (cfg != null && cfg.Enanble)
+                {
+                    if (!ConnectScan(ref scanners[i], cfg))
+                    {
+                        ShowError($"{groupName}读码器{i + 1}连接失败");
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private bool ConnectScan(ref Scanner scanner, TCPClientConfig tcpConfig)
+        {
+            scanner = new Scanner(tcpConfig);
+            if (!scanner.Connection(out string msg))
+            {
+                ShowMsg($"{tcpConfig}{msg} ");
+                return false;
+            }
+            ShowMsg($"{tcpConfig}{msg} ");
+            return true;
+        }
+
+        /// <summary>触发一组读码器(Init复位+Run开始异步读取，读完后ReadEnd=true)</summary>
+        private void StartScanners(Scanner[] scanners, string name)
+        {
+            foreach (var sc in scanners)
+            {
+                if (sc == null) continue;
+                sc.Init();
+                sc.Run();
+            }
+            ShowMsg($"{name}读码器开始扫码({scanners.Count(s => s != null)}把)");
+        }
+
+        /// <summary>
+        /// 收齐3把电芯枪结果并解析为6个电芯条码(每把枪读2个)
+        /// 任一把失败返回null
+        /// </summary>
+        private string[] CollectCellCodes(Scanner[] scanners)
+        {
+            var codes = new List<string>();
+            foreach (var sc in scanners)
+            {
+                if (sc == null)
+                    return null;
+                var raw = sc.Barcode ?? "";
+                if (!IsValidCode(raw))
+                    return null;
+                var pair = ParseTwoCodes(raw);
+                if (!IsValidCode(pair[0]) || !IsValidCode(pair[1])) return null;
+                codes.Add(pair[0]);
+                codes.Add(pair[1]);
+            }
+            return codes.Count == 6 ? codes.ToArray() : null;
+        }
+
+        /// <summary>
+        /// 解析一把枪读到的两个电芯条码
+        /// TODO: 按实际读码器协议调整拆分规则(分隔符/定长/帧格式)
+        /// </summary>
+        private static string[] ParseTwoCodes(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return new[] { "", "" };
+            var parts = raw.Split(new[] { ',', ';', '|', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2) return new[] { parts[0], parts[1] };
+            return new[] { raw, "" };
+        }
+
+        private static bool IsValidCode(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code)) return false;
+            var upper = code.ToUpper();
+            return !upper.Contains("NOREAD") && !upper.Contains("NG") && !upper.Contains("ERROR");
+        }
+        #endregion
+
+        #region MES/档位(占位，接MES后实现)
+        /// <summary>
+        /// TODO: MES校验电芯条码合法性(离线模式默认通过)
+        /// </summary>
+        private bool MesCheckCells(string[] codes, out string ngMsg)
+        {
+            ngMsg = "";
+            if (ConfigData.OfflineMode) return true;
+            // TODO: 调用MES接口校验
+            return true;
+        }
+
+        /// <summary>
+        /// TODO: 按电芯条码查询分档档位(101-112 → 1-12档)，离线模式返回101
+        /// </summary>
+        private short QueryGradingLevel(string cellCode)
+        {
+            short level = 0;
+
+            // TODO: 调用MES接口查询档位
+            if (ConfigData.OfflineMode)
+            {
+                var random = new Random();
+                level = (short)random.Next(101, 113);
+            }
+            else
+            {
+
+            }
+            return level;
+        }
+        #endregion
+
+        #region PLC读写/界面更新工具
+        private void WritePlc1(int byteOffset, int value)
+        {
+            var r = commPLC1?.Write(new WriteFormat { Address = $"DB151.{byteOffset}", Value = value });
+            if (r != null && !r.IsSuccess) ShowError($"分档前PLC写入DB151.{byteOffset}失败:{r.Message}");
+        }
+
+        private void WritePlc2(int byteOffset, int value)
+        {
+            var r = commPLC2?.Write(new WriteFormat { Address = $"DB151.{byteOffset}", Value = value });
+            if (r != null && !r.IsSuccess) ShowError($"分档后PLC写入DB151.{byteOffset}失败:{r.Message}");
+        }
+
+        /// <summary>更新6个电芯条码到界面集合(切UI线程)</summary>
+        private void UpdateCells(ObservableCollection<CellDataModel> cells, string[] codes)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                for (int i = 0; i < codes.Length && i < cells.Count; i++)
+                {
+                    cells[i].Code = codes[i];
+                    cells[i].State = 1;
+                }
+            }));
+            WriteCache();
+        }
+
+        private void SetTrayCode(int i, string code, int state)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (CacheData.Trays.Count > i)
+                {
+                    CacheData.Trays[i].TrayCode = code;
+                    CacheData.Trays[i].State = state;
+                }
+            }));
+            WriteCache();
+        }
+
+        /// <summary>清空指定托盘的电芯矩阵(出盘后调用)</summary>
+        private void ResetTrayCells(int i)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (CacheData.Trays.Count > i)
+                    foreach (var cell in CacheData.Trays[i].Cells)
+                    {
+                        cell.Code = "";
+                        cell.State = 0;
+                    }
+            }));
+            WriteCache();
+        }
+
+        /// <summary>
+        /// 写入托盘中某个电芯(入盘/移位时按实际业务调用，如CellMove处理中)
+        /// </summary>
+        private void SetTrayCell(int trayIndex, int cellIndex, string code, int state)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (CacheData.Trays.Count > trayIndex && CacheData.Trays[trayIndex].Cells.Count > cellIndex)
+                {
+                    CacheData.Trays[trayIndex].Cells[cellIndex].Code = code;
+                    CacheData.Trays[trayIndex].Cells[cellIndex].State = state;
+                }
+            }));
+            WriteCache();
+        }
+        #endregion
+
+        #region 初始化
+        /// <summary>
+        /// 初始化信号点集合与缓存显示集合
+        /// </summary>
+        private void Initialzation()
+        {
+            // PLC→PC信号点
+            var plcToPc = new ObservableCollection<SignalItem>
+            {
+                new SignalItem { Id = SIG_PRE_ALARM,   Title = "分档前报警",     Symbol = SymbolRegular.Warning12,        Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_PRE_AUTO,    Title = "分档前自动",     Symbol = SymbolRegular.Connected16,      Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_PRE_CELLREQ, Title = "分档前电芯扫码", Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_ALARM,   Title = "分档后报警",      Symbol = SymbolRegular.Warning12,        Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_AUTO,    Title = "分档后自动",      Symbol = SymbolRegular.Connected16,      Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_CELL1REQ, Title = "电芯1扫码请求",  Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_CELL2REQ, Title = "电芯2扫码请求",  Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_MOVE1REQ, Title = "电芯1移位请求",  Symbol = SymbolRegular.ArrowRight24,     Status = 0, SignalType = 2 },
+                new SignalItem { Id = SIG_POST_MOVE2REQ, Title = "电芯2移位请求",  Symbol = SymbolRegular.ArrowRight24,     Status = 0, SignalType = 2 },
+            };
+            for (int i = 0; i < 12; i++)
+                plcToPc.Add(new SignalItem { Id = SIG_TRAYSCANREQ_BASE + i, Title = $"托盘{i + 1}扫码请求", Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 2 });
+            for (int i = 0; i < 12; i++)
+                plcToPc.Add(new SignalItem { Id = SIG_TRAYOUTREQ_BASE + i, Title = $"托盘{i + 1}出盘请求", Symbol = SymbolRegular.CheckmarkCircle16, Status = 0, SignalType = 2 });
+            for (int i = 0; i < 6; i++)
+                plcToPc.Add(new SignalItem { Id = SIG_GRIPONREQ_BASE + i, Title = $"上爪请求{i + 1}", Symbol = SymbolRegular.ArrowUp24, Status = 0, SignalType = 2 });
+            for (int i = 0; i < 6; i++)
+                plcToPc.Add(new SignalItem { Id = SIG_GRIPOFFREQ_BASE + i, Title = $"下爪请求{i + 1}", Symbol = SymbolRegular.ArrowDown24, Status = 0, SignalType = 2 });
+            PLCtoPC = plcToPc;
+
+            // PC→PLC信号点
+            var pcToPlc = new ObservableCollection<SignalItem>
+            {
+                new SignalItem { Id = SIGW_PRE_SOFTSTART,  Title = "分档前软件启动", Symbol = SymbolRegular.PlayCircle24,    Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_PRE_CELLRESP,   Title = "分档前扫码响应", Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_POST_SOFTSTART, Title = "分档后软件启动", Symbol = SymbolRegular.PlayCircle24,     Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_POST_CELL1RESP, Title = "电芯1扫码响应",  Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_POST_CELL2RESP, Title = "电芯2扫码响应",  Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_POST_MOVE1RESP, Title = "电芯1移位响应",  Symbol = SymbolRegular.ArrowRight24,     Status = 0, SignalType = 1 },
+                new SignalItem { Id = SIGW_POST_MOVE2RESP, Title = "电芯2移位响应",  Symbol = SymbolRegular.ArrowRight24,     Status = 0, SignalType = 1 },
+            };
+            for (int i = 0; i < 12; i++)
+                pcToPlc.Add(new SignalItem { Id = SIGW_TRAYSCANRESP_BASE + i, Title = $"托盘{i + 1}扫码响应", Symbol = SymbolRegular.BarcodeScanner24, Status = 0, SignalType = 1 });
+            for (int i = 0; i < 12; i++)
+                pcToPlc.Add(new SignalItem { Id = SIGW_TRAYOUTRESP_BASE + i, Title = $"托盘{i + 1}出盘响应", Symbol = SymbolRegular.CheckmarkCircle16, Status = 0, SignalType = 1 });
+            for (int i = 0; i < 6; i++)
+                pcToPlc.Add(new SignalItem { Id = SIGW_GRIPONRESP_BASE + i, Title = $"上爪响应{i + 1}", Symbol = SymbolRegular.ArrowUp24, Status = 0, SignalType = 1 });
+            for (int i = 0; i < 6; i++)
+                pcToPlc.Add(new SignalItem { Id = SIGW_GRIPOFFRESP_BASE + i, Title = $"下爪响应{i + 1}", Symbol = SymbolRegular.ArrowDown24, Status = 0, SignalType = 1 });
+            PCtoPLC = pcToPlc;
+
+            SystemToPC = new ObservableCollection<SignalItem>
+            {
+                new SignalItem { Id = 1, Title = "离线模式", Symbol = SymbolRegular.CheckmarkCircle24, Status = 0, SignalType = 2 },
+                new SignalItem { Id = 2, Title = "PLC",      Symbol = SymbolRegular.CheckmarkCircle24, Status = 0, SignalType = 2 },
+            };
+
+            if (InDesignMode || CacheData == null) return;
+
+            // 缓存显示集合种子(反序列化后可能为空)
+            SeedCells(CacheData.PreCells, 6);
+            SeedCells(CacheData.PostCells1, 6);
+            SeedCells(CacheData.PostCells2, 6);
+            SeedCells(CacheData.GrabCells1, 6);
+            SeedCells(CacheData.GrabCells2, 6);
+            SeedCells(CacheData.ClawCells, 6);
+            if (CacheData.Trays.Count < 12)
+            {
+                CacheData.Trays.Clear();
+                for (int i = 0; i < 12; i++)
+                    CacheData.Trays.Add(new TrayInfo());
+            }
+            // 每个托盘按配置的电芯数播种电芯矩阵
+            int trayCellCount = ConfigData?.TrayCellCount ?? 12;
+            foreach (var tray in CacheData.Trays)
+                SeedCells(tray.Cells, trayCellCount);
+
+            WriteCache();
+            LogName = ConfigData.TitleName;
+        }
+
+        private static void SeedCells(ObservableCollection<CellDataModel> cells, int count)
+        {
+            if (cells.Count >= count) return;
+            cells.Clear();
+            for (int i = 1; i <= count; i++)
+                cells.Add(new CellDataModel { ChannelNo = i, Code = "", State = 0 });
+        }
+        #endregion
+    }
+}
