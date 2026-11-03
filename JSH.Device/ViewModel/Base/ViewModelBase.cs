@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Utility;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
 
@@ -25,7 +26,10 @@ namespace JSH.Device.ViewModel
         public bool InDesignMode => (bool)DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            }));
         }
         protected virtual bool SetProperty<T>(ref T member, T value, [CallerMemberName] string propertyName = null)
         {
@@ -322,14 +326,5 @@ namespace JSH.Device.ViewModel
 
     }
 
-    public class CellDataModel: ViewModelBase
-    {
-        private int channelNo;
-        public int ChannelNo { get { return channelNo; } set { SetProperty(ref channelNo, value); } }
- 
-        private string code;
-        public string Code { get { return code; } set { SetProperty(ref code, value); } }
-        private int state;
-        public int State { get { return state; } set { SetProperty(ref state, value); } }
-    }
+    
 }

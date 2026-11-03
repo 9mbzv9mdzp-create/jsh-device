@@ -285,9 +285,10 @@
     <Compile Include="Caches\GradingMachineCache.cs" />
     <Compile Include="Caches\OcvCache.cs" />
     <Compile Include="Caches\PalletRobotCache.cs" />
+    <Compile Include="Caches\SortingMachineCache.cs" />
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
-    <Compile Include="Configs\GradingMachineConfig\GradingMachineConfig.cs" />
+    <Compile Include="Configs\SortingMachineConfig.cs" />
     <Compile Include="Controls\IAutoInjectInstance.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
       <DependentUpon>Tag.xaml</DependentUpon>
@@ -355,7 +356,6 @@
     <Compile Include="ExcpetionWindow.xaml.cs">
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="ViewModel\GradingMachineVM.cs" />
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
     </Compile>
@@ -403,6 +403,9 @@
     </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\SortingMachineView.xaml.cs">
+      <DependentUpon>SortingMachineView.xaml</DependentUpon>
     </Compile>
     <Page Include="Controls\Tag.xaml">
       <SubType>Designer</SubType>
@@ -506,6 +509,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="View\SettingsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\SortingMachineView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

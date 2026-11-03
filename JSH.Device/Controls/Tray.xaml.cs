@@ -151,16 +151,16 @@ namespace JSH.Device.Controls
             ((Tray)d).TbTrayCode.Text = (string)e.NewValue;
         }
         // 可绑定依赖属性
-        public ObservableCollection<CellDataModel> DeviceList
+        public IEnumerable<CellDataModel> DeviceList
         {
-            get => (ObservableCollection<CellDataModel>)GetValue(DeviceListProperty);
+            get => (IEnumerable<CellDataModel>)GetValue(DeviceListProperty);
             set => SetValue(DeviceListProperty, value);
         }
 
         public static readonly DependencyProperty DeviceListProperty =
             DependencyProperty.Register(
                 "DeviceList",
-                typeof(ObservableCollection<CellDataModel>),
+                typeof(IEnumerable<CellDataModel>),
                 typeof(Tray),
                 new PropertyMetadata(null, OnDeviceListChanged));
 
@@ -201,11 +201,18 @@ namespace JSH.Device.Controls
             DataGridDetail.ItemsSource = DeviceList.Select(a => new
             {
                 通道号 = a.ChannelNo,
-                条码 = a.Code,
-                状态 = a.State
+                条码 = a.BatteryCode,
+                状态 = a.Result
             }).ToList();
         }
 
-        
+        private void BtClear_Click(object sender, RoutedEventArgs e)
+        {
+            if (ComNum.SelectedItem != null)
+            {
+                (ComNum.SelectedItem as CellDataModel).BatteryCode = "";
+                (ComNum.SelectedItem as CellDataModel).Result = "0";
+            }
+        }
     }
 }
