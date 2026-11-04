@@ -350,6 +350,7 @@ namespace JSH.Device.ViewModel
                 if (ConfigData.OfflineMode)
                 {
                     var codes = Enumerable.Range(1, 6).Select(i => $"PRE{DateTime.Now:HHmmss}{i}").ToArray();
+                  //  codes[0] = "NG";
                     UpdateCells(CacheData.PreCells, codes);
                     CacheData.preCellScanStep = 2;
                     ShowMsg($"分档前本地模式生成6个电芯条码");
@@ -364,7 +365,7 @@ namespace JSH.Device.ViewModel
             {
                 if (!preCellScanners.Where(s => s != null).All(s => s.ReadEnd))
                     return; // 未收齐，等下次重触发
-                var codes = CollectCellCodes(preCellScanners);
+                var codes = CollectCellCodes(preCellScanners, ConfigData.GetPreCellScannerReverse());
                 if (codes == null)
                 {
                     ShowError("分档前电芯扫码NG");
@@ -437,7 +438,7 @@ namespace JSH.Device.ViewModel
             if (CacheData.postCellScanStep[group] == 1)
             {
                 if (!guns.Where(s => s != null).All(s => s.ReadEnd)) return;
-                var codes = CollectCellCodes(guns);
+                var codes = CollectCellCodes(guns, ConfigData.GetPostCellScannerReverse().Skip(group * 3).Take(3).ToArray());
                 if (codes == null)
                 {
                     ShowError($"{name}扫码NG");
@@ -755,13 +756,21 @@ namespace JSH.Device.ViewModel
             for (int i = 0; i < scanners.Length && i < configs.Length; i++)
             {
                 var cfg = configs[i];
-                if (cfg != null && cfg.Enanble)
+                if (cfg == null) continue;
+                if (!cfg.Enanble)
                 {
-                    if (!ConnectScan(ref scanners[i], cfg))
-                    {
-                        ShowError($"{groupName}读码器{i + 1}连接失败");
-                        return false;
-                    }
+                    scanners[i] = new Scanner(cfg); // 未启用也实例化(只不连接)，保证数组元素不为null
+                    continue;
+                }
+                if (string.IsNullOrEmpty(cfg.IP))
+                {
+                    ShowError($"{groupName}读码器{i + 1}未设置IP");
+                    continue;
+                }
+                if (!ConnectScan(ref scanners[i], cfg))
+                {
+                    ShowError($"{groupName}读码器{i + 1}连接失败");
+                    return false;
                 }
             }
             return true;
@@ -779,27 +788,31 @@ namespace JSH.Device.ViewModel
             return true;
         }
 
-        /// <summary>触发一组读码器(Init复位+Run开始异步读取，读完后ReadEnd=true)</summary>
+        /// <summary>触发一组读码器(已连接的Init复位+Run开始异步读取，读完后ReadEnd=true)</summary>
         private void StartScanners(Scanner[] scanners, string name)
         {
+            int cnt = 0;
             foreach (var sc in scanners)
             {
                 if (sc == null) continue;
+                if (!sc.Connection(out string msg)) { ShowMsg(msg); continue; } // 未启用/掉线的跳过
                 sc.Init();
                 sc.Run();
+                cnt++;
             }
-            ShowMsg($"{name}读码器开始扫码({scanners.Count(s => s != null)}把)");
+            ShowMsg($"{name}读码器开始扫码({cnt}把)");
         }
 
         /// <summary>
-        /// 收齐3把电芯枪结果并解析为6个电芯条码(每把枪读2个)
+        /// 收齐3把电芯枪结果并解析为6个电芯条码(每把枪读2个,reverses[i]=true时该枪两个条码交换顺序)
         /// 任一把失败返回null
         /// </summary>
-        private string[] CollectCellCodes(Scanner[] scanners)
+        private string[] CollectCellCodes(Scanner[] scanners, bool[] reverses)
         {
             var codes = new List<string>();
-            foreach (var sc in scanners)
+            for (int i = 0; i < scanners.Length; i++)
             {
+                var sc = scanners[i];
                 if (sc == null)
                     return null;
                 var raw = sc.Barcode ?? "";
@@ -807,8 +820,9 @@ namespace JSH.Device.ViewModel
                     return null;
                 var pair = ParseTwoCodes(raw);
                 if (!IsValidCode(pair[0]) || !IsValidCode(pair[1])) return null;
-                codes.Add(pair[0]);
-                codes.Add(pair[1]);
+                bool reverse = reverses != null && i < reverses.Length && reverses[i];
+                codes.Add(reverse ? pair[1] : pair[0]);
+                codes.Add(reverse ? pair[0] : pair[1]);
             }
             return codes.Count == 6 ? codes.ToArray() : null;
         }
