@@ -25,6 +25,14 @@ namespace DataBase.Entity
         public string Result { get; set; }
 
         public string Operation { get; set; }
+        /// <summary>
+        /// ocv1的数据(求K值的)
+        /// </summary>
+        public float Ocv1Value { get; set; }
+        /// <summary>
+        /// ocv1的时间(求K值的)
+        /// </summary>
+        public DateTime? OcvTime { get; set; }
     }
     public class wcs_autoocv_test_h : wcs_autoocv_test
     {

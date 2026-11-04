@@ -19,7 +19,7 @@ namespace JSH.Device.Resources.Language {
     // 类通过类似于 ResGen 或 Visual Studio 的工具自动生成的。
     // 若要添加或移除成员，请编辑 .ResX 文件，然后重新运行 ResGen
     // (以 /str 作为命令选项)，或重新生成 VS 项目。
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Lang {
@@ -340,6 +340,15 @@ namespace JSH.Device.Resources.Language {
         }
         
         /// <summary>
+        ///   查找类似 图形显示 的本地化字符串。
+        /// </summary>
+        internal static string 图形显示 {
+            get {
+                return ResourceManager.GetString("图形显示", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 复测盘 的本地化字符串。
         /// </summary>
         internal static string 复测盘 {
@@ -556,6 +565,15 @@ namespace JSH.Device.Resources.Language {
         }
         
         /// <summary>
+        ///   查找类似 未测试 的本地化字符串。
+        /// </summary>
+        internal static string 未测试 {
+            get {
+                return ResourceManager.GetString("未测试", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 机器人夹爪 的本地化字符串。
         /// </summary>
         internal static string 机器人夹爪 {
@@ -588,6 +606,24 @@ namespace JSH.Device.Resources.Language {
         internal static string 流程错误提示 {
             get {
                 return ResourceManager.GetString("流程错误提示", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 测试NG 的本地化字符串。
+        /// </summary>
+        internal static string 测试NG {
+            get {
+                return ResourceManager.GetString("测试NG", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 测试OK 的本地化字符串。
+        /// </summary>
+        internal static string 测试OK {
+            get {
+                return ResourceManager.GetString("测试OK", resourceCulture);
             }
         }
         

@@ -93,12 +93,29 @@ namespace Communication.PLC
         public int ListenerCount { get { lock (_lock) return _listeners.Count; } }
 
         /// <summary>
+        /// 1 西门子 2 modbus
+        /// </summary>
+        private int plctype;
+
+        /// <summary>
         /// 创建监控器
         /// </summary>
         /// <param name="plc">已连接的 PLC 通信对象（SiemensPLC / SchneiderPLC 等）</param>
         public SignalMonitor(PLCBase plc)
         {
             _plc = plc ?? throw new ArgumentNullException(nameof(plc));
+            if (plc is SiemensPLC)
+            {
+                plctype = 1;
+            }
+            else if (plc is SchneiderPLC)
+            {
+                plctype = 2;
+            }
+            else
+            {
+                throw new Exception("未知PLC");
+            }
         }
 
         #region 监听管理（手动创建事件监听）
@@ -205,28 +222,49 @@ namespace Communication.PLC
                         var segments = MergeSegments(group);
                         foreach (var seg in segments)
                         {
-                            var read = _plc.Read(new ReadFormat
+                            ResultFormat read;
+                            if (plctype == 1)
                             {
-                                Address = $"DB{group.Key}.{seg.Start}",
-                                Length = (ushort)seg.Length,
-                                TypeCode = AddressType.Byte
-                            });
-
+                                read = _plc.Read(new ReadFormat
+                                {
+                                    Address = $"DB{group.Key}.{seg.Start}",
+                                    Length = (ushort)seg.Length,
+                                    TypeCode = AddressType.Byte
+                                });
+                            }
+                            else
+                            {
+                                read = _plc.Read(new ReadFormat
+                                {
+                                    Address = group.Key.ToString(),
+                                    Length = (ushort)seg.Length,
+                                    TypeCode = AddressType.Int16
+                                });
+                            }
                             if (!read.IsSuccess || read.Results == null)
                             {
                                 OnReadError($"读取 DB{group.Key} 失败：{read.Message}");
                                 continue;
                             }
-
-                            var buffer = ToByteArray(read.Results);
-                            if (buffer == null || buffer.Length < seg.Length) continue;
-
-                            foreach (var point in seg.Points)
+                            if (plctype == 1)
                             {
-                                var local = point.ByteOffset - seg.Start;
-                                if (local < 0 || local >= buffer.Length) continue;
-                                var value = SignalValueParser.Parse(buffer, local, point);
-                                CompareAndNotify(point, value);
+                                var buffer = ToByteArray(read.Results);
+                                if (buffer == null || buffer.Length < seg.Length) continue;
+
+                                foreach (var point in seg.Points)
+                                {
+                                    var local = point.ByteOffset - seg.Start;
+                                    if (local < 0 || local >= buffer.Length) continue;
+                                    var value = SignalValueParser.Parse(buffer, local, point);
+                                    CompareAndNotify(point, value);
+                                }
+                            }
+                            else if (plctype == 2)
+                            {
+                                foreach (var point in seg.Points)
+                                { 
+                                    CompareAndNotify(point, read.Results[0]);
+                                }
                             }
                         }
                     }
@@ -234,13 +272,26 @@ namespace Communication.PLC
                     // String 类型不参与区间合并，单独读取
                     foreach (var point in _listeners.Select(l => l.Key)
                         .Where(p => p.DataType == AddressType.String))
-                    {
-                        var read = _plc.Read(new ReadFormat
+                    { 
+                        ResultFormat read;
+                        if (plctype == 1)
                         {
-                            Address = point.Address,
-                            Length = point.Length > 1 ? (ushort)point.Length : (ushort)0,
-                            TypeCode = AddressType.String
-                        });
+                            read = _plc.Read(new ReadFormat
+                            {
+                                Address = point.Address,
+                                Length = point.Length > 1 ? (ushort)point.Length : (ushort)0,
+                                TypeCode = AddressType.String
+                            });
+                        }
+                        else
+                        {
+                            read = _plc.Read(new ReadFormat
+                            {
+                                Address = point.Address,
+                                Length = point.Length > 1 ? (ushort)point.Length : (ushort)0,
+                                TypeCode = AddressType.String
+                            });
+                        }
                         if (!read.IsSuccess)
                         {
                             OnReadError($"读取 {point.Name}({point.Address}) 失败：{read.Message}");

@@ -183,12 +183,6 @@
   <data name="GenerateTime" xml:space="preserve">
     <value>Generationszeit</value>
   </data>
-  <data name="AvailableSpace" xml:space="preserve">
-    <value>Verfügb</value>
-  </data>
-  <data name="DatabaseUsage" xml:space="preserve">
-    <value>Datenbank belegt</value>
-  </data>
   <data name="VersionNo" xml:space="preserve">
     <value>Version</value>
   </data>
@@ -197,6 +191,12 @@
   </data>
   <data name="UsedSpace" xml:space="preserve">
     <value>Bereits verwendet</value>
+  </data>
+  <data name="AvailableSpace" xml:space="preserve">
+    <value>Verfügb</value>
+  </data>
+  <data name="DatabaseUsage" xml:space="preserve">
+    <value>Datenbank belegt</value>
   </data>
   <data name="注销" xml:space="preserve">
     <value>Abmelden</value>
@@ -377,5 +377,17 @@
   </data>
   <data name="设置" xml:space="preserve">
     <value>设置</value>
+  </data>
+  <data name="图形显示" xml:space="preserve">
+    <value>图形显示</value>
+  </data>
+  <data name="未测试" xml:space="preserve">
+    <value>未测试</value>
+  </data>
+  <data name="测试OK" xml:space="preserve">
+    <value>测试OK</value>
+  </data>
+  <data name="测试NG" xml:space="preserve">
+    <value>测试NG</value>
   </data>
 </root>

@@ -117,11 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="btn_stop" xml:space="preserve">
-    <value>停止</value>
-  </data>
   <data name="btn_running" xml:space="preserve">
     <value>运行</value>
+  </data>
+  <data name="btn_stop" xml:space="preserve">
+    <value>停止</value>
   </data>
   <data name="btn_config" xml:space="preserve">
     <value>配置</value>
@@ -377,5 +377,17 @@
   </data>
   <data name="设置" xml:space="preserve">
     <value>设置</value>
+  </data>
+  <data name="图形显示" xml:space="preserve">
+    <value>图形显示</value>
+  </data>
+  <data name="未测试" xml:space="preserve">
+    <value>未测试</value>
+  </data>
+  <data name="测试OK" xml:space="preserve">
+    <value>测试OK</value>
+  </data>
+  <data name="测试NG" xml:space="preserve">
+    <value>测试NG</value>
   </data>
 </root>

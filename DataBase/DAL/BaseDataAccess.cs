@@ -1985,6 +1985,32 @@ namespace DataBase.DAL
                 }).ExecuteCommand();
             }
         }
+
+        /// <summary>
+        /// 添加测试记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVTest(wcs_autoocv_test item)
+        {
+            Db.Insertable<wcs_autoocv_test>(item).ExecuteCommand();
+        }
+
+        /// <summary>
+        /// 添加测试记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVMaster(wcs_autoocv_master item)
+        {
+            Db.Insertable<wcs_autoocv_master>(item).ExecuteCommand();
+        }
+        /// <summary>
+        /// 添加测试记录
+        /// </summary>
+        /// <param name="ocvdata"></param>
+        public void AddOCVClear(wcs_autoocv_clear item)
+        {
+            Db.Insertable<wcs_autoocv_clear>(item).ExecuteCommand();
+        }
         /// <summary>
         /// 查询今日OCV测试数据
         /// </summary>

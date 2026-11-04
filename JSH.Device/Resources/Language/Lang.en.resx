@@ -183,9 +183,6 @@
   <data name="GenerateTime" xml:space="preserve">
     <value>Generation time</value>
   </data>
-  <data name="搜索" xml:space="preserve">
-    <value>Search</value>
-  </data>
   <data name="VersionNo" xml:space="preserve">
     <value>Version</value>
   </data>
@@ -203,6 +200,9 @@
   </data>
   <data name="注销" xml:space="preserve">
     <value>Logout</value>
+  </data>
+  <data name="搜索" xml:space="preserve">
+    <value>Search</value>
   </data>
   <data name="流程消息提示" xml:space="preserve">
     <value>Process message prompt</value>
@@ -377,5 +377,17 @@
   </data>
   <data name="设置" xml:space="preserve">
     <value>Setting</value>
+  </data>
+  <data name="图形显示" xml:space="preserve">
+    <value>图形显示</value>
+  </data>
+  <data name="未测试" xml:space="preserve">
+    <value>未测试</value>
+  </data>
+  <data name="测试OK" xml:space="preserve">
+    <value>测试OK</value>
+  </data>
+  <data name="测试NG" xml:space="preserve">
+    <value>测试NG</value>
   </data>
 </root>

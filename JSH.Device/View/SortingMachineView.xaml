@@ -537,7 +537,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
 
 
             <StackPanel  Grid.Column="0" HorizontalAlignment="Left" Orientation="Horizontal" >
-                <Button Margin="0 0 -28 0"    x:Name="BtnData">
+                <Button Margin="0 0 -28 0"    x:Name="BtnData" Command="{Binding DataCommand}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border>

@@ -289,6 +289,7 @@
     <Compile Include="Configs\ConfigBase.cs" />
     <Compile Include="Configs\ConstraintMachineConfig\ConstraintMachineConfig.cs" />
     <Compile Include="Configs\GradingMachineConfig\GradingMachineConfig.cs" />
+    <Compile Include="Configs\OCVTestConfig.cs" />
     <Compile Include="Configs\SortingMachineConfig.cs" />
     <Compile Include="Controls\IAutoInjectInstance.cs" />
     <Compile Include="Controls\Tag.xaml.cs">
@@ -312,6 +313,7 @@
     <Compile Include="Tools\GetUsersFromTom.cs" />
     <Compile Include="Tools\Helper\FTSApiHelper.cs" />
     <Compile Include="Tools\Helper\Models\FTSVO.cs" />
+    <Compile Include="Tools\Helper\Models\passStationAllTrayDTO.cs" />
     <Compile Include="Tools\MsaGrr\CalcMsaFun.cs" />
     <Compile Include="Tools\DiskProvider.cs" />
     <Compile Include="Tools\MsaGrr\GrrDataModel.cs" />
@@ -358,6 +360,7 @@
       <DependentUpon>ExcpetionWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="ViewModel\GradingMachineVM.cs" />
+    <Compile Include="ViewModel\OCVTestVM.cs" />
     <Compile Include="ViewModel\SortingMachineVM.cs" />
     <Compile Include="View\ConstraintMachineView.xaml.cs">
       <DependentUpon>ConstraintMachineView.xaml</DependentUpon>
@@ -403,6 +406,9 @@
     </Compile>
     <Compile Include="View\InternalView\UpdateUserView.xaml.cs">
       <DependentUpon>UpdateUserView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\OCVTestView.xaml.cs">
+      <DependentUpon>OCVTestView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
@@ -508,6 +514,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="View\InternalView\UpdateUserView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\OCVTestView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

@@ -67,6 +67,7 @@
                         
                         <ui:NavigationViewItem Content="拘束机"    TargetPageTag="16" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:ConstraintMachineView}" Cursor="Hand"/>
                         <ui:NavigationViewItem Content="{Binding [挑选机],Source={x:Static local2:GlobalPara.LanguageManager}}"    TargetPageTag="18" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:SortingMachineView}" Cursor="Hand"/>
+                        <ui:NavigationViewItem Content="OCV"    TargetPageTag="19" Icon="{ui:SymbolIcon ArrowCircleDownSplit24}" TargetPageType="{x:Type view:OCVTestView}" Cursor="Hand"/>
 
 
                         <ui:NavigationViewItem Content="分档机" TargetPageTag="17" Icon="{ui:SymbolIcon DualScreenHeader20}"  TargetPageType="{x:Type view:GradingMachineView}" Cursor="Hand"/>

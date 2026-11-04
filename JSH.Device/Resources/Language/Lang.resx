@@ -378,4 +378,20 @@
   <data name="设置" xml:space="preserve">
     <value>设置</value>
   </data>
+  <data name="图形显示" xml:space="preserve">
+    <value>图形显示</value>
+    <comment>图形显示</comment>
+  </data>
+  <data name="未测试" xml:space="preserve">
+    <value>未测试</value>
+    <comment>未测试</comment>
+  </data>
+  <data name="测试OK" xml:space="preserve">
+    <value>测试OK</value>
+    <comment>测试OK</comment>
+  </data>
+  <data name="测试NG" xml:space="preserve">
+    <value>测试NG</value>
+    <comment>测试NG</comment>
+  </data>
 </root>

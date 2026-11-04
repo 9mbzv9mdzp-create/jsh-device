@@ -1,9 +1,10 @@
-﻿using Communication.Base;
+﻿using Communication;
+using Communication.Base;
 using Communication.Configs;
-using Communication;
 using Communication.PLC;
 using ControlzEx.Standard;
 using DataBase.DAL;
+using DataBase.Entity;
 using JSH.Device.Caches;
 using JSH.Device.Configs;
 using JSH.Device.Controls;
@@ -23,8 +24,8 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Utility;
-using ConfigBase = JSH.Device.Configs.ConfigBase;
 using Utility.Extensions;
+using ConfigBase = JSH.Device.Configs.ConfigBase;
 
 namespace JSH.Device.ViewModel
 {
@@ -529,7 +530,7 @@ namespace JSH.Device.ViewModel
                         {
                             e.IsFinished = false;
                             ShowError(ex.ToString());
-                            throw;
+                            throw ex;
                         }
                         finally
                         {

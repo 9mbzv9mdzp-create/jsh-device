@@ -1,5 +1,6 @@
 ﻿using ApiHandle;
 using ApiHandle.CellTestIntegrationService;
+using ApiHandle.Models;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Helper;
 using JSH.Device;
@@ -115,8 +116,25 @@ namespace Helper
         public ApiResult GetCellListByTrayId(string trayCode)
         {
             return Task.Run(() =>
-            HttpHelper.Get<ApiResult>(URL + "api/MesService/getCellListByTrayId?trayCode=" + trayCode)).Result;
+            HttpHelper.Post<ApiResult, trayCodeDto>(URL + "api/Tray/GetTrayStatusWithBattery", new trayCodeDto { trayCode = trayCode })).Result;
 
+        }
+        /// <summary>
+        /// 获取托盘绑定电芯的参数依赖
+        /// </summary>
+        /// <returns></returns>
+        public ApiResult<List<DependencyListdto>> GetBindingDependencyList(trayCodeDto dto)
+        {
+            return Task.Run(() =>
+            HttpHelper.Post<ApiResult<List<DependencyListdto>>, trayCodeDto>(URL + "/api/Tray/GetBindingDependencyList", dto)).Result;
+        }
+        /// <summary>
+        /// ocv数据上传并过站
+        /// </summary>
+        public ApiResult OCVUpdataAndProcess(passStationAllTrayDTO passStationAllTrayDTO)
+        {
+            return Task.Run(() =>
+            HttpHelper.Post<ApiResult, passStationAllTrayDTO>(URL + "api/DataTest/PassStation", passStationAllTrayDTO)).Result;
         }
         /// <summary>
         /// 修改盘状态（异常盘）
@@ -192,6 +210,34 @@ namespace Helper
         /// </summary>
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public object data { get; set; }
+
+        /// <summary>
+        /// 初始化一个新创建的APIResult对象，使其表示一个空消息
+        /// </summary>
+        public ApiResult()
+        {
+        }
+
+        /// <summary>
+        /// 初始化一个新创建的 ApiResult 对象
+        /// </summary>
+        /// <param name="code"></param>
+        /// <param name="msg"></param>
+        public ApiResult(int code, string msg)
+        {
+            this.code = code;
+            this.msg = msg;
+        }
+    }
+    public class ApiResult<T>
+    {
+        public int code { get; set; }
+        public string msg { get; set; }
+        /// <summary>
+        /// 如果data值为null，则忽略序列化将不会返回data字段
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public T data { get; set; }
 
         /// <summary>
         /// 初始化一个新创建的APIResult对象，使其表示一个空消息
