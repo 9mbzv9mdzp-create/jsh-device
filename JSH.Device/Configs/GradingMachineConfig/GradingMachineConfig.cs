@@ -96,6 +96,36 @@ namespace JSH.Device.Configs.GradingMachineConfig
         public TCPClientConfig TrayScanner12 { get; set; } = new TCPClientConfig();
         #endregion
 
+        #region 电芯读码器方向(一把枪读2个电芯,安装方向不同时两个条码顺序可能相反,勾选=交换两个电芯顺序)
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档前读码器1反向")]
+        public bool PreCellScannerReverse1 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档前读码器2反向")]
+        public bool PreCellScannerReverse2 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档前读码器3反向")]
+        public bool PreCellScannerReverse3 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器1反向")]
+        public bool PostCellScannerReverse1 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器2反向")]
+        public bool PostCellScannerReverse2 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器3反向")]
+        public bool PostCellScannerReverse3 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器4反向")]
+        public bool PostCellScannerReverse4 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器5反向")]
+        public bool PostCellScannerReverse5 { get; set; } = false;
+        [Category("通信设置|电芯读码器方向")]
+        [DisplayName("分档后读码器6反向")]
+        public bool PostCellScannerReverse6 { get; set; } = false;
+        #endregion
+
         #region 基础设置
         [Role("基础设置")]
         [Category("基础设置|测试配置")]
@@ -125,6 +155,15 @@ namespace JSH.Device.Configs.GradingMachineConfig
         public TCPClientConfig[] GetTrayScannerConfigs()
             => new[] { TrayScanner01, TrayScanner02, TrayScanner03, TrayScanner04, TrayScanner05, TrayScanner06,
                        TrayScanner07, TrayScanner08, TrayScanner09, TrayScanner10, TrayScanner11, TrayScanner12 };
+
+        /// <summary>分档前3把电芯读码器方向(true=反向,两个电芯条码交换)</summary>
+        public bool[] GetPreCellScannerReverse()
+            => new[] { PreCellScannerReverse1, PreCellScannerReverse2, PreCellScannerReverse3 };
+
+        /// <summary>分档后6把电芯读码器方向(true=反向,两个电芯条码交换)</summary>
+        public bool[] GetPostCellScannerReverse()
+            => new[] { PostCellScannerReverse1, PostCellScannerReverse2, PostCellScannerReverse3,
+                       PostCellScannerReverse4, PostCellScannerReverse5, PostCellScannerReverse6 };
         #endregion
     }
 }
