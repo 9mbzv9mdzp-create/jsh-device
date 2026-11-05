@@ -36,7 +36,7 @@ namespace Utility
         /// <typeparam name="T"></typeparam>
         /// <param name="target"></param>
         /// <param name="path"></param>
-        public static void WriteJson(object  target, string path)
+        public static void WriteJson(object target, string path)
         {
             string directory = Path.GetDirectoryName(path);
             if (!Directory.Exists(directory))
@@ -54,7 +54,7 @@ namespace Utility
         {
             if (!File.Exists(path)) return false;
             string existingJson = File.ReadAllText(path);
-            var newJson = JsonConvert.SerializeObject(target, Formatting.Indented, JsonHelper.Setting); 
+            var newJson = JsonConvert.SerializeObject(target, Formatting.Indented, JsonHelper.Setting);
             return newJson == existingJson;
 
         }
@@ -66,9 +66,9 @@ namespace Utility
         /// <param name="autoWrite">当路径文件不存在时,是否自动创建</param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public static T  ReadJson<T>(string path, bool autoWrite = true)
+        public static T ReadJson<T>(string path, bool autoWrite = true)
         {
-           
+
             if (!File.Exists(path))
             {
                 if (!autoWrite)
@@ -76,7 +76,7 @@ namespace Utility
                     throw new Exception($"未找到对应路径文件,path'{path}'");
                 }
                 else
-                { 
+                {
                     var type = GetCollectionElementType(typeof(T));
                     if (type != null)
                     {
@@ -85,12 +85,27 @@ namespace Utility
                     }
                     else
                     {
-                        T  target = Activator.CreateInstance<T>();
+                        T target = Activator.CreateInstance<T>();
                         WriteJson(target, path);
-                    } 
+                    }
                 }
             }
             var txt = File.ReadAllText(path);
+            if (string.IsNullOrEmpty(txt))
+            {
+                var type = GetCollectionElementType(typeof(T));
+                if (type != null)
+                {
+                    var obj = new List<T>();
+                    WriteJson(obj, path);
+                }
+                else
+                {
+                    T target = Activator.CreateInstance<T>();
+                    WriteJson(target, path);
+                }
+                txt = File.ReadAllText(path);
+            }
             var json = JsonConvert.DeserializeObject<T>(txt, Setting);
             return json;
         }
@@ -151,7 +166,7 @@ namespace Utility
         /// <param name="type">The type to query</param>
         /// <returns>The element type of the collection or null if the type was not a collection
         /// </returns>
-        public static Type  GetCollectionElementType(Type type)
+        public static Type GetCollectionElementType(Type type)
         {
             if (null == type)
                 throw new ArgumentNullException("type");
@@ -217,7 +232,7 @@ namespace Utility
         /// 写入json
         /// </summary> 
         /// <param name="target"></param> 
-        public void WriteJson(object  target)
+        public void WriteJson(object target)
         {
             if (!File.Exists(path))
             {
@@ -232,11 +247,11 @@ namespace Utility
         /// <param name="autoWrite">当路径文件不存在时,是否自动创建</param>
         /// <returns></returns>
         /// <exception cref="CantFindFileException"></exception>
-        public T  ReadJson<T>(bool autoWrite = false)
+        public T ReadJson<T>(bool autoWrite = false)
         {
             return (T)ReadJson(typeof(T), autoWrite);
         }
-        public object  ReadJson(Type type, bool autoWrite = false)
+        public object ReadJson(Type type, bool autoWrite = false)
         {
             if (!File.Exists(path))
             {
@@ -245,7 +260,7 @@ namespace Utility
                     throw new CantFindFileException($"未找到对应路径文件,path'{path}'");
                 }
                 else
-                { 
+                {
                     var islist = Reflection.IsList(type);// GetCollectionElementType(typeof(T));
                     if (islist)
                     {
@@ -255,13 +270,13 @@ namespace Utility
                     }
                     else
                     {
-                        var  target = Activator.CreateInstance(type);
+                        var target = Activator.CreateInstance(type);
                         WriteJson(target);
-                    } 
+                    }
                 }
             }
             var txt = File.ReadAllText(path);
-            var json = JsonConvert.DeserializeObject(txt, type)  ??  string.Empty;
+            var json = JsonConvert.DeserializeObject(txt, type) ?? string.Empty;
             return json;
         }
 

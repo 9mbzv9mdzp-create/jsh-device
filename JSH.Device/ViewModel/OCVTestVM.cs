@@ -33,6 +33,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web.Configuration;
 using System.Windows;
 using Utility;
 using Wpf.Ui.Controls;
@@ -241,12 +242,22 @@ namespace JSH.Device.ViewModel
             if (ConfigData.TraycodeReaderConfig.Enanble)
                 if (!ConnectScan(ref commTrayScan, ConfigData.TraycodeReaderConfig)) return false;
             if (ConfigData.ResistanceMeterConfig.Enanble)
+            {
                 if (!ConnectDevice<TCPClientComm>(ref commRMeter, ConfigData.ResistanceMeterConfig)) return false;
+            }
+            else
+            {
+                commRMeter = null;
+            }
+            if (ConfigData.CellTemperatureConfig.Enanble)
+            {
+                 ConnectAsync(ConfigData.CellTemperatureConfig).Wait();
+            }
             if (ConfigData.SwitchboardCOM.Enanble)
                 if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, ConfigData.SwitchboardCOM)) return false;
             if (commRMeter != null)
             {
-                if (!ConnectMeter(commRMeter, 2, "*IDN?")) return false;
+                if (!ConnectMeter(commRMeter, 2, "*IDN?\r\n")) return false;
 
                 commRMeter.Write(":FUNC RV\r\n");
                 commRMeter.Write(":RES:RANG 30m\r\n");
@@ -429,7 +440,8 @@ namespace JSH.Device.ViewModel
             commEnvTMeter?.Disconnect();
             commSwitchboard?.Disconnect();
 
-
+            client?.Close();
+            client?.Dispose();
             SystemToPC.SetAllStatus(0);
             PLCtoPC.SetAllStatus(0);
             PCtoPLC.SetAllStatus(0);
@@ -535,6 +547,14 @@ namespace JSH.Device.ViewModel
                     CacheData.ClearData = GlobalPara.BaseDA.GetOcvClear(ConfigData.ChannelCount);
                 }
             }
+            var data = ConfigData.OCVConfigs?.FirstOrDefault();
+            CacheData.cellFloat = new CellFloat
+            {
+                VMinMax = data?.VMinMaxOCV,
+                IMinMax = data?.IMinMaxOCV,
+                EnvCellTMinMax = data?.EnvCellTMinMaxOCV,
+                CellTMinMax = data?.CellTMinMaxOCV
+            };
             WriteCache();
         }
 
@@ -796,13 +816,13 @@ namespace JSH.Device.ViewModel
                 CacheData.EnvTemperature = (new Random()).Next(100);
                 return;
             }
-            byte[] dataToSend1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x01, 0x03, 0x00, 0x06, 0x00, 0x64 };
+            byte[] dataToSend1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x01, 0x03, 0x00, 0x00, 0x00, 0x64 };
 
-            await ConnectAsync(ConfigData.CellTemperatureConfig);
+          
             await SendAndReadAsync(dataToSend1, 1);
             GetTemperatures(buffer, 1);
         }
-        public async Task ConnectAsync(TCPClientConfig config)
+        public async Task ConnectAsync(TCPClientConfig config, int i = 0)
         {
             try
             {
@@ -810,12 +830,16 @@ namespace JSH.Device.ViewModel
                 client.NoDelay = true;
                 client.ReceiveTimeout = config.ReceiveTimeOut;
                 client.SendTimeout = config.SendTimeOut;
-                await client.ConnectAsync(config.IP, config.Port);
+                client.Connect(config.IP, config.Port);
                 stream = client.GetStream();
             }
             catch (Exception)
             {
-                await ConnectAsync(config);
+                if (i > 10)
+                {
+                    throw new Exception("读取温度的设备连接失败");
+                }
+                await ConnectAsync(config, ++i);
             }
         }
         public async Task SendAndReadAsync(byte[] cmd, int type)
@@ -836,7 +860,8 @@ namespace JSH.Device.ViewModel
         }
         private void GetTemperatures(byte[] data, int type)
         {
-            CacheData.EnvTemperature = (float)(((ushort)((data[201] << 8) | data[201 + 1])) / 10.0);
+            data = data.Skip(9).ToArray();
+            CacheData.EnvTemperature = (float)((ushort)((data[0] << 8) | data[1])/10.0);
         }
 
         #region 保存Excel文件
@@ -995,7 +1020,7 @@ namespace JSH.Device.ViewModel
         {
             try
             {
-                if (!ConfigData.ResistanceMeterConfig.Enanble)
+                if (!ConfigData.SwitchboardCOM.Enanble)
                 {
                     return true;
                 }
@@ -1057,7 +1082,7 @@ namespace JSH.Device.ViewModel
 
                             continue;
                         }
-                        if (data.Results[5].ToString() == channel.ToString())
+                        if (data.Results[5].ToString() == channel.ToString()) 
                         {
                             SetSwitchboardCount();
                             //commSwitchboardOne?.Disconnect();
@@ -1763,7 +1788,7 @@ namespace JSH.Device.ViewModel
                     {
                         int channel = i + 1;
                         var testClear = new wcs_autoocv_clear() { ChannelNo = channel, ID = channel };
-                        if (!ConfigData.ResistanceMeterConfig.Enanble || SetChannelDPJ(channel))
+                        if (SetChannelDPJ(channel))
                         {
                             float testValue = ReadVI(channel)[0];
                             testClear.NormValue = CacheData.ClearData[i].NormValue;
