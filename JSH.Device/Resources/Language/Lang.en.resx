@@ -390,4 +390,7 @@
   <data name="测试NG" xml:space="preserve">
     <value>测试NG</value>
   </data>
+  <data name="挑选机" xml:space="preserve">
+    <value>挑选机</value>
+  </data>
 </root>

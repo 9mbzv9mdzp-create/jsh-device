@@ -22,6 +22,7 @@ namespace JSH.Device.View.InternalView
         public CacheBase Cache { get; set; } =new PalletRobotCache();
         public bool CanSave { get; set; }
         public string Path { get; set; }
+        public Action SaveCallback { get; set; }
     }
     /// <summary>
     /// CacheDataView.xaml 的交互逻辑
@@ -46,6 +47,7 @@ namespace JSH.Device.View.InternalView
         private void Button_Click(object sender, RoutedEventArgs e)
         {
             JsonHelper.WriteJson(Data.Cache, Data.Path);
+            Data.SaveCallback();
             this.Close();
         }
     }

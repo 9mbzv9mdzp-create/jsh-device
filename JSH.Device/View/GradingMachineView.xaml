@@ -350,6 +350,12 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal">
                 <Button Name="BtnConfig" Command="{Binding ConfigCommand}" Margin="0 0 -28 0" IsEnabled="{Binding IsRunning,Converter={StaticResource BoolReverse}}">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="打开缓存数据" Command="{Binding OpenCacheCommand}"/>
+                            <MenuItem Header="编辑缓存数据" Command="{Binding EditCacheCommand}"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border>

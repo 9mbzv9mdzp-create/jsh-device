@@ -520,6 +520,15 @@ namespace JSH.Device.Resources.Language {
         }
         
         /// <summary>
+        ///   查找类似 挑选机 的本地化字符串。
+        /// </summary>
+        internal static string 挑选机 {
+            get {
+                return ResourceManager.GetString("挑选机", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 搜索 的本地化字符串。
         /// </summary>
         internal static string 搜索 {

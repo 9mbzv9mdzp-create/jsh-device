@@ -148,7 +148,8 @@ namespace JSH.Device.ViewModel
 
         public ICommand DataCommand { get; set; }
         public ICommand FirstLoadCommand { get; set; }
-
+        public ICommand OpenCacheCommand { get; set; }
+        public ICommand EditCacheCommand { get; set; }
         /// <summary>
         /// 只管实现主要逻辑，线程已经开好了
         /// </summary>
@@ -180,6 +181,8 @@ namespace JSH.Device.ViewModel
             LogCommand = new RelayCommand(BtnLog);
             DataCommand = new RelayCommand(BtnData);
             FirstLoadCommand = new RelayCommand(FirstLoad);
+            OpenCacheCommand = new RelayCommand(OpenCache);
+            EditCacheCommand = new RelayCommand(EditCache);
         }
 
         /// <summary>
@@ -191,49 +194,53 @@ namespace JSH.Device.ViewModel
             ConfigData = JsonHelper.ReadJson<Config>(ConfigPath, true);
             CacheData = JsonHelper.ReadJson<Cache>(CachePath, true);
         }
+        /// <summary>
+        /// xaml的load 事件调用
+        /// </summary>
+        /// <param name="sender"></param>
+        private void OpenCache(object sender)
+        {
+            if (IsRunning)
+            {
+                return;
+            }
+            var cacheType = CacheData.GetType();
+            CacheDataView cacheDataView = new CacheDataView();
+            cacheDataView.Data = new CacheDataViewData()
+            {
+                Cache = JsonHelper.ReadJson(CachePath, cacheType) as CacheBase,
+                Path = CachePath,
+                CanSave = false
+            };
+            cacheDataView.ShowDialog();
+        }
+        /// <summary>
+        /// xaml的load 事件调用
+        /// </summary>
+        /// <param name="sender"></param>
+        private void EditCache(object sender)
+        {
+            if (IsRunning)
+            {
+                return;
+            }
+            var cacheType = CacheData.GetType();
+            CacheDataView cacheDataView = new CacheDataView();
+            cacheDataView.Data = new CacheDataViewData()
+            {
+                Cache = JsonHelper.ReadJson(CachePath, cacheType) as CacheBase,
+                Path = CachePath,
+                CanSave = true,
+                SaveCallback = () => { CacheData = JsonHelper.ReadJson<Cache>(CachePath, true); }
+            };
+            cacheDataView.ShowDialog();
+        }
         private void FirstLoad(object sender)
         {
             if (ConfigData == null)
                 return;
-            if (!(sender is Grid grid)) return;
-            var cacheType = CacheData.GetType();
-            var contextMenu = new ContextMenu();
-            this.PropertyChanged += (pcs, pce) =>
-            {
-                if (pce.PropertyName == nameof(IsRunning))
-                {
-                    contextMenu.IsEnabled = !IsRunning;
-                }
-            };
-            var menuItem1 = new MenuItem { Header = "打开缓存数据" };
-            var menuItem2 = new MenuItem { Header = "编辑缓存数据" };
 
-            menuItem1.Click += (ms, me) =>
-            {
-                CacheDataView cacheDataView = new CacheDataView();
-                cacheDataView.Data = new CacheDataViewData()
-                {
-                    Cache = JsonHelper.ReadJson(CachePath, cacheType) as CacheBase,
-                    Path = CachePath,
-                    CanSave = false
-                };
-                cacheDataView.ShowDialog();
 
-            };
-            menuItem2.Click += (ms, me) =>
-            {
-                CacheDataView cacheDataView = new CacheDataView();
-                cacheDataView.Data = new CacheDataViewData()
-                {
-                    Cache = JsonHelper.ReadJson(CachePath, cacheType) as CacheBase,
-                    Path = CachePath,
-                    CanSave = true
-                };
-                cacheDataView.ShowDialog();
-            };
-            contextMenu.Items.Add(menuItem1);
-            contextMenu.Items.Add(menuItem2);
-            grid.ContextMenu = contextMenu;
         }
         protected void BtnStart(object sender)
         {

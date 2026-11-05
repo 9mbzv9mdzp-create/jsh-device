@@ -26,7 +26,7 @@ using System.Reflection;
 using DataBase.DAL;
 using Utility.Event;
 using DataBase.Entity;
-using Utility.Extensions; 
+using Utility.Extensions;
 
 namespace JSH.Device
 {
@@ -88,12 +88,12 @@ namespace JSH.Device
             MenuShow();
             snackbarService.SetSnackbarPresenter(SnackbarPresenter);
             navigationService.SetNavigationControl(Nv);
-            //var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1").FirstOrDefault();
-            var first = Config.MenuList.Split(',')[1];
+            var first = Nv.MenuItems.OfType<NavigationViewItem>().Where(a => a.TargetPageTag != "1" && a.Visibility == Visibility.Visible).FirstOrDefault();
+            //var first = Config.MenuList.Split(',')[1];
             if (first != null)
             {
-                //GlobalPara.CachePageTag = first.TargetPageTag;
-                GlobalPara.CachePageTag = first;
+                GlobalPara.CachePageTag = first.TargetPageTag;
+                //GlobalPara.CachePageTag = first;
             }
             navigationService1 = navigationService;
             snackbarService1 = snackbarService;
@@ -144,7 +144,7 @@ namespace JSH.Device
             Closing += (s, e) =>
             {
                 var home = App.Resolve<HomeView>();
-                if(home == null)
+                if (home == null)
                 {
                     return;
                 }
@@ -152,19 +152,19 @@ namespace JSH.Device
                 {
                     return;
                 }
-                if(Nv.SelectedItem.TargetPageType == typeof(HomeView)
+                if (Nv.SelectedItem.TargetPageType == typeof(HomeView)
                 || MessageBox.Show(
                     "请登录后关闭，点击确认跳转到登录页面！"
                     , "确认"
                     , System.Windows.MessageBoxButton.OKCancel
-                    , MessageBoxImage.Warning)== System.Windows.MessageBoxResult.OK)
+                    , MessageBoxImage.Warning) == System.Windows.MessageBoxResult.OK)
                 {
-                    GlobalPara.ShowSnackbar("提示", $"登录后关闭程序！", true); 
+                    GlobalPara.ShowSnackbar("提示", $"登录后关闭程序！", true);
                     home.IsLoginClose = true;
                     Nv.Navigate(typeof(HomeView));
-                }  
+                }
                 e.Cancel = true;
-            }; 
+            };
             instance = this;
         }
 
@@ -296,13 +296,13 @@ namespace JSH.Device
             {
                 ShowSnackbarEvent("提示", "无登录查看", false);
                 noLogin = false;
-                CachePageTag = sender.SelectedItem.TargetPageTag; 
+                CachePageTag = sender.SelectedItem.TargetPageTag;
             }
-            else if (!IsLogin && sender.SelectedItem.TargetPageTag != "1"  )
+            else if (!IsLogin && sender.SelectedItem.TargetPageTag != "1")
             {
-                CachePageTag = sender.SelectedItem.TargetPageTag; 
+                CachePageTag = sender.SelectedItem.TargetPageTag;
                 ShowSnackbarEvent("提示", "请先登录", false);
-                Nv.Navigate("1"); 
+                Nv.Navigate("1");
             }
             Nv.SetCurrentValue(NavigationView.IsPaneOpenProperty, false);
         }
