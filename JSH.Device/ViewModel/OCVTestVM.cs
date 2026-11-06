@@ -162,7 +162,39 @@ namespace JSH.Device.ViewModel
 
         protected override DeviceData SelectData()
         {
-            throw new NotImplementedException();
+            var data = new DeviceData { DeviceId = ConfigData.DeviceId };
+            data.DtFunc = (s1, s2, s3, s4) =>
+            {
+                return DA?.GetDTAutoOcvTestH(s1, s2, s3, s4);
+
+            };
+            data.DtFunc2 = (s1, s2) =>
+            {
+                return DA?.GetDTAutoOcvMasterH(s1, s2);
+
+            };
+            data.DtFunc3 = (s1, s2, s3, s4) =>
+            {
+                return DA?.GetDTAlarmH(s1, s2, s3, s4);
+
+            };
+            data.DtFunc4 = (s1, s2) =>
+            {
+                return DA?.GetDTAutoOcvClearH(s1, s2);
+
+            };
+            data.DtFunc5 = (s1, s2) =>
+            {
+                return DA?.GetDTAutoOcvTestMSAH(s1, s2);
+
+            };
+            data.Dt = GlobalPara.BaseDA.GetDTAutoOcvTestH("", "", "", "");
+            data.Dt2 = GlobalPara.BaseDA.GetDTAutoOcvMasterH("", "");
+            data.Dt3 = GlobalPara.BaseDA.GetDTAlarmH(ConfigData.DeviceId, "", "", "");
+            data.Dt4 = GlobalPara.BaseDA.GetDTAutoOcvClearH("", "");
+            data.Dt5 = GlobalPara.BaseDA.GetDTAutoOcvTestMSAH("", "");
+            return data;
+
         }
         public override void RunTask()
         {
