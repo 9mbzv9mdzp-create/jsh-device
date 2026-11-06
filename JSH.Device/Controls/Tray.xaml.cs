@@ -169,6 +169,26 @@ namespace JSH.Device.Controls
         {
 
         }
+
+        // 可绑定依赖属性
+        public int TrayScanStatus
+        {
+            get => (int)GetValue(TrayScanStatusProperty);
+            set => SetValue(TrayScanStatusProperty, value);
+        }
+
+        public static readonly DependencyProperty TrayScanStatusProperty =
+            DependencyProperty.Register(
+                "TrayScanStatus",
+                typeof(int),
+                typeof(Tray),
+                new PropertyMetadata(0, OnTrayScanStatusChanged));
+
+        // 可选：属性变更回调
+        private static void OnTrayScanStatusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+
+        }
         #endregion
         private Dictionary<int, Border> dicCell = new Dictionary<int, Border>();
 
@@ -191,7 +211,17 @@ namespace JSH.Device.Controls
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            OnRescanClick?.Invoke(sender, e);
+            if (OnRescanClick == null)
+            {
+                if (TrayScanStatus > 0)
+                {
+                    TrayScanStatus = 0;
+                }
+            }
+            else
+            {
+                OnRescanClick?.Invoke(sender, e);
+            }
         }
 
         private void Flyout_Opened(Wpf.Ui.Controls.Flyout sender, RoutedEventArgs args)

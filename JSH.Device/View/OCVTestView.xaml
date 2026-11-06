@@ -165,7 +165,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"  VerticalAlignment="Center"    Margin="3">
                         <TextBlock Grid.Column="0" Foreground="White"  VerticalAlignment="Center"    Margin="3" FontSize="{StaticResource HeadFontSize}" Text="{Binding [托盘条码:],Source={x:Static local2:GlobalPara.LanguageManager}}"></TextBlock>
                         <TextBox x:Name="TbTrayCode" Grid.Column="1" Text="{Binding CacheData.TrayCode}" Cursor="IBeam" Width="200"></TextBox>
-                        <Button x:Name="BtnRescan"   Grid.Column="2" HorizontalAlignment="Right" Content="{Binding [重扫],Source={x:Static local2:GlobalPara.LanguageManager}}"  Margin="5 0 0 0"  pt:RoleHelper.RoleCode="重扫"  ></Button>
+                        <Button x:Name="BtnRescan"   Grid.Column="2" HorizontalAlignment="Right" Content="{Binding [重扫],Source={x:Static local2:GlobalPara.LanguageManager}}"  Margin="5 0 0 0"  pt:RoleHelper.RoleCode="重扫"  Command="{Binding RescanCommand}"></Button>
                         <ui:ToggleSwitch Name="ToggleShowWay"    HorizontalAlignment="Right" OffContent="{Binding [列表显示],Source={x:Static local2:GlobalPara.LanguageManager}}" OnContent="{Binding [图形显示],Source={x:Static local2:GlobalPara.LanguageManager}}" IsChecked="True" ></ui:ToggleSwitch>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"  VerticalAlignment="Center">
@@ -462,7 +462,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 </Grid.RowDefinitions>
 
                 <Grid HorizontalAlignment="Center"  VerticalAlignment="Center" Margin="5">
-                    <Image Source="/Resources/Component/21.png"  Stretch="Fill" />
+                    <Image Source="/Resources/Component/21.png"  Stretch="Fill" Margin="10,0,-10,0" />
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"  VerticalAlignment="Center"    Margin="3">
                         <ui:ToggleSwitch Name="ClearToggleShowWay"  HorizontalAlignment="Right" OffContent="列表显示" OnContent="图形显示" IsChecked="True" ></ui:ToggleSwitch>

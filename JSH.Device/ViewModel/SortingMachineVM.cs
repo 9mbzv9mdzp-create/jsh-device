@@ -54,14 +54,29 @@ namespace JSH.Device.ViewModel
         /// 托盘扫码枪3
         /// </summary>
         Scanner commTrayScan3;
+        int trayScanStatus3;
+        /// <summary>
+        /// 扫码流程步
+        /// </summary>
+        public int TrayScanStatus3 { get { return trayScanStatus3; } set { SetProperty(ref trayScanStatus3, value); } }
         /// <summary>
         /// 托盘扫码枪2
         /// </summary>
         Scanner commTrayScan2;
+        int trayScanStatus2;
+        /// <summary>
+        /// 扫码流程步
+        /// </summary>
+        public int TrayScanStatus2 { get { return trayScanStatus2; } set { SetProperty(ref trayScanStatus2, value); } }
         /// <summary>
         /// 托盘扫码枪1
         /// </summary>
         Scanner commTrayScan1;
+        int trayScanStatus1;
+        /// <summary>
+        /// 扫码流程步
+        /// </summary>
+        public int TrayScanStatus1 { get { return trayScanStatus1; } set { SetProperty(ref trayScanStatus1, value); } }
         #endregion
 
         protected override void Run()
@@ -191,16 +206,18 @@ namespace JSH.Device.ViewModel
                 PLCtoPC.SetSignalStatus(46, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
+                    int tmp = TrayScanStatus1;
                     //拘束拆盘
-                    TrayScan(1, ref commTrayScan1, CacheData.Tray1BatteryCodes);
-                    if (commTrayScan1.Status == 1)
+                    TrayScan(1, ref commTrayScan1, CacheData.Tray1BatteryCodes,ref tmp);
+                    TrayScanStatus1 = tmp;
+                    if (TrayScanStatus1 == 1)
                     {
                         e.IsFinished = false;
                     }
                 }
                 else
                 {
-                    commTrayScan1.Status = 0;
+                    TrayScanStatus1 = 0;
                 }
 
             });
@@ -210,16 +227,18 @@ namespace JSH.Device.ViewModel
                 PLCtoPC.SetSignalStatus(47, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
+                    int tmp = TrayScanStatus2;
                     //复测组盘
-                    TrayScan(2, ref commTrayScan2, CacheData.Tray2BatteryCodes);
-                    if (commTrayScan2.Status == 1)
+                    TrayScan(2, ref commTrayScan2, CacheData.Tray2BatteryCodes,ref tmp);
+                    TrayScanStatus2 = tmp;
+                    if (TrayScanStatus2 == 1)
                     {
                         e.IsFinished = false;
                     }
                 }
                 else
                 {
-                    commTrayScan2.Status = 0;
+                    TrayScanStatus2 = 0;
                 }
 
             });
@@ -228,16 +247,18 @@ namespace JSH.Device.ViewModel
                 PLCtoPC.SetSignalStatus(48, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
+                    int tmp = TrayScanStatus3;
                     //注塑组盘
-                    TrayScan(3, ref commTrayScan3, CacheData.Tray3BatteryCodes);
-                    if (commTrayScan3.Status == 1)
+                    TrayScan(3, ref commTrayScan3, CacheData.Tray3BatteryCodes,ref tmp);
+                    TrayScanStatus3 = tmp;
+                    if (TrayScanStatus3 == 1)
                     {
                         e.IsFinished = false;
                     }
                 }
                 else
                 {
-                    commTrayScan3.Status = 0;
+                    TrayScanStatus3 = 0;
                 }
 
             });
@@ -1065,7 +1086,7 @@ namespace JSH.Device.ViewModel
         /// 6=MES托盘校验失败
         /// 10=异常排出
         /// </summary>
-        private void TrayScan(int trayNo, ref Scanner commScan, ObservableCollection<wcs_capacitystacking_test> datas)
+        private void TrayScan(int trayNo, ref Scanner commScan, ObservableCollection<wcs_capacitystacking_test> datas,ref int TrayScanStatus)
         {
             #region 参数初始化
             string name;
@@ -1130,19 +1151,19 @@ namespace JSH.Device.ViewModel
             }
             #endregion
 
-            if (commScan.Status == 0)//只开始扫码
+            if (TrayScanStatus == 0)//只开始扫码
             {
                 if (ConfigData.OfflineMode)
                 {
 
-                    commScan.Status = 2;
+                    TrayScanStatus = 2;
                 }
                 else
                 {
                     if (commScan.Connection(out string msg))
                     {
                         commScan.Init();
-                        commScan.Status = 1;
+                        TrayScanStatus = 1;
                         ShowMsg($"{name}扫码枪开始扫码");
                         commScan.Run();
                     }
@@ -1151,7 +1172,7 @@ namespace JSH.Device.ViewModel
                 }
             }
 
-            if (commScan.Status == 1)//只输出托盘条码
+            if (TrayScanStatus == 1)//只输出托盘条码
             {
                 if (commScan.ReadEnd)
                 {
@@ -1173,7 +1194,7 @@ namespace JSH.Device.ViewModel
                     {
                         ShowMsg($"{name}获取托盘条码成功[{code}]");
                         trayCode = code;
-                        commScan.Status = 2;
+                        TrayScanStatus = 2;
                     }
                 }
                 else
@@ -1183,7 +1204,7 @@ namespace JSH.Device.ViewModel
             }
 
 
-            if (commScan.Status == 2)//托盘数据写入数据库
+            if (TrayScanStatus == 2)//托盘数据写入数据库
             {
                 switch (trayNo)
                 {
@@ -1228,18 +1249,18 @@ namespace JSH.Device.ViewModel
                             {
                                 GlobalPara.BaseDA.UpdateCapaStackTest(item);
                             }
-                            commScan.Status = 3;
+                            TrayScanStatus = 3;
                         }
                         else
                         {
                             ShowMsg($"{name}托盘{trayCode}MES校验失败!!!");
-                            commScan.Status = 6;
+                            TrayScanStatus = 6;
                         }
                     }
                     else
                     {
                         GlobalPara.BaseDA.ClearCapaSTackTest(trayNo, ConfigData.ChannelCount);
-                        commScan.Status = 3;
+                        TrayScanStatus = 3;
                     }
 
                 }
@@ -1326,12 +1347,12 @@ namespace JSH.Device.ViewModel
                                     ShowError($"{name}[{trayCode}]拆盘机整盘MES解绑成功！！！");
                                     datas =new ObservableCollection<wcs_capacitystacking_test>( GlobalPara.BaseDA.GetCapaStackingTest(trayNo, ConfigData.ChannelCount));
                                     UIDataDisplay(1, datas);
-                                    commScan.Status = 4;
+                                    TrayScanStatus = 4;
                                 }
                                 else
                                 {
                                     ShowError($"{name}[{trayCode}]拆盘机整盘MES解绑失败！！！原因:{sMrg}");
-                                    commScan.Status = 10;
+                                    TrayScanStatus = 10;
                                 }
 
                                 #region
@@ -1369,7 +1390,7 @@ namespace JSH.Device.ViewModel
                                 //    // 🔴 存在至少一个失败电芯（结果为"0"）-> 判定失败
                                 //    var failedChannels = datas.Where(x => x.Result == "0").Select(x => $"通道{x.ChannelNo}");
                                 //    ShowMsg($"托盘{trayCode} 存在失败电芯，失败通道: {string.Join(", ", failedChannels)}");
-                                //    commScan.Status = 10;
+                                //    TrayScanStatus = 10;
                                 //}
                                 //else if (hasAbnormal)
                                 //{
@@ -1377,13 +1398,13 @@ namespace JSH.Device.ViewModel
                                 //    var abnormalChannels = datas.Where(x => x.Result != "0" && x.Result != "1")
                                 //                                .Select(x => $"通道{x.ChannelNo}(值:{x.Result})");
                                 //    ShowMsg($"托盘{trayCode} 结果存在异常值: {string.Join(", ", abnormalChannels)}");
-                                //    commScan.Status = 10;
+                                //    TrayScanStatus = 10;
                                 //}
                                 //else
                                 //{
                                 //    // 理论上不会到这里，但作为保险分支
                                 //    ShowMsg($"托盘{trayCode} 结果状态未知，请检查数据");
-                                //    commScan.Status = 10;
+                                //    TrayScanStatus = 10;
                                 //}
 
                                 #endregion
@@ -1391,13 +1412,13 @@ namespace JSH.Device.ViewModel
                             else
                             {
                                 ShowMsg($"托盘{trayCode} getCurrentProcessLotResult存在异常工序: {string.Join("-", soperation)}");
-                                commScan.Status = 10;
+                                TrayScanStatus = 10;
                             }
                         }
                         else
                         {
                             //ShowMsg($"托盘{trayCode} getCurrentProcessLotResult获取工序接口失败，返回: {msg}");
-                            commScan.Status = 10;
+                            TrayScanStatus = 10;
                         }
                     }
                     else
@@ -1451,22 +1472,22 @@ namespace JSH.Device.ViewModel
                         ShowMsg($"{name}[{trayCode}]拆盘机生成本地电芯数据！");
                         datas =new ObservableCollection<wcs_capacitystacking_test>( GlobalPara.BaseDA.GetCapaStackingTest(trayNo, ConfigData.ChannelCount));
                         UIDataDisplay(1, datas);
-                        commScan.Status = 4;
+                        TrayScanStatus = 4;
                     }
 
                 }
             }
 
-            if (commScan.Status == 3)//只显示数据
+            if (TrayScanStatus == 3)//只显示数据
             {
                 ShowMsg($"{name}[{trayCode}]拆盘机{name}状态清零！");
                 datas =new ObservableCollection<wcs_capacitystacking_test>( GlobalPara.BaseDA.GetCapaStackingTest(trayNo, ConfigData.ChannelCount));
                 UIDataDisplay(trayNo, datas);
-                commScan.Status = 4;
+                TrayScanStatus = 4;
 
             }
 
-            if (commScan.Status == 4)
+            if (TrayScanStatus == 4)
             {
                 datas =new ObservableCollection<wcs_capacitystacking_test>( GlobalPara.BaseDA.GetCapaStackingTest(trayNo, ConfigData.ChannelCount));
                 short[] plcValues = datas.Select(x =>
@@ -1488,7 +1509,7 @@ namespace JSH.Device.ViewModel
                 else
                     ShowError($"{name}扫码结束，发送PLC指令失败");
             }
-            if (commScan.Status == 5)
+            if (TrayScanStatus == 5)
             {
 
                 if (PLCWrite(new WriteFormat { Address = scanEndBlock, Value = (short)2 }))
@@ -1496,7 +1517,7 @@ namespace JSH.Device.ViewModel
                 else
                     ShowError($"{name}扫码NG，发送PLC指令失败");
             }
-            if (commScan.Status == 6)
+            if (TrayScanStatus == 6)
             {
 
                 if (PLCWrite(new WriteFormat { Address = scanEndBlock, Value = (short)2 }))
@@ -1504,7 +1525,7 @@ namespace JSH.Device.ViewModel
                 else
                     ShowError($"{name}扫码校验失败，发送PLC指令失败");
             }
-            if (commScan.Status == 10)
+            if (TrayScanStatus == 10)
             {
                 if (PLCWrite(new WriteFormat { Address = scanEndBlock, Value = (short)3 }))
                     ShowMsg($"{name}扫码结束，异常排出");

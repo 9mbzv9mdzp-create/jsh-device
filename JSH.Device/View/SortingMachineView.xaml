@@ -129,7 +129,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                                 <!-- 背景图：加上 Margin="5" 与右侧保持一致 -->
                                 <Image Width="auto" Height="270" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" Margin="5" />
                                 <!-- 前景托盘：Width="Auto"，不加 Margin，让 Grid 拉伸它 -->
-                                <myc:Tray DeviceList="{Binding CacheData.Tray2BatteryCodes}" TrayCode="{Binding CacheData.TrayBatteryCode2}" x:Name="TrayBreak2" Width="Auto" Height="270" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="复测拘束盘2" IsClear="False" />
+                                <myc:Tray DeviceList="{Binding CacheData.Tray2BatteryCodes}" TrayScanStatus="{Binding TrayScanStatus2}"  TrayCode="{Binding CacheData.TrayBatteryCode2}" x:Name="TrayBreak2" Width="Auto" Height="270" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="复测拘束盘2" IsClear="False" />
                             </Grid>
                         </Grid>
 
@@ -142,9 +142,9 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
 
                             </Grid.RowDefinitions>
                             <Image Height="270" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" Margin="5" />
-                            <myc:Tray x:Name="TrayBreak3"  Width="Auto" DeviceList="{Binding CacheData.Tray3BatteryCodes}" TrayCode="{Binding CacheData.TrayBatteryCode3}" Height="270" Grid.Row="0" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="注塑组盘3"  IsClear="False"  ></myc:Tray>
+                            <myc:Tray x:Name="TrayBreak3"  Width="Auto" DeviceList="{Binding CacheData.Tray3BatteryCodes}"  TrayScanStatus="{Binding TrayScanStatus3}" TrayCode="{Binding CacheData.TrayBatteryCode3}" Height="270" Grid.Row="0" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="注塑组盘3"  IsClear="False"  ></myc:Tray>
                             <Image Height="270" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill"  Margin="5" />
-                            <myc:Tray x:Name="TrayBreak1" DeviceList="{Binding CacheData.Tray1BatteryCodes}" TrayCode="{Binding CacheData.TrayBatteryCode1}"  Width="Auto" Height="270"  Grid.Row="1" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="拘束拆盘1" IsClear="False"  ></myc:Tray>
+                            <myc:Tray x:Name="TrayBreak1" DeviceList="{Binding CacheData.Tray1BatteryCodes}"  TrayScanStatus="{Binding TrayScanStatus1}" TrayCode="{Binding CacheData.TrayBatteryCode1}"  Width="Auto" Height="270"  Grid.Row="1" ColCount="{Binding ConfigData.ChannelRowCount}" TrayTitle="拘束拆盘1" IsClear="False"  ></myc:Tray>
 
                         </Grid>
                     </Grid>

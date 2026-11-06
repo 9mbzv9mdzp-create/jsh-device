@@ -1,6 +1,6 @@
 ﻿using JSH.Device.Controls;
- 
- 
+
+
 
 namespace JSH.Device.View
 {
@@ -15,6 +15,5 @@ namespace JSH.Device.View
             InitializeComponent();
 
         }
-
     }
 }

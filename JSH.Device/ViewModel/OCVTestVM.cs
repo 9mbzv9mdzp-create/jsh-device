@@ -53,9 +53,14 @@ namespace JSH.Device.ViewModel
         {
             Initialzation();
             BtnHandlePLCCommand = new RelayCommand(BtnHandlePLC_Click);
+            RescanCommand = new RelayCommand((s) =>
+            {
+                TrayScanStatus = 0;
+            });
         }
         #region 字段
         public ICommand BtnHandlePLCCommand { get; set; }
+        public ICommand RescanCommand { get; set; }
         public static CMES mes;
         /// <summary>
         /// PLC
@@ -89,6 +94,11 @@ namespace JSH.Device.ViewModel
         /// 托盘扫码枪
         /// </summary>
         Scanner commTrayScan;
+        int trayScanStatus;
+        /// <summary>
+        /// 扫码流程步
+        /// </summary>
+        public int TrayScanStatus { get { return trayScanStatus; } set { SetProperty(ref trayScanStatus, value); } }
         /// <summary>
         /// 切换板1
         /// </summary>
@@ -216,17 +226,14 @@ namespace JSH.Device.ViewModel
                 {
                     TrayScan();
 
-                    if (commTrayScan?.Status == 1)
+                    if (TrayScanStatus == 1)
                     {
                         e.IsFinished = false;
                     }
                 }
                 else
                 {
-                    if (commTrayScan != null)
-                    {
-                        commTrayScan.Status = 0;
-                    }
+                    TrayScanStatus = 0;
                 }
             }, DbNumber: 902);
             MOAddListener(0, (s, e) =>
@@ -1213,24 +1220,24 @@ namespace JSH.Device.ViewModel
         /// </summary>
         public void TrayScan()
         {
-            if (commTrayScan.Status == 0)
+            if (TrayScanStatus == 0)
             {
                 if (!ConfigData.TraycodeReaderConfig.Enanble)
                 {
                     CacheData.TrayCode = "ClearCode";
                     if (ConfigData.EnableMSA)
                     {
-                        commTrayScan.Status = 10;
+                        TrayScanStatus = 10;
 
                     }
-                    else { commTrayScan.Status = 2; }
+                    else { TrayScanStatus = 2; }
                 }
                 else
                 {
                     if (commTrayScan.Connection(out string msg))
                     {
                         commTrayScan.Init();
-                        commTrayScan.Status = 1;
+                        TrayScanStatus = 1;
                         ShowMsg($"托盘扫码枪开始扫码");
                         commTrayScan.Run();
                     }
@@ -1238,7 +1245,7 @@ namespace JSH.Device.ViewModel
                         ShowMsg(msg);
                 }
             }
-            if (commTrayScan.Status == 1)
+            if (TrayScanStatus == 1)
             {
                 if (commTrayScan.ReadEnd)
                 {
@@ -1248,16 +1255,16 @@ namespace JSH.Device.ViewModel
                         ShowMsg($"获取托盘条码成功[{code}]");
                         CacheData.TrayCode = code;
 
-                        commTrayScan.Status = 2;
+                        TrayScanStatus = 2;
                     }
                     else
                     {
                         ShowError($"获取托盘条码失败[{code}]");
-                        commTrayScan.Status = 5;
+                        TrayScanStatus = 5;
                     }
                 }
             }
-            if (commTrayScan.Status == 2)
+            if (TrayScanStatus == 2)
             {
                 if (CacheData.TrayCode == ConfigData.MasterTrayCode)
                 {
@@ -1279,7 +1286,7 @@ namespace JSH.Device.ViewModel
                             TestValue = 0
                         });
                     }
-                    commTrayScan.Status = 4;
+                    TrayScanStatus = 4;
                     CacheData.FmsProcessCode = "Tooling";
                     ShowMsg("扫码获取盘类型为校准盘");
                 }
@@ -1301,7 +1308,7 @@ namespace JSH.Device.ViewModel
 
                         });
                     }
-                    commTrayScan.Status = 4;
+                    TrayScanStatus = 4;
                     CacheData.FmsProcessCode = "Tooling";
                     ShowMsg("扫码获取盘类型为清零盘");
                 }
@@ -1326,7 +1333,7 @@ namespace JSH.Device.ViewModel
                     CacheData.TrayType = 1;
                     SetPage(CacheData.TrayType);
                     OneTest = true;
-                    commTrayScan.Status = 3;
+                    TrayScanStatus = 3;
                     TestChannel = -1;
                     sigelChannelNGCountR = 0; sigelChannelNGCountV = 0; sigelChannelNGCountPV = 0; sigelChannelNGCountNV = 0;
                     for (int i = 0; i < ConfigData.ChannelCount; i++)
@@ -1349,7 +1356,7 @@ namespace JSH.Device.ViewModel
                     ShowMsg("扫码获取盘类型为正常盘");
                 }
             }
-            if (commTrayScan.Status == 3)
+            if (TrayScanStatus == 3)
             {
                 if (ConfigData.EnableFMS)
                 {
@@ -1373,10 +1380,10 @@ namespace JSH.Device.ViewModel
                                 else
                                 {
                                     ShowError($"获取托盘OCV1信息FMS接口失败");
-                                    commTrayScan.Status = 6;
+                                    TrayScanStatus = 6;
                                 }
                             }
-                            if (commTrayScan.Status == 3)
+                            if (TrayScanStatus == 3)
                             {
                                 for (int i = 0; i < cells.batteryStatus.Count; i++)
                                 {
@@ -1395,7 +1402,7 @@ namespace JSH.Device.ViewModel
                                     });
                                 }
                                 CacheData.OCVData = GlobalPara.BaseDA.AddOCVBattCodes(CacheData.OCVData);
-                                commTrayScan.Status = 10;
+                                TrayScanStatus = 10;
                                 ShowMsg($"托盘[{CacheData.TrayCode}]调度获取电芯列表成功");
 
                             }
@@ -1404,7 +1411,7 @@ namespace JSH.Device.ViewModel
                     else
                     {
                         ShowError($"获取托盘信息FMS接口失败");
-                        commTrayScan.Status = 6;
+                        TrayScanStatus = 6;
                     }
 
                 }
@@ -1430,10 +1437,10 @@ namespace JSH.Device.ViewModel
                         CellTMinMax = data.CellTMinMaxOCV
                     };
                     CacheData.OCVData = GlobalPara.BaseDA.AddOCVBattCodes(CacheData.OCVData);
-                    commTrayScan.Status = 10;
+                    TrayScanStatus = 10;
                 }
             }
-            if (commTrayScan.Status == 4)
+            if (TrayScanStatus == 4)
             {
                 switch (CacheData.TrayType)
                 {
@@ -1451,7 +1458,7 @@ namespace JSH.Device.ViewModel
                         break;
                 }
             }
-            if (commTrayScan.Status == 5)
+            if (TrayScanStatus == 5)
             {
                 if (commPLC.Write(new WriteFormat() { Address = "801", Value = 2 }).IsSuccess)
                     ShowMsg($"托盘扫码失败，写入PLC成功");
@@ -1459,14 +1466,14 @@ namespace JSH.Device.ViewModel
                     ShowError($"托盘扫码失败，写入PLC失败");
 
             }
-            if (commTrayScan.Status == 6)
+            if (TrayScanStatus == 6)
             {
                 if (commPLC.Write(new WriteFormat() { Address = "801", Value = 2 }).IsSuccess)
                     ShowMsg($"托盘扫码成功，MES校验失败，停机报警写入PLC成功");
                 else
                     ShowError($"托盘扫码成功，MES校验失败，停机报警写入PLC失败");
             }
-            if (commTrayScan.Status == 10)
+            if (TrayScanStatus == 10)
             {
                 if (commPLC.Write(new WriteFormat() { Address = "801", Value = 1 }).IsSuccess)
                     ShowMsg($"托盘扫码成功，写入PLC成功");
