@@ -10,6 +10,7 @@ using DataBase.DAL;
 using DataBase.Entity;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Helper;
 using JSH.Device.Caches;
@@ -102,14 +103,14 @@ namespace JSH.Device.ViewModel
         /// </summary>
         private int TestChannel;
         string TestMode { get; set; }
-        /// <summary>
-        /// 手动补偿值
-        /// </summary>
-        private List<float> Offsets;
-        public Visibility GirdContentVisibility { get; set; }
-        public Visibility GirdMasterContentVisibility { get; set; }
-        public Visibility GirdClearContentVisibility { get; set; }
-        
+
+        Visibility girdContentVisibility;
+        public Visibility GirdContentVisibility { get => girdContentVisibility; set => SetProperty(ref girdContentVisibility, value); }
+        Visibility girdMasterContentVisibility;
+        public Visibility GirdMasterContentVisibility { get => girdMasterContentVisibility; set => SetProperty(ref girdMasterContentVisibility, value); }
+        Visibility girdClearContentVisibility;
+        public Visibility GirdClearContentVisibility { get => girdClearContentVisibility; set => SetProperty(ref girdClearContentVisibility, value); }
+
         public bool NeedClear = false;
         /// <summary>
         /// 单盘电压NG次数
@@ -251,7 +252,7 @@ namespace JSH.Device.ViewModel
             }
             if (ConfigData.CellTemperatureConfig.Enanble)
             {
-                 ConnectAsync(ConfigData.CellTemperatureConfig).Wait();
+                ConnectAsync(ConfigData.CellTemperatureConfig).Wait();
             }
             if (ConfigData.SwitchboardCOM.Enanble)
                 if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, ConfigData.SwitchboardCOM)) return false;
@@ -293,7 +294,7 @@ namespace JSH.Device.ViewModel
             SystemToPC.SetSignalStatus(9, 1);
 
             SetPage(CacheData.TrayType);
-            GetOffsets();
+
             ShowMsg("自检成功！");
             return true;
         }
@@ -362,17 +363,7 @@ namespace JSH.Device.ViewModel
             }
 
         }
-        /// <summary>
-        /// 获取手动补偿值
-        /// </summary>
-        private void GetOffsets()
-        {
-            Offsets = typeof(OCVTestConfig).GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.Name.StartsWith("Offset") && p.PropertyType == typeof(float))
-            .Where(p => int.Parse(p.Name.Substring(6)) <= ConfigData.ChannelCount)
-            .OrderBy(p => int.Parse(p.Name.Substring(6)))
-            .Select(f => (float)f.GetValue(ConfigData)).ToList();
-        }
+
         /// <summary>
         /// 设备连接
         /// </summary>
@@ -555,6 +546,18 @@ namespace JSH.Device.ViewModel
                 EnvCellTMinMax = data?.EnvCellTMinMaxOCV,
                 CellTMinMax = data?.CellTMinMaxOCV
             };
+            if (ConfigData.Offsets == null)
+            {
+                ConfigData.Offsets = new List<OffseModel>();
+            }
+            if (ConfigData.Offsets.Count() < ConfigData.ChannelCount)
+            {
+                for (int i = ConfigData.Offsets.Count(); i < ConfigData.ChannelCount; i++)
+                {
+                    ConfigData.Offsets.Add(new OffseModel { ChannelNo = i + 1 });
+                }
+                JsonHelper.WriteJson(ConfigData, ConfigPath);
+            }
             WriteCache();
         }
 
@@ -818,7 +821,7 @@ namespace JSH.Device.ViewModel
             }
             byte[] dataToSend1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x01, 0x03, 0x00, 0x00, 0x00, 0x64 };
 
-          
+
             await SendAndReadAsync(dataToSend1, 1);
             GetTemperatures(buffer, 1);
         }
@@ -861,7 +864,7 @@ namespace JSH.Device.ViewModel
         private void GetTemperatures(byte[] data, int type)
         {
             data = data.Skip(9).ToArray();
-            CacheData.EnvTemperature = (float)((ushort)((data[0] << 8) | data[1])/10.0);
+            CacheData.EnvTemperature = (float)((ushort)((data[0] << 8) | data[1]) / 10.0);
         }
 
         #region 保存Excel文件
@@ -1082,7 +1085,7 @@ namespace JSH.Device.ViewModel
 
                             continue;
                         }
-                        if (data.Results[5].ToString() == channel.ToString()) 
+                        if (data.Results[5].ToString() == channel.ToString())
                         {
                             SetSwitchboardCount();
                             //commSwitchboardOne?.Disconnect();
@@ -1514,8 +1517,9 @@ namespace JSH.Device.ViewModel
                                 float r = value[0];
                                 if (ConfigData.EnableOffset && r > 0)
                                 {
-                                    ShowMsg($"启用手动补偿值[{r + Offsets[i]}]=[{r}]+[{Offsets[i]}]");
-                                    r += Offsets[i];
+                                    var off = ConfigData.Offsets.FirstOrDefault(s => s.ChannelNo == i + 1)?.Offset ?? (float)0;
+                                    ShowMsg($"启用手动补偿值[{r + off}]=[{r}]+[{off}]");
+                                    r += off;
                                 }
                                 test.Resistance = r;
                                 if (r == 0)
@@ -1953,8 +1957,9 @@ namespace JSH.Device.ViewModel
                             float r = value[2];
                             if (ConfigData.EnableOffset && r > 0)
                             {
-                                ShowMsg($"启用校准补偿值[{r + Offsets[j]}]=[{r}]+[{Offsets[j]}]");
-                                r += Offsets[j];
+                                var off = ConfigData.Offsets.FirstOrDefault(s => s.ChannelNo == j + 1)?.Offset ?? (float)0;
+                                ShowMsg($"启用校准补偿值[{r + off}]=[{r}]+[{off}]");
+                                r += off;
                             }
                             test.Resistance = r;
                             if (!CacheData.cellFloat.IMinMax.IsInRange(r))

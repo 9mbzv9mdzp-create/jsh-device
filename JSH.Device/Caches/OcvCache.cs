@@ -154,6 +154,7 @@ namespace JSH.Device.Caches
         /// 通道累计NG次数
         /// </summary>
         public int[] ChannelNGCount = new int[400];
+
         //电池参数
         public CellFloat cellFloat;
     }

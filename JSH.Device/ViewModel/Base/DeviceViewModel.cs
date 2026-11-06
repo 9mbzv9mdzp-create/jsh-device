@@ -56,7 +56,7 @@ namespace JSH.Device.ViewModel
         private ObservableCollection<SignalItem> pLCtoPC;
         private ObservableCollection<SignalItem> systemToPC;
         private double runDuration;
-        private DateTime recordTime;
+        private DateTime recordTime = DateTime.Now;
         private double goodCount;
         private double badCount;
         private double pPM;
@@ -72,7 +72,7 @@ namespace JSH.Device.ViewModel
         private Cache cacheData;
         public Cache CacheData { get => cacheData; private set => SetProperty(ref cacheData, value); }
 
-        public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); } }
+        public bool IsRunning { get => isRunning; set { isRunning = value; OnPropertyChanged(); if (value) { recordTime = DateTime.Now; } } }
         public ObservableCollection<AlarmData> AlarmStr { get => alarmStr; set => SetProperty(ref alarmStr, value); }
         /// <summary>
         /// PC写入PLC数据点
