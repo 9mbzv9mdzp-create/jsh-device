@@ -1079,7 +1079,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                 <TextBox x:Name="TbChan" Grid.Column="1" Text="{Binding Handlechannel}" Cursor="IBeam" Width="50" ></TextBox>
                 <Button x:Name="BtnSetChan"   Grid.Column="1" FontSize="{StaticResource HeadFontSize}" HorizontalAlignment="Left" Content="{Binding [切换通道],Source={x:Static local2:GlobalPara.LanguageManager}}"  Margin="5 0 0 0" ></Button>
             </StackPanel>-->
-            <!--<Button x:Name="BtnHandlePLC" IsEnabled="{Binding CacheData.IsManual}" Margin="227,0,0,0">
+            <Button x:Name="BtnHandlePLC" Command="{Binding BtnHandlePLCCommand}" IsEnabled="{Binding CacheData.IsManual}" Margin="227,0,0,0">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}" >
                         <Border>
@@ -1096,11 +1096,11 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            --><!-- 鼠标悬停效果 --><!--
+                             <!--鼠标悬停效果--> 
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Poly" Property="Fill" Value="#FF0E8F9E"/>
                             </Trigger>
-                            --><!-- 按钮按下效果 --><!--
+                             <!--按钮按下效果--> 
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Poly" Property="Fill"  Value="#FF81CFD9"/>
                             </Trigger>
@@ -1115,7 +1115,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   Font
                     <TextBlock Text="操作" FontSize="{StaticResource BtnFontSize}" VerticalAlignment="Center"  />
                     <ui:SymbolIcon Symbol="Open24" FontSize="{StaticResource BtnFontSize}"/>
                 </StackPanel>
-            </Button>-->
+            </Button>
 
         </Grid>
     </Grid>

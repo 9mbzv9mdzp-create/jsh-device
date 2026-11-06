@@ -170,6 +170,11 @@ namespace DataBase.DAL
         {
             return Db.Queryable<wcs_screen_config>().ToList();
         }
+        public List<wcs_screen_config> AddScreenConfig(List<wcs_screen_config> list)
+        {
+            Db.Insertable<wcs_screen_config>(list).ExecuteCommand();
+            return Db.Queryable<wcs_screen_config>().ToList();
+        }
         public bool AlarmStart(wcs_alarm_dic alarm)
         {
             return Db.Insertable<wcs_alarm_h>(new wcs_alarm_h()

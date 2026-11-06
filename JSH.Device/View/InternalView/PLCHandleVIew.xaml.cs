@@ -137,6 +137,7 @@ namespace JSH.Device.View.InternalView
                     }
                     if (signal.Config.ControlType == 2)
                     {
+                        SignalItems.Add(signal);
                         switchItems.Add(signal);
                         signal.OnSwitch += (dc) =>
                         {
@@ -185,7 +186,7 @@ namespace JSH.Device.View.InternalView
                             }
                             int.TryParse(item.WriteData, out int value);
                             var result = Data.PLC.Write(new Communication.WriteFormat() { Address = item.Config.SignalDB, Value = value });
-                            ShowMsg($"写入`{item.WriteData}.{value}`->{item.Config.SignalDB}-{result.IsSuccess.GetBoolString()},{result.Message}");
+                            ShowMsg($"写入`{value}`->{item.Config.SignalDB}-{result.IsSuccess.GetBoolString()},{result.Message}");
                         };
                     }
                 }
@@ -285,7 +286,14 @@ namespace JSH.Device.View.InternalView
                     if (Data.PLC == null) continue;
                     var read = Data.PLC.Read(new ReadFormat() { Address = item.Config.SignalDB, TypeCode = at });
                     if (!read.IsSuccess) continue;
-                    item.Status = (bool)read.Result;
+                    if (at == AddressType.Boolean)
+                    {
+                        item.Status = (bool)read.Result;
+                    }
+                    else
+                    {
+                        item.Status = Convert.ToBoolean(read.Result);
+                    }
                 }
 
                 else if (item.Config.ControlType == 2 )

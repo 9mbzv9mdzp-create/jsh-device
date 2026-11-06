@@ -12,8 +12,17 @@ namespace DataBase.Entity
     {
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; } 
+        /// <summary>
+        /// 数据块地址
+        /// </summary>
         public string SignalDB { get; set; }
+        /// <summary>
+        /// 控件名称
+        /// </summary>
         public string ControlName { get; set; }
+        /// <summary>
+        /// 控件功能描述
+        /// </summary>
         public string ControlToolTip { get; set; }
         /// <summary>
         /// 类型1：信号点
@@ -24,7 +33,7 @@ namespace DataBase.Entity
         public int? ControlType { get; set; }
 
         /// <summary>
-        /// short,byte
+        /// 数据类型 short,byte,float,bool
         /// </summary>
         public string DataType { get; set; }
     }

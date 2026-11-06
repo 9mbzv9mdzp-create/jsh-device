@@ -11,6 +11,7 @@ using DataBase.Entity;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Office2010.CustomUI;
 using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Helper;
 using JSH.Device.Caches;
@@ -36,6 +37,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Configuration;
 using System.Windows;
+using System.Windows.Input;
 using Utility;
 using Wpf.Ui.Controls;
 using static JSH.Device.ApiHandle.HandleBase;
@@ -50,9 +52,10 @@ namespace JSH.Device.ViewModel
         public OCVTestVM() : base()
         {
             Initialzation();
+            BtnHandlePLCCommand = new RelayCommand(BtnHandlePLC_Click);
         }
         #region 字段
-
+        public ICommand BtnHandlePLCCommand { get; set; }
         public static CMES mes;
         /// <summary>
         /// PLC
@@ -172,6 +175,7 @@ namespace JSH.Device.ViewModel
             {
                 PLCtoPC.SetSignalStatus(1, Convert.ToInt16(e.NewValue) == 1 ? 1 : 0);
                 plcAuto = Convert.ToInt16(e.NewValue) == 1;
+                CacheData.IsManual = !plcAuto;
             });
             MOAddListener(0, (s, e) =>
             {
@@ -436,7 +440,8 @@ namespace JSH.Device.ViewModel
             SystemToPC.SetAllStatus(0);
             PLCtoPC.SetAllStatus(0);
             PCtoPLC.SetAllStatus(0);
-
+            CacheData.IsManual = false;
+            WriteCache();
             cahceMsg.Clear();
             ShowError("停止运行！");
             return true;
@@ -2216,6 +2221,161 @@ namespace JSH.Device.ViewModel
                 else
                     ShowError($"总测试结束，允许出盘写入PLC失败");
             }
+        }
+
+
+        public void BtnHandlePLC_Click(object sender)
+        {
+            var data = GlobalPara.BaseDA.GetScreenConfig();
+            if (!data.Any())
+            {
+                GlobalPara.BaseDA.AddScreenConfig(new List<wcs_screen_config> {
+                 new wcs_screen_config{
+                  ControlName="设备自动状态",
+                   ControlType=1,
+                    DataType="short",
+                     SignalDB="900"
+                 },
+                 new wcs_screen_config{
+                  ControlName="请求扫码",
+                   ControlType=1,
+                    DataType="short",
+                     SignalDB="902"
+                 },
+                 new wcs_screen_config{
+                  ControlName="请求测试",
+                   ControlType=1,
+                    DataType="short",
+                     SignalDB="903"
+                 },
+                 new wcs_screen_config{
+                  ControlName="请求出盘",
+                   ControlType=1,
+                    DataType="short",
+                     SignalDB="904"
+                 },
+                  new wcs_screen_config{
+                  ControlName="上位机软件启动",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="800"
+                 },
+                  new wcs_screen_config{
+                  ControlName="允许出盘",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="803"
+                 },
+                  new wcs_screen_config{
+                  ControlName="备用信号811",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="811"
+                 },
+                  new wcs_screen_config{
+                  ControlName="顶升气缸上升",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="812"
+                 },
+                  new wcs_screen_config{
+                  ControlName="顶升气缸下降",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="813"
+                 },
+                   new wcs_screen_config{
+                  ControlName="防反气缸伸出",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="814"
+                 },
+                   new wcs_screen_config{
+                  ControlName="防反气缸缩回",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="815"
+                 },
+                    new wcs_screen_config{
+                  ControlName="托盘定位气缸伸出",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="816"
+                 },
+                    new wcs_screen_config{
+                  ControlName="托盘定位气缸缩回",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="817"
+                 },
+                     new wcs_screen_config{
+                  ControlName="滚筒正转",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="818"
+                 },
+                     new wcs_screen_config{
+                  ControlName="滚筒反转",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="819"
+                 },
+                      new wcs_screen_config{
+                  ControlName="设备照明灯打开",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="820"
+                 },
+                      new wcs_screen_config{
+                  ControlName="设备照明灯关闭",
+                   ControlType=2,
+                    DataType="short",
+                     SignalDB="821"
+                 },
+                        new wcs_screen_config{
+                  ControlName="整机初始化",
+                   ControlType=3,
+                    DataType="short",
+                     SignalDB="822"
+                 },
+                         new wcs_screen_config{
+                  ControlName="清除托盘记忆",
+                   ControlType=3,
+                    DataType="short",
+                     SignalDB="823"
+                 },
+                         new wcs_screen_config{
+                  ControlName="写入托盘记忆",
+                   ControlType=3,
+                    DataType="short",
+                     SignalDB="824"
+                 },
+                             new wcs_screen_config{
+                  ControlName="异常出盘",
+                   ControlType=3,
+                    DataType="short",
+                     SignalDB="825"
+                 },
+                                new wcs_screen_config{
+                  ControlName="扫码结果",
+                   ControlType=4,
+                    DataType="short",
+                     SignalDB="801"
+                 },  new wcs_screen_config{
+                  ControlName="测试结果",
+                   ControlType=4,
+                    DataType="short",
+                     SignalDB="802"
+                 },
+                });
+                data = GlobalPara.BaseDA.GetScreenConfig();
+            }
+            GlobalPara.NavigateViewPara("10", new View.InternalView.PLCHandleData()
+            {
+                ScreenConfigs = data,
+                PLC = commPLC as PLCBase
+            });
+
         }
     }
 
