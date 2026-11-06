@@ -126,7 +126,7 @@ namespace Helper
         public ApiResult<List<DependencyListdto>> GetBindingDependencyList(trayCodeDto dto)
         {
             return Task.Run(() =>
-            HttpHelper.Post<ApiResult<List<DependencyListdto>>, trayCodeDto>(URL + "/api/Tray/GetBindingDependencyList", dto)).Result;
+            HttpHelper.Post<ApiResult<List<DependencyListdto>>, trayCodeDto>(URL + "api/Tray/GetBindingDependencyList", dto)).Result;
         }
         /// <summary>
         /// ocv数据上传并过站
