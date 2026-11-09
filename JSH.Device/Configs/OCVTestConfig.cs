@@ -168,53 +168,54 @@ namespace JSH.Device.Configs
 
         #region 调度参数对应
 
-        [Role("工艺配置")]
-        [Category("参数设置")]
-        [DisplayName("调度工艺与MES对应")]
-        public List<FMSAndMESConfig> fmsandmesConfig { get; } = new List<FMSAndMESConfig>();
+        //[Role("工艺配置")]
+        //[Category("参数设置|调度工艺")]
+        //[DisplayName("调度工艺与MES对应")]
+        //public List<FMSAndMESConfig> fmsandmesConfig { get; } = new List<FMSAndMESConfig>();
 
-        public class FMSAndMESConfig
-        {
+        //public class FMSAndMESConfig
+        //{
 
-            [Category("工艺配置|调度")]
-            [DisplayName("调度工艺字段")]
-            public string FMSCode { get; set; }
-            [Category("工艺配置|MES")]
-            [DisplayName("MES工艺字段")]
-            public string MESCode { get; set; }
+        //    [Category("工艺配置|调度")]
+        //    [DisplayName("调度工艺字段")]
+        //    public string FMSCode { get; set; }
+        //    [Category("工艺配置|MES")]
+        //    [DisplayName("MES工艺字段")]
+        //    public string MESCode { get; set; }
 
-            [Category("工艺配置|是否上传中位K")]
-            [DisplayName("是否上传")]
-            public bool isMK { get; set; }
+        //    [Category("工艺配置|是否上传中位K")]
+        //    [DisplayName("是否上传")]
+        //    public bool isMK { get; set; }
 
-        }
+        //}
         #endregion
 
-        #region C公司集中监控
+        //#region C公司集中监控
 
-        [Role("监控上传设置")]
-        [Category("通信设置|状态上传设置")]
-        [DisplayName("状态上传设置")]
-        public List<CStatusUploadConfig> CStatusUploadConfigs { get; set; } = new List<CStatusUploadConfig>();
+        //[Role("监控上传设置")]
+        //[Category("通信设置|状态上传设置")]
+        //[DisplayName("状态上传设置")]
+        //public List<CStatusUploadConfig> CStatusUploadConfigs { get; set; } = new List<CStatusUploadConfig>();
 
-        [Category("通信设置|状态上传设置")]
-        [DisplayName("状态上传设置MQTT")]
-        public MQTTConfig QTTConfig { get; set; }
-        #endregion
+        //[Category("通信设置|状态上传设置")]
+        //[DisplayName("状态上传设置MQTT")]
+        //public MQTTConfig QTTConfig { get; set; }
+        //#endregion
     }
+
     public class OCVTestConfig : OCVConfigBase
     {
         [Role("规格设置")]
-        [Category("配方设置")]
+        [Category("参数设置|配方设置")]
         [DisplayName("电池规格参数配置")]
         public List<FormulaConfig> OCVConfigs { get; set; } = new List<FormulaConfig>() { };
         [Role("接口参数配置")]
-        [Category("接口参数设置")]
+        [Category("参数设置|接口参数设置")]
         [Button("接口参数配置", nameof(OpenDataTable), null, typeof(sys_mes_config_table))]
         public int InterfaceConfig { get; set; }
 
         [Role("校准工装参数配置")]
-        [Category("标准设置")]
+        [Category("参数设置|标准设置")]
         [Button("校准工装标准值配置", nameof(OpenDataTable), null, typeof(wcs_autoocv_master))]
         public int NormValueConfig { get; set; }
         #region 通讯设置

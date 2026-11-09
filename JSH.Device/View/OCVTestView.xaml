@@ -61,16 +61,16 @@ Background="{StaticResource BackColor}"
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}"  FontSize="{StaticResource TitleFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Config.TitleName}"    FontWeight="Bold"/>
+            <TextBlock Grid.Column="1" Foreground="{StaticResource TitileColor}"  FontSize="{StaticResource TitleFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding ConfigData.TitleName}"    FontWeight="Bold"/>
 
 
             <StackPanel Grid.Column="0"   HorizontalAlignment="Right"    VerticalAlignment="Bottom"  >
                 <StackPanel Orientation="Horizontal">
 
                     <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineName}"   FontWeight="Bold"/>
+FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineName}"   FontWeight="Bold"/>
                     <TextBlock  Grid.Column="0" Foreground="{StaticResource TitileColor}"  
-FontSize="{StaticResource HeadFontSize}" Text="{Binding Config.LineCode}"   FontWeight="Bold"/>
+FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   FontWeight="Bold"/>
                 </StackPanel>
                 <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4" ></Border>
 

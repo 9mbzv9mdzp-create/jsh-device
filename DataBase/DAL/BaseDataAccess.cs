@@ -2711,10 +2711,11 @@ namespace DataBase.DAL
 
         public int DeletaAndInster(Type type, IList entityes)
         {
-            Db.BeginTran();
-            Db.Deleteable<object>().AS(type.Name).Where("1=1").ExecuteCommand();
-            int insert = entityes.Cast<object>().Sum(a => Db.InsertableByObject(a).ExecuteCommand());
-            Db.CommitTran();
+            var _db = Db;
+            _db.BeginTran();
+            _db.Deleteable<object>().AS(type.Name).Where("1=1").ExecuteCommand();
+            int insert = entityes.Cast<object>().Sum(a => _db.InsertableByObject(a).ExecuteCommand());
+            _db.CommitTran();
             return insert;
         }
 
