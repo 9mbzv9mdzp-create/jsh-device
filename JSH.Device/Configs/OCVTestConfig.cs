@@ -218,6 +218,12 @@ namespace JSH.Device.Configs
         [Category("参数设置|标准设置")]
         [Button("校准工装标准值配置", nameof(OpenDataTable), null, typeof(wcs_autoocv_master))]
         public int NormValueConfig { get; set; }
+        [Role("校准工装参数配置")]
+        [Category("参数设置|PLC信号")]
+        [Button("PLC信号配置", nameof(OpenDataTable), null, typeof(wcs_screen_config))]
+        public int ScreenConfig { get; set; }
+
+
         #region 通讯设置
 
         [Role("通讯串口配置")]
