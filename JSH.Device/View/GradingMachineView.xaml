@@ -84,13 +84,15 @@
 
             <Grid Grid.Column="0" Margin="15">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"></ColumnDefinition>
+                    <ColumnDefinition Width="1.2*"></ColumnDefinition>
+                    <ColumnDefinition Width="1.2*"></ColumnDefinition>
+                    <ColumnDefinition Width="1.2*"></ColumnDefinition>
                     <ColumnDefinition Width="1.2*"></ColumnDefinition>
                     <ColumnDefinition Width="1.2*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
 
                 <!--第一列：电芯流程(自下而上: 分档前 → 扫码位 → 抓取位 → 机器人夹爪)-->
-                <Grid Grid.Column="0" Margin="5">
+                <Grid Grid.Column="0" Margin="1">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"></RowDefinition>
                         <RowDefinition Height="1*"></RowDefinition>
@@ -114,13 +116,13 @@
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>
                         </Grid.ColumnDefinitions>
- 
+
                         <Image Margin="5" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                         <myc:Tray Grid.Column="0" DeviceList="{Binding CacheData.GrabCells1}" ColCount="3" TrayTitle="抓取位1" TitleFontSize="14" IsTray="False" IsClear="False" Margin="5"/>
 
                         <Image Margin="5" Grid.Column="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                         <myc:Tray Grid.Column="1" DeviceList="{Binding CacheData.GrabCells2}" ColCount="3" TrayTitle="抓取位2" TitleFontSize="14" IsTray="False" IsClear="False" Margin="5"/>
-                      
+
                     </Grid>
                     <ui:SymbolIcon Grid.Row="4" Symbol="ArrowUp12" Foreground="White" FontSize="32" HorizontalAlignment="Center"/>
                     <!--扫码位电芯组1/2(各6电芯)-->
@@ -134,18 +136,15 @@
                         <Image Margin="5" Grid.Column="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                         <myc:Tray Grid.Column="1" DeviceList="{Binding CacheData.PostCells2}" ColCount="3" TrayTitle="扫码位电芯组2" TitleFontSize="14" IsTray="False" IsClear="False" Margin="5"/>
                     </Grid>
-                   
+
                     <!--分档前电芯(6个)-->
                     <Image Margin="5" Grid.Row="7" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                     <myc:Tray Grid.Row="7" DeviceList="{Binding CacheData.PreCells}" ColCount="6" TrayTitle="分档前电芯扫码" TitleFontSize="14" IsTray="False" IsClear="False" Margin="5"/>
                 </Grid>
 
-                <!--第二列：托盘1-6-->
-                <Grid Grid.Column="1" Margin="5">
+                <!--第二列：托盘1-3-->
+                <Grid Grid.Column="1" Margin="1">
                     <Grid.RowDefinitions>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
@@ -153,23 +152,14 @@
                     <Image Margin="5" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                     <Image Margin="5" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                     <Image Margin="5" Grid.Row="2" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="3" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="4" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="5" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" /> 
-                    <myc:Tray Grid.Row="0" TrayTitle="托盘1" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[0].TrayCode}" DeviceList="{Binding CacheData.Trays[0].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="1" TrayTitle="托盘2" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[1].TrayCode}" DeviceList="{Binding CacheData.Trays[1].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="2" TrayTitle="托盘3" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[2].TrayCode}" DeviceList="{Binding CacheData.Trays[2].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="3" TrayTitle="托盘4" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[3].TrayCode}" DeviceList="{Binding CacheData.Trays[3].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="4" TrayTitle="托盘5" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[4].TrayCode}" DeviceList="{Binding CacheData.Trays[4].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="5" TrayTitle="托盘6" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[5].TrayCode}" DeviceList="{Binding CacheData.Trays[5].Cells}" ColCount="4"   IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="0" TrayTitle="托盘1" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[0]}"  DeviceList="{Binding Tray1BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="1" TrayTitle="托盘2" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[1]}"  DeviceList="{Binding Tray2BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="2" TrayTitle="托盘3" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[2]}"  DeviceList="{Binding Tray3BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
                 </Grid>
 
-                <!--第三列：托盘7-12-->
-                <Grid Grid.Column="2" Margin="5">
+                <!--第三列：托盘4-6-->
+                <Grid Grid.Column="2" Margin="1">
                     <Grid.RowDefinitions>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
                         <RowDefinition></RowDefinition>
@@ -177,15 +167,39 @@
                     <Image Margin="5" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                     <Image Margin="5" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
                     <Image Margin="5" Grid.Row="2" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="3" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="4" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <Image Margin="5" Grid.Row="5" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
-                    <myc:Tray Grid.Row="0" TrayTitle="托盘7"  TitleFontSize="14" TrayCode="{Binding CacheData.Trays[6].TrayCode}"  DeviceList="{Binding CacheData.Trays[6].Cells}"   ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="1" TrayTitle="托盘8"  TitleFontSize="14" TrayCode="{Binding CacheData.Trays[7].TrayCode}"  DeviceList="{Binding CacheData.Trays[7].Cells}"  ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="2" TrayTitle="托盘9"  TitleFontSize="14" TrayCode="{Binding CacheData.Trays[8].TrayCode}"  DeviceList="{Binding CacheData.Trays[8].Cells}"  ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="3" TrayTitle="托盘10" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[9].TrayCode}"  DeviceList="{Binding CacheData.Trays[9].Cells}"  ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="4" TrayTitle="托盘11" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[10].TrayCode}" DeviceList="{Binding CacheData.Trays[10].Cells}" ColCount="4" IsClear="False" Margin="3"/>
-                    <myc:Tray Grid.Row="5" TrayTitle="托盘12" TitleFontSize="14" TrayCode="{Binding CacheData.Trays[11].TrayCode}" DeviceList="{Binding CacheData.Trays[11].Cells}" ColCount="4" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="0" TrayTitle="托盘4" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[3]}"  DeviceList="{Binding Tray4BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="1" TrayTitle="托盘5" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[4]}"  DeviceList="{Binding Tray5BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="2" TrayTitle="托盘6" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[5]}"  DeviceList="{Binding Tray6BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                </Grid>
+
+                <!--第四列：托盘7-9-->
+                <Grid Grid.Column="3" Margin="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Image Margin="5" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <Image Margin="5" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <Image Margin="5" Grid.Row="2" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <myc:Tray Grid.Row="0" TrayTitle="托盘7" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[6]}"  DeviceList="{Binding Tray7BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="1" TrayTitle="托盘8" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[7]}"  DeviceList="{Binding Tray8BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="2" TrayTitle="托盘9" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[8]}"  DeviceList="{Binding Tray9BatteryCodes}"  ColCount="12" IsClear="False" Margin="3"/>
+                </Grid>
+
+                <!--第五列：托盘10-12-->
+                <Grid Grid.Column="4" Margin="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Image Margin="5" Grid.Row="0" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <Image Margin="5" Grid.Row="1" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <Image Margin="5" Grid.Row="2" Source="/Resources/Component/不带标题边框1-高.png" Stretch="Fill" />
+                    <myc:Tray Grid.Row="0" TrayTitle="托盘10" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[9]}"  DeviceList="{Binding Tray10BatteryCodes}" ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="1" TrayTitle="托盘11" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[10]}" DeviceList="{Binding Tray11BatteryCodes}" ColCount="12" IsClear="False" Margin="3"/>
+                    <myc:Tray Grid.Row="2" TrayTitle="托盘12" TitleFontSize="14" TrayCode="{Binding CacheData.TrayBatteryCodes[11]}" DeviceList="{Binding Tray12BatteryCodes}" ColCount="12" IsClear="False" Margin="3"/>
                 </Grid>
             </Grid>
 

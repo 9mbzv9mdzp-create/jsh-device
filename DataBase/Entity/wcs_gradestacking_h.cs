@@ -1,19 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace DataBase.Entity
 {
-    public class wcs_gradestacking_h
-    {
-        public int ID { get; set; }
-        public int TrayType { get; set; }
-        public string TrayCode { get; set; }
-        public int ChannelNo { get; set; }
-        public string BatteryCode { get; set; }
-        public string Result { get; set; }
-        public DateTime? TestTime { get; set; }
-    }
+    /// <summary>
+    /// 分档机历史组盘数据（结构同 wcs_stacking_h，主键标记由基类提供）
+    /// </summary>
+    public class wcs_gradestacking_h : wcs_stacking_h { }
 }

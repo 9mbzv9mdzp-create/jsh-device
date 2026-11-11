@@ -1,22 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using SqlSugar;
+using System;
 
 namespace DataBase.Entity
 {
-    public class wcs_gradestacking_test
+    /// <summary>
+    /// 分档机当前组盘托盘电芯数据（正在组装，界面绑定用）
+    /// 结构与 wcs_gradestacking_h 一致，区别在于 h 是历史存档
+    /// </summary>
+    public class wcs_gradestacking_test : CellDataModel
     {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
-        /// <summary>
-        /// 托盘类型：（1：组盘1、2：组盘2）
-        /// </summary>
+
+        /// <summary>托盘索引 0-11（对应托盘1-12）</summary>
         public int TrayType { get; set; }
+
+        /// <summary>托盘条码</summary>
         public string TrayCode { get; set; }
-        public int ChannelNo { get; set; }
-        public string BatteryCode { get; set; }
-        public string Result { get; set; }
+
+        /// <summary>记录写入/更新时间</summary>
         public DateTime? TestTime { get; set; }
     }
 }

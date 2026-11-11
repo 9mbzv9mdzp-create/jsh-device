@@ -13,7 +13,9 @@ using JSH.Device.View.InternalView;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Windows.Data;
 using Wpf.Ui.Controls;
 
 namespace JSH.Device.ViewModel
@@ -199,9 +201,7 @@ namespace JSH.Device.ViewModel
             foreach (var s in postCellScanners) s?.Disconnection();
             foreach (var s in trayScanners) s?.Disconnection();
 
-            //CacheData.preCellScanStep = 0;
-            //for (int i = 0; i < 2; i++) { CacheData.postCellScanStep[i] = 0; CacheData.postCellMoveStep[i] = 0; }
-            //for (int i = 0; i < 12; i++) { CacheData.trayScanStep[i] = 0; CacheData.trayOutStep[i] = 0; }
+            // 流程步由VM字段托管，程序重启自动归零
 
             WriteCache();
             SystemToPC.SetAllStatus(0);
@@ -274,9 +274,9 @@ namespace JSH.Device.ViewModel
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
                     PostCellScan(0);
-                    if (CacheData.postCellScanStep[0] == 1) e.IsFinished = false;
+                    if (postCellScanStep[0] == 1) e.IsFinished = false;
                 }
-                else CacheData.postCellScanStep[0] = 0;
+                else postCellScanStep[0] = 0;
             });
             MO2AddListener(POST_CELL2_SCAN_REQ, (s, e) =>
             {
@@ -284,22 +284,22 @@ namespace JSH.Device.ViewModel
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
                     PostCellScan(1);
-                    if (CacheData.postCellScanStep[1] == 1) e.IsFinished = false;
+                    if (postCellScanStep[1] == 1) e.IsFinished = false;
                 }
-                else CacheData.postCellScanStep[1] = 0;
+                else postCellScanStep[1] = 0;
             });
             // 两组电芯移位请求
             MO2AddListener(POST_CELL1_MOVE_REQ, (s, e) =>
             {
                 PLCtoPC.SetSignalStatus(SIG_POST_MOVE1REQ, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1) CellMove(0);
-                else CacheData.postCellMoveStep[0] = 0;
+                else postCellMoveStep[0] = 0;
             });
             MO2AddListener(POST_CELL2_MOVE_REQ, (s, e) =>
             {
                 PLCtoPC.SetSignalStatus(SIG_POST_MOVE2REQ, Convert.ToInt16(e.NewValue));
                 if (Convert.ToInt16(e.NewValue) == 1) CellMove(1);
-                else CacheData.postCellMoveStep[1] = 0;
+                else postCellMoveStep[1] = 0;
             });
             // 12托盘扫码请求 + 12出盘请求
             for (int i = 0; i < 12; i++)
@@ -311,15 +311,15 @@ namespace JSH.Device.ViewModel
                     if (Convert.ToInt16(e.NewValue) == 1)
                     {
                         TrayScan(idx);
-                        if (CacheData.trayScanStep[idx] == 1) e.IsFinished = false;
+                        if (trayScanStep[idx] == 1) e.IsFinished = false;
                     }
-                    else CacheData.trayScanStep[idx] = 0;
+                    else trayScanStep[idx] = 0;
                 });
                 MO2AddListener(POST_TRAY_OUT_REQ_BASE + idx * 2, (s, e) =>
                 {
                     PLCtoPC.SetSignalStatus(SIG_TRAYOUTREQ_BASE + idx, Convert.ToInt16(e.NewValue));
                     if (Convert.ToInt16(e.NewValue) == 1) TrayOut(idx);
-                    else CacheData.trayOutStep[idx] = 0;
+                    else trayOutStep[idx] = 0;
                 });
             }
             // 上爪请求1-6 / 下爪请求1-6(请求值非0即触发)
@@ -330,13 +330,13 @@ namespace JSH.Device.ViewModel
                 {
                     PLCtoPC.SetSignalStatus(SIG_GRIPONREQ_BASE + idx, Convert.ToInt16(e.NewValue));
                     if (Convert.ToInt16(e.NewValue) != 0) GripOn(idx, Convert.ToInt16(e.NewValue));
-                    else CacheData.gripOnStep[idx] = 0;
+                    else gripOnStep[idx] = 0;
                 });
                 MO2AddListener(GRIP_OFF_REQ_BASE + idx * 2, (s, e) =>
                 {
                     PLCtoPC.SetSignalStatus(SIG_GRIPOFFREQ_BASE + idx, Convert.ToInt16(e.NewValue));
                     if (Convert.ToInt16(e.NewValue) != 0) GripOff(idx, Convert.ToInt16(e.NewValue));
-                    else CacheData.gripOffStep[idx] = 0;
+                    else gripOffStep[idx] = 0;
                 });
             }
         }
@@ -359,9 +359,55 @@ namespace JSH.Device.ViewModel
         }
         #endregion
 
+        #region 流程步状态字段（从 GradingMachineCache 迁移）
+        // ===== 分档前 =====
+        /// <summary>分档前电芯扫码步次(单次请求，一组6个电芯)</summary>
+        int preCellScanStep = 0;
+
+        // ===== 分档后 =====
+        /// <summary>分档后电芯扫码步次[组0=电芯1, 组1=电芯2]</summary>
+        int[] postCellScanStep = new int[2];
+        /// <summary>分档后电芯移位步次[组0/组1]</summary>
+        int[] postCellMoveStep = new int[2];
+        /// <summary>托盘扫码步次[12]</summary>
+        int[] trayScanStep = new int[12];
+        /// <summary>托盘出盘步次[12]</summary>
+        int[] trayOutStep = new int[12];
+        /// <summary>上爪步次[6]</summary>
+        int[] gripOnStep = new int[6];
+        /// <summary>下爪步次[6]</summary>
+        int[] gripOffStep = new int[6];
+        #endregion
+
+        #region 托盘电芯数据（12 个独立集合，不保存到 json，放在 VM 里）
+        // 内部统一用数组 trayCells[i] 访问（i=0~11），对应托盘 1~12
+        private readonly ObservableCollection<wcs_gradestacking_test>[] trayCells = new ObservableCollection<wcs_gradestacking_test>[12];
+        // XAML 绑定用公开属性（照搬 SortingMachine 的 Tray1BatteryCodes 模式）
+        public ObservableCollection<wcs_gradestacking_test> Tray1BatteryCodes => trayCells[0];
+        public ObservableCollection<wcs_gradestacking_test> Tray2BatteryCodes => trayCells[1];
+        public ObservableCollection<wcs_gradestacking_test> Tray3BatteryCodes => trayCells[2];
+        public ObservableCollection<wcs_gradestacking_test> Tray4BatteryCodes => trayCells[3];
+        public ObservableCollection<wcs_gradestacking_test> Tray5BatteryCodes => trayCells[4];
+        public ObservableCollection<wcs_gradestacking_test> Tray6BatteryCodes => trayCells[5];
+        public ObservableCollection<wcs_gradestacking_test> Tray7BatteryCodes => trayCells[6];
+        public ObservableCollection<wcs_gradestacking_test> Tray8BatteryCodes => trayCells[7];
+        public ObservableCollection<wcs_gradestacking_test> Tray9BatteryCodes => trayCells[8];
+        public ObservableCollection<wcs_gradestacking_test> Tray10BatteryCodes => trayCells[9];
+        public ObservableCollection<wcs_gradestacking_test> Tray11BatteryCodes => trayCells[10];
+        public ObservableCollection<wcs_gradestacking_test> Tray12BatteryCodes => trayCells[11];
+        #endregion
+
+        /// <summary>把动作切到 UI 线程执行（后台线程修改 ObservableCollection 必须走这里）</summary>
+        private static void UIThread(Action act)
+        {
+            if (System.Windows.Application.Current?.Dispatcher?.CheckAccess() == false)
+                System.Windows.Application.Current.Dispatcher.Invoke(act);
+            else
+                act();
+        }
+
         #region 分档前业务：电芯扫码(1请求→3把枪→6电芯)
 
-        int preCellScanStep = 0;
         /// <summary>
         /// 分档前电芯扫码状态机：0启动扫码 1等待收齐 2MES校验+写档位/响应 9已响应(NG)
         /// </summary>
@@ -446,22 +492,22 @@ namespace JSH.Device.ViewModel
             int levelBase = group == 0 ? POST_CELL_LEVEL_BASE0 : POST_CELL_LEVEL_BASE1;
             int sigResp = group == 0 ? SIGW_POST_CELL1RESP : SIGW_POST_CELL2RESP;
 
-            if (CacheData.postCellScanStep[group] == 0)
+            if (postCellScanStep[group] == 0)
             {
                 if (ConfigData.OfflineMode && !ConfigData.EnableScan)
                 {
                     var codes = Enumerable.Range(1, 6).Select(i => $"POST{group + 1}_{DateTime.Now:HHmmss}{i}").ToArray();
                     UpdateCells(cells, codes);
-                    CacheData.postCellScanStep[group] = 2;
+                    postCellScanStep[group] = 2;
                     ShowMsg($"{name}本地模式生成6个电芯条码【{string.Join(",", codes)}】");
                 }
                 else
                 {
-                    CacheData.postCellScanStep[group] = 1;
+                    postCellScanStep[group] = 1;
                     StartScanners(guns, name);
                 }
             }
-            if (CacheData.postCellScanStep[group] == 1)
+            if (postCellScanStep[group] == 1)
             {
                 if (!guns.Where(s => s != null).All(s => s.ReadEnd)) return;
                 var codes = CollectCellCodes(guns, ConfigData.GetPostCellScannerReverse().Skip(group * 3).Take(3).ToArray());
@@ -473,12 +519,12 @@ namespace JSH.Device.ViewModel
                     ShowError($"{name}扫码NG");
                     WritePlc2(respAddr, 2);
                     PCtoPLC.SetSignalStatus(sigResp, 2);
-                    CacheData.postCellScanStep[group] = 9;
+                    postCellScanStep[group] = 9;
                     return;
                 }
-                CacheData.postCellScanStep[group] = 2;
+                postCellScanStep[group] = 2;
             }
-            if (CacheData.postCellScanStep[group] == 2)
+            if (postCellScanStep[group] == 2)
             {
                 var codes = cells.Select(c => c.BatteryCode).ToArray();
                 // TODO: MES校验
@@ -487,7 +533,7 @@ namespace JSH.Device.ViewModel
                     ShowError($"{name}MES校验NG:{ngMsg}");
                     WritePlc2(respAddr, 3);
                     PCtoPLC.SetSignalStatus(sigResp, 3);
-                    CacheData.postCellScanStep[group] = 9;
+                    postCellScanStep[group] = 9;
                     return;
                 }
 
@@ -503,7 +549,7 @@ namespace JSH.Device.ViewModel
                 WritePlc2(respAddr, 1);
                 PCtoPLC.SetSignalStatus(sigResp, 1);
                 ShowMsg($"{name}扫码响应OK，档位已下发:{str}");
-                CacheData.postCellScanStep[group] = 9;
+                postCellScanStep[group] = 9;
             }
         }
 
@@ -514,7 +560,7 @@ namespace JSH.Device.ViewModel
         {
             string name = group == 0 ? "电芯1移位" : "电芯2移位";
             int sigResp = group == 0 ? SIGW_POST_MOVE1RESP : SIGW_POST_MOVE2RESP;
-            if (CacheData.postCellMoveStep[group] == 0)
+            if (postCellMoveStep[group] == 0)
             {
                 try
                 {
@@ -531,31 +577,55 @@ namespace JSH.Device.ViewModel
                     ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
                     return; // 步次不进，重试
                 }
-                CacheData.postCellMoveStep[group] = 1;
+                postCellMoveStep[group] = 1;
             }
         }
 
         /// <summary>
-        /// 托盘扫码状态机(i: 0-11)：0启动 1等待 收齐后写响应(1OK/2扫码NG/3异常排)
+        /// <summary>托盘扫码成功：清除 DB + 内存中该托盘的旧电芯数据（刷新托盘）</summary>
+        private void RefreshTrayCellsFromDB(int i)
+        {
+            int trayCellCount = ConfigData?.TrayCellCount ?? 12;
+            try
+            {
+                var freshRows = DA?.ClearOneGradestackingTest(i, trayCellCount);
+                if (freshRows != null && i < 12)
+                {
+                    UIThread(() =>
+                    {
+                        trayCells[i].Clear();
+                        foreach (var row in freshRows)
+                            trayCells[i].Add(row);
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError($"托盘{i + 1}清除旧数据失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>托盘扫码状态机(i: 0-11)：0启动 1等待 收齐后写响应(1OK/2扫码NG/3异常排)
         /// </summary>
         private void TrayScan(int i)
         {
             string name = $"托盘{i + 1}扫码";
-            if (CacheData.trayScanStep[i] == 0)
+            if (trayScanStep[i] == 0)
             {
                 if (ConfigData.OfflineMode && !ConfigData.EnableScan)
                 {
                     var code = $"TRAY{i + 1}_{DateTime.Now:HHmmss}";
                     SetTrayCode(i, code, 1);
+                    RefreshTrayCellsFromDB(i);
                     ShowMsg($"{name}本地模式获取条码[{code}]");
                     WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 1);
-                    CacheData.trayScanStep[i] = 2;
+                    trayScanStep[i] = 2;
                     return;
                 }
                 if (trayScanners[i] != null)
                 {
-                    CacheData.trayScanStep[i] = 1;
+                    trayScanStep[i] = 1;
                     StartScanners(new[] { trayScanners[i] }, name);
                 }
                 else
@@ -563,10 +633,10 @@ namespace JSH.Device.ViewModel
                     ShowError($"{name}读码器未连接");
                     WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 2);
-                    CacheData.trayScanStep[i] = 9;
+                    trayScanStep[i] = 9;
                 }
             }
-            if (CacheData.trayScanStep[i] == 1)
+            if (trayScanStep[i] == 1)
             {
                 var sc = trayScanners[i];
                 if (sc == null || !sc.ReadEnd) return;
@@ -574,6 +644,7 @@ namespace JSH.Device.ViewModel
                 if (IsValidCode(code))
                 {
                     SetTrayCode(i, code, 1);
+                    RefreshTrayCellsFromDB(i);
                     ShowMsg($"{name}获取条码成功[{code}]");
                     WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 1);
@@ -585,7 +656,7 @@ namespace JSH.Device.ViewModel
                     WritePlc2(POST_TRAY_SCAN_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYSCANRESP_BASE + i, 2);
                 }
-                CacheData.trayScanStep[i] = 2;
+                trayScanStep[i] = 2;
             }
         }
 
@@ -595,32 +666,45 @@ namespace JSH.Device.ViewModel
         private void TrayOut(int i)
         {
             string name = $"托盘{i + 1}出盘";
-            if (CacheData.trayOutStep[i] == 0)
+            if (trayOutStep[i] == 0)
             {
-                string code = CacheData.Trays.Count > i ? CacheData.Trays[i].TrayCode : "";
+                string code = CacheData.TrayBatteryCodes[i] ?? "";
                 if (string.IsNullOrWhiteSpace(code))
                 {
                     ShowError($"{name}:当前托盘条码为空，异常排出！");
                     WritePlc2(POST_TRAY_OUT_RESP_BASE + i * 2, 3);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYOUTRESP_BASE + i, 3);
-                    CacheData.trayOutStep[i] = 1;
+                    trayOutStep[i] = 1;
                     return;
                 }
                 try
                 {
-                    // TODO: 出盘数据处理(分档结果入库/TrayCode电芯绑定上传MES)，失败return下次重试
+                    int trayCellCount = ConfigData?.TrayCellCount ?? 12;
+                    // 1. 把 test 表里有数据的记录搬到 h 历史表
+                    int moved = DA?.MoveTrayTestToHistory(i, trayCellCount) ?? 0;
+                    // 2. 清空 test 表对应托盘的所有记录
+                    var freshRows = DA?.ClearOneGradestackingTest(i, trayCellCount);
+                    // 3. 刷新内存 trayCells[i] 内层集合
+                    if (freshRows != null && i < 12)
+                    {
+                        UIThread(() =>
+                        {
+                            trayCells[i].Clear();
+                            foreach (var row in freshRows)
+                                trayCells[i].Add(row);
+                        });
+                    }
                     WritePlc2(POST_TRAY_OUT_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_TRAYOUTRESP_BASE + i, 1);
-                    ShowMsg($"{name}响应OK[{code}]");
+                    ShowMsg($"{name}响应OK[{code}]，归档 {moved} 条");
                     SetTrayCode(i, "", 0);
-                    ResetTrayCells(i);
                 }
                 catch (Exception ex)
                 {
                     ShowError($"{name}出盘数据处理失败:{ex.Message}，下次触发重试");
                     return;
                 }
-                CacheData.trayOutStep[i] = 1;
+                trayOutStep[i] = 1;
             }
         }
 
@@ -632,7 +716,7 @@ namespace JSH.Device.ViewModel
         private void GripOn(int i, int reqValue)
         {
             string name = $"上爪{i + 1}";
-            if (CacheData.gripOnStep[i] != 0) return;
+            if (gripOnStep[i] != 0) return;
             try
             {
                 // 解码来源: 701-706=抓取位1, 707-712=抓取位2
@@ -643,7 +727,7 @@ namespace JSH.Device.ViewModel
                     WritePlc2(GRIP_ON_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPONRESP_BASE + i, 2);
                     ShowError($"{name}响应NG:请求值{reqValue}非法(701-706=抓取位1 707-712=抓取位2)");
-                    CacheData.gripOnStep[i] = 1;
+                    gripOnStep[i] = 1;
                     return;
                 }
                 var grab = grabNo == 1 ? CacheData.GrabCells1 : CacheData.GrabCells2;
@@ -670,7 +754,7 @@ namespace JSH.Device.ViewModel
                 ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
                 return; // 步次不进，重试
             }
-            CacheData.gripOnStep[i] = 1;
+            gripOnStep[i] = 1;
         }
 
         /// <summary>
@@ -681,7 +765,7 @@ namespace JSH.Device.ViewModel
         private void GripOff(int i, int reqValue)
         {
             string name = $"下爪{i + 1}";
-            if (CacheData.gripOffStep[i] != 0) return;
+            if (gripOffStep[i] != 0) return;
             try
             {
                 string code = CacheData.ClawCells.Count > i ? CacheData.ClawCells[i].BatteryCode : "";
@@ -691,7 +775,7 @@ namespace JSH.Device.ViewModel
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
                     ShowError($"{name}响应NG:夹爪第{i + 1}格无电芯");
-                    CacheData.gripOffStep[i] = 1;
+                    gripOffStep[i] = 1;
                     return;
                 }
                 // NG拉带: 排出,不写托盘
@@ -701,7 +785,7 @@ namespace JSH.Device.ViewModel
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
                     ShowMsg($"{name}排NG拉带[{code}]");
-                    CacheData.gripOffStep[i] = 1;
+                    gripOffStep[i] = 1;
                     return;
                 }
                 int trayIdx = (reqValue - 1001) / 200;   // 0..11
@@ -711,20 +795,27 @@ namespace JSH.Device.ViewModel
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
                     ShowError($"{name}响应NG:目标值{reqValue}非法");
-                    CacheData.gripOffStep[i] = 1;
+                    gripOffStep[i] = 1;
                     return;
                 }
-                var tray = CacheData.Trays[trayIdx];
-                int target = pos < tray.Cells.Count ? pos : FirstEmptyCell(tray);
+                int target; // 0-based 目标格位
+                // 优先用 PLC 指定的 pos 位置（pos 对应 trayCells[trayIdx] 中 ChannelNo=pos+1）
+                var posCell = trayIdx < 12 ? trayCells[trayIdx].FirstOrDefault(x => x.ChannelNo == pos + 1) : null;
+                if (posCell != null && string.IsNullOrEmpty(posCell.BatteryCode))
+                    target = pos; // pos 位置正好为空
+                else
+                    target = FirstEmptyCell(trayIdx); // 否则找第一个空槽
                 if (target < 0)
                 {
                     WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 2);
                     PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 2);
                     ShowError($"{name}响应NG:托盘{trayIdx + 1}已满");
-                    CacheData.gripOffStep[i] = 1;
+                    gripOffStep[i] = 1;
                     return;
                 }
-                SetCell(tray.Cells, target, code, cellState);       //SetCell(CacheData.Trays[0].Cells, target, code, cellState);
+                var cell = SetTrayCell(trayIdx, target + 1, code, cellState);
+                // 下爪成功 → 同步写 DB
+                if (cell != null) DA?.UpdateGradestackingTest(cell);
                 SetCell(CacheData.ClawCells, i, "", "0");
                 // 写托盘电芯数据块, 通知PLC该托盘该格位的电芯状态
                 WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, Convert.ToInt32(cellState));
@@ -737,10 +828,10 @@ namespace JSH.Device.ViewModel
                 ShowError($"{name}处理失败:{ex.Message}，下次触发重试");
                 return;
             }
-            CacheData.gripOffStep[i] = 1;
+            gripOffStep[i] = 1;
         }
 
-        /// <summary>设置集合中某格电芯(UI线程)</summary>
+        /// <summary>设置集合中某格电芯(UI线程) - CellDataModel版</summary>
         private void SetCell(ObservableCollection<CellDataModel> cells, int index, string code, string state)
         {
             System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
@@ -749,6 +840,21 @@ namespace JSH.Device.ViewModel
                 {
                     cells[index].BatteryCode = code;
                     cells[index].Result = state;
+                }
+            }));
+            WriteCache();
+        }
+
+        /// <summary>设置集合中某格电芯(UI线程) - wcs_gradestacking_test版(托盘电芯数据)</summary>
+        private void SetCell(ObservableCollection<wcs_gradestacking_test> cells, int index, string code, string state)
+        {
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
+            {
+                if (cells.Count > index)
+                {
+                    cells[index].BatteryCode = code;
+                    cells[index].Result = state;
+                    cells[index].TestTime = DateTime.Now;
                 }
             }));
             WriteCache();
@@ -771,13 +877,7 @@ namespace JSH.Device.ViewModel
             WriteCache();
         }
 
-        /// <summary>托盘第一个空格位索引, 满返回-1</summary>
-        private int FirstEmptyCell(TrayInfo tray)
-        {
-            for (int k = 0; k < tray.Cells.Count; k++)
-                if (string.IsNullOrEmpty(tray.Cells[k].BatteryCode)) return k;
-            return -1;
-        }
+        /// <summary>托盘第一个空格位索引(0-based), 满返回-1（已改到上面扁平版）</summary>
         #endregion
 
         #region 读码器工具方法
@@ -933,48 +1033,61 @@ namespace JSH.Device.ViewModel
             WriteCache();
         }
 
+        /// <summary>设置托盘条码（更新 TrayBatteryCodes + trayCells[i] 所有记录的 TrayCode）</summary>
         private void SetTrayCode(int i, string code, int state)
         {
             System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
-                if (CacheData.Trays.Count > i)
-                {
-                    CacheData.Trays[i].TrayCode = code;
-                    CacheData.Trays[i].State = state;
-                }
+                CacheData.TrayBatteryCodes[i] = code;
+                if (i < 12)
+                    foreach (var cell in trayCells[i])
+                        cell.TrayCode = code;
             }));
             WriteCache();
         }
 
-        /// <summary>清空指定托盘的电芯矩阵(出盘后调用)</summary>
+        /// <summary>清空指定托盘的电芯数据(出盘后调用)</summary>
         private void ResetTrayCells(int i)
         {
             System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
-                if (CacheData.Trays.Count > i)
-                    foreach (var cell in CacheData.Trays[i].Cells)
+                if (i < 12)
+                    foreach (var cell in trayCells[i])
                     {
                         cell.BatteryCode = "";
                         cell.Result = "0";
+                        cell.TestTime = DateTime.Now;
                     }
             }));
             WriteCache();
         }
 
-        /// <summary>
-        /// 写入托盘中某个电芯(入盘/移位时按实际业务调用，如CellMove处理中)
-        /// </summary>
-        private void SetTrayCell(int trayIndex, int cellIndex, string code, string state)
+        /// <summary>写入托盘中某个电芯(wcs_gradestacking_test版，channelNo=1-based)，返回被修改的cell（可能为null）</summary>
+        private wcs_gradestacking_test SetTrayCell(int trayIndex, int channelNo, string code, string state)
         {
+            wcs_gradestacking_test target = null;
             System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
-                if (CacheData.Trays.Count > trayIndex && CacheData.Trays[trayIndex].Cells.Count > cellIndex)
+                target = trayIndex < 12 ? trayCells[trayIndex].FirstOrDefault(x => x.ChannelNo == channelNo) : null;
+                if (target != null)
                 {
-                    CacheData.Trays[trayIndex].Cells[cellIndex].BatteryCode = code;
-                    CacheData.Trays[trayIndex].Cells[cellIndex].Result = state;
+                    target.BatteryCode = code;
+                    target.Result = state;
+                    target.TestTime = DateTime.Now;
                 }
             }));
             WriteCache();
+            return target;
+        }
+
+        /// <summary>托盘第一个空格位索引(0-based), 满返回-1</summary>
+        private int FirstEmptyCell(int trayIdx)
+        {
+            if (trayIdx >= 12) return -1;
+            var sortedCells = trayCells[trayIdx].OrderBy(x => x.ChannelNo).ToList();
+            foreach (var cell in sortedCells)
+                if (string.IsNullOrEmpty(cell.BatteryCode)) return cell.ChannelNo - 1; // ChannelNo 1-based → 0-based index
+            return -1;
         }
         #endregion
 
@@ -1036,7 +1149,10 @@ namespace JSH.Device.ViewModel
 
             if (InDesignMode || CacheData == null) return;
 
-            CacheData.preCellScanStep = 0;
+            preCellScanStep = 0;
+            for (int i = 0; i < 2; i++) { postCellScanStep[i] = 0; postCellMoveStep[i] = 0; }
+            for (int i = 0; i < 12; i++) { trayScanStep[i] = 0; trayOutStep[i] = 0; }
+            for (int i = 0; i < 6; i++) { gripOnStep[i] = 0; gripOffStep[i] = 0; }
        
 
             // 缓存显示集合种子(反序列化后可能为空)
@@ -1046,16 +1162,54 @@ namespace JSH.Device.ViewModel
             SeedCells(CacheData.GrabCells1, 6);
             SeedCells(CacheData.GrabCells2, 6);
             SeedCells(CacheData.ClawCells, 6);
-            if (CacheData.Trays.Count < 12)
-            {
-                CacheData.Trays.Clear();
-                for (int i = 0; i < 12; i++)
-                    CacheData.Trays.Add(new TrayInfo());
-            }
-            // 每个托盘按配置的电芯数播种电芯矩阵
+
+            // 托盘电芯矩阵：12 个独立 ObservableCollection，先查 DB 没有则播种空记录
             int trayCellCount = ConfigData?.TrayCellCount ?? 12;
-            foreach (var tray in CacheData.Trays)
-                SeedCells(tray.Cells, trayCellCount);
+            UIThread(() =>
+            {
+                // 先初始化 12 个托盘的内层集合
+                for (int tt = 0; tt < 12; tt++)
+                    trayCells[tt] = new ObservableCollection<wcs_gradestacking_test>();
+            });
+            try
+            {
+                // 清理 3 个月前的历史（和 SortingMachine 一致）
+                DA?.ClearGradingStackH();
+
+                // 先补齐：确保 12 个托盘都有完整的 trayCellCount 条记录
+                for (int tt = 0; tt < 12; tt++)
+                {
+                    DA?.InitGradestackingTest(tt, trayCellCount); // 幂等：DB 没有才插
+                    var rows = DA?.GetGradestackingTest(tt, trayCellCount) ?? new List<wcs_gradestacking_test>();
+                    UIThread(() =>
+                    {
+                        foreach (var row in rows.OrderBy(x => x.ChannelNo))
+                            trayCells[tt].Add(row);
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError($"加载托盘数据失败，使用空托盘: {ex.Message}");
+                // 降级：硬播种 12 个托盘 × trayCellCount
+                UIThread(() =>
+                {
+                    for (int tt = 0; tt < 12; tt++)
+                    {
+                        trayCells[tt].Clear();
+                        for (int ch = 1; ch <= trayCellCount; ch++)
+                            trayCells[tt].Add(new wcs_gradestacking_test
+                            {
+                                TrayType = tt,
+                                ChannelNo = ch,
+                                BatteryCode = "",
+                                Result = "0",
+                                TrayCode = "",
+                                TestTime = DateTime.Now
+                            });
+                    }
+                });
+            }
 
             WriteCache();
             LogName = ConfigData.TitleName;
@@ -1067,6 +1221,15 @@ namespace JSH.Device.ViewModel
             cells.Clear();
             for (int i = 1; i <= count; i++)
                 cells.Add(new CellDataModel { ChannelNo = i, BatteryCode = "", Result = "0" });
+        }
+
+        /// <summary>为托盘电芯矩阵播种(类型 wcs_gradestacking_test)</summary>
+        private static void SeedTrayCells(ObservableCollection<wcs_gradestacking_test> cells, int count)
+        {
+            if (cells.Count >= count) return;
+            cells.Clear();
+            for (int i = 1; i <= count; i++)
+                cells.Add(new wcs_gradestacking_test { ChannelNo = i, BatteryCode = "", Result = "0", TestTime = DateTime.Now });
         }
         #endregion
 
@@ -1141,7 +1304,7 @@ namespace JSH.Device.ViewModel
                 case 2:
                     if (SimPcResp(sigPc) != 0) break;
                     // 两侧已清零: 校验该托盘条码,无条码则重扫该托盘
-                    if (t < CacheData.Trays.Count && string.IsNullOrWhiteSpace(CacheData.Trays[t].TrayCode))
+                    if (string.IsNullOrWhiteSpace(CacheData.TrayBatteryCodes[t]))
                     {
                         ShowError($"[模拟PLC]托盘{t + 1}无条码，重新请求扫码");
                         plcSimTrayScanSub = 0;
@@ -1298,9 +1461,9 @@ namespace JSH.Device.ViewModel
         {
             if (simOutTray < 0)
             {
-                for (int t = 0; t < 12 && t < CacheData.Trays.Count; t++)
+                for (int t = 0; t < 12; t++)
                 {
-                    int capacity = CacheData.Trays[t].Cells.Count;
+                    int capacity = t < 12 ? trayCells[t].Count : 0;
                     if (capacity > 0 && simTrayCellCnt[t] >= capacity) { simOutTray = t; simOutSub = 0; break; }
                 }
                 if (simOutTray < 0) return;
