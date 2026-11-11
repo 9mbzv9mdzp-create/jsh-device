@@ -119,6 +119,43 @@
                                             <DataTrigger Binding="{Binding Result}" Value="5">
                                                 <Setter Property="Background" Value="Red"/>
                                             </DataTrigger>
+                                            <!-- 分档机档位 101~112 各档一色 2026-11-11-->
+                                            <DataTrigger Binding="{Binding Result}" Value="101">
+                                                <Setter Property="Background" Value="Lime"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="102">
+                                                <Setter Property="Background" Value="Yellow"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="103">
+                                                <Setter Property="Background" Value="Orange"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="104">
+                                                <Setter Property="Background" Value="Tomato"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="105">
+                                                <Setter Property="Background" Value="HotPink"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="106">
+                                                <Setter Property="Background" Value="MediumPurple"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="107">
+                                                <Setter Property="Background" Value="DeepSkyBlue"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="108">
+                                                <Setter Property="Background" Value="Turquoise"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="109">
+                                                <Setter Property="Background" Value="SpringGreen"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="110">
+                                                <Setter Property="Background" Value="Gold"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="111">
+                                                <Setter Property="Background" Value="SandyBrown"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Result}" Value="112">
+                                                <Setter Property="Background" Value="Violet"/>
+                                            </DataTrigger>
 
                                         </Style.Triggers>
                                     </Style>

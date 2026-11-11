@@ -61,7 +61,13 @@ namespace JSH.Device.Caches
         /// <summary>托盘状态(0无 1OK 4NG，与电芯状态着色规则一致)</summary>
         public int State { get { return state; } set { SetProperty(ref state, value); } }
 
+        ObservableCollection<CellDataModel> cells = new ObservableCollection<CellDataModel>();
+
         /// <summary>托盘内电芯矩阵(数量由配置TrayCellCount决定)</summary>
-        public ObservableCollection<CellDataModel> Cells { get; set; } = new ObservableCollection<CellDataModel>();
+        public ObservableCollection<CellDataModel> Cells
+        {
+            get { return cells; }
+            set { SetProperty(ref cells, value); }
+        }
     }
 }

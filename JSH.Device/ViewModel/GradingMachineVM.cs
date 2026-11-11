@@ -4,6 +4,7 @@ using Communication.Configs;
 using Communication.PLC;
 using DataBase.DAL;
 using DataBase.Entity;
+using DocumentFormat.OpenXml.Wordprocessing;
 using JSH.Device.Caches;
 using JSH.Device.Configs.GradingMachineConfig;
 using JSH.Device.Controls;
@@ -110,6 +111,21 @@ namespace JSH.Device.ViewModel
 
         private short heartBeat;
 
+        #region PLC信号模拟(分档后自动化测试)
+        /// <summary>PLC模拟开关(true=上位机模拟PLC自动跑完整分档后流程)</summary>
+        public bool PlcSimEnable { get; set; } = true;
+        private int plcSimTrayScanIdx;                  // 阶段A: 托盘扫码索引 0..12(12=全部完成)
+        private int plcSimTrayScanSub;                  // 阶段A子步: 0发请求/1等响应/2等清零
+        private readonly int[] simGrpStep = new int[2]; // 电芯组g: 0发扫码/1等resp/2等清零/3发移位/4等resp/5等清零
+        private readonly bool[] simGripReady = new bool[2]; // 抓位g有料待上爪
+        private readonly int[] simGripStage = new int[2];   // 0等料/1上爪中/2下爪中
+        private readonly int[] simGripClaw = new int[2];    // 当前夹爪 0~5
+        private readonly int[] simGripSub = new int[2];     // 子步: 0发请求/1等resp/2等清零
+        private readonly int[] simTrayCellCnt = new int[12];// 各托盘已装电芯数
+        private int simOutTray = -1;                    // 出盘中托盘索引(-1=无)
+        private int simOutSub;                          // 出盘子步
+        #endregion
+
         public GradingMachineVM() : base()
         {
             Initialzation();
@@ -163,8 +179,11 @@ namespace JSH.Device.ViewModel
             // 软件启动保活：PLC会持续清零，上位机需持续写1
             WritePlc1(PRE_SOFT_START, 1);
             WritePlc2(POST_SOFT_START, 1);
+            // 模拟PLC自动跑完整分档后流程(开关true时)
+            if (PlcSimEnable) PlcSimulator();
         }
 
+     
         protected override bool Stop()
         {
             MO?.Stop();
@@ -227,9 +246,10 @@ namespace JSH.Device.ViewModel
                 if (Convert.ToInt16(e.NewValue) == 1)
                 {
                     PreCellScan();
-                    if (CacheData.preCellScanStep == 1) e.IsFinished = false; // 扫码中：下轮重触发推进状态机
+                    if (preCellScanStep == 1) 
+                        e.IsFinished = false; // 扫码中：下轮重触发推进状态机
                 }
-                else CacheData.preCellScanStep = 0;
+                else preCellScanStep = 0;
             });
         }
 
@@ -340,53 +360,57 @@ namespace JSH.Device.ViewModel
         #endregion
 
         #region 分档前业务：电芯扫码(1请求→3把枪→6电芯)
+
+        int preCellScanStep = 0;
         /// <summary>
         /// 分档前电芯扫码状态机：0启动扫码 1等待收齐 2MES校验+写档位/响应 9已响应(NG)
         /// </summary>
         private void PreCellScan()
         {
-            if (CacheData.preCellScanStep == 0)
+            if (preCellScanStep == 0)
             {
-                if (ConfigData.OfflineMode)
+                if (ConfigData.OfflineMode  && !ConfigData.EnableScan)
                 {
                     var codes = Enumerable.Range(1, 6).Select(i => $"PRE{DateTime.Now:HHmmss}{i}").ToArray();
                   //  codes[0] = "NG";
                     UpdateCells(CacheData.PreCells, codes);
-                    CacheData.preCellScanStep = 2;
+                    preCellScanStep = 2;
                     ShowMsg($"分档前本地模式生成6个电芯条码");
                 }
                 else
                 {
-                    CacheData.preCellScanStep = 1;
+                    preCellScanStep = 1;
                     StartScanners(preCellScanners, "分档前电芯");
                 }
             }
-            if (CacheData.preCellScanStep == 1)
+            if (preCellScanStep == 1)
             {
                 if (!preCellScanners.Where(s => s != null).All(s => s.ReadEnd))
                     return; // 未收齐，等下次重触发
                 var codes = CollectCellCodes(preCellScanners, ConfigData.GetPreCellScannerReverse());
-                if (codes == null)
+                ShowMsg($"分档前扫码组获取条码：{string.Join(",", codes)}");
+
+                UpdateCells(CacheData.PreCells, codes); // 成功/失败都显示(失败占位ScanNG,Result=3)
+                if (codes.Any(c => !IsValidCode(c)))
                 {
-                    ShowError("分档前电芯扫码NG");
+                    ShowError("分档前电芯扫码NG发送PLC");
                     WritePlc1(PRE_CELL_SCAN_RESP, 2); // 2=扫码NG
                     PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 2);
-                    CacheData.preCellScanStep = 9;
+                    preCellScanStep = 9;
                     return;
                 }
-                UpdateCells(CacheData.PreCells, codes);
-                CacheData.preCellScanStep = 2;
+                preCellScanStep = 2;
             }
-            if (CacheData.preCellScanStep == 2)
+            if (preCellScanStep == 2)
             {
                 var codes = CacheData.PreCells.Select(c => c.BatteryCode).ToArray();
                 // TODO: MES校验电芯条码(不通过写响应3)
                 if (!MesCheckCells(codes, out string ngMsg))
                 {
-                    ShowError($"分档前MES校验NG:{ngMsg}");
+                    ShowError($"分档前MES校验NG:{ngMsg},发送PLC");
                     WritePlc1(PRE_CELL_SCAN_RESP, 3);
                     PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 3);
-                    CacheData.preCellScanStep = 9;
+                    preCellScanStep = 9;
                     return;
                 }
 
@@ -395,12 +419,14 @@ namespace JSH.Device.ViewModel
                 for (int ch = 0; ch < 6; ch++)
                 {
                     short level = QueryGradingLevel(codes[ch]); // TODO: MES查询档位
-                    str += $"[{codes[ch]}:{level}] ,";
+                    str += $"[{level}],";
                     WritePlc1(PRE_LEVEL_BASE + ch * 2, level);
+                    // Result存档位值(发给PLC的档位信息)，无效码保持3
+                    if (IsValidCode(codes[ch])) SetCell(CacheData.PreCells, ch, codes[ch], level.ToString());
                 }
 
                 ShowMsg($"分档前电芯扫码响应OK，档位已下发:{str}");
-                CacheData.preCellScanStep = 9;
+                preCellScanStep = 9;
                 WritePlc1(PRE_CELL_SCAN_RESP, 1);
                 PCtoPLC.SetSignalStatus(SIGW_PRE_CELLRESP, 1);
             }
@@ -422,12 +448,12 @@ namespace JSH.Device.ViewModel
 
             if (CacheData.postCellScanStep[group] == 0)
             {
-                if (ConfigData.OfflineMode)
+                if (ConfigData.OfflineMode && !ConfigData.EnableScan)
                 {
                     var codes = Enumerable.Range(1, 6).Select(i => $"POST{group + 1}_{DateTime.Now:HHmmss}{i}").ToArray();
                     UpdateCells(cells, codes);
                     CacheData.postCellScanStep[group] = 2;
-                    ShowMsg($"{name}本地模式生成6个电芯条码");
+                    ShowMsg($"{name}本地模式生成6个电芯条码【{string.Join(",", codes)}】");
                 }
                 else
                 {
@@ -439,7 +465,10 @@ namespace JSH.Device.ViewModel
             {
                 if (!guns.Where(s => s != null).All(s => s.ReadEnd)) return;
                 var codes = CollectCellCodes(guns, ConfigData.GetPostCellScannerReverse().Skip(group * 3).Take(3).ToArray());
-                if (codes == null)
+                ShowMsg($"{name}获取条码：{string.Join(",", codes)}");
+
+                UpdateCells(cells, codes); // 成功/失败都显示(失败占位ScanNG,Result=3)
+                if (codes.Any(c => !IsValidCode(c)))
                 {
                     ShowError($"{name}扫码NG");
                     WritePlc2(respAddr, 2);
@@ -447,7 +476,6 @@ namespace JSH.Device.ViewModel
                     CacheData.postCellScanStep[group] = 9;
                     return;
                 }
-                UpdateCells(cells, codes);
                 CacheData.postCellScanStep[group] = 2;
             }
             if (CacheData.postCellScanStep[group] == 2)
@@ -467,8 +495,10 @@ namespace JSH.Device.ViewModel
                 for (int ch = 0; ch < 6; ch++)
                 {
                     short level = QueryGradingLevel(codes[ch]); // TODO: MES查询档位
-                    str += $"[{codes[ch]}:{level}] ,";
+                    str += $"[{level}],";   // str += $"[{codes[ch]}:{level}],";
                     WritePlc2(levelBase + ch * 2, level);
+                    // Result存档位值(发给PLC的档位信息)，无效码保持3
+                    if (IsValidCode(codes[ch])) SetCell(cells, ch, codes[ch], level.ToString());
                 }
                 WritePlc2(respAddr, 1);
                 PCtoPLC.SetSignalStatus(sigResp, 1);
@@ -513,7 +543,7 @@ namespace JSH.Device.ViewModel
             string name = $"托盘{i + 1}扫码";
             if (CacheData.trayScanStep[i] == 0)
             {
-                if (ConfigData.OfflineMode)
+                if (ConfigData.OfflineMode && !ConfigData.EnableScan)
                 {
                     var code = $"TRAY{i + 1}_{DateTime.Now:HHmmss}";
                     SetTrayCode(i, code, 1);
@@ -694,7 +724,7 @@ namespace JSH.Device.ViewModel
                     CacheData.gripOffStep[i] = 1;
                     return;
                 }
-                SetCell(tray.Cells, target, code, cellState);
+                SetCell(tray.Cells, target, code, cellState);       //SetCell(CacheData.Trays[0].Cells, target, code, cellState);
                 SetCell(CacheData.ClawCells, i, "", "0");
                 // 写托盘电芯数据块, 通知PLC该托盘该格位的电芯状态
                 WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, Convert.ToInt32(cellState));
@@ -713,7 +743,7 @@ namespace JSH.Device.ViewModel
         /// <summary>设置集合中某格电芯(UI线程)</summary>
         private void SetCell(ObservableCollection<CellDataModel> cells, int index, string code, string state)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 if (cells.Count > index)
                 {
@@ -727,7 +757,7 @@ namespace JSH.Device.ViewModel
         /// <summary>整组转移: source内容搬到dest并清空source(移位用)</summary>
         private void TransferCells(ObservableCollection<CellDataModel> source, ObservableCollection<CellDataModel> dest)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 int count = Math.Min(source.Count, dest.Count);
                 for (int k = 0; k < count; k++)
@@ -805,26 +835,22 @@ namespace JSH.Device.ViewModel
 
         /// <summary>
         /// 收齐3把电芯枪结果并解析为6个电芯条码(每把枪读2个,reverses[i]=true时该枪两个条码交换顺序)
-        /// 任一把失败返回null
+        /// 失败的位置占位"ScanNG"(掉线/未读到/条码非法)，成功与失败都返回用于界面显示
         /// </summary>
         private string[] CollectCellCodes(Scanner[] scanners, bool[] reverses)
         {
             var codes = new List<string>();
             for (int i = 0; i < scanners.Length; i++)
             {
-                var sc = scanners[i];
-                if (sc == null)
-                    return null;
-                var raw = sc.Barcode ?? "";
-                if (!IsValidCode(raw))
-                    return null;
-                var pair = ParseTwoCodes(raw);
-                if (!IsValidCode(pair[0]) || !IsValidCode(pair[1])) return null;
+                var raw = scanners[i]?.Barcode ?? "";
+                var pair = IsValidCode(raw) ? ParseTwoCodes(raw) : new[] { "ScanNG", "ScanNG" };
+                if (!IsValidCode(pair[0])) pair[0] = "ScanNG"; // 单边非法也占位
+                if (!IsValidCode(pair[1])) pair[1] = "ScanNG";
                 bool reverse = reverses != null && i < reverses.Length && reverses[i];
                 codes.Add(reverse ? pair[1] : pair[0]);
                 codes.Add(reverse ? pair[0] : pair[1]);
             }
-            return codes.Count == 6 ? codes.ToArray() : null;
+            return codes.ToArray();
         }
 
         /// <summary>
@@ -893,15 +919,15 @@ namespace JSH.Device.ViewModel
             if (r != null && !r.IsSuccess) ShowError($"分档后PLC写入DB151.{byteOffset}失败:{r.Message}");
         }
 
-        /// <summary>更新6个电芯条码到界面集合(切UI线程)</summary>
+        /// <summary>更新6个电芯条码到界面集合(切UI线程)，条码有效Result=1/无效(含ScanNG)Result=3</summary>
         private void UpdateCells(ObservableCollection<CellDataModel> cells, string[] codes)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 for (int i = 0; i < codes.Length && i < cells.Count; i++)
                 {
                     cells[i].BatteryCode = codes[i];
-                    cells[i].Result = "1";
+                    cells[i].Result = IsValidCode(codes[i]) ? "1" : "3";
                 }
             }));
             WriteCache();
@@ -909,7 +935,7 @@ namespace JSH.Device.ViewModel
 
         private void SetTrayCode(int i, string code, int state)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 if (CacheData.Trays.Count > i)
                 {
@@ -923,7 +949,7 @@ namespace JSH.Device.ViewModel
         /// <summary>清空指定托盘的电芯矩阵(出盘后调用)</summary>
         private void ResetTrayCells(int i)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 if (CacheData.Trays.Count > i)
                     foreach (var cell in CacheData.Trays[i].Cells)
@@ -940,7 +966,7 @@ namespace JSH.Device.ViewModel
         /// </summary>
         private void SetTrayCell(int trayIndex, int cellIndex, string code, string state)
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            System.Windows.Application.Current?.Dispatcher.Invoke(new Action(() =>
             {
                 if (CacheData.Trays.Count > trayIndex && CacheData.Trays[trayIndex].Cells.Count > cellIndex)
                 {
@@ -1010,6 +1036,9 @@ namespace JSH.Device.ViewModel
 
             if (InDesignMode || CacheData == null) return;
 
+            CacheData.preCellScanStep = 0;
+       
+
             // 缓存显示集合种子(反序列化后可能为空)
             SeedCells(CacheData.PreCells, 6);
             SeedCells(CacheData.PostCells1, 6);
@@ -1040,5 +1069,272 @@ namespace JSH.Device.ViewModel
                 cells.Add(new CellDataModel { ChannelNo = i, BatteryCode = "", Result = "0" });
         }
         #endregion
+
+
+        /// <summary>
+        /// 模拟PLC侧请求/握手(并行流水线)：
+        /// 阶段A: 12个托盘依次扫码，全部拿到条码后进入主循环
+        /// 主循环(每tick并行推进)：
+        ///   电芯组g(0/1): 扫码 → 移位 → 扫码位空即可立即重新扫码(不等上下爪)
+        ///   上下爪g: 抓位有料 → 上爪×6(组0:701+i 组1:707+i) → 下爪×6
+        ///            下爪按电芯Result档位选托盘: 档位101→托盘1...112→托盘12, 格位=该托盘顺序递增(1001,1002.../1201,1202...)
+        ///   出盘: 托盘装满(容量=配置TrayCellCount,要跑144需配144) → 请求出盘 → 计数清零
+        /// 握手规则: PC响应到了就同时清掉DB150请求与DB151响应，等两侧清零再发下一请求
+        /// </summary>
+        private void PlcSimulator()
+        {
+            if (commPLC2 == null) return;
+
+            // 整机信号：无报警、置自动、心跳跟随上位机
+            commPLC2.Write(new WriteFormat { Address = $"DB150.{POST_ALARM}", Value = 0 });
+            commPLC2.Write(new WriteFormat { Address = $"DB150.{POST_AUTO}", Value = 1 });
+            commPLC2.Write(new WriteFormat { Address = $"DB150.{POST_HEART_BEAT}", Value = heartBeat });
+
+            SimTrayScanAll();                     // 阶段A: 12个托盘先全部扫码
+            if (plcSimTrayScanIdx < 12) return;   // 条码没齐不跑电芯流水线
+            for (int g = 0; g < 2; g++)
+            {
+                SimGroupFlow(g); // 电芯组扫码+移位(移位后扫码位空即可重扫)
+                SimGripFlow(g);  // 上爪×6 + 下爪×6(按档位选托盘)
+            }
+            SimTrayOut();        // 托盘装满出盘
+        }
+
+        #region 模拟器子状态机/工具
+        // 读某 PC 响应值（从 PCtoPLC 信号集合同步值取，避免额外 PLC Read）
+        private int SimPcResp(int sigId) => PCtoPLC.FirstOrDefault(x => x.Id == sigId)?.Status ?? 0;
+        // 读某 PLC 请求值（从 PLCtoPC 信号集合同步值取）
+        private int SimPlcReq(int sigId) => PLCtoPC.FirstOrDefault(x => x.Id == sigId)?.Status ?? 0;
+        // 模拟 PLC 写 DB150 请求
+        private void SimWriteReq(int byteOffset, int value) => commPLC2?.Write(new WriteFormat { Address = $"DB150.{byteOffset}", Value = value });
+        // 模拟 PLC 同时清 DB150 请求 + DB151 响应，并同步信号集合显示值
+        private void SimClearBoth(int byteOffset, int sigPlc, int sigPc)
+        {
+            commPLC2?.Write(new WriteFormat { Address = $"DB150.{byteOffset}", Value = 0 });
+            commPLC2?.Write(new WriteFormat { Address = $"DB151.{byteOffset}", Value = 0 });
+            PLCtoPC.SetSignalStatus(sigPlc, 0);
+            PCtoPLC.SetSignalStatus(sigPc, 0);
+        }
+
+        /// <summary>[模拟]阶段A: 12个托盘依次扫码，全部有条码后 plcSimTrayScanIdx=12</summary>
+        private void SimTrayScanAll()
+        {
+            if (plcSimTrayScanIdx >= 12) return;
+            int t = plcSimTrayScanIdx;
+            int addr = POST_TRAY_SCAN_REQ_BASE + t * 2;
+            int sigPc = SIGW_TRAYSCANRESP_BASE + t;
+            switch (plcSimTrayScanSub)
+            {
+                case 0:
+                    SimWriteReq(addr, 1);
+                    ShowMsg($"[模拟PLC]托盘{t + 1}扫码请求(DBW{addr})");
+                    plcSimTrayScanSub = 1;
+                    break;
+                case 1:
+                    if (SimPcResp(sigPc) != 0)
+                    {
+                        ShowMsg($"[模拟PLC]托盘{t + 1}扫码响应={SimPcResp(sigPc)}");
+                        SimClearBoth(addr, SIG_TRAYSCANREQ_BASE + t, sigPc);
+                        plcSimTrayScanSub = 2;
+                    }
+                    break;
+                case 2:
+                    if (SimPcResp(sigPc) != 0) break;
+                    // 两侧已清零: 校验该托盘条码,无条码则重扫该托盘
+                    if (t < CacheData.Trays.Count && string.IsNullOrWhiteSpace(CacheData.Trays[t].TrayCode))
+                    {
+                        ShowError($"[模拟PLC]托盘{t + 1}无条码，重新请求扫码");
+                        plcSimTrayScanSub = 0;
+                        break;
+                    }
+                    plcSimTrayScanIdx++;
+                    plcSimTrayScanSub = 0;
+                    if (plcSimTrayScanIdx >= 12) ShowMsg("[模拟PLC]12个托盘条码全部就绪 → 开始电芯流水线");
+                    break;
+            }
+        }
+
+        /// <summary>[模拟]电芯组g流水线: 扫码 → 移位 → 扫码位空立即允许重新扫码(不等上下爪)</summary>
+        private void SimGroupFlow(int g)
+        {
+            int scanAddr = g == 0 ? POST_CELL1_SCAN_REQ : POST_CELL2_SCAN_REQ;
+            int moveAddr = g == 0 ? POST_CELL1_MOVE_REQ : POST_CELL2_MOVE_REQ;
+            int sigScanPlc = g == 0 ? SIG_POST_CELL1REQ : SIG_POST_CELL2REQ;
+            int sigScanPc = g == 0 ? SIGW_POST_CELL1RESP : SIGW_POST_CELL2RESP;
+            int sigMovePlc = g == 0 ? SIG_POST_MOVE1REQ : SIG_POST_MOVE2REQ;
+            int sigMovePc = g == 0 ? SIGW_POST_MOVE1RESP : SIGW_POST_MOVE2RESP;
+            string name = g == 0 ? "组1" : "组2";
+            switch (simGrpStep[g])
+            {
+                case 0:
+                    SimWriteReq(scanAddr, 1);
+                    ShowMsg($"[模拟PLC]{name}扫码请求");
+                    simGrpStep[g] = 1;
+                    break;
+                case 1:
+                    if (SimPcResp(sigScanPc) != 0)
+                    {
+                        ShowMsg($"[模拟PLC]{name}扫码响应={SimPcResp(sigScanPc)}");
+                        SimClearBoth(scanAddr, sigScanPlc, sigScanPc);
+                        simGrpStep[g] = 2;
+                    }
+                    break;
+                case 2:
+                    if (SimPlcReq(sigScanPlc) == 0 && SimPcResp(sigScanPc) == 0) simGrpStep[g] = 3;
+                    break;
+                case 3:
+                    if (simGripReady[g]) break; // 抓取位有料,等上爪取走再移位
+                    SimWriteReq(moveAddr, 1);
+                    ShowMsg($"[模拟PLC]{name}移位请求");
+                    simGrpStep[g] = 4;
+                    break;
+                case 4:
+                    if (SimPcResp(sigMovePc) != 0)
+                    {
+                        ShowMsg($"[模拟PLC]{name}移位响应={SimPcResp(sigMovePc)}");
+                        SimClearBoth(moveAddr, sigMovePlc, sigMovePc);
+                        simGrpStep[g] = 5;
+                    }
+                    break;
+                case 5:
+                    if (SimPlcReq(sigMovePlc) == 0 && SimPcResp(sigMovePc) == 0)
+                    {
+                        simGripReady[g] = true; // 抓取位有料 → 通知上爪
+                        simGrpStep[g] = 0;      // 扫码位已空 → 立即允许重新扫码
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>[模拟]抓位g上下爪: 上爪×6 → 下爪×6(按Result档位选托盘)</summary>
+        private void SimGripFlow(int g)
+        {
+            int claw = simGripClaw[g];
+            int onAddr = GRIP_ON_REQ_BASE + claw * 2;
+            int offAddr = GRIP_OFF_REQ_BASE + claw * 2;
+            int sigOnPc = SIGW_GRIPONRESP_BASE + claw;
+            int sigOffPc = SIGW_GRIPOFFRESP_BASE + claw;
+            switch (simGripStage[g])
+            {
+                case 0:
+                    if (!simGripReady[g]) break;
+                    simGripClaw[g] = 0;
+                    simGripSub[g] = 0;
+                    simGripStage[g] = 1;
+                    break;
+                case 1: // 上爪: 组0抓位1=701+claw 组1抓位2=707+claw
+                    if (simGripSub[g] == 0)
+                    {
+                        int val = (g == 0 ? 701 : 707) + claw;
+                        SimWriteReq(onAddr, val);
+                        ShowMsg($"[模拟PLC]上爪{claw + 1}(DBW{onAddr})=抓位{g + 1}第{claw + 1}格(值{val})");
+                        simGripSub[g] = 1;
+                    }
+                    else if (simGripSub[g] == 1)
+                    {
+                        if (SimPcResp(sigOnPc) != 0)
+                        {
+                            ShowMsg($"[模拟PLC]上爪{claw + 1}响应={SimPcResp(sigOnPc)}");
+                            SimClearBoth(onAddr, SIG_GRIPONREQ_BASE + claw, sigOnPc);
+                            simGripSub[g] = 2;
+                        }
+                    }
+                    else if (SimPlcReq(SIG_GRIPONREQ_BASE + claw) == 0 && SimPcResp(sigOnPc) == 0)
+                    {
+                        simGripSub[g] = 0;
+                        simGripClaw[g]++;
+                        if (simGripClaw[g] >= 6) { simGripClaw[g] = 0; simGripStage[g] = 2; }
+                    }
+                    break;
+                case 2: // 下爪: 按档位选托盘
+                    if (simGripSub[g] == 0)
+                    {
+                        SimWriteReq(offAddr, CalcGripOffReq(claw));
+                        simGripSub[g] = 1;
+                    }
+                    else if (simGripSub[g] == 1)
+                    {
+                        if (SimPcResp(sigOffPc) != 0)
+                        {
+                            ShowMsg($"[模拟PLC]下爪{claw + 1}响应={SimPcResp(sigOffPc)}");
+                            SimClearBoth(offAddr, SIG_GRIPOFFREQ_BASE + claw, sigOffPc);
+                            simGripSub[g] = 2;
+                        }
+                    }
+                    else if (SimPlcReq(SIG_GRIPOFFREQ_BASE + claw) == 0 && SimPcResp(sigOffPc) == 0)
+                    {
+                        simGripSub[g] = 0;
+                        simGripClaw[g]++;
+                        if (simGripClaw[g] >= 6)
+                        {
+                            simGripClaw[g] = 0;
+                            simGripReady[g] = false; // 抓位已空 → 允许该组下次移位
+                            simGripStage[g] = 0;
+                        }
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>[模拟]按下爪电芯档位(Result)计算请求值: 档位101→托盘1(1001起)...112→托盘12; 格位=该托盘顺序递增; 无法解析→NG拉带750+claw</summary>
+        private int CalcGripOffReq(int claw)
+        {
+            string result = claw < CacheData.ClawCells.Count ? CacheData.ClawCells[claw].Result : "";
+            if (int.TryParse(result, out int grade) && grade >= 101 && grade <= 112)
+            {
+                int trayIdx = grade - 101;
+                int cellIdx = simTrayCellCnt[trayIdx];
+                simTrayCellCnt[trayIdx]++;
+                int reqVal = 1001 + trayIdx * 200 + cellIdx;
+                ShowMsg($"[模拟PLC]下爪{claw + 1}=托盘{trayIdx + 1}第{cellIdx + 1}格(值{reqVal},档位{grade})");
+                return reqVal;
+            }
+            ShowMsg($"[模拟PLC]下爪{claw + 1}=NG拉带(值{750 + claw},Result='{result}')");
+            return 750 + claw;
+        }
+
+        /// <summary>[模拟]托盘出盘: 装满(容量=配置TrayCellCount)才请求出盘</summary>
+        private void SimTrayOut()
+        {
+            if (simOutTray < 0)
+            {
+                for (int t = 0; t < 12 && t < CacheData.Trays.Count; t++)
+                {
+                    int capacity = CacheData.Trays[t].Cells.Count;
+                    if (capacity > 0 && simTrayCellCnt[t] >= capacity) { simOutTray = t; simOutSub = 0; break; }
+                }
+                if (simOutTray < 0) return;
+            }
+            int tray = simOutTray;
+            int addr = POST_TRAY_OUT_REQ_BASE + tray * 2;
+            int sigPc = SIGW_TRAYOUTRESP_BASE + tray;
+            switch (simOutSub)
+            {
+                case 0:
+                    SimWriteReq(addr, 1);
+                    ShowMsg($"[模拟PLC]托盘{tray + 1}已装满{simTrayCellCnt[tray]}颗 → 出盘请求(DBW{addr})");
+                    simOutSub = 1;
+                    break;
+                case 1:
+                    if (SimPcResp(sigPc) != 0)
+                    {
+                        ShowMsg($"[模拟PLC]托盘{tray + 1}出盘响应={SimPcResp(sigPc)}");
+                        SimClearBoth(addr, SIG_TRAYOUTREQ_BASE + tray, sigPc);
+                        simOutSub = 2;
+                    }
+                    break;
+                case 2:
+                    if (SimPcResp(sigPc) == 0)
+                    {
+                        simTrayCellCnt[tray] = 0;
+                        simOutTray = -1;
+                        simOutSub = 0;
+                        ShowMsg($"[模拟PLC]托盘{tray + 1}出盘完成,计数清零");
+                    }
+                    break;
+            }
+        }
+        #endregion
+
     }
 }

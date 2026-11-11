@@ -21,6 +21,9 @@ namespace JSH.Device.Configs.GradingMachineConfig
         [Category("通信设置|上层通信")]
         [DisplayName("离线模式")]
         public bool OfflineMode { get; set; } = true;
+
+        [DisplayName("离线模式启用扫码枪")]
+        public bool EnableScan { get; set; } = true;
         #endregion
 
         #region 分档前电芯读码器(3把，每把读2个电芯)
