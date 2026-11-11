@@ -214,8 +214,8 @@ namespace JSH.Device.View.InternalView
                         {
                             var cellValue = row.Cell(kv.Key).GetString();
                             if (!string.IsNullOrWhiteSpace(cellValue))
-                            {
-                                object value = Convert.ChangeType(cellValue, kv.Value.PropertyType);
+                            { 
+                                object value = Convert.ChangeType(cellValue, Nullable.GetUnderlyingType(kv.Value.PropertyType)?? kv.Value.PropertyType);
                                 kv.Value.SetValue(obj, value);
                             }
                         }

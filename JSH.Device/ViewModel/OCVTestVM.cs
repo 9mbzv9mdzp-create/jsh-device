@@ -908,7 +908,7 @@ namespace JSH.Device.ViewModel
         private void GetTemperatures(byte[] data, int type)
         {
             data = data.Skip(9).ToArray();
-            CacheData.EnvTemperature = (float)((ushort)((data[0] << 8) | data[1]) / 10.0);
+            CacheData.EnvTemperature = (float)((ushort)((data[8] << 8) | data[9]) / 10.0);
         }
 
         #region 保存Excel文件
@@ -2266,149 +2266,7 @@ namespace JSH.Device.ViewModel
         public void BtnHandlePLC_Click(object sender)
         {
             var data = GlobalPara.BaseDA.GetScreenConfig();
-            if (!data.Any())
-            {
-                GlobalPara.BaseDA.AddScreenConfig(new List<wcs_screen_config> {
-                 new wcs_screen_config{
-                  ControlName="设备自动状态",
-                   ControlType=1,
-                    DataType="short",
-                     SignalDB="900"
-                 },
-                 new wcs_screen_config{
-                  ControlName="请求扫码",
-                   ControlType=1,
-                    DataType="short",
-                     SignalDB="902"
-                 },
-                 new wcs_screen_config{
-                  ControlName="请求测试",
-                   ControlType=1,
-                    DataType="short",
-                     SignalDB="903"
-                 },
-                 new wcs_screen_config{
-                  ControlName="请求出盘",
-                   ControlType=1,
-                    DataType="short",
-                     SignalDB="904"
-                 },
-                  new wcs_screen_config{
-                  ControlName="上位机软件启动",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="800"
-                 },
-                  new wcs_screen_config{
-                  ControlName="允许出盘",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="803"
-                 },
-                  new wcs_screen_config{
-                  ControlName="备用信号811",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="811"
-                 },
-                  new wcs_screen_config{
-                  ControlName="顶升气缸上升",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="812"
-                 },
-                  new wcs_screen_config{
-                  ControlName="顶升气缸下降",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="813"
-                 },
-                   new wcs_screen_config{
-                  ControlName="防反气缸伸出",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="814"
-                 },
-                   new wcs_screen_config{
-                  ControlName="防反气缸缩回",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="815"
-                 },
-                    new wcs_screen_config{
-                  ControlName="托盘定位气缸伸出",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="816"
-                 },
-                    new wcs_screen_config{
-                  ControlName="托盘定位气缸缩回",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="817"
-                 },
-                     new wcs_screen_config{
-                  ControlName="滚筒正转",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="818"
-                 },
-                     new wcs_screen_config{
-                  ControlName="滚筒反转",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="819"
-                 },
-                      new wcs_screen_config{
-                  ControlName="设备照明灯打开",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="820"
-                 },
-                      new wcs_screen_config{
-                  ControlName="设备照明灯关闭",
-                   ControlType=2,
-                    DataType="short",
-                     SignalDB="821"
-                 },
-                        new wcs_screen_config{
-                  ControlName="整机初始化",
-                   ControlType=3,
-                    DataType="short",
-                     SignalDB="822"
-                 },
-                         new wcs_screen_config{
-                  ControlName="清除托盘记忆",
-                   ControlType=3,
-                    DataType="short",
-                     SignalDB="823"
-                 },
-                         new wcs_screen_config{
-                  ControlName="写入托盘记忆",
-                   ControlType=3,
-                    DataType="short",
-                     SignalDB="824"
-                 },
-                             new wcs_screen_config{
-                  ControlName="异常出盘",
-                   ControlType=3,
-                    DataType="short",
-                     SignalDB="825"
-                 },
-                                new wcs_screen_config{
-                  ControlName="扫码结果",
-                   ControlType=4,
-                    DataType="short",
-                     SignalDB="801"
-                 },  new wcs_screen_config{
-                  ControlName="测试结果",
-                   ControlType=4,
-                    DataType="short",
-                     SignalDB="802"
-                 },
-                });
-                data = GlobalPara.BaseDA.GetScreenConfig();
-            }
+          
             GlobalPara.NavigateViewPara("10", new View.InternalView.PLCHandleData()
             {
                 ScreenConfigs = data,

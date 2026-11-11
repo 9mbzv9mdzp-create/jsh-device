@@ -22,36 +22,41 @@ namespace JSH.Device.Caches
         /// <summary>
         /// 环境温度
         /// </summary>
+        [DisplayName("环境温度")]
         public float EnvTemperature { get => envTemperature; set => SetProperty(ref envTemperature, value); }
         private int needleCount;
         /// <summary>
         /// 探针使用次数
         /// </summary>
+        [DisplayName("探针使用次数")]
         public int NeedleCount { get => needleCount; set => SetProperty(ref needleCount, value); }
         private int switchboardCount;
         /// <summary>
         /// 切换板使用次数
         /// </summary>
+        [DisplayName("切换板使用次数")]
         public int SwitchboardCount { get => switchboardCount; set => SetProperty(ref switchboardCount, value); }
         string trayCode;
         /// <summary>
         /// 托盘条码
         /// </summary>
+        [DisplayName("托盘条码")]
         public string TrayCode
         {
             get => trayCode;
             set => SetProperty(ref trayCode, value);
         }
 
-        /// <summary>
-        /// 手动通道
-        /// </summary>
-        private int handlechannel;
-        public int Handlechannel
-        {
-            get => handlechannel;
-            set => SetProperty(ref handlechannel, value);
-        }
+        ///// <summary>
+        ///// 手动通道
+        ///// </summary>
+        //private int handlechannel;
+
+        //public int Handlechannel
+        //{
+        //    get => handlechannel;
+        //    set => SetProperty(ref handlechannel, value);
+        //}
         /// <summary>
         /// 电芯条码
         /// </summary>
@@ -61,19 +66,23 @@ namespace JSH.Device.Caches
         /// <summary>
         /// 测试数据
         /// </summary>
+        [DisplayName("测试数据")]
         public ObservableCollection<wcs_autoocv_test> OCVData { get => ocvdata; set => SetProperty(ref ocvdata, value); }
         /// <summary>
         /// 校准数据
         /// </summary>
+        [DisplayName("校准数据")]
         public ObservableCollection<wcs_autoocv_master> MasterData { get => masterData; set => SetProperty(ref masterData, value); }
         /// <summary>
         /// 清零数据
         /// </summary>
+        [DisplayName("清零数据")]
         public ObservableCollection<wcs_autoocv_clear> ClearData { get => clearData; set => SetProperty(ref clearData, value); }
         private int trayType = 1;
         /// <summary>
         /// 测试类型 1:电池测试 2:校准测试 3:清零测试
         /// </summary>
+        [DisplayName("测试类型")]
         public int TrayType
         {
             get => trayType; set
@@ -94,14 +103,17 @@ namespace JSH.Device.Caches
         /// <summary>
         /// 测试模式 (联机，本地)
         /// </summary>
+        [DisplayName("测试模式")]
         public string TestMode { get => testMode; set => SetProperty(ref testMode, value); }
         /// <summary>
         /// 测试类型(电池测试，校准测试，清零测试)
         /// </summary>
+        [DisplayName("测试类型")]
         public string TestType { get => testType; set => SetProperty(ref testType, value); }
         /// <summary>
         /// 需要校准
         /// </summary>
+        [DisplayName("是否需要校准")]
         public bool NeedMaster { get => needMaster; set => SetProperty(ref needMaster, value); }
         [Category("参数设置|校准参数")]
         [DisplayName("上次校准时间")]
@@ -111,15 +123,17 @@ namespace JSH.Device.Caches
         /// <summary>
         /// PLC探针使用次数
         /// </summary>
+        [DisplayName("PLC探针使用次数")]
         public int PLCNeedleCount { get; set; }
         #region PLC信号
 
 
- 
- 
+
+
         /// <summary>
         /// 从调度FMS获取工序
         /// </summary>
+        [DisplayName("从调度FMS获取工序")]
         public string FmsProcessCode { get; set; }
 
         
@@ -149,13 +163,16 @@ namespace JSH.Device.Caches
         /// <summary>
         /// 是否PLC手动
         /// </summary>
+        [DisplayName("是否PLC手动")]
         public bool IsManual { get => isManual; set => SetProperty(ref isManual, value); }
         /// <summary>
         /// 通道累计NG次数
         /// </summary>
+         
         public int[] ChannelNGCount = new int[400];
 
         //电池参数
+        
         public CellFloat cellFloat;
     }
 }

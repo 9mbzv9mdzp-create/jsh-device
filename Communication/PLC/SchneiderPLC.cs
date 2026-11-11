@@ -127,19 +127,23 @@ namespace Communication.PLC
                     }
                 }
 
-                if (!TryParseAddress(fb.Address, out ushort address, out string addrError))
+                // 地址支持纯数字(线圈/寄存器)与"地址.位号"(字内位，如 %MW7000.0 -> "7000.0")
+                var pa = ParseAddress(fb.Address);
+                if (!pa.Success)
                 {
                     return new ResultFormat()
                     {
                         IsSuccess = false,
-                        Message = addrError,
+                        Message = pa.Error,
                         ErrorCode = ErrorCode.CONFIG_ERROR
                     };
                 }
+                ushort address = pa.Address;
+                int bit = pa.Bit;
 
                 ushort length = fb.Length == 0 ? (ushort)1 : fb.Length;
 
-                var limitCheck = ValidateLength(fb.TypeCode, length, false);
+                var limitCheck = ValidateLength(fb.TypeCode, length, false, bit);
                 if (limitCheck != null)
                 {
                     return new ResultFormat(limitCheck);
@@ -152,7 +156,8 @@ namespace Communication.PLC
                         switch (fb.TypeCode)
                         {
                             case AddressType.Boolean:
-                                var bools = ReadBoolCore(address, length);
+                                // 纯数字地址读线圈(FC01)；带位号(如"7000.0")读保持寄存器后取字内位(%MW7000.0)
+                                var bools = ReadBoolCore(address, length, bit);
                                 return BuildReadResult(fb, length == 1 ? (object)bools[0] : (object)false, length > 1 ? bools : null, "读取成功", true);
                             case AddressType.Byte:
                                 return new ResultFormat()
@@ -245,14 +250,18 @@ namespace Communication.PLC
                     }
                 }
 
-                if (!TryParseAddress(wf.Address, out ushort address, out string addrError))
+                // 地址支持纯数字(线圈/寄存器)与"地址.位号"(字内位，如 %MW7000.0 -> "7000.0")
+                var pa = ParseAddress(wf.Address);
+                if (!pa.Success)
                 {
-                    return Fail(addrError);
+                    return Fail(pa.Error);
                 }
+                ushort address = pa.Address;
+                int bit = pa.Bit;
 
                 ushort wlength = wf.Length == 0 ? (ushort)1 : wf.Length;
 
-                var limitCheck = ValidateLength(wf.TypeCode, wlength, true);
+                var limitCheck = ValidateLength(wf.TypeCode, wlength, true, bit);
                 if (limitCheck != null)
                 {
                     return limitCheck;
@@ -275,8 +284,8 @@ namespace Communication.PLC
                                         break;
                                     }
                                     or = WriteWithCheck(wf.Address, default(bool), boolValues,
-                                        () => { _modbusMaster.WriteMultipleCoils(_slaveId, address, boolValues); return Result.Success("写入成功"); },
-                                        () => ReadBoolCore(address, (ushort)boolValues.Length));
+                                        () => { WriteBoolCore(address, boolValues, bit); return Result.Success("写入成功"); },
+                                        () => ReadBoolCore(address, (ushort)boolValues.Length, bit));
                                 }
                                 else
                                 {
@@ -286,8 +295,8 @@ namespace Communication.PLC
                                         break;
                                     }
                                     or = WriteWithCheck(wf.Address, boolValue, null,
-                                        () => { _modbusMaster.WriteSingleCoil(_slaveId, address, boolValue); return Result.Success("写入成功"); },
-                                        () => ReadBoolCore(address, 1));
+                                        () => { WriteBoolCore(address, new[] { boolValue }, bit); return Result.Success("写入成功"); },
+                                        () => ReadBoolCore(address, 1, bit));
                                 }
                                 break;
 
@@ -610,9 +619,66 @@ namespace Communication.PLC
 
         #region 读取核心
 
-        private bool[] ReadBoolCore(ushort address, ushort length)
+        /// <summary>
+        /// 读取布尔值：bit 小于0 读线圈(FC01)；bit 大于等于0 则读保持寄存器(FC03)后取字内位，
+        /// 对应施耐德 %MW&lt;addr&gt;.&lt;bit&gt; 的位访问（如地址 "7000.0"）
+        /// </summary>
+        private bool[] ReadBoolCore(ushort address, ushort length, int bit = -1)
         {
-            return _modbusMaster.ReadCoils(_slaveId, address, length);
+            if (bit < 0)
+            {
+                return _modbusMaster.ReadCoils(_slaveId, address, length);
+            }
+
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, length);
+            var values = new bool[length];
+            for (int i = 0; i < length; i++)
+            {
+                values[i] = ((registers[i] >> bit) & 1) == 1;
+            }
+            return values;
+        }
+
+        /// <summary>
+        /// 写入布尔值：bit 小于0 写线圈；bit 大于等于0 按"读寄存器-改位-写回"处理字内位，
+        /// 避免破坏同一寄存器里的其他位
+        /// </summary>
+        private void WriteBoolCore(ushort address, bool[] values, int bit)
+        {
+            if (bit < 0)
+            {
+                if (values.Length == 1)
+                {
+                    _modbusMaster.WriteSingleCoil(_slaveId, address, values[0]);
+                }
+                else
+                {
+                    _modbusMaster.WriteMultipleCoils(_slaveId, address, values);
+                }
+                return;
+            }
+
+            // 位号模式：先读出原寄存器值，只改目标位，再写回
+            var registers = _modbusMaster.ReadHoldingRegisters(_slaveId, address, (ushort)values.Length);
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i])
+                {
+                    registers[i] |= (ushort)(1 << bit);
+                }
+                else
+                {
+                    registers[i] &= unchecked((ushort)~(1 << bit));
+                }
+            }
+            if (values.Length == 1)
+            {
+                _modbusMaster.WriteSingleRegister(_slaveId, address, registers[0]);
+            }
+            else
+            {
+                _modbusMaster.WriteMultipleRegisters(_slaveId, address, registers);
+            }
         }
 
         private short[] ReadInt16Core(ushort address, ushort length)
@@ -777,27 +843,61 @@ namespace Communication.PLC
 
         private static Result Fail(string msg) => new Result() { IsSuccess = false, Message = msg, ErrorCode = ErrorCode.SYSTEM_ERROR };
 
-        private static bool TryParseAddress(string address, out ushort result, out string error)
+        /// <summary>
+        /// 解析Modbus地址：
+        /// <para>纯数字：寄存器/线圈起始地址</para>
+        /// <para>地址.位号（如 7000.0）：保持寄存器起始地址 + 字内位号(0-15)，对应施耐德 %MW7000.0</para>
+        /// </summary>
+        private static ParsedAddress ParseAddress(string input)
         {
-            result = 0;
-            error = null;
-            if (string.IsNullOrWhiteSpace(address))
+            var result = new ParsedAddress { Bit = -1 };
+            if (string.IsNullOrWhiteSpace(input))
             {
-                error = "地址为空";
-                return false;
+                result.Error = "地址为空";
+                return result;
             }
-            if (!ushort.TryParse(address, out result))
+
+            string[] parts = input.Trim().Split('.');
+            if (parts.Length > 2)
             {
-                error = $"地址`{address}`不是合法的Modbus寄存器地址(0-65535)";
-                return false;
+                result.Error = $"地址`{input}`格式错误，应为[地址]或[地址.位号]";
+                return result;
             }
-            return true;
+
+            if (!ushort.TryParse(parts[0], out result.Address))
+            {
+                result.Error = $"地址`{input}`不是合法的Modbus寄存器地址(0-65535)";
+                return result;
+            }
+
+            if (parts.Length == 2)
+            {
+                if (!int.TryParse(parts[1], out int bit) || bit < 0 || bit > 15)
+                {
+                    result.Error = $"`{input}`位号必须是0-15";
+                    return result;
+                }
+                result.Bit = bit;
+            }
+
+            result.Success = true;
+            return result;
+        }
+
+        private struct ParsedAddress
+        {
+            public ushort Address;
+            /// <summary>字内位号，-1 表示整地址（线圈/寄存器）</summary>
+            public int Bit;
+            public bool Success;
+            public string Error;
         }
 
         /// <summary>
-        /// 校验单次读写占用的寄存器/线圈数量，避免超出 Modbus 协议单帧上限
+        /// 校验单次读写占用的寄存器/线圈数量，避免超出 Modbus 协议单帧上限。
+        /// bit 大于等于0 时表示按位号访问寄存器，数量上限按寄存器算
         /// </summary>
-        private static Result ValidateLength(AddressType type, ushort length, bool isWrite)
+        private static Result ValidateLength(AddressType type, ushort length, bool isWrite, int bit = -1)
         {
             int count;
             switch (type)
@@ -825,7 +925,8 @@ namespace Communication.PLC
             }
 
             int limit = isWrite ? 123 : 125;
-            if (type == AddressType.Boolean)
+            // 只有按线圈访问时才适用线圈上限；位号模式实际是读寄存器
+            if (type == AddressType.Boolean && bit < 0)
             {
                 limit = isWrite ? 1968 : 2000;
             }
