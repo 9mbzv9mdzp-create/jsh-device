@@ -78,7 +78,9 @@
                 </Border>
             </Grid>
 
-            <UniformGrid x:Name="GirdMain" Grid.Row="3" Margin="5">
+            <ScrollViewer Grid.Row="3" Margin="5"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding DeviceList, RelativeSource={RelativeSource AncestorType={x:Type local:Tray}}}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -86,17 +88,17 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Margin="2" BorderBrush="Black" BorderThickness="1" >
-                                <Border.ToolTip>
-                                    <TextBlock TextWrapping="Wrap">
-                                        <TextBlock.Text>
-                                            <MultiBinding StringFormat="{}{0}&#x0a;{1}">
-                                                <Binding Path="Result"/>
-                                                <Binding Path="BatteryCode"/>
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
+                            <DataTemplate>
+                                <Border Margin="2" BorderBrush="Black" BorderThickness="1" >
+                                    <Border.ToolTip>
+                                        <TextBlock TextWrapping="Wrap">
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                                                    <Binding Path="Result"/>
+                                                    <Binding Path="BatteryCode"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
                                 </Border.ToolTip>
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -169,7 +171,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </UniformGrid>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </UserControl>
