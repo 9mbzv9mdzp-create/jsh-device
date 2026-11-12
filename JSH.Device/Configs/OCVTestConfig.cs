@@ -121,11 +121,11 @@ namespace JSH.Device.Configs
         public int MasterNGCount { get; set; } = 3;
 
         [Role("校准盘条码")]
-        [Category("参数设置|校准参数")]
+        [Category("基础设置|校准参数")]
         [DisplayName("校准盘编码")]
         public string MasterTrayCode { get; set; }
         [Role("清零盘条码")]
-        [Category("参数设置|清零参数")]
+        [Category("基础设置|清零参数")]
         [DisplayName("清零盘编码")]
         public string ClearTrayCode { get; set; }
         [Category("参数设置|清零参数")]
@@ -135,6 +135,10 @@ namespace JSH.Device.Configs
         [Category("参数设置|清零参数")]
         [DisplayName("清零标准值")]
         public float ClearNormValue { get; set; }
+
+        [Category("参数设置|清零参数")]
+        [DisplayName("清零误差值")]
+        public float ClearOffsetValue { get; set; }
         [Category("参数设置|校准参数")]
         [DisplayName("启用补偿值")]
         [Description("使用校准过之后计算的差值，标准值- 测量值 =补偿值；勾选之后读取内阻值时并加上补偿值。")]

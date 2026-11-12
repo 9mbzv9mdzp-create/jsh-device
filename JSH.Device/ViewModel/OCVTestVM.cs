@@ -53,6 +53,7 @@ namespace JSH.Device.ViewModel
         {
             Initialzation();
             BtnHandlePLCCommand = new RelayCommand(BtnHandlePLC_Click);
+            HandlechannelCommand = new RelayCommand(Handlechannel_Click);
             RescanCommand = new RelayCommand((s) =>
             {
                 TrayScanStatus = 0;
@@ -60,6 +61,7 @@ namespace JSH.Device.ViewModel
         }
         #region 字段
         public ICommand BtnHandlePLCCommand { get; set; }
+        public ICommand HandlechannelCommand { get; set; }
         public ICommand RescanCommand { get; set; }
         public static CMES mes;
         /// <summary>
@@ -164,10 +166,15 @@ namespace JSH.Device.ViewModel
         /// 出盘流程步
         /// </summary>
         private int EndTestStep { get; set; }
+
+        bool BL = true;
         #endregion
         protected override void Run()
         {
-            throw new NotImplementedException();
+            ReadAlarm(Alarms, commPLC);
+            commPLC.Write(new WriteFormat() { Address = "804", Value = BL ? 1 : 0 });
+            BL = !BL;
+            PLCtoPC.SetSignalStatus(15, AlarmStr.Count() > 1 ? 1 : 0);
         }
 
         protected override DeviceData SelectData()
@@ -208,6 +215,7 @@ namespace JSH.Device.ViewModel
         }
         public override void RunTask()
         {
+            base.RunTask();
             MO.AddListener(new SignalPoint
             {
                 DbNumber = 900,
@@ -218,6 +226,26 @@ namespace JSH.Device.ViewModel
                 PLCtoPC.SetSignalStatus(1, Convert.ToInt16(e.NewValue) == 1 ? 1 : 0);
                 plcAuto = Convert.ToInt16(e.NewValue) == 1;
                 CacheData.IsManual = !plcAuto;
+            });
+            MO.AddListener(new SignalPoint
+            {
+                DbNumber = 901,
+                ByteOffset = 0,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                PLCtoPC.SetSignalStatus(2, Convert.ToInt16(e.NewValue) == 2 ? 1 : 0);
+            });
+
+            MO.AddListener(new SignalPoint
+            {
+                DbNumber = 905,
+                ByteOffset = 0,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+
+                PLCtoPC.SetSignalStatus(6, Convert.ToInt16(e.NewValue) == 1 ? 1 : 0);
             });
             MOAddListener(0, (s, e) =>
             {
@@ -236,23 +264,52 @@ namespace JSH.Device.ViewModel
                     TrayScanStatus = 0;
                 }
             }, DbNumber: 902);
-            MOAddListener(0, (s, e) =>
+ 
+            MO.AddListener(new SignalPoint
             {
-                PLCtoPC.SetSignalStatus(4, Convert.ToInt16(e.NewValue));
-                if (Convert.ToInt16(e.NewValue) == 1)
+                DbNumber = 903,
+                ByteOffset = 0,
+                DataType = AddressType.Int16,
+            }, (s, e) =>
+            {
+                if (PlcAuto && !PlcInAlarm)
                 {
-                    //请求测试
-                    Test();
-                    if (StartTestStep <= 3)
+                    try
+                    {
+                        PLCtoPC.SetSignalStatus(4, Convert.ToInt16(e.NewValue));
+                        if (Convert.ToInt16(e.NewValue) == 1)
+                        {
+                            //请求测试
+                            Test();
+                            if (StartTestStep <= 3)
+                            {
+                                e.IsFinished = false;
+                            }
+                        }
+                        else
+                        {
+                            StartTestStep = 0;
+                        }
+                    }
+                    catch (Exception ex)
                     {
                         e.IsFinished = false;
+                        ShowError(ex.ToString());
+                        throw ex;
+                    }
+                    finally
+                    {
+                        WriteCache();
                     }
                 }
                 else
                 {
-                    StartTestStep = 0;
+                    e.IsFinished = false;
                 }
-            }, DbNumber: 903);
+
+
+            });
+
             MOAddListener(0, (s, e) =>
             {
                 PLCtoPC.SetSignalStatus(5, Convert.ToInt16(e.NewValue));
@@ -273,6 +330,7 @@ namespace JSH.Device.ViewModel
                     EndTestStep = 0;
                 }
             }, DbNumber: 904);
+
             MO.Start();
         }
         protected override bool SelfCheck()
@@ -280,9 +338,11 @@ namespace JSH.Device.ViewModel
             if (!ConnectDevice<SchneiderPLC>(ref commPLC, ConfigData.PLCConfig)) return false;
             if (commPLC is PLCBase pb)
             {
+
                 InitMO(pb);
-                ReadAlarm(Alarms, commPLC);
+
             }
+
             if (ConfigData.TraycodeReaderConfig.Enanble)
                 if (!ConnectScan(ref commTrayScan, ConfigData.TraycodeReaderConfig)) return false;
             if (ConfigData.ResistanceMeterConfig.Enanble)
@@ -304,7 +364,7 @@ namespace JSH.Device.ViewModel
                 if (!ConnectMeter(commRMeter, 2, "*IDN?\r\n")) return false;
 
                 commRMeter.Write(":FUNC RV\r\n");
-                commRMeter.Write(":RES:RANG 30m\r\n");
+                commRMeter.Write(":RES:RANG 3m\r\n");
                 commRMeter.Write(":RES:CURR LOW\r\n");
                 //commRMeter.Write(":RES:DIG 6\r\n");
                 commRMeter.Write(":VOLT:RANG 10V");//量程
@@ -337,7 +397,7 @@ namespace JSH.Device.ViewModel
             SystemToPC.SetSignalStatus(9, 1);
 
             SetPage(CacheData.TrayType);
-
+            commPLC.Write(new WriteFormat() { Address = "800", Value = 1 });
             ShowMsg("自检成功！");
             return true;
         }
@@ -357,53 +417,37 @@ namespace JSH.Device.ViewModel
         /// <param name="commPLC"></param>
         protected void ReadAlarm(List<wcs_alarm_dic> dics, CommunicationBase commPLC)
         {
-            if (Alarms == null || Alarms.Count == 0)
-            {
-                Alarms = dics;
-            }
+
 
             if (dics == null || dics.Count == 0) { return; }
-            ushort bytelength = (ushort)((dics.Count + 7) / 8);
-            var reader1 = commPLC.Read(new ReadFormat() { Address = "912", Length = bytelength, TypeCode = AddressType.Int16 });
-            if (reader1.IsSuccess)
+
+            foreach (var item in dics)
             {
-                byte[] data = reader1.Results.OfType<byte>().ToArray();
-                bool[] boolArray = new bool[dics.Count];
-                for (int i = 0; i < dics.Count; i++)
+                var data = commPLC.Read(new ReadFormat() { Address = item.SignalDB.TrimStart('D'), TypeCode = AddressType.Boolean, });
+                if (data.Result is bool)
                 {
-                    boolArray[i] = (data[i / 8] & (1 << (i % 8))) != 0;
-                    if (boolArray[i])
+                    System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                     {
-                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() == 0)
+                        if ((bool)data.Result && !AlarmStr.Any(s => s.ID == item.ID))
                         {
-                            App.Current?.Dispatcher.Invoke(() =>
+                            AlarmStr.Add(new AlarmData()
                             {
-                                AlarmStr.Add(new AlarmData()
-                                {
-                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{dics[i].AlarmInfo}",
-                                    ID = dics[i].ID,
-                                    AlarmTime = DateTime.Now,
-                                });
-                                //存入数据库
-                                GlobalPara.BaseDA.AlarmStart(dics[i]);
+                                AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{item.AlarmInfo}",
+                                ID = item.ID,
+                                AlarmTime = DateTime.Now,
                             });
                         }
-                    }
-                    else
-                    {
-                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() > 0)
+                        else if (!(bool)data.Result && AlarmStr.Any(s => s.ID == item.ID))
                         {
-                            App.Current?.Dispatcher.Invoke(() =>
-                            {
-                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == dics[i].ID).First());
-                            });
-                            //存入数据库
-                            GlobalPara.BaseDA.AlarmEnd(dics[i]);
+                            AlarmStr.Remove(AlarmStr.FirstOrDefault(x => x.ID == item.ID));
                         }
-                    }
+                    }));
                 }
-                PlcInAlarm = AlarmStr.Count > 0;
             }
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                PlcInAlarm = AlarmStr.Any();
+            }));
 
         }
 
@@ -545,7 +589,7 @@ namespace JSH.Device.ViewModel
 
             if (CacheData.MasterData == null)
             {
-                CacheData.MasterData = new ObservableCollection<wcs_autoocv_master>();
+                CacheData.MasterData = GlobalPara.BaseDA.GetOcvMaster(ConfigData.ChannelCount);
             }
             if (CacheData.MasterData.Count < ConfigData.ChannelCount)
             {
@@ -603,6 +647,8 @@ namespace JSH.Device.ViewModel
                 JsonHelper.WriteJson(ConfigData, ConfigPath);
             }
             WriteCache();
+
+            Alarms = GlobalPara.BaseDA.GetAlarms(19);
         }
 
         [AutoRunTask(1000)]
@@ -907,8 +953,11 @@ namespace JSH.Device.ViewModel
         }
         private void GetTemperatures(byte[] data, int type)
         {
-            data = data.Skip(9).ToArray();
-            CacheData.EnvTemperature = (float)((ushort)((data[8] << 8) | data[9]) / 10.0);
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                data = data.Skip(9).ToArray();
+                CacheData.EnvTemperature = (float)((ushort)((data[8] << 8) | data[9]) / 10.0);
+            }));
         }
 
         #region 保存Excel文件
@@ -952,7 +1001,7 @@ namespace JSH.Device.ViewModel
             string filePath = System.IO.Path.Combine(dirPath, $"{DateTime.Now:yyyyMMddHHmmss}.csv");
             using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
             {
-                writer.WriteLine("序号,通道,标准值,测量值,结果,平均值,测试时间");
+                writer.WriteLine("序号,通道,标准值,测量值,结果,测试时间");
                 foreach (var item in data)
                 {
                     string csvLine = string.Join(",",
@@ -961,7 +1010,7 @@ namespace JSH.Device.ViewModel
                         item.NormValue.ToString("0.00000"),
                         item.TestValue.ToString("0.00000"),
                         item.Result,
-                        item.MeanValue.ToString("0.00000"),
+
                         item.TestTime.ToString("yyyy-MM-dd HH:mm:ss")
                     );
                     writer.WriteLine(csvLine);
@@ -1073,12 +1122,28 @@ namespace JSH.Device.ViewModel
                 }
                 if (commSwitchboard == null)
                 {
-                    ShowError("请先自检获取切换板配置");
-                    return false;
+                    if (ConfigData.SwitchboardCOM.Enanble)
+                        if (!ConnectDevice<SerialPortComm>(ref commSwitchboard, ConfigData.SwitchboardCOM)) return false;
+                    if (commSwitchboard == null)
+                    {
+                        ShowError("请先自检获取切换板配置");
+                        return false;
+                    }
                 }
-                if (!commRMeter.IsConnected)
-                    commRMeter.Connect();
-                commRMeter.Write($":adj:zero:mult:ch {channel}");
+                if (commRMeter == null)
+                {
+                    if (ConfigData.ResistanceMeterConfig.Enanble)
+                    {
+                        ShowError("请先自检获取内阻表配置");
+                        if (!ConnectDevice<TCPClientComm>(ref commRMeter, ConfigData.ResistanceMeterConfig)) return false;
+                    }
+                }
+                if (commRMeter != null)
+                {
+                    if (!commRMeter.IsConnected)
+                        commRMeter.Connect();
+                    commRMeter.Write($":adj:zero:mult:ch {channel}\r\n");
+                }
                 int channels = channel;
                 ClearSwitchboard();
                 CommunicationBase commSwitchboardOne = commSwitchboard;
@@ -1109,7 +1174,7 @@ namespace JSH.Device.ViewModel
                 //    commSwitchboardOne = commSwitchboard6;
                 //}
 
-                int retrycount = 3;
+                int retrycount = 10;
                 for (int i = 0; i < retrycount; i++)
                 {
                     try
@@ -1120,12 +1185,12 @@ namespace JSH.Device.ViewModel
                         if (BitConverter.IsLittleEndian)
                             Array.Reverse(channelBytes);
 
-                        byte[] requestData = new byte[] { 0x01, 0x01, 0x03, 0x00, 0x00, 0x00 };
+                        byte[] requestData = new byte[] { 0x01, 0x01, 0x03, 0x00, 0x00, Convert.ToByte(channel) };
                         requestData[5] = channelBytes[3];
                         var data = SendSwitchboard(commSwitchboardOne, requestData);
                         if (data.Results == null)
                         {
-                            Thread.Sleep(100);
+                            Thread.Sleep(200);
 
                             continue;
                         }
@@ -1134,6 +1199,10 @@ namespace JSH.Device.ViewModel
                             SetSwitchboardCount();
                             //commSwitchboardOne?.Disconnect();
                             return true;
+                        }
+                        else
+                        {
+                            ShowError($"返回的通道和切换的不一致，{data.Results[5].ToString()}-{channel}");
                         }
                     }
                     catch (Exception ex)
@@ -1211,7 +1280,7 @@ namespace JSH.Device.ViewModel
             string hexString = BitConverter.ToString(sendData).Replace("-", " ");
 
             comm.Write(hexString);
-            Thread.Sleep(30);
+            Thread.Sleep(40);
             return comm.Read(new ReadFormat());
         }
         #endregion
@@ -1647,7 +1716,10 @@ namespace JSH.Device.ViewModel
                                     TestChannel = i + 1;
                                     ShowMsg($"通道[{channel}]测试NG，重测[{NGCellReTest}]次");
                                     test.TestTime = DateTime.Now;
-                                    CacheData.OCVData[test.ID - 1] = (test);
+                                    System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                                    {
+                                        CacheData.OCVData[test.ID - 1] = (test);
+                                    }));
                                     return;
                                 }
                                 else
@@ -1657,7 +1729,10 @@ namespace JSH.Device.ViewModel
                                     CacheData.ChannelNGCount[channel - 1]++;
                                     TestChannel = i + 1;
                                     test.TestTime = DateTime.Now;
-                                    CacheData.OCVData[test.ID - 1] = (test);
+                                    System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                                    {
+                                        CacheData.OCVData[test.ID - 1] = (test);
+                                    }));
                                     if (test.Result.Contains("电压"))
                                     {
                                         sigelChannelNGCountV++;
@@ -1697,7 +1772,10 @@ namespace JSH.Device.ViewModel
                                 OperationType = FmsDeviceType,
                                 Result = test.Result == "OK" ? 1 : 0
                             });
-                            CacheData.OCVData[test.ID - 1] = (test);
+                            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                CacheData.OCVData[test.ID - 1] = (test);
+                            }));
                         }
                         else
                         {
@@ -1735,17 +1813,42 @@ namespace JSH.Device.ViewModel
                     int MasterOKCount = 0;
                     int NGMasterReTest = 0;
                     ShowMsg($"校准模式下开始计算补偿值");
+                    CacheData.MasterData = GlobalPara.BaseDA.GetOcvMaster(ConfigData.ChannelCount);
                     for (int i = 0; i < ConfigData.ChannelCount; i++)
                     {
-                        int channel = i + 1;
+                        if (token.IsCancellationRequested)
+                        {
+                            break;
+                        }
+                        int channel = i + 1; 
                         if (SetChannelDPJ(channel))
                         {
                             float testValue = ReadVI(channel)[0];
                             float normValue = CacheData.MasterData[i].NormValue;
-                            float allowErrorSet = CacheData.MasterData[i].AllowErrorSet;
+                            float allowErrorSet = ConfigData.HandErrorSet;//CacheData.MasterData[i].AllowErrorSet;
                             float offSet = (float)Math.Round(normValue - testValue, 5);
+                            float errorSet = (float)Math.Round(normValue - testValue - CacheData.MasterData[i].OffSet, 5);
                             ShowMsg($"通道[{channel}]，测量值[{testValue}]");
-                            if (offSet > allowErrorSet)
+                             
+                            var m = (new wcs_autoocv_master
+                            {
+                                ID = CacheData.MasterData[channel-1].ID,
+                                ChannelNo = CacheData.MasterData[channel - 1].ChannelNo,
+                                Result = errorSet > allowErrorSet ? "NG" : "OK",
+                                TestValue = testValue,
+
+                                TestTime = DateTime.Now,
+                                NormValue = CacheData.MasterData[channel - 1].NormValue,
+                                AllowErrorSet = allowErrorSet,
+                                OffSet = CacheData.MasterData[channel - 1].OffSet,
+                                ErrorSet = errorSet
+                            });
+                            
+                            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                CacheData.MasterData[channel - 1] = m;
+                            }));
+                            if (errorSet > allowErrorSet) 
                             {
                                 if (NGMasterReTest < ConfigData.MasterNGCount)
                                 {
@@ -1760,22 +1863,10 @@ namespace JSH.Device.ViewModel
                                     ShowError($"通道[{channel}]补偿值[{offSet}]超过设置范围[{allowErrorSet}]，重复测试[{NGMasterReTest}]");
                                 }
                             }
-                            CacheData.MasterData[i] = (new wcs_autoocv_master
-                            {
-                                ID = CacheData.MasterData[i].ID,
-                                ChannelNo = CacheData.MasterData[i].ChannelNo,
-                                Result = CacheData.MasterData[i].Result,
-                                TestValue = testValue,
-                                TestTime = CacheData.MasterData[i].TestTime,
-                                NormValue = CacheData.MasterData[i].NormValue,
-                                AllowErrorSet = CacheData.MasterData[i].AllowErrorSet,
-                                OffSet = offSet,
-                                ErrorSet = CacheData.MasterData[i].ErrorSet
-                            });
                         }
                         else { ShowError($"通道切换失败[{channel}]"); }
                     }
-                    if (MasterNGCount > 0)
+                    if (CacheData.MasterData.Where(x=>x.Result== "NG").Count() > 0)
                     {
                         commPLC.Write(new WriteFormat { Address = "802", Value = 2 });
                         ShowError("设备校准失败，请人工检修");
@@ -1783,48 +1874,14 @@ namespace JSH.Device.ViewModel
                     }
                     else
                     {
-                        for (int i = 0; i < ConfigData.ChannelCount; i++)
-                        {
-                            int channel = i + 1;
-                            if (SetChannelDPJ(channel))
-                            {
-                                float testValue = ReadVI(channel)[0];
-                                float normValue = CacheData.MasterData[i].NormValue;
-                                float allowErrorSet = CacheData.MasterData[i].AllowErrorSet;
-                                float errorSet = (float)Math.Round(normValue - testValue - CacheData.MasterData[i].OffSet, 5);
-                                ShowMsg($"通道[{channel}]，测量值[{testValue}]");
-                                CacheData.MasterData[i] = (new wcs_autoocv_master
-                                {
-                                    ID = CacheData.MasterData[i].ID,
-                                    ChannelNo = CacheData.MasterData[i].ChannelNo,
-                                    Result = errorSet > allowErrorSet ? "NG" : "OK",
-                                    TestValue = testValue,
-                                    TestTime = DateTime.Now,
-                                    NormValue = CacheData.MasterData[i].NormValue,
-                                    AllowErrorSet = CacheData.MasterData[i].AllowErrorSet,
-                                    OffSet = CacheData.MasterData[i].OffSet,
-                                    ErrorSet = errorSet
-                                });
-                                if (CacheData.MasterData[i].Result == "OK")
-                                    MasterOKCount++;
-                            }
-                            else { ShowError($"通道切换失败[{channel}]"); }
-                        }
+                         
                         GlobalPara.BaseDA.AddOCVMasterH(CacheData.MasterData);
-                        if (MasterOKCount == ConfigData.ChannelCount)
-                        {
-                            ShowMsg("设备校准成功，允许测试");
-                            GlobalPara.BaseDA.UpdateMasterData(CacheData.MasterData);
-                            CacheData.NeedMaster = false;
-                            CacheData.LastMasterTime = DateTime.Now;
-                            OneTest = true;
-                            commPLC.Write(new WriteFormat { Address = "802", Value = 1 });
-                        }
-                        else
-                        {
-                            commPLC.Write(new WriteFormat { Address = "802", Value = 2 });
-                            ShowError("设备校准失败，请人工检修");
-                        }
+                        ShowMsg("设备校准成功，允许测试");
+                        GlobalPara.BaseDA.UpdateMasterData(CacheData.MasterData);
+                        CacheData.NeedMaster = false;
+                        CacheData.LastMasterTime = DateTime.Now;
+                        OneTest = true;
+                        commPLC.Write(new WriteFormat { Address = "802", Value = 1 });
                         SaveMasterExcelFile(CacheData.MasterData);
                     }
                 }
@@ -1832,17 +1889,32 @@ namespace JSH.Device.ViewModel
                 {
                     int ClearNGCount = 0;
                     ShowMsg("设备开始计算清零值");
+                    if (!commRMeter.IsConnected)
+                        commRMeter.Connect();
+
+                    commRMeter.Write($":adj:type zero\r\n");
+                    commRMeter.Write($":adj:zero:mode mult\r\n");
+                    commRMeter.Write($":adj:zero:mult:list 1,144\r\n");
+                    commRMeter.Write($":adjust:zero:multiple:reflect\r\n");
+
                     for (int i = 0; i < ConfigData.ChannelCount; i++)
                     {
+                        if (token.IsCancellationRequested)
+                        {
+                            break;
+                        }
                         int channel = i + 1;
                         var testClear = new wcs_autoocv_clear() { ChannelNo = channel, ID = channel };
                         if (SetChannelDPJ(channel))
                         {
                             float testValue = ReadVI(channel)[0];
-                            testClear.NormValue = CacheData.ClearData[i].NormValue;
-                            if (testValue > testClear.NormValue || testValue == -1E+12)
+                            testClear.NormValue = ConfigData.ClearNormValue;
+
+                            float offSet = Math.Abs((float)Math.Round(testClear.NormValue - testValue, 5));
+
+                            if (offSet > ConfigData.ClearOffsetValue || testValue == -1E+12)
                             {
-                                ShowError($"通道[{channel}]测试值[{testValue}]不在标准值[{testClear.NormValue}]的正负范围内");
+                                ShowError($"通道[{channel}]测试值[{testValue}]不在标准值[{testClear.NormValue}]的[{ConfigData.ClearOffsetValue}]正负范围内");
                                 testClear.TestValue = testValue;
                                 testClear.Result = "NG";
                                 ClearNGCount++;
@@ -1855,9 +1927,9 @@ namespace JSH.Device.ViewModel
                                 ShowMsg($"通道[{channel}开始清零]");
                                 if (!commRMeter.IsConnected)
                                     commRMeter.Connect();
-                                commRMeter.Write($":adj:zero:mult? {channel}");
-                                Thread.Sleep(450);
-                                var result = commRMeter.Read().Split(',');
+                                commRMeter.Write($":adj:zero:mult? {channel}\r\n");
+                                Thread.Sleep(700);
+                                var result = (commRMeter.Read() ?? "").Split(',');
                                 if (result[0].Contains("PASS"))
                                 {
                                     ShowMsg($"通道[{channel}]清零成功");
@@ -1868,10 +1940,15 @@ namespace JSH.Device.ViewModel
                                 }
                             }
                             testClear.TestTime = DateTime.Now;
-                            CacheData.ClearData[testClear.ID - 1] = (testClear);
+
+                            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                CacheData.ClearData[testClear.ID - 1] = (testClear);
+                            }));
                         }
                         else { ShowError($"通道切换失败[{channel}]"); }
                     }
+
                     if (ClearNGCount > 0)
                     {
                         if (commPLC.Write(new WriteFormat() { Address = "802", Value = 2 }).IsSuccess)
@@ -2094,14 +2171,16 @@ namespace JSH.Device.ViewModel
                     if (channel == 1)
                         Thread.Sleep(500);
                     else
-                        Thread.Sleep(80);
+                        Thread.Sleep(300);
 
-                    string responseR = commRMeter.Read();
+                    var responseR = commRMeter.Read() ?? "";
                     var result = responseR.Split(',');
                     if (result.Length >= 2)
                     {
                         float.TryParse(result[0], out valueR);
                         float.TryParse(result[1], out valueV);
+                        //ShowMsg("读取结果：" + responseR);
+
                     }
                     else
                     {
@@ -2118,8 +2197,8 @@ namespace JSH.Device.ViewModel
 
                 return new float[]
                 {
-                    valueR>9999 ? 0 : (float)Math.Round(valueR*1000, 5),
-                    valueV>9999 ? 0 : (float)Math.Round(valueV, 5)
+                    valueR>9999 ? 0 : (float)Math.Round(valueR*1000, 4),
+                    valueV>9999 ? 0 : (float)Math.Round(valueV, 4)
                 };
 
             }
@@ -2266,12 +2345,35 @@ namespace JSH.Device.ViewModel
         public void BtnHandlePLC_Click(object sender)
         {
             var data = GlobalPara.BaseDA.GetScreenConfig();
-          
+
             GlobalPara.NavigateViewPara("10", new View.InternalView.PLCHandleData()
             {
                 ScreenConfigs = data,
                 PLC = commPLC as PLCBase
             });
+
+        }
+
+        public void Handlechannel_Click(object sender)
+        {
+            if (IsRunning)
+            {
+                ShowMsg("需要停止运行");
+                return;
+            }
+            var channel = CacheData.Handlechannel;
+            ShowMsg($"手动切换通道[{CacheData.Handlechannel}]");
+            if (SetChannelDPJ(CacheData.Handlechannel))
+            {
+                if (!commRMeter.IsConnected)
+                    commRMeter.Connect();
+
+                ReadVI(CacheData.Handlechannel);
+                commRMeter?.Disconnect();
+                commEnvTMeter?.Disconnect();
+                commSwitchboard?.Disconnect();
+            }
+
 
         }
     }

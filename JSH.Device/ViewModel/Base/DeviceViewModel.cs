@@ -548,7 +548,7 @@ namespace JSH.Device.ViewModel
                     {
                         e.IsFinished = false;
                     }
-                })).Wait();
+                }));
             });
         }
         /// <summary>
