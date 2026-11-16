@@ -1007,23 +1007,51 @@ namespace JSH.Device.ViewModel
         }
 
         /// <summary>
-        /// TODO: 按电芯条码查询分档档位(101-112 → 1-12档)，离线模式返回101
+        /// 按电芯条码查询分档档位：MES档位值经配置映射后得到下发给PLC的档位值    //2026-11-16
+        /// 离线模式模拟MES返回 101-112
         /// </summary>
         private short QueryGradingLevel(string cellCode)
         {
-            short level = 0;
-
-            // TODO: 调用MES接口查询档位
+            string mesGrade;
+             
             if (ConfigData.OfflineMode)
             {
                 var random = new Random();
-                level = (short)random.Next(101, 113);
+                mesGrade = random.Next(101, 113).ToString();
             }
             else
             {
-
+                // TODO: 调用MES接口查询档位
+                mesGrade = "";
             }
-            return level;
+            return GetBatteryGrade(mesGrade);
+        }
+
+        /// <summary>
+        /// 将MES返回的电芯档位按“分档配置”转换成PLC要求的格式    //2026-11-16
+        /// </summary>
+        private short GetBatteryGrade(string mesGrade)
+        {
+            var gradeConfigs = ConfigData.GradeConfigs;
+            if (gradeConfigs == null || gradeConfigs.Count == 0)
+            {
+                ShowError("分档配置为空，请到配置界面添加档位映射，报警停机发送PLC成功！！");
+                return 0;
+            }
+
+            var grade = gradeConfigs.FirstOrDefault(b => b.MesGrade == mesGrade);
+            if (grade == null)
+            {
+                ShowError($"MES档位[{mesGrade}] 未配置对应的PLC档位，请到配置界面查看，报警停机发送PLC成功！！");
+                return 0;
+            }
+
+            if (!short.TryParse(grade.PlcGrade, out short plcLevel))
+            {
+                ShowError($"MES档位[{mesGrade}] 配置的PLC档位[{grade.PlcGrade}] 不是有效数字，报警停机发送PLC成功！！");
+                return 0;
+            }
+            return plcLevel;
         }
         #endregion
 

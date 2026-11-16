@@ -60,7 +60,7 @@
                     <TextBlock Foreground="{StaticResource TitileColor}" FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineName}" FontWeight="Bold"/>
                     <TextBlock Foreground="{StaticResource TitileColor}" FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}" FontWeight="Bold"/>
                 </StackPanel>
-                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4"></Border>
+                <Border BorderThickness="1" CornerRadius="1" BorderBrush="#FF3FA8F4"  ></Border>
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                 <TextBlock Foreground="{StaticResource TitileColor}" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Bottom" FontWeight="Bold">

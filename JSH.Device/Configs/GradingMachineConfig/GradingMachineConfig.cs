@@ -1,5 +1,6 @@
 using Communication.Configs;
 using PropertyTools.DataAnnotations;
+using System.Collections.Generic;
 
 namespace JSH.Device.Configs.GradingMachineConfig
 {
@@ -146,6 +147,31 @@ namespace JSH.Device.Configs.GradingMachineConfig
         [Category("基础设置|测试配置")]
         [DisplayName("删除数据时间(单位:月,自动删除多少月之前的历史数据)")]
         public int DateLength { get; set; } = 3;
+
+        /// <summary>分档档位映射：MES档位值 → PLC档位值（默认101-112一一对应）    //2026-11-16</summary>
+        [Category("基础设置|分档配置")]
+        [DisplayName("分档配置")]
+        public List<GradeConfigItem> GradeConfigs { get; set; } = CreateDefaultGradeConfigs();
+
+        private static List<GradeConfigItem> CreateDefaultGradeConfigs()
+        {
+            // 默认101-112一一对应，颜色沿用托盘原硬编码配色    //2026-11-16
+            var defaultColors = new[]
+            {
+                "LightGreen", "Yellow", "Orange", "Tomato", "HotPink", "MediumPurple",
+                "DeepSkyBlue", "Turquoise", "SpringGreen", "Gold", "SandyBrown", "Violet"
+            };
+            
+            var list = new List<GradeConfigItem>();
+            for (int i = 101; i <= 112; i++)
+                list.Add(new GradeConfigItem
+                {
+                    MesGrade = i.ToString(),
+                    PlcGrade = i.ToString(),
+                    Color = defaultColors[i - 101]
+                });
+            return list;
+        }
         #endregion
 
         #region 读码器配置数组访问(配置页不显示，供VM按索引连接)

@@ -4,11 +4,16 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JSH.Device.Controls"
+             xmlns:conv="clr-namespace:JSH.Device.Conveter"
              xmlns:local2="clr-namespace:JSH.Device"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
              d:Background="Transparent"
              d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <conv:GradeResultToBrushConvert x:Key="GradeResultToBrushConvert"/>
+    </UserControl.Resources>
 
     <Grid>
         <Image Source="/Resources/Component/51.png"  Stretch="Fill"/>
@@ -89,7 +94,8 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Margin="2" BorderBrush="Black" BorderThickness="1" >
+                                <Border Margin="2" BorderBrush="Black" BorderThickness="1"
+                                        Background="{Binding Result, Converter={StaticResource GradeResultToBrushConvert}}"><!-- 格子颜色由分档配置决定 2026-11-16-->
                                     <Border.ToolTip>
                                         <TextBlock TextWrapping="Wrap">
                                             <TextBlock.Text>
@@ -100,68 +106,6 @@
                                             </TextBlock.Text>
                                         </TextBlock>
                                 </Border.ToolTip>
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Result}" Value="0">
-                                                <Setter Property="Background" Value="White"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="1">
-                                                <Setter Property="Background" Value="Lime"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="2">
-                                                <Setter Property="Background" Value="Orange"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="3">
-                                                <Setter Property="Background" Value="Red"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="4">
-                                                <Setter Property="Background" Value="Purple"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="5">
-                                                <Setter Property="Background" Value="Red"/>
-                                            </DataTrigger>
-                                            <!-- 分档机档位 101~112 各档一色 2026-11-11-->
-                                            <DataTrigger Binding="{Binding Result}" Value="101">
-                                                <Setter Property="Background" Value="Lime"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="102">
-                                                <Setter Property="Background" Value="Yellow"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="103">
-                                                <Setter Property="Background" Value="Orange"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="104">
-                                                <Setter Property="Background" Value="Tomato"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="105">
-                                                <Setter Property="Background" Value="HotPink"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="106">
-                                                <Setter Property="Background" Value="MediumPurple"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="107">
-                                                <Setter Property="Background" Value="DeepSkyBlue"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="108">
-                                                <Setter Property="Background" Value="Turquoise"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="109">
-                                                <Setter Property="Background" Value="SpringGreen"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="110">
-                                                <Setter Property="Background" Value="Gold"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="111">
-                                                <Setter Property="Background" Value="SandyBrown"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Result}" Value="112">
-                                                <Setter Property="Background" Value="Violet"/>
-                                            </DataTrigger>
-
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
                                 <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Text="{Binding ChannelNo}"></TextBlock>
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="9" Visibility="Collapsed" TextWrapping="Wrap" Text="{Binding BatteryCode}"></TextBlock>

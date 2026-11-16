@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows;
+using Utility;
+using JSH.Device.Configs.GradingMachineConfig;
 
 namespace JSH.Device.Conveter
 {
@@ -163,8 +165,7 @@ namespace JSH.Device.Conveter
         }
     }
     public class ResultToBackgroundConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value is string results)
             {
@@ -210,6 +211,88 @@ namespace JSH.Device.Conveter
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
+        }
+    }
+
+    /// <summary>
+    /// 托盘电芯结果 → 格子背景色：0-5 用固定配色，101及以上按“分档配置”里配置的颜色    //2026-11-16
+    /// </summary>
+    public class GradeResultToBrushConvert : IValueConverter
+    {
+        private static readonly object ColorLock = new object();
+        private static List<GradeConfigItem> gradeConfigs;
+        private static DateTime configTime;
+        private static readonly Dictionary<string, SolidColorBrush> BrushCache = new Dictionary<string, SolidColorBrush>();
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var result = value?.ToString();
+
+            // 通用状态色，与原托盘 DataTrigger 保持一致
+            switch (result)
+            {
+                case "0": return Brushes.White;
+                case "1": return Brushes.Lime;
+                case "2": return Brushes.Orange;
+                case "3": return Brushes.Red;
+                case "4": return Brushes.Purple;
+                case "5": return Brushes.Red;
+            }
+
+            var color = GetGradeColor(result);
+            return CreateBrush(color);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>按PLC档位值从“分档配置”里取颜色（配置改动后自动重新读取）</summary>
+        private static string GetGradeColor(string plcGrade)
+        {
+            if (string.IsNullOrWhiteSpace(plcGrade)) return null;
+
+            try
+            {
+                var path = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Config_GradingMachineConfig.json");
+                if (!System.IO.File.Exists(path)) return null;
+
+                var writeTime = System.IO.File.GetLastWriteTime(path);
+                lock (ColorLock)
+                {
+                    if (gradeConfigs == null || writeTime != configTime)
+                    {
+                        var config = JsonHelper.ReadJson<JSH.Device.Configs.GradingMachineConfig.GradingMachineConfig>(path, false);
+                        gradeConfigs = config?.GradeConfigs;
+                        configTime = writeTime;
+                    }
+                }
+                return gradeConfigs?.FirstOrDefault(g => g.PlcGrade == plcGrade)?.Color;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static SolidColorBrush CreateBrush(string color)
+        {
+            if (string.IsNullOrWhiteSpace(color)) return Brushes.White;
+            lock (ColorLock)
+            {
+                if (BrushCache.TryGetValue(color, out var brush)) return brush;
+                try
+                {
+                    brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+                }
+                catch
+                {
+                    brush = Brushes.White;
+                }
+                BrushCache[color] = brush;
+                return brush;
+            }
         }
     }
 }
