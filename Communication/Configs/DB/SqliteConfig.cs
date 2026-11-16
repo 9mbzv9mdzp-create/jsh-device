@@ -25,7 +25,8 @@ namespace Communication.Configs
             {
                 file = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, file);
             }
-            return $"Data Source={file};Version=3;";
+            // BusyTimeout：多个连接同时读写 SQLite 时排队等待（毫秒），避免直接抛 "database is locked"    //2026-11-16
+            return $"Data Source={file};Version=3;BusyTimeout=30000;";    //2026-11-16
         }
 
         /// <summary>
