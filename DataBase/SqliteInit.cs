@@ -14,6 +14,12 @@ namespace DataBase.Core
     public static class SqliteInit
     {
         /// <summary>
+        /// 建表串行化锁：多个设备 VM 启动时会在各自线程 new DataAccess，CodeFirst 建表并发执行
+        /// 会导致 SQLite 抛出 "database is locked"，这里串行化保证同一时刻只有一处建表    //2026-11-16
+        /// </summary>
+        private static readonly object InitLock = new object();    //2026-11-16
+
+        /// <summary>
         /// 按实体 CodeFirst 建表（幂等）
         /// </summary>
         public static void EnsureTables(SqlSugarClient db)
@@ -27,7 +33,10 @@ namespace DataBase.Core
                          && t != typeof(UserInfo))
                 .ToArray();
 
-            db.CodeFirst.InitTables(types);
+            lock (InitLock)
+            {
+                db.CodeFirst.InitTables(types);
+            }
         }
     }
 }

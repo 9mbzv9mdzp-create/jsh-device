@@ -12,7 +12,7 @@ namespace DataBase.Entity
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int ID { get; set; }
 
-        /// <summary>托盘索引 0-11（对应托盘1-12）</summary>
+        /// <summary>托盘编号 1-12（与界面托盘1-12一致）    //2026-11-16</summary>
         public int TrayType { get; set; }
 
         /// <summary>托盘条码</summary>

@@ -79,14 +79,22 @@ namespace DataBase.DAL
                 .ExecuteCommand() > 0;
         }
 
+        /// <summary>删除 TrayType 不在 [minTrayType, maxTrayType] 范围内的残留记录（启动时清理历史数据用）    //2026-11-16</summary>
+        public int DeleteInvalidGradestackingTest(int minTrayType, int maxTrayType)    //2026-11-16
+        {
+            return Db.Deleteable<wcs_gradestacking_test>()
+                .Where(x => x.TrayType < minTrayType || x.TrayType > maxTrayType)
+                .ExecuteCommand();
+        }
+
         /// <summary>清空指定托盘所有电芯（托盘扫码刷新 / 出盘后重置）</summary>
-        public List<wcs_gradestacking_test> ClearOneGradestackingTest(int trayType, int channelCount)
+        public List<wcs_gradestacking_test> ClearOneGradestackingTest(int trayType, int channelCount, string trayCode = "")
         {
             Db.Updateable<wcs_gradestacking_test>()
                 .SetColumns(it => new wcs_gradestacking_test
                 {
                     BatteryCode = "",
-                    TrayCode = "",
+                    TrayCode = trayCode,        //2026-11-16
                     Result = "0",
                     TestTime = DateTime.Now
                 })
