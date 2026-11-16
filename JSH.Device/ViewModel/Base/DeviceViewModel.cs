@@ -324,9 +324,28 @@ namespace JSH.Device.ViewModel
         [AutoRunTask(1000, false)]
         protected virtual void BackWork() { }
 
+        /// <summary>缓存文件写入锁(PLC监听线程/扫码回调/UI线程可能同时写同一个json)    //2026-11-16</summary>
+        private static readonly object cacheWriteLock = new object();
+
         protected void WriteCache()
         {
-            JsonHelper.WriteJson(CacheData, CachePath);
+            //File.WriteAllText 不是线程安全的，多线程同时写会抛 IOException(文件正由另一进程使用)，这里串行化并重试    //2026-11-16
+            lock (cacheWriteLock)
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    try
+                    {
+                        JsonHelper.WriteJson(CacheData, CachePath);
+                        return;
+                    }
+                    catch (IOException)
+                    {
+                        if (i == 19) throw;
+                        System.Threading.Thread.Sleep(50);
+                    }
+                }
+            }
         }
 
         private void WriteConfig()

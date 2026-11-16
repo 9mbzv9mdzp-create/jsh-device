@@ -19,6 +19,11 @@ namespace JSH.Device.Configs.GradingMachineConfig
         [DisplayName("分档后PLC通信配置")]
         public SiemensConfig PLCConfig2 { get; set; } = new SiemensConfig();
 
+        /// <summary>报警位区起始地址（按报警字典顺序连续读取，每字节8个报警位）    //2026-11-16</summary>
+        [Category("通信设置|PLC")]
+        [DisplayName("读取报警地址")]
+        public string ReadAlarmAddress { get; set; } = "DB150.64";
+
         [Category("通信设置|上层通信")]
         [DisplayName("离线模式")]
         public bool OfflineMode { get; set; } = true;

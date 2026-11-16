@@ -114,6 +114,9 @@ namespace JSH.Device.ViewModel
 
         private short heartBeat;
 
+        /// <summary>PLC报警字典（按设备ID从 wcs_alarm_dic 加载）    //2026-11-16</summary>
+        private List<wcs_alarm_dic> Alarms;
+
         #region PLC信号模拟(分档后自动化测试)
         /// <summary>PLC模拟开关(true=上位机模拟PLC自动跑完整分档后流程)</summary>
         public bool PlcSimEnable { get; set; } = true;
@@ -144,6 +147,7 @@ namespace JSH.Device.ViewModel
                 if (!ConnectDevice<SiemensPLC>(ref commPLC2, ConfigData.PLCConfig2)) return false;
             if (commPLC1 is PLCBase pb1) InitMO(pb1);
             if (commPLC2 is PLCBase pb2) MO2 = CreateSignalMonitor(pb2);
+            ReadAlarm(Alarms, commPLC2); //2026-11-16 自检时读一次报警(报警位区在分档后PLC2)
 
             // 21把读码器(3+6+12)
             if (!ConnectScanners(preCellScanners, ConfigData.GetPreCellScannerConfigs(), "分档前电芯")) return false;
@@ -199,7 +203,8 @@ namespace JSH.Device.ViewModel
             // 软件启动保活：PLC会持续清零，上位机需持续写1
             WritePlc1(PRE_SOFT_START, 1);
             WritePlc2(POST_SOFT_START, 1);
-        
+            // 周期刷新PLC报警(报警位区在分档后PLC2)    //2026-11-16
+            ReadAlarm(Alarms, commPLC2);
         }
 
 
@@ -239,6 +244,65 @@ namespace JSH.Device.ViewModel
             };
             data.Dt = data.DtFunc("", "", "", "");
             return data;
+        }
+        #endregion
+
+        #region 报警
+        /// <summary>
+        /// 读取分档后PLC2的报警位区并刷新报警列表/数据库（参考SortingMachineVM）    //2026-11-16
+        /// 报警字典按顺序对应位区，每字节8位
+        /// </summary>
+        private void ReadAlarm(List<wcs_alarm_dic> dics, CommunicationBase commPLC)
+        {
+            if (Alarms == null || Alarms.Count == 0)
+            {
+                Alarms = dics;
+            }
+
+            if (dics == null || dics.Count == 0 || commPLC == null) { return; }
+            if (string.IsNullOrWhiteSpace(ConfigData.ReadAlarmAddress)) { return; }
+
+            ushort bytelength = (ushort)((dics.Count + 7) / 8);
+            var reader1 = commPLC.Read(new ReadFormat() { Address = ConfigData.ReadAlarmAddress, Length = bytelength, TypeCode = AddressType.Byte });
+            if (reader1.IsSuccess)
+            {
+                byte[] data = reader1.Results.OfType<byte>().ToArray();
+                bool[] boolArray = new bool[dics.Count];
+                for (int i = 0; i < dics.Count; i++)
+                {
+                    boolArray[i] = (data[i / 8] & (1 << (i % 8))) != 0;
+                    if (boolArray[i])
+                    {
+                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() == 0)
+                        {
+                            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+                            {
+                                AlarmStr.Add(new AlarmData()
+                                {
+                                    AlarmInfo = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}:{dics[i].AlarmInfo}",
+                                    ID = dics[i].ID,
+                                    AlarmTime = DateTime.Now,
+                                });
+                                //存入数据库
+                                GlobalPara.BaseDA.AlarmStart(dics[i]);
+                            });
+                        }
+                    }
+                    else
+                    {
+                        if (AlarmStr.Where(a => a.ID == dics[i].ID).Count() > 0)
+                        {
+                            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+                            {
+                                AlarmStr.Remove(AlarmStr.Where(a => a.ID == dics[i].ID).First());
+                            });
+                            //存入数据库
+                            GlobalPara.BaseDA.AlarmEnd(dics[i]);
+                        }
+                    }
+                }
+                PlcInAlarm = AlarmStr.Count > 0;
+            }
         }
         #endregion
 
@@ -842,6 +906,15 @@ namespace JSH.Device.ViewModel
                 WritePlc2(TRAY_BLOCK_BASE + trayIdx * TRAY_BLOCK_SIZE + target * 2, Convert.ToInt32(cellState));
                 WritePlc2(GRIP_OFF_RESP_BASE + i * 2, 1);
                 PCtoPLC.SetSignalStatus(SIGW_GRIPOFFRESP_BASE + i, 1);
+                // PPM统计：下爪成功插一条生产记录    //2026-11-16
+                GlobalPara.BaseDA.InserProductionLog(new wcs_device_production_log
+                {
+                    Count = 1,
+                    DeviceID = ConfigData.DeviceId,
+                    OperationTime = DateTime.Now,
+                    OperationType = "DownClaw",
+                    Result = 1
+                });
                 ShowMsg($"{name}[{reqValue}]响应OK[{code}]->托盘{trayIdx + 1}第{target + 1}格");
             }
             catch (Exception ex)
@@ -1198,6 +1271,9 @@ namespace JSH.Device.ViewModel
             };
 
             if (InDesignMode || CacheData == null) return;
+
+            // 加载PLC报警字典(按设备ID)    //2026-11-16
+            Alarms = GlobalPara.BaseDA.GetAlarms(ConfigData.DeviceId);
 
             preCellScanStep = 0;
             for (int i = 0; i < 2; i++) { postCellScanStep[i] = 0; postCellMoveStep[i] = 0; }
