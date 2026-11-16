@@ -14,8 +14,8 @@ using Mysqlx.Session;
 using System.Collections;
 
 namespace DataBase.DAL
-{ 
-    public class BaseDataAccess : GetDBBase 
+{
+    public class BaseDataAccess : GetDBBase
     {
         public BaseDataAccess(DBConfig config) : base(config)
         {
@@ -56,8 +56,8 @@ namespace DataBase.DAL
                 END AS formatted_size
             FROM information_schema.tables
             WHERE table_schema = '{Db.Ado.Connection.Database}';";
-            return Db.Ado.GetString (sql);
-         
+            return Db.Ado.GetString(sql);
+
         }
         public List<wcs_device_config_detail> GetDeviceConfigDetails()
         {
@@ -70,7 +70,7 @@ namespace DataBase.DAL
         }
         public List<wcs_alarm_dic> GetAlarms(int DeviceID)
         {
-            return Db.Queryable<wcs_alarm_dic>().ToList();
+            return Db.Queryable<wcs_alarm_dic>().Where(x => x.DeviceID == DeviceID).ToList();
         }
         /// <summary>
         /// 根据设备编号更新对应的键值对配置 
@@ -82,10 +82,10 @@ namespace DataBase.DAL
         public T UpdateKeyValueConfigs<T>(int deviceId, T target = null) where T : class, new()
         {
             Type type = typeof(T);
-            if(target == null)
+            if (target == null)
             {
                 target = new T();
-            } 
+            }
 
             List<wcs_key_value_config> keyValues = new List<wcs_key_value_config>();
             foreach (var property in type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly))
@@ -97,7 +97,7 @@ namespace DataBase.DAL
                     ConfigValue = property.GetValue(target)?.ToString()
                 });
             }
-             
+
             Db.Storageable(keyValues)
               .WhereColumns(a => new { a.DeviceId, a.ConfigKey }) // 指定唯一键
               .ExecuteCommand();
@@ -183,23 +183,23 @@ namespace DataBase.DAL
                 AlarmID = alarm.ID,
                 StartFlag = 1,
                 SignalDB = alarm.SignalDB,
-                StartTime = DateTime.Now, 
-                DeviceID=alarm.DeviceID
+                StartTime = DateTime.Now,
+                DeviceID = alarm.DeviceID
             }).ExecuteCommand() > 0;
         }
         public wcs_alarm_h AlarmEnd(wcs_alarm_dic alarm)
         {
-              Db.Updateable<wcs_alarm_h>()
-            .SetColumns(a => new wcs_alarm_h
-            {
-                EndFlag = 1,
-                EndTime = DateTime.Now
-            })
-            .Where(a => a.AlarmID == alarm.ID && a.EndFlag == 0 && a.DeviceID == alarm.DeviceID).ExecuteCommand();
+            Db.Updateable<wcs_alarm_h>()
+          .SetColumns(a => new wcs_alarm_h
+          {
+              EndFlag = 1,
+              EndTime = DateTime.Now
+          })
+          .Where(a => a.AlarmID == alarm.ID && a.EndFlag == 0 && a.DeviceID == alarm.DeviceID).ExecuteCommand();
 
             return Db.Queryable<wcs_alarm_h>().Where(a => a.AlarmID == alarm.ID).First();
         }
-        public bool AlarmEndFromStart( )
+        public bool AlarmEndFromStart()
         {
             return Db.Updateable<wcs_alarm_h>()
             .SetColumns(a => new wcs_alarm_h
@@ -207,7 +207,7 @@ namespace DataBase.DAL
                 EndFlag = 3,
                 EndTime = DateTime.Now
             })
-            .Where(a =>  a.EndFlag == 0)
+            .Where(a => a.EndFlag == 0)
             .ExecuteCommand() > 0;
         }
 
@@ -227,23 +227,23 @@ namespace DataBase.DAL
         /// <returns></returns>
         public bool InsertOcvRecrod(wcs_ocv_test data)
         {
-          return  Db.Insertable<wcs_ocv_test_h>(new wcs_ocv_test_h()
+            return Db.Insertable<wcs_ocv_test_h>(new wcs_ocv_test_h()
             {
-                BatteryType =data.BatteryType,
-                 BatteryCode =data.BatteryCode,
-                 ShellVoltage =data.ShellVoltage,
-                 CellTemperature =data.CellTemperature,
-                 ChannelNo =data.ChannelNo,
-                 EnvTemperature =data.EnvTemperature,
-                 InsertTime=DateTime.Now,
-                 NegativePoleV =data.NegativePoleV,
-                 PositivePoleV =data.PositivePoleV,
-                 Resistance =data.Resistance,
-                 Result =data.Result,
-                 TestTime =data.TestTime,
-                 TrayCode =data.TrayCode,
-                 Voltage = data.Voltage,
-                 
+                BatteryType = data.BatteryType,
+                BatteryCode = data.BatteryCode,
+                ShellVoltage = data.ShellVoltage,
+                CellTemperature = data.CellTemperature,
+                ChannelNo = data.ChannelNo,
+                EnvTemperature = data.EnvTemperature,
+                InsertTime = DateTime.Now,
+                NegativePoleV = data.NegativePoleV,
+                PositivePoleV = data.PositivePoleV,
+                Resistance = data.Resistance,
+                Result = data.Result,
+                TestTime = data.TestTime,
+                TrayCode = data.TrayCode,
+                Voltage = data.Voltage,
+
             }).ExecuteCommand() > 0;
         }
 
@@ -254,17 +254,17 @@ namespace DataBase.DAL
         /// <returns></returns>
         public bool UpdateOcvTest(wcs_ocv_test ocvTest)
         {
-           return  Db.Updateable(ocvTest).Where(a=> a.ID == ocvTest.ID).ExecuteCommand() > 0;
+            return Db.Updateable(ocvTest).Where(a => a.ID == ocvTest.ID).ExecuteCommand() > 0;
         }
 
         public wcs_ocv_master GetMasterDate(int type)
         {
-            return Db.Queryable<wcs_ocv_master>().Where(a=> a.MasterType==type).First();
+            return Db.Queryable<wcs_ocv_master>().Where(a => a.MasterType == type).First();
         }
 
-       public bool UpdateMasterData(wcs_ocv_master master)
+        public bool UpdateMasterData(wcs_ocv_master master)
         {
-            return Db.Updateable(master).Where(a=> a.ID == master.ID).ExecuteCommand() > 0;
+            return Db.Updateable(master).Where(a => a.ID == master.ID).ExecuteCommand() > 0;
         }
         public bool InsertMastedateH(wcs_ocv_master master)
         {
@@ -468,7 +468,7 @@ namespace DataBase.DAL
         /// <param name="startTime"></param>
         /// <param name="endTime"></param>
         /// <returns></returns>
-        public DataTable GetDTAlarmH(int DeviceID,string alarmstr, string startTime, string endTime)
+        public DataTable GetDTAlarmH(int DeviceID, string alarmstr, string startTime, string endTime)
         {
             var list = Db.Queryable<wcs_alarm_h>().Where(x => x.DeviceID == DeviceID);
             DataTable dt = new DataTable();
@@ -530,7 +530,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
-                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
+                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -539,7 +539,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
-                    dt.Columns["TrayType"].ColumnName = "类型"; 
+                    dt.Columns["TrayType"].ColumnName = "类型";
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -558,7 +558,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
-                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
+                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -566,8 +566,8 @@ namespace DataBase.DAL
                 Result = x.Result,
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
-            dt.Columns["IsSelected"].ColumnName = "IsSelected"; 
-            dt.Columns["TrayType"].ColumnName = "类型"; 
+            dt.Columns["IsSelected"].ColumnName = "IsSelected";
+            dt.Columns["TrayType"].ColumnName = "类型";
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -602,7 +602,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
-                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
+                        TrayType = x.TrayType == 1 ? "组盘1" : "组盘2",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -611,7 +611,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
-                    dt.Columns["TrayType"].ColumnName = "类型"; 
+                    dt.Columns["TrayType"].ColumnName = "类型";
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -630,7 +630,7 @@ namespace DataBase.DAL
             {
                 ID = x.ID,
                 IsSelected = false,
-                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2", 
+                TrayType = x.TrayType == 1 ? "组盘1" : "组盘2",
                 TrayCode = x.TrayCode,
                 ChannelNo = x.ChannelNo,
                 BatteryCode = x.BatteryCode,
@@ -639,7 +639,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
-            dt.Columns["TrayType"].ColumnName = "类型"; 
+            dt.Columns["TrayType"].ColumnName = "类型";
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -684,7 +684,7 @@ namespace DataBase.DAL
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
                     dt.Columns["IsSelected"].ColumnName = "IsSelected";
-                    dt.Columns["TrayType"].ColumnName = "类型"; 
+                    dt.Columns["TrayType"].ColumnName = "类型";
                     dt.Columns["TrayCode"].ColumnName = "托盘条码";
                     dt.Columns["BatteryCode"].ColumnName = "电芯编码";
                     dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -712,7 +712,7 @@ namespace DataBase.DAL
             }).ToDataTable();
             dt.Columns["ID"].ColumnName = "ID";
             dt.Columns["IsSelected"].ColumnName = "IsSelected";
-            dt.Columns["TrayType"].ColumnName = "类型"; 
+            dt.Columns["TrayType"].ColumnName = "类型";
             dt.Columns["TrayCode"].ColumnName = "托盘条码";
             dt.Columns["BatteryCode"].ColumnName = "电芯编码";
             dt.Columns["ChannelNo"].ColumnName = "通道号";
@@ -988,7 +988,7 @@ namespace DataBase.DAL
 
             var ppm = minutesDiff > 0 ? totalCycles / minutesDiff : 0;
 
-          
+
 
             return totalCycles;// Math.Round(ppm,2);  
 
@@ -1022,11 +1022,12 @@ namespace DataBase.DAL
 
             var list = Db.Queryable<sys_user>()
                 .LeftJoin<sys_role>((user, role) => user.suSRID == role.ID)
-                .Select((user, role) => new {
+                .Select((user, role) => new
+                {
                     user,
                     role.srName
                 });
-            
+
             list.ForEach(user =>
             {
                 users.Add(new UserInfo
@@ -1108,8 +1109,8 @@ namespace DataBase.DAL
         public bool UpdateUser(sys_user user)
         {
             return Db.Updateable(user).Where(x => x.ID == user.ID).ExecuteCommand() > 0;
-        } 
- 
+        }
+
 
         /// <summary>
         /// 获取角色信息
@@ -1162,10 +1163,10 @@ namespace DataBase.DAL
         /// </summary>
         /// <param name="TrayType"></param>
         /// <returns></returns>
-        public List<wcs_stacking_test> GetStackingTest(int TrayType,int ChannelNo)
+        public List<wcs_stacking_test> GetStackingTest(int TrayType, int ChannelNo)
         {
             return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == TrayType & x.ChannelNo <= ChannelNo).ToList();
-        } 
+        }
         /// <summary>
         /// 修改单条组盘数据
         /// </summary>
@@ -1190,7 +1191,7 @@ namespace DataBase.DAL
         /// <param name="battcode"></param>
         /// <param name="result"></param>
         /// <returns></returns>
-        public List<wcs_stacking_test> UpdateStackTest(int type,int channel,string battcode,string result)
+        public List<wcs_stacking_test> UpdateStackTest(int type, int channel, string battcode, string result)
         {
             Db.Updateable<wcs_stacking_test>()
                .SetColumns(it => new wcs_stacking_test
@@ -1212,11 +1213,11 @@ namespace DataBase.DAL
         {
             return Db.Insertable<wcs_stacking_h>(new wcs_stacking_h
             {
-                BatteryCode=StackingTest.BatteryCode,
-                ChannelNo=StackingTest.ChannelNo,
-                Result=StackingTest.Result,
-                TestTime=StackingTest.TestTime,
-                TrayCode=StackingTest.TrayCode,
+                BatteryCode = StackingTest.BatteryCode,
+                ChannelNo = StackingTest.ChannelNo,
+                Result = StackingTest.Result,
+                TestTime = StackingTest.TestTime,
+                TrayCode = StackingTest.TrayCode,
                 TrayType = StackingTest.TrayType
             }).ExecuteCommand() > 0;
         }
@@ -1232,7 +1233,7 @@ namespace DataBase.DAL
         /// 清除条码
         /// </summary>
         /// <param name="type">托盘1、2</param>
-        public List<wcs_stacking_test> ClearSTackTest(int type,int ChannelNo)
+        public List<wcs_stacking_test> ClearSTackTest(int type, int ChannelNo)
         {
             Db.Updateable<wcs_stacking_test>().SetColumns(it => new wcs_stacking_test
             {
@@ -1241,7 +1242,7 @@ namespace DataBase.DAL
                 Result = "0",
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
-            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type&x.ChannelNo<= ChannelNo).ToList();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
         /// 清除电芯条码 添加托盘条码
@@ -1249,7 +1250,7 @@ namespace DataBase.DAL
         /// <param name="type"></param>
         /// <param name="traycode"></param>
         /// <returns></returns>
-        public List<wcs_stacking_test> ClearSTackTest(int type,string traycode,int ChannelNo)
+        public List<wcs_stacking_test> ClearSTackTest(int type, string traycode, int ChannelNo)
         {
             Db.Updateable<wcs_stacking_test>().SetColumns(it => new wcs_stacking_test
             {
@@ -1258,7 +1259,7 @@ namespace DataBase.DAL
                 Result = "0",
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
-            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type&x.ChannelNo<= ChannelNo).ToList();
+            return Db.Queryable<wcs_stacking_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
         }
         /// <summary>
         /// 清除单个电芯条码
@@ -1445,8 +1446,8 @@ namespace DataBase.DAL
                     TestTime = BreakTest.TestTime,
                     Result = BreakTest.Result,
                     TrayCode = BreakTest.TrayCode
-                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0; 
-        }   
+                }).Where(x => x.ChannelNo == BreakTest.ChannelNo & x.TrayType == BreakTest.TrayType).ExecuteCommand() > 0;
+        }
         /// <summary>
         /// 添加历史拆盘记录
         /// </summary>
@@ -1498,25 +1499,25 @@ namespace DataBase.DAL
         public List<wcs_break_test> AddBraekTrayCode(int type, string traycode, int ChannelNo)
         {
             Db.Updateable<wcs_break_test>().SetColumns(it => new wcs_break_test
-            { 
-                TrayCode = traycode, 
+            {
+                TrayCode = traycode,
                 TestTime = DateTime.Now
             }).Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= ChannelNo).ToList();
-        } 
+        }
         /// <summary>
         /// 清除单个电芯条码
         /// </summary>
         /// <param name="type"></param> 
         /// <returns></returns>
-        public List<wcs_break_test> ClearOneBreakTest(int type, int channel,int count)
+        public List<wcs_break_test> ClearOneBreakTest(int type, int channel, int count)
         {
             Db.Updateable<wcs_break_test>().SetColumns(it => new wcs_break_test
             {
-                BatteryCode="",
-                TrayCode="",
+                BatteryCode = "",
+                TrayCode = "",
                 Result = "0",
-                TestTime= DateTime.Now
+                TestTime = DateTime.Now
             }).Where(x => x.ChannelNo == channel & x.TrayType == type).ExecuteCommand();
             return Db.Queryable<wcs_break_test>().Where(x => x.TrayType == type & x.ChannelNo <= count).ToList();
         }
@@ -2306,7 +2307,7 @@ namespace DataBase.DAL
         public DataTable GetDTAutoOcvTestMSAH(string startTime, string endTime)
         {
             var list = Db.Queryable<wcs_autoocv_msatest_h>();
-            DataTable dt = new DataTable(); 
+            DataTable dt = new DataTable();
             if (!string.IsNullOrEmpty(startTime))
             {
                 var s = DateTime.Parse(startTime);
@@ -2326,7 +2327,7 @@ namespace DataBase.DAL
                         PositivePoleV = x.PositivePoleV,
                         CellTemperature = x.CellTemperature,
                         EnvTemperature = x.EnvTemperature,
-                        TestTime = x.TestTime, 
+                        TestTime = x.TestTime,
                         Result = x.Result,
                     }).ToDataTable();
                     dt.Columns["ID"].ColumnName = "ID";
@@ -2340,7 +2341,7 @@ namespace DataBase.DAL
                     dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
                     dt.Columns["CellTemperature"].ColumnName = "电池温度";
                     dt.Columns["EnvTemperature"].ColumnName = "环境温度";
-                    dt.Columns["TestTime"].ColumnName = "测试时间"; 
+                    dt.Columns["TestTime"].ColumnName = "测试时间";
                     dt.Columns["Result"].ColumnName = "测试结果";
                     return dt;
                 }
@@ -2364,7 +2365,7 @@ namespace DataBase.DAL
                 PositivePoleV = x.PositivePoleV,
                 CellTemperature = x.CellTemperature,
                 EnvTemperature = x.EnvTemperature,
-                TestTime = x.TestTime, 
+                TestTime = x.TestTime,
                 Result = x.Result,
             }).ToDataTable();
 
@@ -2379,7 +2380,7 @@ namespace DataBase.DAL
             dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
             dt.Columns["CellTemperature"].ColumnName = "电池温度";
             dt.Columns["EnvTemperature"].ColumnName = "环境温度";
-            dt.Columns["TestTime"].ColumnName = "测试时间"; 
+            dt.Columns["TestTime"].ColumnName = "测试时间";
             dt.Columns["Result"].ColumnName = "测试结果";
             return dt;
         }
@@ -2458,7 +2459,7 @@ namespace DataBase.DAL
         /// <returns></returns>
         public ObservableCollection<wcs_autoocv_master> GetOcvMaster(int channel)
         {
-            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x=>x.ChannelNo <= channel).ToList());
+            return new ObservableCollection<wcs_autoocv_master>(Db.Queryable<wcs_autoocv_master>().Where(x => x.ChannelNo <= channel).ToList());
         }
         /// <summary>
         /// 保存校准数据
@@ -2657,7 +2658,7 @@ namespace DataBase.DAL
                     {
                         ID = x.ID,
                         IsSelected = false,
-                        TrayType = x.TrayType == 1 ? "插钉" : x.TrayType == 2 ? "拔钉": x.TrayType == 3 ?"加拘" : "解拘",
+                        TrayType = x.TrayType == 1 ? "插钉" : x.TrayType == 2 ? "拔钉" : x.TrayType == 3 ? "加拘" : "解拘",
                         TrayCode = x.TrayCode,
                         ChannelNo = x.ChannelNo,
                         BatteryCode = x.BatteryCode,
@@ -2775,5 +2776,5 @@ namespace DataBase.DAL
         #endregion
     }
 }
-    
+
 

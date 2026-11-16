@@ -95,11 +95,14 @@ namespace JSH.Device.Controls
     {
         public static void SetSignalStatus(this ObservableCollection<SignalItem> items, int id, int status)
         {
-            var item = items.Where(a => a.Id == id).FirstOrDefault();
-            if (item != null)
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                item.Status = status == 1 ? 1 : 0;
-            }
+                var item = items.Where(a => a.Id == id).FirstOrDefault();
+                if (item != null)
+                {
+                    item.Status = status == 1 ? 1 : 0;
+                }
+            }));
         }
 
         public static void SetAllStatus(this ObservableCollection<SignalItem> items, int status)

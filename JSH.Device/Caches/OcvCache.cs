@@ -174,5 +174,11 @@ namespace JSH.Device.Caches
         //电池参数
         
         public CellFloat cellFloat;
+        int handlechannel;
+        /// <summary>
+        /// 手动读取的通道
+        /// </summary>
+        [DisplayName("手动读取的通道")]
+        public int Handlechannel { get => handlechannel; set => SetProperty(ref handlechannel, value); }
     }
 }

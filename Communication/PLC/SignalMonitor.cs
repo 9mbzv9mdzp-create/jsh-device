@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Communication.PLC
 {
@@ -82,7 +83,7 @@ namespace Communication.PLC
         private volatile bool _running;
         private volatile bool _disposed;
         private int _errorCount;
-
+        private CancellationTokenSource CTS { get; set; }
         /// <summary>连续读取失败事件（可订阅用于断线/异常提示）</summary>
         public event EventHandler<SignalMonitorErrorEventArgs> ErrorOccurred;
 
@@ -116,6 +117,7 @@ namespace Communication.PLC
             {
                 throw new Exception("未知PLC");
             }
+            CTS = new CancellationTokenSource();
         }
 
         #region 监听管理（手动创建事件监听）
@@ -179,7 +181,10 @@ namespace Communication.PLC
         {
             lock (_lock)
             {
+                 
                 if (!_running) return;
+                CTS.Cancel();
+                CTS?.Dispose();
                 _running = false;
                 _timer?.Dispose();
                 _timer = null;
@@ -262,7 +267,7 @@ namespace Communication.PLC
                             else if (plctype == 2)
                             {
                                 foreach (var point in seg.Points)
-                                { 
+                                {
                                     CompareAndNotify(point, read.Results[0]);
                                 }
                             }
@@ -272,7 +277,7 @@ namespace Communication.PLC
                     // String 类型不参与区间合并，单独读取
                     foreach (var point in _listeners.Select(l => l.Key)
                         .Where(p => p.DataType == AddressType.String))
-                    { 
+                    {
                         ResultFormat read;
                         if (plctype == 1)
                         {
@@ -352,24 +357,29 @@ namespace Communication.PLC
             var handlers = _listeners.Where(l => ReferenceEquals(l.Key, point)).Select(x => x.Value).ToList();
             if (handlers == null || !handlers.Any()) return;
 
+
             try
             {
                 foreach (var handler in handlers)
                 {
-                    var temp = new SignalChangedEventArgs(point, value, old, old == null);
-                    handler(this, temp);
-                    if (!temp.IsFinished)
+                    Task.Run(() =>
                     {
-                        point.LastValue = old;
-                    }
+                        var temp = new SignalChangedEventArgs(point, value, old, old == null);
+                        handler(this, temp);
+                        if (!temp.IsFinished)
+                        {
+                            point.LastValue = old;
+                        }
+                    }, CTS.Token);
                 }
-
             }
+
             catch (Exception ex)
             {
                 OnReadError($"信号[{point.Name}]事件处理异常：{ex.Message}");
                 throw ex;
             }
+
         }
 
         private void OnReadError(string message)

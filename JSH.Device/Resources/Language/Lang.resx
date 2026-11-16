@@ -398,4 +398,8 @@
     <value>挑选机</value>
     <comment>挑选机</comment>
   </data>
+  <data name="切换通道" xml:space="preserve">
+    <value>切换通道</value>
+    <comment>切换通道</comment>
+  </data>
 </root>
