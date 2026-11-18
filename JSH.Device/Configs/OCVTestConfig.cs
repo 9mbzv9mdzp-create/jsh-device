@@ -119,7 +119,10 @@ namespace JSH.Device.Configs
         [DisplayName("校准NG重复测试次数")]
         [Category("参数设置|校准参数")]
         public int MasterNGCount { get; set; } = 3;
-
+        [Role("清零盘条码")]
+        [Category("基础设置|托盘编码")]
+        [DisplayName("托盘编码")]
+        public string TrayCode { get; set; }
         [Role("校准盘条码")]
         [Category("基础设置|校准参数")]
         [DisplayName("校准盘编码")]
@@ -236,7 +239,7 @@ namespace JSH.Device.Configs
         public SerialConfig SwitchboardCOM { get; set; }
         [Role("通讯IP配置")]
         [Category("通信设置|LAN口")]
-        [DisplayName("电池温度表1")]
+        [DisplayName("环境温度表1")]
         public TCPClientConfig CellTemperatureConfig { get; set; }
         [Role("通讯IP配置")]
         [Category("通信设置|LAN口")]
@@ -293,7 +296,7 @@ namespace JSH.Device.Configs
             [DisplayName("内阻最小最大值(mΩ)")]
             public RangedFloat IMinMaxOCV { get; set; } = new RangedFloat(1.5f, 0.6f);
             [Category("参数设置|OCV上下限")]
-            [DisplayName("电池温度最小最大值(℃)")]
+            [DisplayName("环境温度最小最大值(℃)")]
             public RangedFloat CellTMinMaxOCV { get; set; } = new RangedFloat(30.5f, 20f);
             [Category("参数设置|OCV上下限")]
             [DisplayName("环境温度最小最大值(℃)")]

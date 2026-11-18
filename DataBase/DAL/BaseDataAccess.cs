@@ -334,7 +334,7 @@ namespace DataBase.DAL
                     dt.Columns["ShellVoltage"].ColumnName = "壳电压";
                     dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
                     dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
-                    dt.Columns["CellTemperature"].ColumnName = "电池温度";
+                    dt.Columns["CellTemperature"].ColumnName = "环境温度";
                     dt.Columns["EnvTemperature"].ColumnName = "环境温度";
                     dt.Columns["TestTime"].ColumnName = "测试时间";
                     dt.Columns["Result"].ColumnName = "测试结果";
@@ -377,7 +377,7 @@ namespace DataBase.DAL
             dt.Columns["ShellVoltage"].ColumnName = "壳电压";
             dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
             dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
-            dt.Columns["CellTemperature"].ColumnName = "电池温度";
+            dt.Columns["CellTemperature"].ColumnName = "环境温度";
             dt.Columns["EnvTemperature"].ColumnName = "环境温度";
             dt.Columns["TestTime"].ColumnName = "测试时间";
             dt.Columns["Result"].ColumnName = "测试结果";
@@ -2339,7 +2339,7 @@ namespace DataBase.DAL
                     dt.Columns["Resistance"].ColumnName = "电阻";
                     dt.Columns["NegativePoleV"].ColumnName = "负极壳电压";
                     dt.Columns["PositivePoleV"].ColumnName = "正极壳电压";
-                    dt.Columns["CellTemperature"].ColumnName = "电池温度";
+                    dt.Columns["CellTemperature"].ColumnName = "环境温度";
                     dt.Columns["EnvTemperature"].ColumnName = "环境温度";
                     dt.Columns["TestTime"].ColumnName = "测试时间";
                     dt.Columns["Result"].ColumnName = "测试结果";

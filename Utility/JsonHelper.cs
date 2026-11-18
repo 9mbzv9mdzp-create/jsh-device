@@ -36,19 +36,71 @@ namespace Utility
         /// <typeparam name="T"></typeparam>
         /// <param name="target"></param>
         /// <param name="path"></param>
+        private static readonly object _writeLock = new object();
+        //public static void WriteJson(object target, string path)
+        //{
+        //    if (target == null) return;
+        //    var json = JsonConvert.SerializeObject(target, Formatting.Indented, Setting);
+        //    lock (_writeLock)
+        //    {
+        //        string directory = Path.GetDirectoryName(path);
+        //        if (!Directory.Exists(directory))
+        //        {
+        //            Directory.CreateDirectory(directory);
+        //        }
+        //        if (!File.Exists(path))
+        //        {
+        //            File.Create(path).Close();
+        //        }
+        //        // var snapshot = JsonConvert.DeserializeObject(JsonConvert.SerializeObject(target), target.GetType());
+        //        //var json = JsonConvert.SerializeObject(snapshot, Formatting.Indented, Setting??new JsonSerializerSettings());
+
+
+        //        File.WriteAllText(path, json);
+
+        //    }
+
+        //}
         public static void WriteJson(object target, string path)
         {
-            string directory = Path.GetDirectoryName(path);
-            if (!Directory.Exists(directory))
+            lock (_writeLock)
             {
-                Directory.CreateDirectory(directory);
+                string directory = Path.GetDirectoryName(path);
+                if (!Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+                if (!File.Exists(path))
+                {
+                    File.Create(path).Close();
+                }
+
+                // ================= 核心修改部分开始 =================
+                string json = null;
+                int maxRetries = 5; // 最多重试 5 次
+                while (maxRetries > 0)
+                {
+                    try
+                    {
+                        // 尝试序列化对象
+                        json = JsonConvert.SerializeObject(target, Formatting.Indented, Setting);
+                        break; // 如果成功没有报错，直接跳出循环
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        maxRetries--;
+                        if (maxRetries == 0)
+                        {
+                            throw; // 如果重试了5次依然报错，则把异常抛出
+                        }
+                        // 等待 20 毫秒，让正在修改集合的后台线程完成操作
+                        System.Threading.Thread.Sleep(20);
+                    }
+                }
+                // ================= 核心修改部分结束 =================
+
+                File.WriteAllText(path, json);
             }
-            if (!File.Exists(path))
-            {
-                File.Create(path).Close();
-            }
-            var json = JsonConvert.SerializeObject(target, Formatting.Indented, Setting);
-            File.WriteAllText(path, json);
         }
         public static bool CheckSameObject(object target, string path)
         {

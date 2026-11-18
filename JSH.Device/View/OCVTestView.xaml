@@ -217,7 +217,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   
                                                 <TextBlock HorizontalAlignment="Left" Text="条码:"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="电压:"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="内阻:"></TextBlock>
-                                                <TextBlock HorizontalAlignment="Left" Text="温度:" ></TextBlock>
+                                                <!--<TextBlock HorizontalAlignment="Left" Text="温度:" ></TextBlock>-->
                                                 <TextBlock HorizontalAlignment="Left" Text="时间:"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="结果:"></TextBlock>
                                             </StackPanel>
@@ -226,7 +226,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding BatteryCode}" Width="250"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding Voltage, StringFormat='{}{0} V'}"></TextBlock> 
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding Resistance, StringFormat='{}{0}mΩ'}"></TextBlock>
-                                                <TextBlock HorizontalAlignment="Left" Text="{Binding CellTemperature, StringFormat='{}{0}℃'}"></TextBlock>
+                                                <!--<TextBlock HorizontalAlignment="Left" Text="{Binding CellTemperature, StringFormat='{}{0}℃'}"></TextBlock>-->
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding TestTime}" Width="210"></TextBlock>
                                                 <TextBlock HorizontalAlignment="Left" Text="{Binding Result}" Width="210"></TextBlock>
                                             </StackPanel>
@@ -270,7 +270,7 @@ FontSize="{StaticResource HeadFontSize}" Text="{Binding ConfigData.LineCode}"   
                             <DataGridTextColumn Header="条码" Binding="{Binding BatteryCode}" Width="400"/>
                             <DataGridTextColumn Header="电压(V)" Binding="{Binding Voltage}" Width="80"/> 
                             <DataGridTextColumn Header="内阻(Ω)" Binding="{Binding Resistance}" Width="80"/>
-                            <DataGridTextColumn Header="温度(℃)" Binding="{Binding CellTemperature}" Width="100"/>
+                            <!--<DataGridTextColumn Header="温度(℃)" Binding="{Binding CellTemperature}" Width="100"/>-->
                             <DataGridTextColumn Header="时间(t)" Binding="{Binding TestTime}" Width="190"/>
                             <DataGridTextColumn Header="结果" Binding="{Binding Result}" Width="80"/>
                         </DataGrid.Columns>
